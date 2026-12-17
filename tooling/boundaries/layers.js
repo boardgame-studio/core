@@ -1,0 +1,31 @@
+/**
+ * Which platform packages each package may import, and which npm packages it may use.
+ *
+ * A package that is missing here fails the check, so a new package always needs a decision.
+ * The reasons for these limits are in docs/ADR/.
+ */
+export const layers = {
+  // Core: runs anywhere, and knows nothing about rendering or hosting.
+  'packages/game-sdk': { platform: [], npm: ['zod'] },
+  'packages/state-engine': { platform: ['game-sdk'], npm: ['zod'] },
+  'packages/runtime-headless': { platform: ['game-sdk', 'state-engine'], npm: [] },
+
+  // Presentation: the contract stands alone, and renderers see nothing else.
+  'packages/presentation-contract': { platform: [], npm: ['zod'] },
+  'packages/presentation-sdk': { platform: ['game-sdk', 'presentation-contract'], npm: [] },
+  'packages/renderer-pixi': { platform: ['presentation-contract'], npm: ['pixi.js'] },
+  'packages/runtime-local': {
+    platform: ['game-sdk', 'state-engine', 'presentation-contract', 'presentation-sdk'],
+    npm: [],
+  },
+};
+
+/** Games import the platform by folder, so that rules stay independent of their presentation. */
+export const gameLayers = {
+  rules: { platform: ['game-sdk'], folders: [] },
+  presentation: {
+    platform: ['game-sdk', 'presentation-contract', 'presentation-sdk'],
+    folders: ['rules'],
+  },
+  agents: { platform: ['game-sdk'], folders: ['rules'] },
+};

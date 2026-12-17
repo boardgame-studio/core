@@ -29,4 +29,5 @@ jobs:
       - run: pnpm build
       - run: pnpm typecheck
       - run: pnpm lint
+      - run: pnpm boundaries
       - run: pnpm test
