@@ -71,7 +71,9 @@ export function useBrowser(): (url: string) => Promise<StudioPage> {
 }
 
 export async function startMatch({ page }: StudioPage): Promise<void> {
-  await page.getByRole('button', { name: 'Start match' }).click();
+  // The form lies over the frame of the game. Chrome gives a click to the frame as long as it has not
+  // painted the form, but a key always reaches the button.
+  await page.getByRole('button', { name: 'Start match' }).press('Enter');
 }
 
 export function edit(file: string, from: string, to: string): void {
