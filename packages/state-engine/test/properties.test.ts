@@ -8,6 +8,8 @@ const players = ['ana', 'boris', 'ceca'];
 /** One attempt. It can be legal, against the rules, from the wrong player, or complete nonsense. */
 const attempt = fc.record({
   by: fc.constantFrom('active' as const, ...players),
+  /** The number of commands to take back instead. Most attempts do not undo anything. */
+  undo: fc.oneof({ weight: 6, arbitrary: fc.constant(0) }, fc.integer({ min: 1, max: 3 })),
   command: fc.oneof(
     { weight: 4, arbitrary: fc.constant({ type: 'DIG' }) },
     {
@@ -32,10 +34,24 @@ const match = fc.record({
 
 type Session = ReturnType<typeof start>;
 const start = (seed: string, target: number) =>
-  createSession(treasure, { players, seed, options: { target } });
+  createSession(treasure, { players, seed, options: { target }, allowUndo: true });
 
-const send = (session: Session, { by, command }: Attempt) =>
-  session.submit(by === 'active' ? (session.activePlayers[0] ?? 'ana') : by, command);
+const send = (session: Session, { by, command, undo }: Attempt) => {
+  if (undo > 0 && undo <= session.undoableSteps) {
+    return { ok: true, revision: session.undo(undo), events: [] };
+  }
+  return session.submit(by === 'active' ? (session.activePlayers[0] ?? 'ana') : by, command);
+};
+
+/** Returns how many commands led to a revision, without those that were undone. */
+function depthAt(session: Session, revision: number): number {
+  const depths = [0];
+  for (const entry of session.history.slice(0, revision)) {
+    const previous = entry.kind === 'undo' ? (depths[entry.to] ?? 0) : (depths.at(-1) ?? 0) + 1;
+    depths.push(previous);
+  }
+  return depths[revision] ?? 0;
+}
 
 const toJson = (value: unknown) => JSON.parse(JSON.stringify(value)) as unknown;
 
@@ -70,7 +86,10 @@ describe('for every match', () => {
         const session = start(seed, target);
         for (const item of attempts) send(session, item);
         const clean = start(seed, target);
-        for (const { playerId, command } of session.history) clean.submit(playerId, command);
+        for (const entry of session.history) {
+          if (entry.kind === 'undo') clean.undo(clean.undoableSteps - depthAt(session, entry.to));
+          else clean.submit(entry.playerId, entry.command);
+        }
         expect(clean.save()).toEqual(session.save());
       }),
     );
