@@ -121,6 +121,7 @@ export async function openMatchTable(
           viewer: runtime.viewer,
           undoableSteps: session.undoableSteps,
           isPaused: runtime.isPaused,
+          replay: null,
         });
       },
       onError,

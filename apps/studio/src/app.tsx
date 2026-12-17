@@ -8,7 +8,7 @@ import { Header } from './header.js';
 import { Messages } from './messages.js';
 import { CommandPanel } from './panels/command-panel.js';
 import { MatchPanel } from './panels/match-panel.js';
-import { getPlayerName } from './panels/players.js';
+import { ReplayBar } from './panels/replay-bar.js';
 import { StatePanel } from './panels/state-panel.js';
 import { TimelinePanel } from './panels/timeline-panel.js';
 import { ViewPanel } from './panels/view-panel.js';
@@ -16,12 +16,14 @@ import { readMatchFile } from './saves/match-file.js';
 import { SavePanel } from './saves/save-panel.js';
 import { SavesList } from './saves/saves-list.js';
 import { MatchSetup } from './setup/match-setup.js';
+import { Toolbar } from './toolbar.js';
 
 /** The game is in the middle, and the tools are at the side. */
 export function App({ connection }: { connection: GameConnection }) {
   const { project, error } = useProject();
   const state = useSyncExternalStore(connection.subscribe, connection.getState);
-  const { url, game, settings, match, refusal, failure, viewer } = state;
+  const { url, game, settings, match, refusal, failure, viewer, playback } = state;
+  const replay = match?.replay ?? null;
   const [screen, setScreen] = useState(DEFAULT_SCREEN);
   const name = project?.manifest.name;
   useEffect(() => {
@@ -40,6 +42,14 @@ export function App({ connection }: { connection: GameConnection }) {
     if (!game) return;
     const { settings: next, saved } = readMatchFile(game, file);
     connection.start(next, saved);
+  };
+  const watch = (file: unknown) => {
+    if (!game) return;
+    const { settings: next, saved } = readMatchFile(game, file);
+    connection.watch(next, saved);
+  };
+  const showRevision = (revision: number) => {
+    connection.showRevision(revision);
   };
 
   return (
@@ -67,7 +77,7 @@ export function App({ connection }: { connection: GameConnection }) {
                 />
                 <section className="card">
                   <h2>Saved matches</h2>
-                  <SavesList version={0} onLoad={load} />
+                  <SavesList version={0} onLoad={load} onWatch={watch} />
                 </section>
               </div>
             ) : (
@@ -78,79 +88,36 @@ export function App({ connection }: { connection: GameConnection }) {
       </main>
       {settings && (
         <aside className="side" aria-label="Tools">
-          <div className="toolbar" role="toolbar" aria-label="Match">
-            <button
-              type="button"
-              onClick={() => {
-                connection.start(settings);
+          <Toolbar
+            connection={connection}
+            settings={settings}
+            match={match}
+            viewer={viewer}
+            screen={screen}
+            onScreen={setScreen}
+          />
+          {match && replay && (
+            <ReplayBar
+              match={match}
+              replay={replay}
+              playback={playback}
+              onShow={showRevision}
+              onPlay={(isPlaying) => {
+                connection.setPlaying(isPlaying);
               }}
-            >
-              Restart
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                connection.leave();
+              onSpeed={(speed) => {
+                connection.setSpeed(speed);
               }}
-            >
-              Leave match
-            </button>
-            <button
-              type="button"
-              disabled={!match || match.undoableSteps === 0}
-              onClick={() => {
-                connection.undo();
-              }}
-            >
-              Undo
-            </button>
-            <button
-              type="button"
-              aria-pressed={match?.isPaused ?? false}
-              disabled={!match}
-              title="Stops the computer players and the time limits"
-              onClick={() => {
-                connection.setPaused(!match?.isPaused);
-              }}
-            >
-              Pause
-            </button>
-            {match && (
-              <label>
-                Show as{' '}
-                <select
-                  value={viewer ?? ''}
-                  onChange={({ target }) => {
-                    connection.setViewer(target.value === '' ? null : target.value);
-                  }}
-                >
-                  <option value="">Person at turn</option>
-                  {match.saved.players.map((id) => (
-                    <option key={id} value={id}>
-                      {getPlayerName(settings, match, id)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-            <label>
-              Screen{' '}
-              <select
-                value={screen}
-                onChange={({ target }) => {
-                  setScreen(target.value);
-                }}
-              >
-                {Object.keys(SCREENS).map((option) => (
-                  <option key={option}>{option}</option>
-                ))}
-              </select>
-            </label>
-          </div>
-          <Tabs.Root defaultValue="match" className="tabs">
+            />
+          )}
+          <Tabs.Root
+            key={replay ? 'replay' : 'match'}
+            defaultValue={replay ? 'timeline' : 'match'}
+            className="tabs"
+          >
             <Tabs.List aria-label="Tools" className="tab-list">
               <Tabs.Trigger value="match">Match</Tabs.Trigger>
-              <Tabs.Trigger value="commands">Commands</Tabs.Trigger>
+              {!replay && <Tabs.Trigger value="commands">Commands</Tabs.Trigger>}
               <Tabs.Trigger value="timeline">Timeline</Tabs.Trigger>
               <Tabs.Trigger value="state">State</Tabs.Trigger>
               <Tabs.Trigger value="view">Player view</Tabs.Trigger>
@@ -169,14 +136,18 @@ export function App({ connection }: { connection: GameConnection }) {
               )}
             </Tabs.Content>
             <Tabs.Content value="timeline">
-              {match && <TimelinePanel settings={settings} match={match} />}
+              {match && (
+                <TimelinePanel settings={settings} match={match} onShow={replay && showRevision} />
+              )}
             </Tabs.Content>
             <Tabs.Content value="state">{match && <StatePanel match={match} />}</Tabs.Content>
             <Tabs.Content value="view">
               {match && <ViewPanel settings={settings} match={match} />}
             </Tabs.Content>
             <Tabs.Content value="saves">
-              {match && <SavePanel settings={settings} match={match} onLoad={load} />}
+              {match && (
+                <SavePanel settings={settings} match={match} onLoad={load} onWatch={watch} />
+              )}
             </Tabs.Content>
           </Tabs.Root>
         </aside>

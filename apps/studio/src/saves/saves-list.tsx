@@ -1,15 +1,19 @@
 import type { SaveInfo } from '@boardgame-studio/studio-protocol';
 import { useEffect, useState } from 'react';
 import { api } from '../api/client.js';
+import { OpenFile } from './open-file.js';
 
 /** Lists the saved matches of the project. */
 export function SavesList({
   version,
   onLoad,
+  onWatch,
 }: {
   /** Another number loads the list again. */
   version: number;
   onLoad: (file: unknown) => void;
+  /** Opens the match as a replay. */
+  onWatch: (file: unknown) => void;
 }) {
   const [saves, setSaves] = useState<readonly SaveInfo[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -64,6 +68,15 @@ export function SavesList({
             </button>
             <button
               type="button"
+              aria-label={`Replay ${name}`}
+              onClick={() => {
+                run(api.readSave(name).then(onWatch));
+              }}
+            >
+              Replay
+            </button>
+            <button
+              type="button"
               aria-label={doomed === name ? `Really delete ${name}` : `Delete ${name}`}
               onBlur={() => {
                 setDoomed(null);
@@ -86,6 +99,7 @@ export function SavesList({
           </li>
         ))}
       </ul>
+      <OpenFile onOpen={onWatch} />
     </section>
   );
 }

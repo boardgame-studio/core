@@ -28,7 +28,10 @@ const savedMatchSchema = z.custom<SavedMatch>(
   (value) => typeof value === 'object' && value !== null,
 );
 
-/** The player whose picture stays on the screen. With `null`, the picture follows the turns. */
+/**
+ * The player whose picture stays on the screen. With `null`, the picture follows the turns. In a
+ * replay, it is the first player then.
+ */
 const viewerSchema = z.string().nullable();
 
 const toGameSchema = z.discriminatedUnion('type', [
@@ -50,6 +53,16 @@ const toGameSchema = z.discriminatedUnion('type', [
     viewer: viewerSchema,
     isPaused: z.boolean(),
   }),
+  /** Opens a recorded match to watch it. The answer is `started` or `refused`. */
+  z.object({
+    type: z.literal('replay'),
+    settings: matchSettingsSchema,
+    saved: savedMatchSchema,
+    revision: z.int().min(0),
+    viewer: viewerSchema,
+  }),
+  /** Shows a revision of the recorded match. The answer is `shown`, after the animation. */
+  z.object({ type: z.literal('show'), revision: z.int().min(0), speed: z.number().positive() }),
   z.object({ type: z.literal('leave') }),
   z.object({ type: z.literal('view'), viewer: viewerSchema }),
   /** Takes back the last command or timeout. */
@@ -122,6 +135,24 @@ const matchReportSchema = positionSchema.extend({
   viewer: z.string(),
   undoableSteps: z.int(),
   isPaused: z.boolean(),
+  /** Only for a recorded match. */
+  replay: z
+    .object({
+      /** Why the replay can differ, such as another version of the rules. */
+      warnings: z.array(z.string()),
+      /** The first place where the rules give another match now, or `null`. */
+      difference: z
+        .object({
+          revision: z.int(),
+          path: z.string(),
+          expected: z.unknown(),
+          actual: z.unknown(),
+        })
+        .nullable(),
+      /** It is lower than in the recording when a command does not work any more. */
+      lastRevision: z.int(),
+    })
+    .nullable(),
 });
 export type MatchReport = z.infer<typeof matchReportSchema>;
 
@@ -137,6 +168,7 @@ const fromGameSchema = z.discriminatedUnion('type', [
   /** Something that the developer should know. The match continues. */
   z.object({ type: z.literal('notice'), message: z.string() }),
   z.object({ type: z.literal('pong') }),
+  z.object({ type: z.literal('shown'), revision: z.int() }),
   z.object({
     type: z.literal('answer'),
     id: z.int(),

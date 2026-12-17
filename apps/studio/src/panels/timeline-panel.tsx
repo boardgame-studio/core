@@ -6,9 +6,12 @@ import { createTimeline, type TimelineEvent } from './timeline.js';
 export function TimelinePanel({
   settings,
   match,
+  onShow,
 }: {
   settings: MatchSettings;
   match: MatchReport;
+  /** Shows the match at a revision. Only a recorded match can do that. */
+  onShow: ((revision: number) => void) | null;
 }) {
   const entries = createTimeline(match);
   const getName = (id: string) => getPlayerName(settings, match, id);
@@ -22,7 +25,19 @@ export function TimelinePanel({
           aria-current={revision === match.revision ? 'step' : undefined}
         >
           <p>
-            <span className="revision">{revision}</span>{' '}
+            {onShow ? (
+              <button
+                type="button"
+                aria-label={`Show revision ${revision}`}
+                onClick={() => {
+                  onShow(revision);
+                }}
+              >
+                {revision}
+              </button>
+            ) : (
+              <span className="revision">{revision}</span>
+            )}{' '}
             {player !== null && <b>{getName(player)}</b>} <code>{title}</code>{' '}
             {isUndone && <span className="badge">undone</span>}
           </p>

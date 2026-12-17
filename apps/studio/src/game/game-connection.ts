@@ -10,6 +10,8 @@ import {
   type ToGame,
 } from '@boardgame-studio/studio-protocol';
 
+import { Player, type Playback } from './playback.js';
+
 export interface GameState {
   /** The address of the page that runs the game. */
   readonly url: string;
@@ -26,6 +28,8 @@ export interface GameState {
   readonly notices: readonly string[];
   /** A bug in the code of the game. The match has stopped. */
   readonly failure: { readonly message: string; readonly stack: string | null } | null;
+  /** How a recorded match plays. */
+  readonly playback: Playback;
   /** Says that the page does not answer, for example because of an endless loop. */
   readonly isStuck: boolean;
 }
@@ -43,6 +47,14 @@ export class GameConnection {
   readonly #listeners = new Set<() => void>();
   #state: GameState;
   #frame: HTMLIFrameElement | null = null;
+  readonly #player = new Player(
+    (revision, speed) => {
+      this.#send({ type: 'show', revision, speed });
+    },
+    (playback) => {
+      this.#change({ playback });
+    },
+  );
   /** Grows with each page that was stuck. */
   #pageNumber = 1;
   /** Questions without an answer since the page said something. `null` until it has said something. */
@@ -61,6 +73,7 @@ export class GameConnection {
       settings: null,
       isStuck: false,
       viewer: null,
+      playback: { isPlaying: false, speed: 1 },
       ...NO_MATCH,
     };
   }
@@ -112,9 +125,44 @@ export class GameConnection {
   resume(): void {
     const { settings, viewer, match } = this.#state;
     if (!settings) return;
+    if (match?.replay) {
+      this.#openReplay(settings, match.saved, match.revision, viewer);
+      return;
+    }
     const from = match && ({ saved: match.saved, how: 'repeat' } as const);
     this.#next = { settings, viewer };
     this.#send({ type: 'start', settings, from, viewer, isPaused: match?.isPaused ?? false });
+  }
+
+  /** Opens a recorded match from its start. */
+  watch(settings: MatchSettings, saved: SavedMatch): void {
+    this.#openReplay(settings, saved, 0, null);
+  }
+
+  #openReplay(
+    settings: MatchSettings,
+    saved: SavedMatch,
+    revision: number,
+    viewer: string | null,
+  ): void {
+    this.#player.stop();
+    this.#next = { settings, viewer };
+    this.#send({ type: 'replay', settings, saved, revision, viewer });
+  }
+
+  /** Shows one revision of a recorded match. */
+  showRevision(revision: number): void {
+    this.#player.jump(revision);
+  }
+
+  setPlaying(isPlaying: boolean): void {
+    const { match } = this.#state;
+    if (isPlaying && match) this.#player.play(match.revision);
+    else this.#player.stop();
+  }
+
+  setSpeed(speed: number): void {
+    this.#player.setSpeed(speed);
   }
 
   /** Takes back the last command. Computer players wait then. */
@@ -143,6 +191,7 @@ export class GameConnection {
   }
 
   leave(): void {
+    this.#player.stop();
     this.#next = null;
     this.#change({ settings: null, ...NO_MATCH });
     this.#send({ type: 'leave' });
@@ -203,6 +252,9 @@ export class GameConnection {
       case 'answer':
         this.#waiting.get(message.id)?.(message.problem);
         this.#waiting.delete(message.id);
+        return;
+      case 'shown':
+        this.#player.handleShown(message.revision, this.#state.match?.replay?.lastRevision ?? 0);
         return;
       case 'pong':
     }
