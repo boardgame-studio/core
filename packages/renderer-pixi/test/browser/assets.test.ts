@@ -5,7 +5,7 @@ import { page } from 'vitest/browser';
 import { PixiRenderer } from '../../src/index.js';
 import { assets, mountRenderer } from './stage.js';
 
-const size = { width: 300, height: 200 };
+const size = { width: 600, height: 300 };
 const show = (children: readonly WorldNode[]): GamePresentationModel => ({
   version: 1,
   revision: 0,
