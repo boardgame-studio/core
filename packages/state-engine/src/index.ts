@@ -1,12 +1,13 @@
 export type { CommandError } from './apply-command.js';
 export type { HistoryEntry } from './history.js';
+export { replayMatch, type Replay, type ReplayDifference, type ReplayStep } from './replay.js';
 export { ENGINE_VERSION, type SavedMatch } from './saved-match.js';
 export {
   createSession,
   restoreSession,
   type GameSession,
-  type MatchSetup,
   type MatchStatus,
   type SubmitOptions,
   type SubmitResult,
 } from './session.js';
+export type { MatchSetup } from './start-match.js';
