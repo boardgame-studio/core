@@ -4,7 +4,7 @@ Boardgame Studio lets a developer write a board game's rules once and then run t
 
 This page is the entry point. The [decision records](#decision-records) explain the reasons behind it. When this page or a decision record disagrees with the [development plan](../board-game-platform-development-plan.md), the plan is out of date.
 
-To write a game, read the [Game SDK guide](GAME_SDK.md).
+To write a game, read the [Game SDK guide](GAME_SDK.md). The [SDK review](SDK_REVIEW.md) lists what the reference games taught us.
 
 Most packages named here do not exist yet. They are added when a task needs them.
 

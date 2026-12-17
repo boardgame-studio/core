@@ -13,6 +13,24 @@ export interface TurnOrder {
   readonly round: number;
 }
 
+/**
+ * Returns the player who sits a number of seats after the given player. After the last seat, it
+ * continues with the first one, so -1 is the previous player.
+ */
+export function getPlayerAfter(
+  players: readonly PlayerId[],
+  playerId: PlayerId,
+  seats = 1,
+): PlayerId {
+  const start = players.indexOf(playerId);
+  const count = players.length;
+  const found = start === -1 ? undefined : players[(((start + seats) % count) + count) % count];
+  if (found === undefined) {
+    throw invalidArgument(`Cannot find the seat ${seats} after the player "${playerId}".`);
+  }
+  return found;
+}
+
 /** Starts the first round. Without a given player, the first seat begins. */
 export function createTurnOrder(
   players: readonly PlayerId[],
