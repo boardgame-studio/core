@@ -4,6 +4,20 @@ import type { Random } from './random.js';
 import type { GameResult } from './result.js';
 import type { TransitionResult } from './transition.js';
 
+/** A player's decision, named in the imperative: `PLAY_CARD`. */
+export interface GameCommand {
+  readonly type: string;
+}
+
+/**
+ * Something that happened in the game, named in the past tense: `CARD_PLAYED`.
+ *
+ * An event describes the game only. It contains no positions, animations, or other drawing details.
+ */
+export interface GameEvent {
+  readonly type: string;
+}
+
 export interface SetupContext<Options> {
   /** The players in seat order. */
   readonly players: readonly PlayerId[];
@@ -23,7 +37,14 @@ export interface CommandContext {
  * Every function must be pure and deterministic. State, commands, events, views, and options must
  * be plain JSON data, which `isJsonValue` can check.
  */
-export interface GameDefinition<State, Command, Event, View, Options> {
+export interface GameDefinition<
+  State,
+  Command extends GameCommand,
+  Event extends GameEvent,
+  View,
+  Options,
+  PlayerEvent extends GameEvent = Event,
+> {
   /** A stable name in lowercase words with hyphens, such as `tic-tac-toe`. */
   readonly id: string;
   /** Increase it when the same seed and commands could produce a different match. */
@@ -31,6 +52,12 @@ export interface GameDefinition<State, Command, Event, View, Options> {
   readonly players: { readonly min: number; readonly max: number };
   /** Checks the options of a new match. Use `noOptions` for a game without options. */
   readonly optionsSchema: z.ZodType<Options>;
+  /**
+   * Checks the shape of a command before `transition` receives it.
+   *
+   * It must not transform values, because the engine stores the checked command in the history.
+   */
+  readonly commandSchema: z.ZodType<Command>;
 
   /** Creates the state at the start of a match. */
   setup(context: SetupContext<Options>): State;
@@ -44,6 +71,12 @@ export interface GameDefinition<State, Command, Event, View, Options> {
 
   /** Returns everything that the player may know about the state, and nothing more. */
   getPlayerView(state: State, playerId: PlayerId): View;
+
+  /**
+   * Returns what the player may know about an event: the event itself, a version with less detail,
+   * or `null` when the player must not learn that it happened.
+   */
+  getPlayerEvent(event: Event, playerId: PlayerId): PlayerEvent | null;
 
   /**
    * Lists the commands that the player can send now.
@@ -62,8 +95,15 @@ export interface GameDefinition<State, Command, Event, View, Options> {
  * Annotate the return type of each function. Without it, TypeScript widens a value such as `'X'` to
  * `string`.
  */
-export function defineGame<State, Command, Event, View, Options>(
-  definition: GameDefinition<State, Command, Event, View, Options>,
-): GameDefinition<State, Command, Event, View, Options> {
+export function defineGame<
+  State,
+  Command extends GameCommand,
+  Event extends GameEvent,
+  View,
+  Options,
+  PlayerEvent extends GameEvent,
+>(
+  definition: GameDefinition<State, Command, Event, View, Options, PlayerEvent>,
+): GameDefinition<State, Command, Event, View, Options, PlayerEvent> {
   return definition;
 }
