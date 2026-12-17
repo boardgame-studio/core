@@ -12,3 +12,4 @@ export {
   type BoardLayout,
   type SearchableLayout,
 } from './layouts.js';
+export { describeStatus, joinNames } from './status.js';

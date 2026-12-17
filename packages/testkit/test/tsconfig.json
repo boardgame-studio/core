@@ -20,6 +20,12 @@
     },
     {
       "path": "../../runtime-headless"
+    },
+    {
+      "path": "../../presentation-contract"
+    },
+    {
+      "path": "../../presentation-sdk"
     }
   ]
 }

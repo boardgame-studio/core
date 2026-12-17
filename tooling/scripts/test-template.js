@@ -11,7 +11,14 @@ import path from 'node:path';
 
 const SCOPE = '@boardgame-studio';
 /** The packages that the template uses, together with the packages that they need. */
-const packages = ['game-sdk', 'state-engine', 'runtime-headless', 'testkit'];
+const packages = [
+  'game-sdk',
+  'state-engine',
+  'runtime-headless',
+  'presentation-contract',
+  'presentation-sdk',
+  'testkit',
+];
 const root = path.resolve(import.meta.dirname, '../..');
 const workDir = realpathSync(mkdtempSync(path.join(tmpdir(), 'game-template-')));
 const project = path.join(workDir, 'my-game');
