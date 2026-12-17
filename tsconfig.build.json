@@ -14,6 +14,7 @@
     { "path": "packages/studio-protocol" },
     { "path": "packages/game-examples/tic-tac-toe" },
     { "path": "packages/game-examples/ne-ljuti-se-covece" },
+    { "path": "packages/game-examples/tablic" },
     { "path": "packages/game-examples/oware" },
     { "path": "packages/game-examples/hearts" }
   ]
