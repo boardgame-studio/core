@@ -19,11 +19,12 @@ export async function playInStudio(project) {
     args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--site-per-process'],
   });
   let page = null;
+  const failed = [];
   try {
     const url = await readUrl(server, output);
     page = await browser.newPage();
     page.on('response', (response) => {
-      if (response.status() >= 400) console.log(`${response.status()} ${response.url()}`);
+      if (response.status() >= 400) failed.push(`${response.status()} ${response.url()}`);
     });
     page.on('console', (message) => {
       if (message.type() === 'error') console.log(`The browser says: ${message.text()}`);
@@ -47,6 +48,7 @@ export async function playInStudio(project) {
     console.log('- A saved match can be loaded.');
     await watchReplay(studio);
     console.log('- A saved match can be watched.');
+    assert.deepEqual(failed, [], 'The browser could not load everything.');
   } catch (error) {
     if (page) console.log(`The Studio shows:\n${await page.locator('body').innerText()}`);
     console.log(`The server says:\n${output.join('')}`);

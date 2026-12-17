@@ -26,11 +26,11 @@ describe('a plugin in another folder', () => {
         platform: '^0.0.0',
         assets: 'assets',
       },
-      'assets/my back.svg': IMAGE,
+      'assets/my+back.svg': IMAGE,
       // It finds its own copy of the SDK first, but the page must contain only one.
       'src/presentation.ts': `
         import { createRandom } from '@boardgame-studio/game-sdk';
-        export const BACK: string = 'my-cards:my back';
+        export const BACK: string = 'my-cards:my+back';
         export const getText = (): string => createRandom('text').pick(['Pick three cards']);
       `,
     });
@@ -39,7 +39,7 @@ describe('a plugin in another folder', () => {
     await startMatch(studio);
     await game.getByText(/^Choose three cards/).waitFor({ state: 'attached' });
 
-    const image = page.waitForResponse(/my%20back\.svg/);
+    const image = page.waitForResponse(/my\+back\.svg/);
     edit(path.join(folder, 'game.json'), '"plugins": [', '"plugins": ["my-cards", ');
     const adapter = path.join(folder, 'src/presentation/index.ts');
     edit(
@@ -55,8 +55,8 @@ describe('a plugin in another folder', () => {
     edit(path.join(plugin, 'src/presentation.ts'), 'Pick three', 'Take three');
     await game.getByText(/^Take three cards/).waitFor({ state: 'attached' });
 
-    const changed = page.waitForRequest(/my%20back\.svg/);
-    edit(path.join(plugin, 'assets/my back.svg'), '<svg', '<!-- new --><svg');
+    const changed = page.waitForRequest(/my\+back\.svg/);
+    edit(path.join(plugin, 'assets/my+back.svg'), '<svg', '<!-- new --><svg');
     await changed;
 
     edit(path.join(plugin, 'plugin.json'), '"id": "my-cards"', '"id": ""');
