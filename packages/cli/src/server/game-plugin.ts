@@ -9,7 +9,6 @@ import { MANIFEST } from '../project/read-project.js';
 import { PLUGIN_MANIFEST } from '../project/plugins.js';
 import { getRealPath } from '../project/real-path.js';
 import type { StudioApi } from './api.js';
-import { serveStudio } from './studio-pages.js';
 
 const SDK = '@boardgame-studio/game-sdk';
 /** Starts the page. It works also when the code of the game has mistakes. */
@@ -119,7 +118,6 @@ export function createGamePlugin(project: OpenProject, api: StudioApi): Plugin {
       });
       const answer = async (request: IncomingMessage, response: ServerResponse) => {
         if (await api.handle(request, response)) return true;
-        if (await serveStudio(request, response)) return true;
         const { pathname } = new URL(request.url ?? '/', 'http://localhost');
         if (pathname !== GAME_PAGE_URL) return false;
         // The page loads the code now, so the commit fits only when nothing has changed since.

@@ -1,5 +1,6 @@
 import type { SavedMatch } from '@boardgame-studio/state-engine';
 import {
+  getGameHost,
   readMessageFromGame,
   wrapMessage,
   type CommandProblem,
@@ -44,6 +45,7 @@ const LOST_PINGS = 3;
 /** Talks to the page that runs the game, and remembers what it said. */
 export class GameConnection {
   readonly #port: string;
+  readonly #id: string;
   readonly #listeners = new Set<() => void>();
   #state: GameState;
   #frame: HTMLIFrameElement | null = null;
@@ -65,8 +67,10 @@ export class GameConnection {
   readonly #waiting = new Map<number, (problem: CommandProblem | null) => void>();
   #lastCommand = 0;
 
-  constructor(port: string) {
+  /** `port` is the port of the Studio, and `id` names the game. */
+  constructor(port: string, id: string) {
     this.#port = port;
+    this.#id = id;
     this.#state = {
       url: this.#getUrl(),
       game: null,
@@ -205,8 +209,7 @@ export class GameConnection {
   }
 
   get #origin(): string {
-    const host = this.#pageNumber === 1 ? '127.0.0.1' : `game-${this.#pageNumber}.localhost`;
-    return `http://${host}:${this.#port}`;
+    return `http://${getGameHost(this.#id, this.#pageNumber)}:${this.#port}`;
   }
 
   #getUrl(): string {

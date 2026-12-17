@@ -32,7 +32,9 @@ bgs studio
 
 The Studio shows a list of your games. A game gets into the list when you open it with `bgs dev`, or when you add its folder in the Studio. You can also add a folder that contains several games, up to three folders deep. Removing a folder from the list does not change its files.
 
-Each open game has its own address, so you can use several games in different tabs. **All games** leads back to the list. A game with a problem says what is wrong.
+The Studio uses one port, for example `http://localhost:4700`. Each game has a stable address there, such as `/games/hearts`, so you can keep a bookmark, reload the page, and use several games in different tabs. The address comes from the name of the game folder. When two folders have the same name, the later one in the list gets a number, such as `/games/hearts-2`. **All games** leads back to the list. A game with a problem says what is wrong.
+
+The Studio is made for Chrome. The game itself runs in a frame at `<game>.localhost` on the same port, so it is kept apart from the Studio.
 
 All games in one Studio need the same version of the platform as the Studio.
 

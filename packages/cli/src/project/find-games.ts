@@ -19,15 +19,15 @@ export function findGames(folder: string): string[] {
 }
 
 /** Describes a game for the list, also when it has a problem. */
-export function describeGame(folder: string): GameEntry {
+export function describeGame(folder: string, id: string): GameEntry {
   let name: string | null = null;
   let description: string | null = null;
   try {
     ({ name, description } = readManifest(folder));
     readProject(folder);
-    return { folder, name, description, problem: null };
+    return { id, folder, name, description, problem: null };
   } catch (error) {
     const problem = error instanceof Error ? error.message : String(error);
-    return { folder, name, description, problem };
+    return { id, folder, name, description, problem };
   }
 }

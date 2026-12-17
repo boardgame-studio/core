@@ -63,7 +63,7 @@ export async function playInStudio(project) {
 function readUrl(server, output) {
   return new Promise((resolve, reject) => {
     server.stdout.on('data', () => {
-      const found = /http:\/\/localhost:\d+\//.exec(output.join(''));
+      const found = /http:\/\/localhost:\d+\/\S*(?=\s)/.exec(output.join(''));
       if (found) resolve(found[0]);
     });
     server.once('exit', () => {

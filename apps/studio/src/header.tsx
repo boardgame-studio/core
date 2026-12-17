@@ -1,11 +1,12 @@
-import type { GameInfo, ProjectInfo } from '@boardgame-studio/studio-protocol';
+import { GAMES_PAGE, type GameInfo, type ProjectInfo } from '@boardgame-studio/studio-protocol';
+import { Link } from './navigation.js';
 
 /** Names the open project and the exact version of its code. */
 export function Header({ project, game }: { project: ProjectInfo; game: GameInfo | null }) {
-  const { manifest, code, platformVersion, gamesUrl } = project;
+  const { manifest, code, platformVersion } = project;
   return (
     <header className="header">
-      <a href={gamesUrl}>All games</a>
+      <Link to={GAMES_PAGE}>All games</Link>
       <h1>{manifest.name}</h1>
       <p className="description">{manifest.description}</p>
       <dl>

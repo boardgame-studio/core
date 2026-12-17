@@ -1,9 +1,10 @@
+import { createContext, use } from 'react';
 import {
   API_PATH,
+  getGameApi,
   type AddFolderRequest,
   type ApiError,
   type LibraryFolder,
-  type OpenedGame,
   type ProjectInfo,
   type SaveInfo,
   type ServerEvent,
@@ -33,7 +34,8 @@ async function request(method: string, path: string, body?: unknown): Promise<un
 
 const getSavePath = (name: string) => `saves/${encodeURIComponent(name)}`;
 
-export const api = {
+/** The list of all games. */
+export const libraryApi = {
   readLibrary: () => request('GET', 'library') as Promise<LibraryFolder[]>,
   addFolder: async (folder: string): Promise<void> => {
     await request('POST', 'library', { folder } satisfies AddFolderRequest);
@@ -41,26 +43,41 @@ export const api = {
   removeFolder: async (folder: string): Promise<void> => {
     await request('DELETE', `library/${encodeURIComponent(folder)}`);
   },
-  openGame: (folder: string) =>
-    request('POST', `games/${encodeURIComponent(folder)}`) as Promise<OpenedGame>,
-  getProject: () => request('GET', 'project') as Promise<ProjectInfo>,
-  listSaves: () => request('GET', 'saves') as Promise<SaveInfo[]>,
-  readSave: (name: string) => request('GET', getSavePath(name)),
-  writeSave: async (name: string, content: object): Promise<void> => {
-    await request('PUT', getSavePath(name), content);
-  },
-  deleteSave: async (name: string): Promise<void> => {
-    await request('DELETE', getSavePath(name));
-  },
 };
 
-/** Reports changes of the project and of jobs. Returns a function that stops it. */
-export function watchServer(onEvent: (event: ServerEvent) => void): () => void {
-  const source = new EventSource(`${API_PATH}events`);
-  source.addEventListener('message', ({ data }) => {
-    onEvent(JSON.parse(data as string) as ServerEvent);
-  });
-  return () => {
-    source.close();
+/** The API of one game. */
+export function createGameApi(id: string) {
+  const base = getGameApi(id).slice(API_PATH.length);
+  return {
+    getProject: () => request('GET', `${base}project`) as Promise<ProjectInfo>,
+    listSaves: () => request('GET', `${base}saves`) as Promise<SaveInfo[]>,
+    readSave: (name: string) => request('GET', `${base}${getSavePath(name)}`),
+    writeSave: async (name: string, content: object): Promise<void> => {
+      await request('PUT', `${base}${getSavePath(name)}`, content);
+    },
+    deleteSave: async (name: string): Promise<void> => {
+      await request('DELETE', `${base}${getSavePath(name)}`);
+    },
+    /** Reports changes of the project and of jobs. Returns a function that stops it. */
+    watch: (onEvent: (event: ServerEvent) => void): (() => void) => {
+      const source = new EventSource(`${getGameApi(id)}events`);
+      source.addEventListener('message', ({ data }) => {
+        onEvent(JSON.parse(data as string) as ServerEvent);
+      });
+      return () => {
+        source.close();
+      };
+    },
   };
+}
+
+export type GameApi = ReturnType<typeof createGameApi>;
+
+export const GameApiContext = createContext<GameApi | null>(null);
+
+/** The API of the game that the Studio shows. */
+export function useGameApi(): GameApi {
+  const api = use(GameApiContext);
+  if (!api) throw new Error('There is no game.');
+  return api;
 }

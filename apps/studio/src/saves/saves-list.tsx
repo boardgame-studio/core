@@ -1,6 +1,6 @@
 import type { SaveInfo } from '@boardgame-studio/studio-protocol';
 import { useEffect, useState } from 'react';
-import { api } from '../api/client.js';
+import { useGameApi } from '../api/client.js';
 import { OpenFile } from './open-file.js';
 
 /** Lists the saved matches of the project. */
@@ -15,6 +15,7 @@ export function SavesList({
   /** Opens the match as a replay. */
   onWatch: (file: unknown) => void;
 }) {
+  const api = useGameApi();
   const [saves, setSaves] = useState<readonly SaveInfo[]>([]);
   const [error, setError] = useState<string | null>(null);
   /** The save that a second click deletes. */
@@ -34,7 +35,7 @@ export function SavesList({
     return () => {
       isActive = false;
     };
-  }, [version, deleted]);
+  }, [api, version, deleted]);
 
   const run = (work: Promise<void>) => {
     setError(null);

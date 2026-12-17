@@ -1,6 +1,6 @@
 import type { ProjectInfo } from '@boardgame-studio/studio-protocol';
 import { useEffect, useState } from 'react';
-import { api, watchServer } from './client.js';
+import { useGameApi } from './client.js';
 
 export interface ProjectState {
   readonly project: ProjectInfo | null;
@@ -9,6 +9,7 @@ export interface ProjectState {
 
 /** Loads the project, and again after each change of its files. */
 export function useProject(): ProjectState {
+  const api = useGameApi();
   const [state, setState] = useState<ProjectState>({ project: null, error: null });
   useEffect(() => {
     let isActive = true;
@@ -25,7 +26,7 @@ export function useProject(): ProjectState {
     load();
     // The server does not see a new commit.
     window.addEventListener('focus', load);
-    const stop = watchServer(({ type }) => {
+    const stop = api.watch(({ type }) => {
       if (type === 'project-changed') load();
     });
     return () => {
@@ -33,6 +34,6 @@ export function useProject(): ProjectState {
       window.removeEventListener('focus', load);
       stop();
     };
-  }, []);
+  }, [api]);
   return state;
 }
