@@ -149,13 +149,13 @@ export class PixiRenderer implements GameRenderer<HTMLElement> {
         nodes.hover(point);
         canvas.redraw();
       },
-      press: (point) => {
-        const movement = nodes.press(point);
+      press: (point, tolerance) => {
+        const movement = nodes.press(point, tolerance);
         canvas.redraw();
         return movement;
       },
-      click: (point) => {
-        nodes.click(point);
+      click: (point, tolerance) => {
+        nodes.click(point, tolerance);
         canvas.redraw();
       },
       drag: (point) => {

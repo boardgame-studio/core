@@ -42,17 +42,17 @@ export class NodeInput {
   }
 
   /** Returns what a movement of the pointer does from here. */
-  press(point: Point): 'drag' | 'pan' | 'nothing' {
+  press(point: Point, tolerance: number): 'drag' | 'pan' | 'nothing' {
     const { tree } = this.#options;
-    const node = this.#findUsable(point);
+    const node = this.#findUsable(point, tolerance);
     this.#pressed = node && { id: node.id, point };
     this.#setHovered(node?.id ?? null);
     if (node?.interaction?.drag) return 'drag';
     return tree.isOnScreen(point) ? 'nothing' : 'pan';
   }
 
-  click(point: Point): void {
-    const node = this.#findUsable(point);
+  click(point: Point, tolerance: number): void {
+    const node = this.#findUsable(point, tolerance);
     const pressed = this.#pressed;
     this.#pressed = null;
     if (node && pressed?.id === node.id) this.#options.emit(getClickIntent(node));
@@ -117,9 +117,22 @@ export class NodeInput {
   }
 
   /** Finds the node that the player means, unless it is disabled. */
-  #findUsable(point: Point): SceneNode | null {
-    const node = this.#options.tree.hit(point, ({ interaction }) => interaction !== undefined);
-    return node && this.#getBinding(node.id) ? node : null;
+  #findUsable(point: Point, tolerance = 0): SceneNode | null {
+    const find = (at: Point) =>
+      this.#options.tree.hit(at, ({ interaction }) => interaction !== undefined);
+    const node = find(point);
+    if (node) return this.#getBinding(node.id) ? node : null;
+    if (tolerance === 0 || this.#options.tree.isOnScreen(point)) return null;
+    // Nothing is here, so the player probably means something close to it.
+    for (let turn = 0; turn < 8; turn++) {
+      const angle = (turn * Math.PI) / 4;
+      const near = find({
+        x: point.x + Math.cos(angle) * tolerance,
+        y: point.y + Math.sin(angle) * tolerance,
+      });
+      if (near && this.#getBinding(near.id)) return near;
+    }
+    return null;
   }
 
   #getBinding(id: string): InteractionBinding | null {

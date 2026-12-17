@@ -4,9 +4,12 @@ import type { Point } from '@boardgame-studio/presentation-contract';
 export interface PointerHandler {
   /** The pointer moves without a pressed button, or leaves the canvas. */
   hover(point: Point | null): void;
-  /** Says what happens when the pointer moves now. */
-  press(point: Point): 'drag' | 'pan' | 'nothing';
-  click(point: Point): void;
+  /**
+   * Says what happens when the pointer moves now. A finger is not exact, so `tolerance` says how far
+   * away a node can be.
+   */
+  press(point: Point, tolerance: number): 'drag' | 'pan' | 'nothing';
+  click(point: Point, tolerance: number): void;
   drag(point: Point): void;
   drop(point: Point): void;
   /** The press or the drag ends without an effect. */
@@ -26,15 +29,24 @@ interface Press {
   isMoving: boolean;
 }
 
-/** A smaller movement is still a click. */
-const CLICK_DISTANCE = 6;
+/** Two fingers that move and zoom the board together. */
+interface Pinch {
+  readonly points: Map<number, Point>;
+}
 
-/** Turns the events of a pointer into actions. */
+/** In pixels. A finger moves a little during a tap, and covers what it means. */
+const PRECISION = {
+  fine: { clickDistance: 6, tolerance: 0 },
+  finger: { clickDistance: 12, tolerance: 12 },
+};
+
+/** Turns the events of a mouse, a pen, or fingers into actions. */
 export class PointerInput {
   readonly #element: HTMLElement;
   readonly #handler: PointerHandler;
   readonly #controller = new AbortController();
   #press: Press | null = null;
+  #pinch: Pinch | null = null;
 
   constructor(element: HTMLElement, handler: PointerHandler) {
     this.#element = element;
@@ -46,6 +58,15 @@ export class PointerInput {
     element.addEventListener('pointercancel', this.#cancel, { signal });
     element.addEventListener('pointerleave', this.#leave, { signal });
     element.addEventListener('wheel', this.#wheel, { signal, passive: false });
+    // A long press would open the menu of the browser during a drag.
+    element.addEventListener('contextmenu', this.#prevent, { signal });
+    // Safari zooms the page with its own events.
+    element.addEventListener('gesturestart', this.#prevent, { signal, passive: false });
+    // The page must not scroll, zoom, or select text while a finger is on the canvas.
+    element.style.touchAction = 'none';
+    element.style.userSelect = 'none';
+    element.style.setProperty('-webkit-user-select', 'none');
+    element.style.setProperty('-webkit-touch-callout', 'none');
     window.addEventListener('keydown', this.#key, { signal });
   }
 
@@ -54,24 +75,33 @@ export class PointerInput {
   }
 
   readonly #down = (event: PointerEvent): void => {
-    if (this.#press || event.button !== 0) return;
-    const start = this.#getPoint(event);
-    const movement = this.#handler.press(start);
-    this.#press = { id: event.pointerId, start, movement, last: start, isMoving: false };
+    if (event.button !== 0 || this.#pinch) return;
+    const point = this.#getPoint(event);
     // The movement continues when the pointer leaves the canvas.
     this.#element.setPointerCapture(event.pointerId);
+    if (this.#press) {
+      this.#startPinch(this.#press, event.pointerId, point);
+      return;
+    }
+    const movement = this.#handler.press(point, getPrecision(event).tolerance);
+    this.#press = { id: event.pointerId, start: point, movement, last: point, isMoving: false };
   };
 
   readonly #move = (event: PointerEvent): void => {
     const point = this.#getPoint(event);
+    if (this.#pinch?.points.has(event.pointerId)) {
+      this.#movePinch(this.#pinch.points, event.pointerId, point);
+      return;
+    }
     const press = this.#press;
     if (!press) {
-      this.#handler.hover(point);
+      if (!this.#pinch) this.#handler.hover(point);
       return;
     }
     if (press.id !== event.pointerId) return;
     if (!press.isMoving) {
-      if (Math.hypot(point.x - press.start.x, point.y - press.start.y) < CLICK_DISTANCE) return;
+      const distance = getDistance(point, press.start);
+      if (distance < getPrecision(event).clickDistance) return;
       press.isMoving = true;
     }
     if (press.movement === 'drag') this.#handler.drag(point);
@@ -82,17 +112,20 @@ export class PointerInput {
   };
 
   readonly #up = (event: PointerEvent): void => {
+    if (this.#endPinch(event.pointerId)) return;
     const press = this.#press;
     if (press?.id !== event.pointerId) return;
     this.#press = null;
     const point = this.#getPoint(event);
-    if (!press.isMoving) this.#handler.click(point);
+    if (!press.isMoving) this.#handler.click(point, getPrecision(event).tolerance);
     else if (press.movement === 'drag') this.#handler.drop(point);
     else this.#handler.cancel();
-    this.#handler.hover(point);
+    // A finger that is gone does not point at anything.
+    this.#handler.hover(event.pointerType === 'touch' ? null : point);
   };
 
   readonly #cancel = (event: PointerEvent): void => {
+    if (this.#endPinch(event.pointerId)) return;
     if (this.#press?.id === event.pointerId) this.#stop();
   };
 
@@ -115,6 +148,44 @@ export class PointerInput {
     this.#handler.zoomBy(Math.exp(-event.deltaY * unit * speed), this.#getPoint(event));
   };
 
+  readonly #prevent = (event: Event): void => {
+    event.preventDefault();
+  };
+
+  /** A second finger ends what the first one did. It is never a click or a drop. */
+  #startPinch(press: Press, id: number, point: Point): void {
+    this.#stop();
+    this.#pinch = {
+      points: new Map([
+        [press.id, press.last],
+        [id, point],
+      ]),
+    };
+  }
+
+  #movePinch(points: Map<number, Point>, id: number, point: Point): void {
+    const [a = point, b = point] = points.values();
+    const distance = getDistance(a, b);
+    const middle = getMiddle(a, b);
+    points.set(id, point);
+    const [c = point, d = point] = points.values();
+    const newMiddle = getMiddle(c, d);
+    this.#handler.panBy(newMiddle.x - middle.x, newMiddle.y - middle.y);
+    // Fingers that touch each other have no useful distance.
+    if (distance > 10) this.#handler.zoomBy(getDistance(c, d) / distance, newMiddle);
+  }
+
+  /** Returns `false` when the finger does not belong to a pinch. */
+  #endPinch(id: number): boolean {
+    const rest = this.#pinch && [...this.#pinch.points].find(([other]) => other !== id);
+    if (!rest || !this.#pinch?.points.has(id)) return false;
+    this.#pinch = null;
+    // The other finger can continue to move the board.
+    const [otherId, point] = rest;
+    this.#press = { id: otherId, start: point, movement: 'pan', last: point, isMoving: true };
+    return true;
+  }
+
   #stop(): void {
     this.#press = null;
     this.#handler.cancel();
@@ -124,4 +195,16 @@ export class PointerInput {
     const { left, top } = this.#element.getBoundingClientRect();
     return { x: event.clientX - left, y: event.clientY - top };
   }
+}
+
+function getPrecision({ pointerType }: PointerEvent): (typeof PRECISION)['fine'] {
+  return pointerType === 'touch' ? PRECISION.finger : PRECISION.fine;
+}
+
+function getDistance(a: Point, b: Point): number {
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+function getMiddle(a: Point, b: Point): Point {
+  return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
 }
