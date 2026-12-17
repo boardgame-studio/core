@@ -1,0 +1,22 @@
+{
+  "name": "@boardgame-studio/state-engine",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Runs matches of any game, without rendering",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/.tsbuildinfo"
+  ],
+  "dependencies": {
+    "@boardgame-studio/game-sdk": "workspace:*"
+  }
+}

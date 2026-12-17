@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isJsonValue } from '../src/index.js';
+import { findNonJson, isJsonValue } from '../src/index.js';
 
 const shared = { suit: 'hearts' };
 const circular: Record<string, unknown> = {};
@@ -47,5 +47,20 @@ describe('isJsonValue', () => {
     ['a circular reference', circular],
   ])('rejects %s', (_name, value) => {
     expect(isJsonValue(value)).toBe(false);
+  });
+});
+
+describe('findNonJson', () => {
+  it('returns the path to the first problem', () => {
+    expect(findNonJson({ hands: { ana: ['QS', undefined] } })).toBe('.hands.ana[1]');
+    expect(findNonJson([1, { when: new Date(0) }])).toBe('[1].when');
+    expect(findNonJson(undefined)).toBe('');
+    expect(findNonJson({ a: [1, 2] })).toBeNull();
+  });
+
+  it('does not check known objects again', () => {
+    const known = { broken: undefined };
+    expect(findNonJson({ known })).toBe('.known.broken');
+    expect(findNonJson({ known }, (value) => value === known)).toBeNull();
   });
 });

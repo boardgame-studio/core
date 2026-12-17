@@ -4,6 +4,8 @@
   "references": [
     { "path": "packages/game-sdk" },
     { "path": "packages/game-sdk/test" },
+    { "path": "packages/state-engine" },
+    { "path": "packages/state-engine/test" },
     { "path": "packages/game-examples/tic-tac-toe" },
     { "path": "packages/game-examples/tic-tac-toe/test" }
   ]
