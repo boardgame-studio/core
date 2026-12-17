@@ -34,3 +34,10 @@ jobs:
       - run: pnpm test:template
       - run: pnpm exec playwright install --only-shell chromium
       - run: pnpm test:browser
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshots
+          path: .vitest/attachments/
+          include-hidden-files: true
+          if-no-files-found: ignore
