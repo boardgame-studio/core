@@ -38,6 +38,12 @@ importers:
       '@boardgame-studio/game-sdk':
         specifier: workspace:*
         version: link:../../game-sdk
+      '@boardgame-studio/presentation-contract':
+        specifier: workspace:*
+        version: link:../../presentation-contract
+      '@boardgame-studio/presentation-sdk':
+        specifier: workspace:*
+        version: link:../../presentation-sdk
     devDependencies:
       '@boardgame-studio/testkit':
         specifier: workspace:*
