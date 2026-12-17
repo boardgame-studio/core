@@ -1,0 +1,8 @@
+{
+  // For packages that must run anywhere: no DOM library and no Node.js globals.
+  "extends": "./base.json",
+  "compilerOptions": {
+    "lib": ["ES2024"],
+    "types": []
+  }
+}

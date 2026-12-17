@@ -1,0 +1,5 @@
+dist/
+.tsbuild/
+coverage/
+pnpm-lock.yaml
+board-game-platform-development-plan.md
