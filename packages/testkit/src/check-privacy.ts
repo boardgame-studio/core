@@ -47,9 +47,6 @@ export function checkPrivacy<
   checker.finish();
 }
 
-/** Illegal commands to try at each step. */
-const PROBES = 10;
-
 export class PrivacyChecker<
   State,
   Command extends GameCommand,
@@ -61,8 +58,6 @@ export class PrivacyChecker<
   readonly #game: GameDefinition<State, Command, Event, View, Options, PlayerEvent>;
   readonly #secrets: NonNullable<PrivacyRules<State>['secrets']>;
   readonly #changeSecrets: PrivacyRules<State>['changeSecrets'];
-  /** Commands that were legal for someone at some time. Most of them are illegal now. */
-  readonly #commands = new Map<string, Command>();
   #foundSecrets = false;
 
   constructor(
@@ -78,16 +73,7 @@ export class PrivacyChecker<
   }
 
   check(step: Step<State, Command, Event, View, Options, PlayerEvent>): void {
-    const { session, random } = step;
-    for (const playerId of session.players) {
-      for (const command of session.getAvailableActions(playerId)) {
-        this.#commands.set(JSON.stringify(command), command);
-      }
-    }
-    const known = [...this.#commands.values()];
-    const probes =
-      known.length === 0 ? [] : Array.from({ length: PROBES }, () => random.pick(known));
-    for (const playerId of session.players) this.#checkPlayer(step, playerId, probes);
+    for (const playerId of step.session.players) this.#checkPlayer(step, playerId);
   }
 
   /** Fails when no check could have found anything. */
@@ -100,9 +86,14 @@ export class PrivacyChecker<
   }
 
   #checkPlayer(
-    { session, events, random, fail }: Step<State, Command, Event, View, Options, PlayerEvent>,
+    {
+      session,
+      events,
+      probes,
+      random,
+      fail,
+    }: Step<State, Command, Event, View, Options, PlayerEvent>,
     playerId: PlayerId,
-    probes: readonly Command[],
   ): void {
     const { state } = session;
     const knowledge = this.#getKnowledge(state, playerId, probes);

@@ -38,11 +38,18 @@ export interface Step<
   readonly session: GameSession<State, Command, Event, View, Options, PlayerEvent>;
   /** What the last command caused. It is empty at the start of the match. */
   readonly events: readonly Event[];
+  /**
+   * Some commands that were legal for someone at some time. Most of them are illegal now, so they
+   * show how the rules refuse a command.
+   */
+  readonly probes: readonly Command[];
   /** Random numbers for the check. They have no effect on the match. */
   readonly random: Random;
   /** Creates an error that says how to find this moment again. */
   readonly fail: (problem: string, expected?: unknown, actual?: unknown) => MatchAssertionError;
 }
+
+const PROBES = 10;
 
 /** Plays matches and stops after every command, and at the start of each match. */
 export function* generateSteps<
@@ -63,6 +70,7 @@ export function* generateSteps<
   }: GeneratedMatches<View, Command> = {},
 ): Generator<Step<State, Command, Event, View, Options, PlayerEvent>, void> {
   const { min, max } = game.players;
+  const known = new Map<string, Command>();
   for (let match = 0; match < matches; match++) {
     const seed = `${baseSeed}-${match}`;
     const players = testPlayers(min + (match % (max - min + 1)));
@@ -82,7 +90,19 @@ export function* generateSteps<
         actual,
       );
 
-    yield { session, events: [], random, fail };
+    const createStep = (events: readonly Event[]) => {
+      for (const playerId of session.players) {
+        for (const command of session.getAvailableActions(playerId)) {
+          known.set(JSON.stringify(command), command);
+        }
+      }
+      const commands = [...known.values()];
+      const probes =
+        commands.length === 0 ? [] : Array.from({ length: PROBES }, () => random.pick(commands));
+      return { session, events, probes, random, fail };
+    };
+
+    yield createStep([]);
     while (session.status === 'active') {
       if (session.revision >= maxCommands) {
         throw fail(`The match did not end within ${maxCommands} commands.`);
@@ -100,7 +120,7 @@ export function* generateSteps<
         );
       }
       last = { playerId, command };
-      yield { session, events: outcome.events, random, fail };
+      yield createStep(outcome.events);
     }
   }
 }
