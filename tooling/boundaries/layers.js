@@ -30,6 +30,7 @@ export const layers = {
     ],
     npm: [],
   },
+  'packages/renderer-testkit': { platform: ['presentation-contract'], npm: [] },
 };
 
 /** Games import the platform by folder, so that rules stay independent of their presentation. */

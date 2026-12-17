@@ -73,6 +73,7 @@ flowchart BT
     PSDK[presentation-sdk] --> SDK
     PSDK --> CONTRACT
     PIXI[renderer-pixi] --> CONTRACT
+    RKIT[renderer-testkit] --> CONTRACT
     ADAPTER[Game: presentation] --> RULES
     ADAPTER --> PSDK
     ADAPTER --> CONTRACT

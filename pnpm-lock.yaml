@@ -144,6 +144,9 @@ importers:
       '@boardgame-studio/example-tic-tac-toe':
         specifier: workspace:*
         version: link:../game-examples/tic-tac-toe
+      '@boardgame-studio/renderer-testkit':
+        specifier: workspace:*
+        version: link:../renderer-testkit
       '@boardgame-studio/runtime-local':
         specifier: workspace:*
         version: link:../runtime-local
@@ -153,6 +156,12 @@ importers:
       '@fontsource/dejavu-sans':
         specifier: 5.3.1
         version: 5.3.1
+
+  packages/renderer-testkit:
+    dependencies:
+      '@boardgame-studio/presentation-contract':
+        specifier: workspace:*
+        version: link:../presentation-contract
 
   packages/runtime-headless:
     dependencies:

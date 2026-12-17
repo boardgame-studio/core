@@ -1,7 +1,7 @@
 import type { Point, Rectangle, SceneNode, Size } from '@boardgame-studio/presentation-contract';
 import { Container, Graphics, Text } from 'pixi.js';
 import { drawNode } from '../draw/draw-node.js';
-import type { DrawContext } from '../draw/style.js';
+import { measureText, type DrawContext } from '../draw/style.js';
 import { isSame } from './compare.js';
 import { getOutline, type Outline } from './outline.js';
 
@@ -60,7 +60,7 @@ export class NodeView {
     const size = place && { width: place.width / scale, height: place.height / scale };
     if (this.#drawn && isSame(this.#drawn, { look, size })) return;
     this.#drawn = { look, size };
-    this.#outline = getOutline(node, size);
+    this.#outline = getOutline(node, size ?? getOwnSize(node, this.#context));
     this.#cardWidth = node.kind === 'card' ? node.width : null;
     this.#drawFeedback();
     this.#highlightColor = null;
@@ -198,4 +198,12 @@ function getLook(node: SceneNode): object {
     children: 0,
     interaction: node.interaction?.disabled === true,
   };
+}
+
+/** The size of a button or a text on the board, where nothing calculates a place for it. */
+function getOwnSize(node: SceneNode, context: DrawContext): Size | null {
+  if (node.kind === 'text') return measureText(node, context);
+  if (node.kind !== 'button') return null;
+  const { width, height } = measureText(node, context);
+  return { width: node.width ?? width, height: node.height ?? height };
 }

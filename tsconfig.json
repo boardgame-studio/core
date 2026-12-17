@@ -19,6 +19,8 @@
     { "path": "packages/runtime-local/test" },
     { "path": "packages/renderer-pixi" },
     { "path": "packages/renderer-pixi/test" },
+    { "path": "packages/renderer-testkit" },
+    { "path": "packages/renderer-testkit/test" },
     { "path": "packages/game-examples/tic-tac-toe" },
     { "path": "packages/game-examples/tic-tac-toe/test" },
     { "path": "packages/game-examples/oware" },

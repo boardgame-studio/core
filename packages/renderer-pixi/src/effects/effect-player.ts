@@ -6,6 +6,9 @@ import type { NodeView } from '../scene/node-view.js';
 import type { SceneTree } from '../scene/scene-tree.js';
 import { ease, getProgress, mixPoses, planEffects } from './motion.js';
 
+/** In milliseconds. */
+const LONGEST_STEP = 100;
+
 /** A place that moves together with the board, or that stays on the screen. */
 interface Anchor {
   readonly isInWorld: boolean;
@@ -138,6 +141,7 @@ export class EffectPlayer {
     if (!run) return;
     this.#run = null;
     cancelAnimationFrame(this.#frame);
+    document.removeEventListener('visibilitychange', this.#leavePage);
     for (const actor of run.actors.values()) this.#release(actor, run);
     this.#options.draw();
     run.finish();
@@ -151,9 +155,10 @@ export class EffectPlayer {
       const run = this.#run;
       if (!run) return;
       const now = performance.now();
-      time += (now - last) * this.speed;
+      // A slow frame makes the animation longer, but never hides it.
+      time += Math.min(now - last, LONGEST_STEP) * this.speed;
       last = now;
-      if (time >= run.duration || document.visibilityState === 'hidden') {
+      if (time >= run.duration) {
         this.skip();
         return;
       }
@@ -161,8 +166,14 @@ export class EffectPlayer {
       this.#options.draw();
       this.#frame = requestAnimationFrame(step);
     };
+    document.addEventListener('visibilitychange', this.#leavePage);
     step();
   }
+
+  /** A hidden page gets no frames, so the animation would never end. */
+  readonly #leavePage = (): void => {
+    if (document.visibilityState === 'hidden') this.skip();
+  };
 
   #release(actor: Actor, { kept }: Run): void {
     const { tree, lifted } = this.#options;

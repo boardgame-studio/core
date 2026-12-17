@@ -196,6 +196,8 @@ A renderer implements `GameRenderer`. It imports only the contract, never a game
 - `scheduleEffects` turns an effect into a flat list with start times.
 - After `destroy`, nothing stays behind.
 
+`conformanceChecks` from `@boardgame-studio/renderer-testkit` are the checks that every renderer must pass. They need a browser, but no special test framework. You tell them how a player clicks and drags in your renderer. `MockRenderer` in the same package is the smallest complete example: it shows nested boxes instead of a picture.
+
 The [fixtures](../packages/presentation-contract/fixtures) are examples to test with. `all-nodes.json` contains every node, interaction, and effect. The others come from the reference games.
 
 To update the fixtures after a change of the contract or of a game, run `pnpm test fixtures -u`, and review the difference.
