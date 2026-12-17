@@ -103,6 +103,7 @@ export class LocalRuntime<
   #timer: MatchTimer<Event> | null = null;
   #screen: Size;
   #viewer: PlayerId;
+  #fixedViewer: PlayerId | null = null;
   #nextViewer: PlayerId | null = null;
   #interaction: Interaction;
   #model: GamePresentationModel | null = null;
@@ -177,6 +178,29 @@ export class LocalRuntime<
       void this.#render();
       this.#options.onChange?.();
       this.#continue();
+    });
+  }
+
+  /**
+   * Keeps the picture of one player on the screen, also when it is not their turn. With `null`, the
+   * picture follows the turns again. It is a tool for developers, because it shows what another
+   * person may not see.
+   */
+  setViewer(playerId: PlayerId | null): void {
+    const { players, activePlayers } = this.#session;
+    if (playerId !== null && !players.includes(playerId)) {
+      throw new PlatformError('UNKNOWN_PLAYER', `"${playerId}" does not take part in this match.`);
+    }
+    this.#fixedViewer = playerId;
+    const waiting = activePlayers.filter((id) => !this.#agents.has(id));
+    const next = playerId ?? (waiting.includes(this.#viewer) ? this.#viewer : waiting[0]);
+    if (next === undefined || (next === this.#viewer && this.#nextViewer === null)) return;
+    if (this.#state === 'new') {
+      this.#viewer = next;
+      this.#nextViewer = null;
+    }
+    this.#guard(() => {
+      this.#changeViewer(next);
     });
   }
 
@@ -259,6 +283,7 @@ export class LocalRuntime<
       }, this.#options.agentDelay ?? 600);
     }
 
+    if (this.#fixedViewer !== null) return;
     const current = this.#nextViewer ?? this.#viewer;
     const waiting = activePlayers.filter((id) => !this.#agents.has(id));
     if (waiting.includes(current)) return;

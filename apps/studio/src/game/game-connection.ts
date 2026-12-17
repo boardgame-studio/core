@@ -16,6 +16,8 @@ export interface GameState {
   /** The settings of the running match, or `null`. */
   readonly settings: MatchSettings | null;
   readonly match: MatchReport | null;
+  /** The player whose picture stays on the screen, or `null` when it follows the turns. */
+  readonly viewer: string | null;
   /** Why the match could not start. */
   readonly refusal: string | null;
   /** What the developer should know, such as the IDs of broken assets. */
@@ -46,7 +48,14 @@ export class GameConnection {
 
   constructor(port: string) {
     this.#port = port;
-    this.#state = { url: this.#getUrl(), game: null, settings: null, isStuck: false, ...NO_MATCH };
+    this.#state = {
+      url: this.#getUrl(),
+      game: null,
+      settings: null,
+      isStuck: false,
+      viewer: null,
+      ...NO_MATCH,
+    };
   }
 
   /** For `useSyncExternalStore`. */
@@ -86,8 +95,14 @@ export class GameConnection {
 
   /** Starts a match, and ends the one before. */
   start(settings: MatchSettings): void {
-    this.#change({ settings, ...NO_MATCH });
-    this.#send({ type: 'start', settings, repeat: null });
+    this.#change({ settings, viewer: null, ...NO_MATCH });
+    this.#send({ type: 'start', settings, repeat: null, viewer: null });
+  }
+
+  /** Keeps the picture of one player. With `null`, the picture follows the turns. */
+  setViewer(viewer: string | null): void {
+    this.#change({ viewer });
+    this.#send({ type: 'view', viewer });
   }
 
   leave(): void {
@@ -119,13 +134,13 @@ export class GameConnection {
   }
 
   #handle(message: FromGame): void {
-    const { settings, match } = this.#state;
+    const { settings, match, viewer } = this.#state;
     switch (message.type) {
       case 'ready':
         this.#change({ game: message.game, refusal: null, notices: [], failure: null });
         // The page was loaded again during a match, because the code has changed.
         if (settings) {
-          this.#send({ type: 'start', settings, repeat: match?.saved ?? null });
+          this.#send({ type: 'start', settings, repeat: match?.saved ?? null, viewer });
         }
         return;
       case 'match':

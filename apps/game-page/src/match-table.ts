@@ -8,7 +8,7 @@ import {
   type ReplayDifference,
   type SavedMatch,
 } from '@boardgame-studio/state-engine';
-import type { MatchReport, MatchSettings } from '@boardgame-studio/studio-protocol';
+import type { MatchPosition, MatchReport, MatchSettings } from '@boardgame-studio/studio-protocol';
 import type { AnyAgent } from './agents.js';
 import type { AnyAdapter, AnyGame } from './game-modules.js';
 
@@ -30,6 +30,8 @@ export interface MatchTableOptions {
 
 /** A running match with its picture. */
 export interface MatchTable {
+  /** Keeps the picture of one player. With `null`, the picture follows the turns. */
+  setViewer(viewer: string | null): void;
   close(): Promise<void>;
 }
 
@@ -44,11 +46,13 @@ export async function openMatchTable(
   options: MatchTableOptions,
   settings: MatchSettings,
   repeat: SavedMatch | null,
+  viewer: string | null,
 ): Promise<MatchTable> {
   const { stage, label, game, adapter, agents, assets, onChange, onNotice, onError } = options;
   const { seats } = settings;
   const session = repeat ? repeatMatch(options, repeat) : createMatch(options, settings);
   const { players } = session;
+  const track = createTracker(session);
   const getSize = () => ({ width: stage.clientWidth, height: stage.clientHeight });
   const renderer = new PixiRenderer({
     label,
@@ -78,6 +82,7 @@ export async function openMatchTable(
       onChange: () => {
         const { activePlayers, result } = session;
         onChange({
+          ...track(),
           saved: session.save(),
           activePlayers: [...activePlayers],
           result: result && { ...result, winners: [...result.winners] },
@@ -86,6 +91,7 @@ export async function openMatchTable(
       },
       onError,
     });
+    runtime.setViewer(viewer);
     await renderer.mount(stage);
     runtime.start();
     const observer = new ResizeObserver(() => {
@@ -93,6 +99,9 @@ export async function openMatchTable(
     });
     observer.observe(stage);
     return {
+      setViewer: (next) => {
+        runtime.setViewer(next);
+      },
       async close() {
         observer.disconnect();
         runtime.stop();
@@ -103,6 +112,24 @@ export async function openMatchTable(
     await renderer.destroy();
     throw error;
   }
+}
+
+/** Returns a function that describes the current position and the one before. */
+function createTracker(session: AnySession): () => MatchPosition & Pick<MatchReport, 'before'> {
+  let current: MatchPosition | null = null;
+  let before: MatchPosition | null = null;
+  return () => {
+    const { revision, state, players } = session;
+    if (current?.revision !== revision) {
+      before = current;
+      current = {
+        revision,
+        state,
+        views: Object.fromEntries(players.map((id) => [id, session.getPlayerView(id)])),
+      };
+    }
+    return { ...current, before };
+  };
 }
 
 function createMatch(

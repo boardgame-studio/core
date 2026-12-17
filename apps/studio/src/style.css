@@ -328,6 +328,82 @@ tr.active {
   gap: 4px 12px;
 }
 
+.player-select {
+  display: block;
+  margin-bottom: 10px;
+}
+
+.tree-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.tree-tools input[type='search'] {
+  flex: 1;
+  min-width: 100px;
+}
+
+.json-tree ul {
+  margin: 0;
+  padding-left: 16px;
+  list-style: none;
+}
+
+.json-tree > ul {
+  padding-left: 0;
+}
+
+.json-tree li button {
+  padding: 1px 4px 1px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.json-tree li button::before {
+  content: '▸';
+  display: inline-block;
+  width: 14px;
+  color: var(--quiet);
+}
+
+.json-tree li button[aria-expanded='true']::before {
+  content: '▾';
+}
+
+.json-tree .leaf {
+  display: inline-block;
+  padding: 1px 4px 1px 14px;
+  overflow-wrap: anywhere;
+}
+
+.json-tree .key {
+  color: var(--quiet);
+}
+
+.json-tree .hit {
+  outline: 1px solid var(--accent);
+  border-radius: 3px;
+}
+
+.json-tree :is(.changed, .added, .removed) > :is(button, .leaf) {
+  background: var(--changed);
+  border-radius: 4px;
+}
+
+.json-tree .removed > :is(button, .leaf) {
+  text-decoration: line-through;
+}
+
+.json-tree .change {
+  margin-left: 6px;
+  font-size: 12px;
+  color: var(--quiet);
+}
+
 @media (max-width: 800px) {
   .studio {
     grid-template: auto auto minmax(0, 3fr) minmax(0, 2fr) / minmax(0, 1fr);

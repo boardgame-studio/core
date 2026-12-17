@@ -54,6 +54,10 @@ export async function openGamePage(options: GamePageOptions): Promise<void> {
     }
     work = work
       .then(async () => {
+        if (message.type === 'view') {
+          table?.setViewer(message.viewer);
+          return;
+        }
         await leave();
         if (message.type === 'start') await start(message);
         else link.send({ type: 'match', match: null });
@@ -81,9 +85,9 @@ export async function openGamePage(options: GamePageOptions): Promise<void> {
       },
       onError: fail,
     };
-    start = async ({ settings, repeat }) => {
+    start = async ({ settings, repeat, viewer }) => {
       try {
-        table = await openMatchTable(tableOptions, settings, repeat);
+        table = await openMatchTable(tableOptions, settings, repeat, viewer);
       } catch (error) {
         // Wrong settings are not a bug of the game.
         if (!(error instanceof PlatformError) || error.code === 'GAME_CODE_FAILED') throw error;
