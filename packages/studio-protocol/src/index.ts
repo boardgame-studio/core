@@ -20,6 +20,7 @@ export {
   wrapMessage,
   type FromGame,
   type GameInfo,
+  type MatchPosition,
   type MatchReport,
   type MatchSettings,
   type Seat,

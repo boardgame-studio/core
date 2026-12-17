@@ -7,13 +7,16 @@ import { DEFAULT_SCREEN, SCREENS } from './game/screens.js';
 import { Header } from './header.js';
 import { Messages } from './messages.js';
 import { MatchPanel } from './panels/match-panel.js';
+import { getPlayerName } from './panels/players.js';
+import { StatePanel } from './panels/state-panel.js';
+import { ViewPanel } from './panels/view-panel.js';
 import { MatchSetup } from './setup/match-setup.js';
 
 /** The game is in the middle, and the tools are at the side. */
 export function App({ connection }: { connection: GameConnection }) {
   const { project, error } = useProject();
   const state = useSyncExternalStore(connection.subscribe, connection.getState);
-  const { url, game, settings, match, refusal, failure } = state;
+  const { url, game, settings, match, refusal, failure, viewer } = state;
   const [screen, setScreen] = useState(DEFAULT_SCREEN);
   const name = project?.manifest.name;
   useEffect(() => {
@@ -75,6 +78,24 @@ export function App({ connection }: { connection: GameConnection }) {
             >
               Leave match
             </button>
+            {match && (
+              <label>
+                Show as{' '}
+                <select
+                  value={viewer ?? ''}
+                  onChange={({ target }) => {
+                    connection.setViewer(target.value === '' ? null : target.value);
+                  }}
+                >
+                  <option value="">Person at turn</option>
+                  {match.saved.players.map((id) => (
+                    <option key={id} value={id}>
+                      {getPlayerName(settings, match, id)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             <label>
               Screen{' '}
               <select
@@ -92,9 +113,15 @@ export function App({ connection }: { connection: GameConnection }) {
           <Tabs.Root defaultValue="match" className="tabs">
             <Tabs.List aria-label="Tools" className="tab-list">
               <Tabs.Trigger value="match">Match</Tabs.Trigger>
+              <Tabs.Trigger value="state">State</Tabs.Trigger>
+              <Tabs.Trigger value="view">Player view</Tabs.Trigger>
             </Tabs.List>
             <Tabs.Content value="match">
               {match && <MatchPanel settings={settings} match={match} />}
+            </Tabs.Content>
+            <Tabs.Content value="state">{match && <StatePanel match={match} />}</Tabs.Content>
+            <Tabs.Content value="view">
+              {match && <ViewPanel settings={settings} match={match} />}
             </Tabs.Content>
           </Tabs.Root>
         </aside>

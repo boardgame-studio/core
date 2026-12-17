@@ -63,6 +63,25 @@ describe('a match of two people', () => {
     expect(renderer.textOf('status')).toBe('Your turn, Boris');
   });
 
+  it('can keep the picture of one player', async () => {
+    const { renderer, base } = prepare();
+    const runtime = new LocalRuntime(base);
+    runtime.setViewer('boris');
+    runtime.start();
+    expect(runtime.viewer).toBe('boris');
+    expect(runtime.nextViewer).toBeNull();
+    runtime.setViewer('ana');
+    renderer.activate('cell-0');
+    await settle();
+    expect(runtime.viewer).toBe('ana');
+    expect(renderer.textOf('status')).not.toContain('Your turn');
+    runtime.setViewer(null);
+    expect(runtime.viewer).toBe('boris');
+    expect(() => {
+      runtime.setViewer('ceca');
+    }).toThrow('does not take part');
+  });
+
   it('ignores an intent that the picture does not offer', async () => {
     const { renderer, base } = prepare();
     const runtime = new LocalRuntime({ ...base, hidesBetweenPlayers: false });

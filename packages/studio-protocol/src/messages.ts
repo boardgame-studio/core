@@ -28,6 +28,9 @@ const savedMatchSchema = z.custom<SavedMatch>(
   (value) => typeof value === 'object' && value !== null,
 );
 
+/** The player whose picture stays on the screen. With `null`, the picture follows the turns. */
+const viewerSchema = z.string().nullable();
+
 const toGameSchema = z.discriminatedUnion('type', [
   /** Starts a match, and ends the one before. The answer is `match` or `refused`. */
   z.object({
@@ -35,8 +38,10 @@ const toGameSchema = z.discriminatedUnion('type', [
     settings: matchSettingsSchema,
     /** Repeats the commands of this match, as far as the rules still accept them. */
     repeat: savedMatchSchema.nullable(),
+    viewer: viewerSchema,
   }),
   z.object({ type: z.literal('leave') }),
+  z.object({ type: z.literal('view'), viewer: viewerSchema }),
   /** The answer is `pong`. Without it, the game is busy or stuck. */
   z.object({ type: z.literal('ping') }),
 ]);
@@ -53,7 +58,18 @@ const gameInfoSchema = z.object({
 });
 export type GameInfo = z.infer<typeof gameInfoSchema>;
 
-const matchReportSchema = z.object({
+const positionSchema = z.object({
+  revision: z.int(),
+  /** The complete state with all secrets. */
+  state: z.unknown(),
+  /** What each player can see. */
+  views: z.record(z.string(), z.unknown()),
+});
+export type MatchPosition = z.infer<typeof positionSchema>;
+
+const matchReportSchema = positionSchema.extend({
+  /** The position before, or `null` at the start of the match. */
+  before: positionSchema.nullable(),
   /** The complete match with all secrets. */
   saved: savedMatchSchema,
   activePlayers: z.array(z.string()),

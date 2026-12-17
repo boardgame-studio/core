@@ -1,16 +1,17 @@
 import type { MatchReport, MatchSettings } from '@boardgame-studio/studio-protocol';
+import { getPlayerName } from './players.js';
 
 /** Says who plays, whose turn it is, and how the match ended. */
 export function MatchPanel({ settings, match }: { settings: MatchSettings; match: MatchReport }) {
-  const { saved, activePlayers, result } = match;
-  const getName = (id: string) => settings.seats[saved.players.indexOf(id)]?.name ?? id;
+  const { saved, revision, activePlayers, result } = match;
+  const getName = (id: string) => getPlayerName(settings, match, id);
   const winners = result?.winners.map(getName) ?? [];
   return (
     <div className="match-panel">
       <p role="status">
         {result === null
-          ? `Move ${saved.revision + 1}: ${activePlayers.map(getName).join(', ')}`
-          : `Over after ${saved.revision} moves. ${winners.length === 0 ? 'Nobody wins' : `Winner: ${winners.join(', ')}`}`}
+          ? `Move ${revision + 1}: ${activePlayers.map(getName).join(', ')}`
+          : `Over after ${revision} moves. ${winners.length === 0 ? 'Nobody wins' : `Winner: ${winners.join(', ')}`}`}
       </p>
       <table>
         <thead>
