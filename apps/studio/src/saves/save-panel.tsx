@@ -6,6 +6,7 @@ import {
 import { useId, useState } from 'react';
 import { api } from '../api/client.js';
 import { createMatchFile } from './match-file.js';
+import { download } from './open-file.js';
 import { SavesList } from './saves-list.js';
 
 /** Saves the match under a name, and loads earlier ones. */
@@ -13,10 +14,12 @@ export function SavePanel({
   settings,
   match,
   onLoad,
+  onWatch,
 }: {
   settings: MatchSettings;
   match: MatchReport;
   onLoad: (file: unknown) => void;
+  onWatch: (file: unknown) => void;
 }) {
   const id = useId();
   const [name, setName] = useState('');
@@ -58,7 +61,18 @@ export function SavePanel({
       </form>
       <p role="status">{message}</p>
       <p className="hint">A save with the same name is replaced.</p>
-      <SavesList version={version} onLoad={onLoad} />
+      <p>
+        <button
+          type="button"
+          onClick={() => {
+            const { game, revision } = match.saved;
+            download(`${game.id}-${revision}.json`, createMatchFile(settings, match));
+          }}
+        >
+          Download this match
+        </button>
+      </p>
+      <SavesList version={version} onLoad={onLoad} onWatch={onWatch} />
     </div>
   );
 }

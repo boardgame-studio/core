@@ -1,0 +1,49 @@
+# Boardgame Studio
+
+The Studio runs a game while you develop it. Open a terminal in the folder of the game, which contains `game.json`:
+
+```sh
+bgs dev
+```
+
+The command starts a local server and opens the Studio in the browser. `bgs --help` lists the options. Only your computer can reach the server.
+
+## Play
+
+Choose the players, the options, and the seed, and start a match. A person or a computer player can sit in each seat. The same seed and settings always give the same start.
+
+| Control | What it does                                                    |
+| ------- | --------------------------------------------------------------- |
+| Restart | Starts again with the same settings                             |
+| Undo    | Takes back one command, and pauses                              |
+| Pause   | Stops the computer players and the time limits                  |
+| Show as | Keeps the picture of one player, also when it is not their turn |
+| Screen  | Shows the game as on a phone or a tablet, upright or sideways   |
+
+A game can have its own computer players. The file under `agents` in `game.json` exports each one as a `PlayerAgent`, and the Studio shows the name of the export. A game with `getAvailableActions` also has a computer player that plays at random.
+
+## Change the game
+
+Save a file, and the Studio loads the game again. The match continues:
+
+- After a change of the adapter or an asset, it continues where it was.
+- After a change of the rules, the Studio plays all commands again with the new rules. When the new rules refuse a command, the match continues from the position before it.
+
+The Studio shows mistakes in the code, broken assets, and problems with `game.json`. When the rules contain an endless loop, the Studio offers to load the game again. This works in Chrome and in other browsers that run each website in its own process.
+
+## Look inside
+
+| Tab         | What it shows                                                                   |
+| ----------- | ------------------------------------------------------------------------------- |
+| Match       | The players, the turn, the seed, and the options                                |
+| Commands    | The available actions of each player. Send one, or write your own as any player |
+| Timeline    | All commands and events, and who can see each event                             |
+| State       | The complete state with all secrets. Changes since the last revision are marked |
+| Player view | Exactly what the game tells one player                                          |
+| Saves       | Matches under a name. They are files in `.bgs/saves`                            |
+
+## Replays
+
+A saved match can be watched again. Open it with **Replay**, or open a downloaded file. You can play, stop, go step by step, jump to a revision, change the speed, and watch as any player.
+
+When the rules have changed since the recording, the replay shows the first place where they give another match.

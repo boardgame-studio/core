@@ -8,9 +8,14 @@ import {
   prepareMatch,
   type MatchTable,
   type MatchTableOptions,
-  type PreparedMatch,
   type StartMessage,
 } from './match-table.js';
+import {
+  openReplayTable,
+  prepareReplay,
+  type ReplayMessage,
+  type ReplayTable,
+} from './replay-table.js';
 import { StudioLink } from './studio-link.js';
 
 export interface GamePageOptions {
@@ -44,11 +49,13 @@ export async function openGamePage(options: GamePageOptions): Promise<void> {
     buildErrors.push(message);
     link.send({ type: 'failed', message, stack: null });
   });
-  let start: (message: StartMessage) => Promise<void> = () => Promise.resolve();
+  let start: (message: StartMessage | ReplayMessage) => Promise<void> = () => Promise.resolve();
   let table: MatchTable | null = null;
+  let replay: ReplayTable | null = null;
   const leave = async () => {
-    const old = table;
+    const old = table ?? replay;
     table = null;
+    replay = null;
     await old?.close();
   };
 
@@ -64,6 +71,7 @@ export async function openGamePage(options: GamePageOptions): Promise<void> {
   const handle = async (message: Exclude<ToGame, { type: 'ping' }>) => {
     switch (message.type) {
       case 'start':
+      case 'replay':
         await start(message);
         return;
       case 'leave':
@@ -71,8 +79,16 @@ export async function openGamePage(options: GamePageOptions): Promise<void> {
         link.send({ type: 'match', match: null });
         return;
       case 'view':
-        table?.setViewer(message.viewer);
+        (table ?? replay)?.setViewer(message.viewer);
         return;
+      case 'show': {
+        const { revision, speed } = message;
+        // A newer message can end the animation, so nothing waits for it here.
+        void replay?.show(revision, speed).then(() => {
+          link.send({ type: 'shown', revision });
+        });
+        return;
+      }
       case 'undo':
         table?.undo();
         return;
@@ -110,13 +126,14 @@ export async function openGamePage(options: GamePageOptions): Promise<void> {
       onError: fail,
     };
     start = async (message) => {
-      let prepared: PreparedMatch;
+      let open: () => Promise<void>;
       try {
-        prepared = prepareMatch(tableOptions, message);
+        open = prepare(message);
       } catch (error) {
         // Wrong settings are not a bug of the game, and the match before can continue.
         if (error instanceof PlatformError && error.code !== 'GAME_CODE_FAILED') {
-          link.send({ type: 'refused', message: error.message, hasMatch: table !== null });
+          const hasMatch = table !== null || replay !== null;
+          link.send({ type: 'refused', message: error.message, hasMatch });
           return;
         }
         await leave();
@@ -125,8 +142,21 @@ export async function openGamePage(options: GamePageOptions): Promise<void> {
       }
       await leave();
       link.send({ type: 'started' });
-      if (prepared.notice !== null) link.send({ type: 'notice', message: prepared.notice });
-      table = await openMatchTable(tableOptions, prepared, message);
+      await open();
+    };
+    /** Checks everything, and returns a function that shows the match. */
+    const prepare = (message: StartMessage | ReplayMessage): (() => Promise<void>) => {
+      if (message.type === 'replay') {
+        const prepared = prepareReplay(tableOptions, message);
+        return async () => {
+          replay = await openReplayTable(tableOptions, prepared);
+        };
+      }
+      const prepared = prepareMatch(tableOptions, message);
+      return async () => {
+        if (prepared.notice !== null) link.send({ type: 'notice', message: prepared.notice });
+        table = await openMatchTable(tableOptions, prepared, message);
+      };
     };
     link.send({ type: 'ready', game: describeGame(game, [...agents.keys()]) });
   } catch (error) {

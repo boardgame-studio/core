@@ -27,10 +27,7 @@ The game runs in a frame (`iframe`) with its own page. The Studio talks to it on
 
 ### Messages
 
-The exact list comes with the implementation. It covers at least:
-
-- **From the Studio:** start and leave a match, send a command as a player, undo, load a match, and choose a player's point of view.
-- **From the game:** ready, the state and the player views after each revision, commands and events, errors, and statistics of the renderer.
+The package `studio-protocol` describes every message. The Studio starts and controls a match, sends commands as any player, and opens recorded matches. The game page answers with the complete match after each change, and reports errors.
 
 ### Addresses
 
