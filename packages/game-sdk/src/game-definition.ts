@@ -1,0 +1,69 @@
+import type { z } from 'zod';
+import type { PlayerId } from './player.js';
+import type { Random } from './random.js';
+import type { GameResult } from './result.js';
+import type { TransitionResult } from './transition.js';
+
+export interface SetupContext<Options> {
+  /** The players in seat order. */
+  readonly players: readonly PlayerId[];
+  readonly options: Options;
+  readonly random: Random;
+}
+
+export interface CommandContext {
+  /** The player who sent the command, as established by the runtime. */
+  readonly playerId: PlayerId;
+  readonly random: Random;
+}
+
+/**
+ * The rules of one game.
+ *
+ * Every function must be pure and deterministic. State, commands, events, views, and options must
+ * be plain JSON data, which `isJsonValue` can check.
+ */
+export interface GameDefinition<State, Command, Event, View, Options> {
+  /** A stable name in lowercase words with hyphens, such as `tic-tac-toe`. */
+  readonly id: string;
+  /** Increase it when the same seed and commands could produce a different match. */
+  readonly version: number;
+  readonly players: { readonly min: number; readonly max: number };
+  /** Checks the options of a new match. Use `noOptions` for a game without options. */
+  readonly optionsSchema: z.ZodType<Options>;
+
+  /** Creates the state at the start of a match. */
+  setup(context: SetupContext<Options>): State;
+
+  /** Applies one command. It returns a new state and leaves the given state unchanged. */
+  transition(
+    state: State,
+    command: Command,
+    context: CommandContext,
+  ): TransitionResult<State, Event>;
+
+  /** Returns everything that the player may know about the state, and nothing more. */
+  getPlayerView(state: State, playerId: PlayerId): View;
+
+  /**
+   * Lists the commands that the player can send now.
+   *
+   * It receives the player's view instead of the state, so it cannot reveal hidden information.
+   */
+  getAvailableActions?(view: NoInfer<View>, playerId: PlayerId): readonly NoInfer<Command>[];
+
+  /** Returns the result when the match is over, and `null` while it continues. */
+  getGameResult(state: State): GameResult | null;
+}
+
+/**
+ * Defines a game and infers its types from the given functions.
+ *
+ * Annotate the return type of each function. Without it, TypeScript widens a value such as `'X'` to
+ * `string`.
+ */
+export function defineGame<State, Command, Event, View, Options>(
+  definition: GameDefinition<State, Command, Event, View, Options>,
+): GameDefinition<State, Command, Event, View, Options> {
+  return definition;
+}
