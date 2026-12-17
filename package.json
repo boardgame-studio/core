@@ -15,6 +15,7 @@
     "format": "eslint . --fix && prettier --write .",
     "boundaries": "node tooling/boundaries/check.js",
     "test": "vitest run",
+    "test:template": "node tooling/scripts/test-template.js",
     "check": "pnpm typecheck && pnpm lint && pnpm boundaries && pnpm test"
   },
   "devDependencies": {

@@ -4,7 +4,8 @@ import tseslint from 'typescript-eslint';
 import { deterministicFiles, determinismRules } from './tooling/eslint/determinism.js';
 
 export default defineConfig(
-  globalIgnores(['**/dist/', '**/.tsbuild/', '**/coverage/']),
+  // The template is a separate project. `pnpm test:template` checks it.
+  globalIgnores(['**/dist/', '**/.tsbuild/', '**/coverage/', 'templates/']),
   js.configs.recommended,
   {
     files: ['tooling/**/*.js'],
