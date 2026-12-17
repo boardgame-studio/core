@@ -1,6 +1,6 @@
 # Plugins
 
-A plugin is an npm package with parts that several games can use. It can contain code for rules, pictures, and tests, and it can contain images. [ADR 7](ADR/0007-plugins.md) explains the decisions and what comes next: computer players, panels in the Studio, new elements, and other renderers.
+A plugin is a library of game elements that several games can use, such as playing cards. It brings their logic, their look, and their images into the game. It does not change the Studio. [ADR 7](ADR/0007-plugins.md) explains the decisions.
 
 ## Use a plugin
 
