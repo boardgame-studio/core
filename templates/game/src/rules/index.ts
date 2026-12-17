@@ -35,6 +35,8 @@ export interface State {
   readonly scores: Scores;
   /** Points that the current player loses with a 1, and keeps with HOLD. */
   readonly atRisk: number;
+  /** What the die shows, or `null` before the first roll. */
+  readonly lastRoll: number | null;
 }
 
 export type Event =
@@ -47,6 +49,7 @@ function setup({ players, options }: SetupContext<Options>): State {
     turns: createTurnOrder(players),
     scores: createScores(players),
     atRisk: 0,
+    lastRoll: null,
   };
 }
 
@@ -64,8 +67,8 @@ function transition(
       const value = random.integer(1, 6);
       const next =
         value === 1
-          ? { ...state, atRisk: 0, turns: nextTurn(state.turns) }
-          : { ...state, atRisk: state.atRisk + value };
+          ? { ...state, lastRoll: value, atRisk: 0, turns: nextTurn(state.turns) }
+          : { ...state, lastRoll: value, atRisk: state.atRisk + value };
       return accept(next, [{ type: 'DIE_ROLLED', playerId, value }]);
     }
     case 'HOLD': {

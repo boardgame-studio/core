@@ -1,6 +1,20 @@
 # Boardgame Studio
 
-The Studio runs a game while you develop it. Open a terminal in the folder of the game, which contains `game.json`:
+The Studio runs a game while you develop it.
+
+## Start a new game
+
+```sh
+bgs create my-game
+```
+
+The command creates a folder with Pig, a small dice game with rules, a picture, assets, and tests. It needs no network and no git. With `--git`, it also starts a git repository. `--name` sets the name of the game.
+
+The folder can also be inside of a repository with other games. In a pnpm workspace, `pnpm-workspace.yaml` must include it.
+
+## Open a game
+
+Open a terminal in the folder of the game, which contains `game.json`:
 
 ```sh
 bgs dev

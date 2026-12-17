@@ -9,18 +9,19 @@
     "node": ">=24"
   },
   "scripts": {
-    "build": "tsc -b tsconfig.build.json && pnpm build:pages",
+    "build": "tsc -b tsconfig.build.json && pnpm build:cli",
+    "build:cli": "node tooling/scripts/copy-template.js && pnpm build:pages",
     "build:pages": "pnpm --filter @boardgame-studio/game-page --filter @boardgame-studio/studio build",
     "playground": "pnpm --filter @boardgame-studio/playground dev",
     "typecheck": "tsc -b",
     "lint": "eslint . && prettier --check .",
     "format": "eslint . --fix && prettier --write .",
     "boundaries": "node tooling/boundaries/check.js",
-    "test": "vitest run --project node",
+    "test": "node tooling/scripts/copy-template.js && vitest run --project node",
     "test:browser": "vitest run --project browser",
     "test:e2e": "vitest run --project e2e",
     "test:template": "node tooling/scripts/test-template.js",
-    "check": "pnpm typecheck && pnpm lint && pnpm boundaries && pnpm build:pages && pnpm test && pnpm test:browser && pnpm test:e2e"
+    "check": "pnpm typecheck && pnpm lint && pnpm boundaries && pnpm build:cli && pnpm test && pnpm test:browser && pnpm test:e2e"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

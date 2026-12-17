@@ -6,7 +6,14 @@ import { deterministicFiles, determinismRules } from './tooling/eslint/determini
 
 export default defineConfig(
   // The template is a separate project. `pnpm test:template` checks it.
-  globalIgnores(['**/dist/', '**/.tsbuild/', '**/coverage/', 'packages/cli/pages/', 'templates/']),
+  globalIgnores([
+    '**/dist/',
+    '**/.tsbuild/',
+    '**/coverage/',
+    'packages/cli/pages/',
+    'packages/cli/template/',
+    'templates/',
+  ]),
   js.configs.recommended,
   {
     files: ['tooling/**/*.js', '*.config.js'],

@@ -1,11 +1,11 @@
 /**
  * Proves that a game can live outside this repository.
  *
- * It packs the platform packages, copies the template to a temporary folder, installs the packed
- * files there, and runs the template's own checks.
+ * It packs the platform packages, installs the packed CLI in a temporary folder, creates a game with
+ * it, and runs the game's own checks with the packed packages.
  */
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdtempSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -18,6 +18,8 @@ const packages = [
   'presentation-contract',
   'presentation-sdk',
   'testkit',
+  'studio-protocol',
+  'cli',
 ];
 const root = path.resolve(import.meta.dirname, '../..');
 const workDir = realpathSync(mkdtempSync(path.join(tmpdir(), 'game-template-')));
@@ -25,7 +27,12 @@ const project = path.join(workDir, 'my-game');
 
 function run(command, args, cwd) {
   console.log(`> ${command} ${args.join(' ')}`);
-  execFileSync(command, args, { cwd, stdio: 'inherit' });
+  execFileSync(command, args, {
+    cwd,
+    stdio: 'inherit',
+    // On Windows, pnpm is a script and not a program.
+    shell: process.platform === 'win32',
+  });
 }
 
 try {
@@ -34,20 +41,30 @@ try {
   run('pnpm', [...filters, 'pack', '--pack-destination', workDir], root);
   const tarballs = readdirSync(workDir).filter((name) => name.endsWith('.tgz'));
 
-  cpSync(path.join(root, 'templates/game'), project, {
-    recursive: true,
-    filter: (source) => path.basename(source) !== 'node_modules',
-  });
   // The packages are not on npm, so every request for one of them must lead to its packed file.
   const overrides = packages.map((name) => {
     const tarball = tarballs.find((file) => file.startsWith(`boardgame-studio-${name}-`));
     if (!tarball) throw new Error(`The package "${name}" was not packed.`);
     return `  '${SCOPE}/${name}': 'file:../${tarball}'`;
   });
-  writeFileSync(path.join(project, 'pnpm-workspace.yaml'), `overrides:\n${overrides.join('\n')}\n`);
+  const install = (folder) => {
+    const content = `overrides:\n${overrides.join('\n')}\n`;
+    writeFileSync(path.join(folder, 'pnpm-workspace.yaml'), content);
+    run('pnpm', ['install', '--no-frozen-lockfile'], folder);
+  };
 
-  run('pnpm', ['install', '--no-frozen-lockfile'], project);
-  for (const name of ['game-sdk', 'testkit']) {
+  const tools = path.join(workDir, 'tools');
+  mkdirSync(tools);
+  const packageManager = 'pnpm@11.0.9';
+  const dependencies = { [`${SCOPE}/cli`]: '^0.0.0' };
+  writeFileSync(
+    path.join(tools, 'package.json'),
+    JSON.stringify({ private: true, packageManager, dependencies }),
+  );
+  install(tools);
+  run('pnpm', ['exec', 'bgs', 'create', project], tools);
+  install(project);
+  for (const name of ['game-sdk', 'testkit', 'cli']) {
     const installed = realpathSync(path.join(project, 'node_modules', SCOPE, name));
     if (!installed.startsWith(project)) throw new Error(`"${name}" is linked from ${installed}.`);
   }
