@@ -17,6 +17,15 @@ import { z, type GameManifest } from '@boardgame-studio/game-sdk';
  * | `DELETE jobs/<id>`       | Cancels the job                                 |
  * | `GET events`             | A stream of `ServerEvent`                       |
  *
+ * The requests above go to the server of one game. The server with the list of all games knows these:
+ *
+ * | Request                    | Answer                                                      |
+ * | -------------------------- | ----------------------------------------------------------- |
+ * | `GET library`              | `LibraryFolder[]`                                           |
+ * | `POST library`             | Adds the folder of an `AddFolderRequest`                    |
+ * | `DELETE library/<folder>`  | Removes a folder from the list. The files stay as they are  |
+ * | `POST games/<folder>`      | Starts the server of a game, and answers with an `OpenedGame` |
+ *
  * A failed request has an `ApiError` and a status that is not 2xx.
  */
 export const API_PATH = '/api/';
@@ -40,7 +49,38 @@ export interface ProjectInfo {
   readonly code: CodeVersion | null;
   /** A problem with the files of the project since it was opened, or `null`. */
   readonly problem: string | null;
+  /** The address of the list with all games. */
+  readonly gamesUrl: string;
 }
+
+/** A folder that the developer has added. It is a game, or it contains games. */
+export interface LibraryFolder {
+  /** The absolute path. */
+  readonly folder: string;
+  /** Empty when the folder has no games anymore. */
+  readonly games: readonly GameEntry[];
+}
+
+export interface GameEntry {
+  /** The absolute path of the folder with `game.json`. */
+  readonly folder: string;
+  /** `null` when `game.json` cannot be read. */
+  readonly name: string | null;
+  readonly description: string | null;
+  /** Why the game cannot be opened, or `null`. */
+  readonly problem: string | null;
+}
+
+export const addFolderSchema = z.strictObject({ folder: z.string().trim().min(1) });
+export type AddFolderRequest = z.infer<typeof addFolderSchema>;
+
+export interface OpenedGame {
+  /** The address of the Studio with this game. */
+  readonly url: string;
+}
+
+/** The page with the list of all games. The server of one game does not have it. */
+export const GAMES_PAGE = '/games';
 
 export interface AssetInfo {
   readonly id: string;

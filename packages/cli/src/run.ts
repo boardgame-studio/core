@@ -1,14 +1,20 @@
+import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { startDevServer } from './server/dev-server.js';
+import { findGames, isGame } from './project/find-games.js';
+import { Library } from './project/library.js';
+import { openBrowser } from './server/open-browser.js';
+import { startStudioServer } from './server/studio-server.js';
 import { createGame } from './create/create-game.js';
 import { Problem } from './problem.js';
 import { PLATFORM_VERSION, readProject } from './project/read-project.js';
 
 const HELP = `Usage:
-  bgs dev [folder]     Open a game folder in the Studio. The default is the current folder
+  bgs studio           Open the Studio with the list of all your games
+  bgs dev [folder]     Open one game in the Studio, and add it to the list. The default is the
+                       current folder. The folder can also contain several games
   bgs create <folder>  Create a folder with a small game to start from
 
-Options for dev:
+Options for studio and dev:
   --port <number>  The port of the local server. The default is 4700
   --no-open        Do not open the browser
 
@@ -32,8 +38,11 @@ export async function run(args: readonly string[]): Promise<void> {
     console.log(HELP);
     return;
   }
-  if (command === 'dev' && rest.length === 0) {
-    await dev(folder ?? '.', { port: parsePort(values.port), opens: values.open });
+  const options = { port: parsePort(values.port), opens: values.open };
+  if (command === 'studio' && folder === undefined) {
+    await open(null, options);
+  } else if (command === 'dev' && rest.length === 0) {
+    await open(folder ?? '.', options);
   } else if (command === 'create' && folder !== undefined && rest.length === 0) {
     console.log(createGame(folder, { name: values.name, git: values.git }));
   } else {
@@ -41,19 +50,35 @@ export async function run(args: readonly string[]): Promise<void> {
   }
 }
 
-async function dev(
-  folder: string,
+/** Opens one game, or the list of all games when `folder` is `null` or contains several games. */
+async function open(
+  folder: string | null,
   { port, opens }: { readonly port: number; readonly opens: boolean },
 ): Promise<void> {
-  const project = readProject(folder);
-  const server = await startDevServer(project, { port });
-  console.log(`${project.manifest.name} is running at ${server.url}\nPress Ctrl+C to stop.`);
+  const library = new Library();
+  const hasList = folder === null || (!isGame(folder) && findGames(folder).length > 0);
+  // Checked first, because without this game there is nothing to start.
+  const project = hasList ? null : readProject(folder);
+  if (folder !== null) remember(library, folder);
+  const studio = await startStudioServer(library, { port });
+  const url = project ? await studio.openGame(project) : studio.url;
+  const title = project ? `${project.manifest.name} is running` : 'The Studio is running';
+  console.log(`${title} at ${url}\nPress Ctrl+C to stop.`);
   for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     process.once(signal, () => {
-      void server.close().finally(() => process.exit(0));
+      void studio.close().finally(() => process.exit(0));
     });
   }
-  if (opens) server.openBrowser();
+  if (opens) openBrowser(url);
+}
+
+/** The list is an extra, so a problem with its file does not stop the developer. */
+function remember(library: Library, folder: string): void {
+  try {
+    library.add(path.resolve(folder));
+  } catch (error) {
+    console.warn(error instanceof Error ? error.message : String(error));
+  }
 }
 
 function parse(args: readonly string[]) {

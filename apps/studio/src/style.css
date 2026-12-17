@@ -98,6 +98,75 @@ textarea {
   font-size: 16px;
 }
 
+a {
+  color: var(--accent);
+}
+
+.games {
+  display: grid;
+  gap: 16px;
+  width: min(680px, 100%);
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.games section {
+  display: grid;
+  gap: 12px;
+}
+
+.games .game {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 16px;
+  align-items: center;
+}
+
+.games .actions {
+  display: flex;
+  gap: 8px;
+}
+
+.games .problem {
+  grid-column: 1 / -1;
+}
+
+.games pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.games .hint {
+  overflow-wrap: anywhere;
+}
+
+.folder {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.folder h2 {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.add-folder {
+  display: grid;
+  gap: 8px;
+}
+
+.add-folder div {
+  display: flex;
+  gap: 8px;
+}
+
+.add-folder input {
+  flex: 1;
+  min-width: 0;
+}
+
 .header .description {
   flex: 1;
   color: var(--quiet);

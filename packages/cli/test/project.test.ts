@@ -32,15 +32,6 @@ describe('readProject', () => {
     expect(readProject(path.join(repository, 'games/hearts')).manifest.name).toBe('Hearts');
   });
 
-  it('suggests the games in other folders', () => {
-    const repository = createFolder();
-    for (const name of ['oware', 'hearts']) {
-      mkdirSync(path.join(repository, 'games', name), { recursive: true });
-      writeFileSync(path.join(repository, 'games', name, 'game.json'), '{}');
-    }
-    expect(() => readProject(repository)).toThrow(/bgs dev games.hearts\n {2}bgs dev games.oware/);
-  });
-
   it('explains what is wrong', () => {
     const folder = createFolder();
     expect(() => readProject(path.join(folder, 'nothing'))).toThrow('does not exist');

@@ -2,9 +2,10 @@ import type { GameInfo, ProjectInfo } from '@boardgame-studio/studio-protocol';
 
 /** Names the open project and the exact version of its code. */
 export function Header({ project, game }: { project: ProjectInfo; game: GameInfo | null }) {
-  const { manifest, code, platformVersion } = project;
+  const { manifest, code, platformVersion, gamesUrl } = project;
   return (
     <header className="header">
+      <a href={gamesUrl}>All games</a>
       <h1>{manifest.name}</h1>
       <p className="description">{manifest.description}</p>
       <dl>

@@ -16,7 +16,7 @@ async function start({ name = 'hearts', jobs = {} } = {}) {
   const folder = createFolder();
   copyGame(name, folder);
   const project = new OpenProject(readProject(folder));
-  const api = new StudioApi(project, jobs);
+  const api = new StudioApi(project, 'http://localhost:4700/games', jobs);
   const server: Server = createServer((request, response) => {
     void api.handle(request, response).then((isDone) => {
       if (!isDone) response.writeHead(418).end();

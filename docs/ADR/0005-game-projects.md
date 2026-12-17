@@ -20,7 +20,7 @@ A game project is a folder with a `game.json` and a `package.json`. This is the 
 | ------------------------------------ | ---------------------------------------------------------------------- |
 | A plain folder                       | The default. The create command makes one                              |
 | Its own git repository               | Recommended for a game that you keep. The create command can start one |
-| One of several games in a repository | Each game has its own folder, and `bgs dev` runs in it                 |
+| One of several games in a repository | Each game has its own folder. `bgs dev` runs in it, or above it        |
 
 Three rules keep more options open for later:
 
@@ -63,6 +63,14 @@ pnpm bgs dev
 
 The API of the server gives access only to files in the game folder. The build can also read installed packages, which a repository with several games often keeps in a folder above.
 
+### One Studio for all games
+
+A developer can have games in many folders and repositories, and needs only one running Studio. `bgs studio` starts a small server with a list of all games. The list contains the paths of folders, and is in the home folder of the developer. `bgs dev` uses the same server, adds its folder to the list, and opens the game directly.
+
+Each game that the developer opens gets its own server with its own port. The server of a game knows only this game, so the three rules above stay true, and several games can run in different tabs.
+
+The Studio opens only games with its own platform version. Later, it can start the CLI that is installed in the folder of the game instead.
+
 ### Versions
 
 - All platform packages are released together with the same version number.
@@ -97,5 +105,4 @@ Locally, a game runs with the developer's own permissions and without a sandbox,
 - **Each game must be its own git repository.** This was the first decision. It makes every version identifiable, but it stops people who try an idea or keep several games together, and the platform gains little from it.
 - **All games in the platform repository.** Outside developers would have to fork the platform.
 - **The Studio clones a git URL.** This is convenient, but it runs unknown code with one click. We can add it later with a clear warning.
-- **The Studio shows a list of games to open.** This is possible later, because the server gets the path of the game.
 - **Projects in the cloud.** Nobody would have to install anything, but it needs accounts, hosting, and isolation of foreign code. A hosted service could later offer the same API as the local server.

@@ -9,5 +9,6 @@ coverage/
 .DS_Store
 .claude/settings.local.json
 .vitest/
+.bgs/
 packages/cli/pages/
 packages/cli/template/

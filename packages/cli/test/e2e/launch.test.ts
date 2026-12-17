@@ -25,9 +25,13 @@ describe('the start of a match', () => {
     /** The cards of the first player, who is always on the screen at the start. */
     const getCards = () => game.locator('[data-node] >> visible=true').allTextContents();
     const cards = await getCards();
+    // A chosen card shows when the new match is there. The number of the move does not, because the
+    // computer players move at once.
+    const card = game.getByRole('button', { name: / of (?:clubs|diamonds|hearts|spades)$/ });
+    await card.first().press('Enter');
+    await game.getByRole('button', { name: 'Pass 1 of 3' }).waitFor({ state: 'attached' });
     await tools.getByRole('button', { name: 'Restart' }).click();
-    await tools.getByText(/^Move 1:/).waitFor();
-    await game.getByText(/^Choose three cards/).waitFor({ state: 'attached' });
+    await game.getByRole('button', { name: 'Pass 0 of 3' }).waitFor({ state: 'attached' });
     expect(await getCards()).toEqual(cards);
 
     // The choices stay for the next match, also after a visit to another page.
