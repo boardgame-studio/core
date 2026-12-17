@@ -5,6 +5,7 @@ import { normalizePath, type Plugin, type ViteDevServer } from 'vite';
 import { listAssets } from '../project/assets.js';
 import { getCodeVersion } from '../project/code-version.js';
 import type { OpenProject } from '../project/open-project.js';
+import { getRealPath } from '../project/real-path.js';
 import type { StudioApi } from './api.js';
 import { serveStudio } from './studio-pages.js';
 
@@ -17,7 +18,9 @@ const GAME = 'virtual:bgs/game';
 const START_URL = `/@id/__x00__${START}`;
 
 /** The prebuilt pages of this package. */
-export const PAGES = normalizePath(fileURLToPath(new URL('../../pages', import.meta.url)));
+export const PAGES = normalizePath(
+  getRealPath(fileURLToPath(new URL('../../pages', import.meta.url))),
+);
 
 export const GAME_PAGE_URL = '/bgs/game';
 
@@ -144,6 +147,7 @@ function createHtml(name: string, commit: string | null): string {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>${title}</title>
+    <link rel="icon" href="data:," />
     <style>
       html, body { margin: 0; height: 100%; overflow: hidden; }
       #stage { height: 100dvh; }
