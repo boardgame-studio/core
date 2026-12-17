@@ -23,7 +23,8 @@ const packages = [
   'cli',
 ];
 const root = path.resolve(import.meta.dirname, '../..');
-const workDir = realpathSync(mkdtempSync(path.join(tmpdir(), 'game-template-')));
+// The native version also replaces short names on Windows, such as RUNNER~1. Vite needs that.
+const workDir = realpathSync.native(mkdtempSync(path.join(tmpdir(), 'game-template-')));
 const project = path.join(workDir, 'my-game');
 
 function run(command, args, cwd) {
