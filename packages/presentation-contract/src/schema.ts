@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { walkNodes, type GamePresentationModel } from './model.js';
-import type { WorldNode } from './nodes.js';
+import type { ScreenNode, WorldNode } from './nodes.js';
 
 const size = z.number().positive();
 const id = z.string().min(1);
@@ -90,7 +90,59 @@ const group = z.strictObject({
 const worldNode: z.ZodType<WorldNode> = z.lazy(() =>
   z.discriminatedUnion('kind', [group, sprite, shape, text, button, card]),
 ) as z.ZodType<WorldNode>;
-const screenNode = z.discriminatedUnion('kind', [sprite, shape, text, button, card]);
+
+const containerShape = {
+  id,
+  x: base.x,
+  y: base.y,
+  opacity: base.opacity,
+  visible: base.visible,
+  layer: base.layer,
+  label: base.label,
+  kind: z.literal('container'),
+  layout: z.enum(['row', 'column', 'absolute']),
+  gap: z.number().min(0).optional(),
+  padding: z.number().min(0).optional(),
+  width: size.optional(),
+  height: size.optional(),
+  justify: z.enum(['start', 'center', 'end', 'space-between']).optional(),
+  align: z.enum(['start', 'center', 'end']).optional(),
+  overlap: z.boolean().optional(),
+  background: z
+    .strictObject({
+      fill: color.optional(),
+      stroke: stroke.optional(),
+      radius: z.number().min(0).optional(),
+    })
+    .optional(),
+};
+const container = z.strictObject({
+  ...containerShape,
+  get children(): z.ZodArray<z.ZodType<ScreenNode>> {
+    return z.array(screenNode);
+  },
+});
+const screenNode: z.ZodType<ScreenNode> = z.lazy(() =>
+  z.discriminatedUnion('kind', [container, sprite, shape, text, button, card]),
+) as z.ZodType<ScreenNode>;
+const panel = z.strictObject({
+  ...containerShape,
+  children: z.array(screenNode),
+  anchor: z
+    .enum([
+      'top-left',
+      'top',
+      'top-right',
+      'left',
+      'center',
+      'right',
+      'bottom-left',
+      'bottom',
+      'bottom-right',
+    ])
+    .optional(),
+  margin: z.number().min(0).optional(),
+});
 
 const insets = z.strictObject({
   top: z.number().min(0).optional(),
@@ -113,7 +165,7 @@ const modelSchema = z.strictObject({
       .optional(),
     children: z.array(worldNode),
   }),
-  screen: z.strictObject({ children: z.array(screenNode) }),
+  screen: z.strictObject({ panels: z.array(panel) }),
 });
 
 /** Returns one message for each problem in a model. A valid model has none. */

@@ -44,18 +44,26 @@ const model: GamePresentationModel = {
   revision: 3,
   world: { camera: { bounds: { x: 0, y: 0, width: 300, height: 200 } }, children: nodes },
   screen: {
-    children: [
-      { kind: 'text', id: 'turn', text: 'Your turn', size: 20, color: '#FFFFFF', opacity: 0.5 },
-      { kind: 'button', id: 'pass', text: 'Pass', tone: 'primary' },
+    panels: [
       {
-        kind: 'card',
-        id: 'hand-0',
-        width: 60,
-        height: 90,
-        face: { text: 'Q', symbol: '♠', color: '#000000' },
-        back: { asset: 'card-back' },
+        kind: 'container',
+        id: 'bar',
+        layout: 'row',
+        anchor: 'bottom',
+        children: [
+          { kind: 'text', id: 'turn', text: 'Your turn', size: 20, color: '#FFFFFF', opacity: 0.5 },
+          { kind: 'button', id: 'pass', text: 'Pass', tone: 'primary' },
+          {
+            kind: 'card',
+            id: 'hand-0',
+            width: 60,
+            height: 90,
+            face: { text: 'Q', symbol: '♠', color: '#000000' },
+            back: { asset: 'card-back' },
+          },
+          { kind: 'card', id: 'hand-1', width: 60, height: 90, face: null },
+        ],
       },
-      { kind: 'card', id: 'hand-1', width: 60, height: 90, face: null },
     ],
   },
 };
@@ -77,6 +85,7 @@ describe('the presentation model', () => {
       'pieces',
       'piece',
       'arrow',
+      'bar',
       'turn',
       'pass',
       'hand-0',
@@ -102,8 +111,28 @@ describe('findModelProblems', () => {
     ],
     [
       'the same ID twice, also in another area',
-      { ...withNode(shape), screen: { children: [shape] } },
+      {
+        ...withNode(shape),
+        screen: { panels: [{ kind: 'container', id: 'p', layout: 'row', children: [shape] }] },
+      },
       /^The ID "a" is used twice\.$/,
+    ],
+    [
+      'a group on the screen',
+      {
+        ...model,
+        screen: {
+          panels: [
+            {
+              kind: 'container',
+              id: 'p',
+              layout: 'row',
+              children: [{ kind: 'group', id: 'g', children: [] }],
+            },
+          ],
+        },
+      },
+      /^screen\.panels\.0\.children\.0\.kind: /,
     ],
     ['something else', null, /./],
   ])('reports %s', (_name, broken, message) => {

@@ -1,5 +1,5 @@
 import type { Rectangle } from './geometry.js';
-import type { SceneNode, ScreenNode, WorldNode } from './nodes.js';
+import type { SceneNode, ScreenPanel, WorldNode } from './nodes.js';
 
 /** Increases when a renderer for the previous version could not show the model. */
 export const PRESENTATION_VERSION = 1;
@@ -26,8 +26,7 @@ export interface WorldModel {
 }
 
 export interface ScreenModel {
-  /** Positions start at the top left corner of the screen. */
-  readonly children: readonly ScreenNode[];
+  readonly panels: readonly ScreenPanel[];
 }
 
 /** What the player can look at. The player's own camera position stays in the renderer. */
@@ -52,13 +51,13 @@ export interface Insets {
 /** Goes through all nodes of a model. A parent comes before its children. */
 export function* walkNodes({ world, screen }: GamePresentationModel): Generator<SceneNode, void> {
   yield* walk(world.children);
-  yield* walk(screen.children);
+  yield* walk(screen.panels);
 }
 
 function* walk(nodes: readonly SceneNode[]): Generator<SceneNode, void> {
   for (const node of nodes) {
     yield node;
-    if (node.kind === 'group') yield* walk(node.children);
+    if (node.kind === 'group' || node.kind === 'container') yield* walk(node.children);
   }
 }
 
