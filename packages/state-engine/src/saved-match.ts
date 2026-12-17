@@ -1,6 +1,6 @@
 import { findNonJson, PlatformError, z, type PlayerId } from '@boardgame-studio/game-sdk';
 import { copy } from './data.js';
-import type { HistoryEntry } from './history.js';
+import { getValidRevisions, type HistoryEntry } from './history.js';
 import type { Position } from './position.js';
 
 /** The version of this package. A test compares it with package.json. */
@@ -20,20 +20,24 @@ const savedMatchSchema = z.object({
   players: z.array(z.string()),
   seed: z.string(),
   options: z.unknown(),
+  allowUndo: z.boolean(),
   revision,
   state: z.unknown(),
   random: z
     .tuple([word, word, word, word])
     .refine((words) => words.some((value) => value !== 0), { error: 'Expected a number above 0.' }),
   history: z.array(
-    z.object({
-      kind: z.literal('command'),
-      revision,
-      playerId: z.string(),
-      commandId: z.string().optional(),
-      command: z.unknown(),
-      events: z.array(z.unknown()),
-    }),
+    z.discriminatedUnion('kind', [
+      z.object({
+        kind: z.literal('command'),
+        revision,
+        playerId: z.string(),
+        commandId: z.string().optional(),
+        command: z.unknown(),
+        events: z.array(z.unknown()),
+      }),
+      z.object({ kind: z.literal('undo'), revision, to: revision }),
+    ]),
   ),
 });
 
@@ -42,6 +46,7 @@ export interface MatchInfo {
   readonly players: readonly PlayerId[];
   readonly seed: string;
   readonly options: unknown;
+  readonly allowUndo: boolean;
   /** The git commit of the game's code, when it is known. */
   readonly gameCommit?: string;
 }
@@ -59,6 +64,7 @@ export interface SavedMatch {
   readonly players: readonly PlayerId[];
   readonly seed: string;
   readonly options: unknown;
+  readonly allowUndo: boolean;
   readonly revision: number;
   readonly state: unknown;
   readonly random: Position<unknown>['random'];
@@ -111,6 +117,12 @@ export function parseSavedMatch(
   if (!inOrder || match.history.length !== match.revision) {
     throw invalid('The history does not lead to the saved revision.');
   }
+  match.history.forEach((entry, index) => {
+    const earlier = match.history.slice(0, index) as HistoryEntry<unknown, unknown>[];
+    if (entry.kind === 'undo' && !getValidRevisions(earlier).slice(0, -1).includes(entry.to)) {
+      throw invalid(`Revision ${entry.revision} cannot undo to revision ${entry.to}.`);
+    }
+  });
   if (match.game.id !== game.id) {
     throw new PlatformError(
       'WRONG_GAME',

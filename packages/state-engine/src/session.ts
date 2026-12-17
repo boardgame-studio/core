@@ -8,8 +8,9 @@ import {
 } from '@boardgame-studio/game-sdk';
 import { applyCommand, Lock, type CommandError } from './apply-command.js';
 import { seal } from './data.js';
-import type { HistoryEntry } from './history.js';
+import { getValidRevisions, type HistoryEntry } from './history.js';
 import { callGame, createPosition, type Position } from './position.js';
+import { compareEnd, runHistory } from './replay.js';
 import {
   createSavedMatch,
   parseSavedMatch,
@@ -83,13 +84,14 @@ export function restoreSession<
   }
   const players = checkPlayers(game, saved.players);
   const options = checkOptions(game, saved.options);
-  const { seed } = saved;
+  const { seed, allowUndo } = saved;
   return new GameSession(
     game,
     {
       players,
       seed,
       options,
+      allowUndo,
       ...(saved.game.commit === undefined ? {} : { gameCommit: saved.game.commit }),
     },
     createPosition(game, players, saved.state as State, saved.random),
@@ -130,8 +132,9 @@ export class GameSession<
     this.#info = info;
     this.#position = position;
     this.#history = [...history];
-    for (const { playerId, commandId, revision, events } of history) {
-      if (commandId !== undefined) {
+    for (const entry of history) {
+      if (entry.kind === 'command' && entry.commandId !== undefined) {
+        const { playerId, commandId, revision, events } = entry;
         this.#outcomes.set(outcomeKey(playerId, commandId), { ok: true, revision, events });
       }
     }
@@ -150,6 +153,11 @@ export class GameSession<
   /** Every change so far, from the first to the last. It contains all secrets. */
   get history(): readonly HistoryEntry<Command, Event>[] {
     return [...this.#history];
+  }
+
+  /** How many commands `undo` can take back now. It is 0 when the match does not allow undo. */
+  get undoableSteps(): number {
+    return this.#info.allowUndo ? getValidRevisions(this.#history).length - 1 : 0;
   }
 
   get status(): MatchStatus {
@@ -194,6 +202,50 @@ export class GameSession<
       this.#outcomes.set(key, outcome);
       return outcome;
     });
+  }
+
+  /**
+   * Takes back the last commands, also after the end of the match. Returns the new revision.
+   *
+   * An undo creates a new revision, so a revision number never stands for two different states. Use
+   * it only when all players trust each other, because they remember what they saw.
+   */
+  undo(steps = 1): number {
+    return this.#lock.run(() => {
+      if (!this.#info.allowUndo) {
+        throw new PlatformError('UNDO_NOT_ALLOWED', 'This match does not allow undo.');
+      }
+      const available = this.undoableSteps;
+      if (!Number.isSafeInteger(steps) || steps < 1 || steps > available) {
+        throw new PlatformError(
+          'INVALID_ARGUMENT',
+          `Cannot undo ${steps} commands, because ${available} can be undone.`,
+        );
+      }
+      const to = getValidRevisions(this.#history).at(-1 - steps) ?? 0;
+      this.#position = this.#calculatePosition(to);
+      const revision = this.revision + 1;
+      this.#history.push(Object.freeze({ kind: 'undo', revision, to }));
+      return revision;
+    });
+  }
+
+  /** Plays the match again, checks that it is still the same, and returns an earlier position. */
+  #calculatePosition(target: number): Position<State> {
+    const { position: start } = startMatch(this.#game, this.#info);
+    const replay = runHistory(this.#game, this.players, start, this.#history);
+    const { revision } = this;
+    const end = replay.positions[revision];
+    const difference =
+      replay.difference ?? (end ? compareEnd({ revision, ...this.#position }, end) : null);
+    const position = replay.positions[target];
+    if (difference || !position) {
+      throw new PlatformError(
+        'NOT_DETERMINISTIC',
+        `The game "${this.#game.id}" gave a different match for the same commands, so undo is not possible. The first difference is at revision ${difference?.revision ?? target}, in "${difference?.path ?? 'state'}".`,
+      );
+    }
+    return position;
   }
 
   #apply(

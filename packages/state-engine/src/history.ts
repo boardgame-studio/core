@@ -5,11 +5,34 @@ import type { PlayerId } from '@boardgame-studio/game-sdk';
  *
  * It contains secrets. Filter its events for each player with `getPlayerEvents`.
  */
-export interface HistoryEntry<Command, Event> {
+export type HistoryEntry<Command, Event> = CommandEntry<Command, Event> | UndoEntry;
+
+export interface CommandEntry<Command, Event> {
   readonly kind: 'command';
   readonly revision: number;
   readonly playerId: PlayerId;
   readonly commandId?: string;
   readonly command: Command;
   readonly events: readonly Event[];
+}
+
+/** Takes the match back to an earlier revision. The commands in between stay in the history. */
+export interface UndoEntry {
+  readonly kind: 'undo';
+  readonly revision: number;
+  /** The revision whose state is valid again. */
+  readonly to: number;
+}
+
+/**
+ * Returns the revisions that lead to the current state, from the start of the match. Revisions that
+ * were undone are left out.
+ */
+export function getValidRevisions(history: readonly HistoryEntry<unknown, unknown>[]): number[] {
+  const revisions = [0];
+  for (const entry of history) {
+    if (entry.kind === 'undo') revisions.length = revisions.indexOf(entry.to) + 1;
+    else revisions.push(entry.revision);
+  }
+  return revisions;
 }

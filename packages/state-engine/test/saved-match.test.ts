@@ -38,6 +38,7 @@ describe('saving', () => {
       players: ['ana', 'boris', 'ceca'],
       seed: 'saved',
       options: { target: 30 },
+      allowUndo: false,
       revision: 2,
       state: session.state,
       random: expect.any(Array) as unknown,
@@ -101,6 +102,12 @@ describe('restoring refuses', () => {
     ['a newer format', { ...valid, formatVersion: 2 }, 'INCOMPATIBLE_FORMAT', /version 2/],
     ['a missing field', { ...valid, seed: undefined }, 'INVALID_SAVED_MATCH', /seed/],
     ['a wrong field', { ...valid, random: [0, 0, 0, 0] }, 'INVALID_SAVED_MATCH', /random/],
+    [
+      'an undo to the future',
+      { ...valid, revision: 3, history: [...valid.history, { kind: 'undo', revision: 3, to: 2 }] },
+      'INVALID_SAVED_MATCH',
+      /cannot undo to revision 2/,
+    ],
     ['a gap in the history', { ...valid, revision: 5 }, 'INVALID_SAVED_MATCH', /history/],
     [
       'another game',

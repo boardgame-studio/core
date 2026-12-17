@@ -18,6 +18,8 @@ export interface MatchSetup {
   readonly seed: string;
   /** Checked with the game's `optionsSchema`. */
   readonly options?: unknown;
+  /** Allows `GameSession.undo`. It is off by default. */
+  readonly allowUndo?: boolean;
   /** The git commit of the game's code, when it is known. Saved matches mention it. */
   readonly gameCommit?: string;
 }
@@ -32,14 +34,26 @@ export function startMatch<
   PlayerEvent extends GameEvent,
 >(
   game: GameDefinition<State, Command, Event, View, Options, PlayerEvent>,
-  { players: givenPlayers, options: givenOptions = {}, seed, gameCommit }: MatchSetup,
+  {
+    players: givenPlayers,
+    options: givenOptions = {},
+    seed,
+    allowUndo = false,
+    gameCommit,
+  }: MatchSetup,
 ): { readonly info: MatchInfo; readonly position: Position<State> } {
   const players = checkPlayers(game, givenPlayers);
   const options = checkOptions(game, givenOptions);
   const random = createRandom(seed);
   const state = callGame(game.id, 'setup', () => game.setup({ players, options, random }));
   return {
-    info: { players, seed, options, ...(gameCommit === undefined ? {} : { gameCommit }) },
+    info: {
+      players,
+      seed,
+      options,
+      allowUndo,
+      ...(gameCommit === undefined ? {} : { gameCommit }),
+    },
     position: createPosition(game, players, state, random.getState()),
   };
 }

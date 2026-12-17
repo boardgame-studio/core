@@ -95,7 +95,14 @@ export function runHistory<State, Command extends GameCommand, Event extends Gam
 ): { readonly positions: Position<State>[]; readonly difference: ReplayDifference | null } {
   const positions = [start];
   let current = start;
-  for (const { revision, playerId, command, events } of history) {
+  for (const entry of history) {
+    const { revision } = entry;
+    if (entry.kind === 'undo') {
+      current = positions[entry.to] ?? current;
+      positions.push(current);
+      continue;
+    }
+    const { playerId, command, events } = entry;
     const applied = tryCommand(game, players, current, playerId, command);
     if (typeof applied === 'string') {
       const difference = { revision, path: 'command', expected: 'accepted', actual: applied };
@@ -126,12 +133,13 @@ function tryCommand<State, Command extends GameCommand, Event extends GameEvent>
   }
 }
 
-function compareEnd(
-  saved: { readonly revision: number; readonly state: unknown; readonly random: unknown },
+/** Compares the calculated end of a match with the known one. */
+export function compareEnd(
+  known: { readonly revision: number; readonly state: unknown; readonly random: unknown },
   end: Position<unknown>,
 ): ReplayDifference | null {
   const difference =
-    findDifference(saved.state, end.state, 'state') ??
-    findDifference(saved.random, end.random, 'random');
-  return difference && { revision: saved.revision, ...difference };
+    findDifference(known.state, end.state, 'state') ??
+    findDifference(known.random, end.random, 'random');
+  return difference && { revision: known.revision, ...difference };
 }
