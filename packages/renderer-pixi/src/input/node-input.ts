@@ -31,6 +31,8 @@ export class NodeInput {
   #drag: Drag | null = null;
   /** A node that was dropped, and waits for the next model. */
   #dropped: string | null = null;
+  /** Where the node goes that the player carries with the keyboard. */
+  #keyboardTargets: readonly string[] = [];
 
   constructor(options: NodeInputOptions) {
     this.#options = options;
@@ -99,6 +101,14 @@ export class NodeInput {
     const id = this.#drag?.id;
     this.#endDrag();
     if (id !== undefined) this.#putBack(id);
+  }
+
+  /** Shows where a node can go that the player carries with the keyboard. */
+  showKeyboardTargets(ids: readonly string[]): void {
+    const { tree } = this.#options;
+    for (const id of this.#keyboardTargets) tree.getView(id)?.setFeedback(null);
+    this.#keyboardTargets = ids;
+    for (const id of ids) tree.getView(id)?.setFeedback('target');
   }
 
   /** Call it before the tree gets a new model. */

@@ -45,6 +45,24 @@ export class SceneTree {
     return this.#views.get(id) ?? null;
   }
 
+  /** Returns the smallest rectangle of the stage with the whole node, or `null` when it is hidden. */
+  getBounds(id: string): Rectangle | null {
+    const view = this.getView(id);
+    if (!view) return null;
+    const corners = view.getCorners();
+    if (corners.length === 0) return null;
+    const transform = getStageTransform(view.root);
+    const points = corners.map((corner) => transform.apply(corner));
+    const x = Math.min(...points.map((point) => point.x));
+    const y = Math.min(...points.map((point) => point.y));
+    return {
+      x,
+      y,
+      width: Math.max(...points.map((point) => point.x)) - x,
+      height: Math.max(...points.map((point) => point.y)) - y,
+    };
+  }
+
   /** Returns a node and everything inside it. */
   getFamily(id: string): string[] {
     const node = this.getNode(id);
