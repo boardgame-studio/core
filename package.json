@@ -2,6 +2,7 @@
   "name": "boardgame-studio",
   "version": "0.0.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@11.0.9",
   "engines": {
