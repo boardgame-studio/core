@@ -1,4 +1,5 @@
 import {
+  isIntentOffered,
   layoutScreen,
   type AssetId,
   type GamePresentationModel,
@@ -10,7 +11,9 @@ import { AssetStore } from './assets/asset-store.js';
 import { Camera } from './camera/camera.js';
 import { Canvas } from './canvas.js';
 import { measureText, type DrawContext } from './draw/style.js';
+import { NodeInput } from './input/node-input.js';
 import { PointerInput } from './input/pointer-input.js';
+import { LiftLayer } from './scene/lift-layer.js';
 import { SceneTree } from './scene/scene-tree.js';
 
 export interface PixiRendererOptions {
@@ -35,7 +38,9 @@ export class PixiRenderer implements GameRenderer<HTMLElement> {
   readonly #context: DrawContext;
   readonly #tree: SceneTree;
   readonly #camera = new Camera();
-  #input: PointerInput | null = null;
+  readonly #lifted = new LiftLayer();
+  readonly #nodeInput: NodeInput;
+  #pointerInput: PointerInput | null = null;
   #model: GamePresentationModel | null = null;
   /** The last reported size, until then the size of the target. */
   #size: Size | null = null;
@@ -57,6 +62,16 @@ export class PixiRenderer implements GameRenderer<HTMLElement> {
       },
     };
     this.#tree = new SceneTree(this.#context);
+    this.#nodeInput = new NodeInput({
+      tree: this.#tree,
+      lifted: this.#lifted,
+      emit: (intent) => {
+        this.#emit(intent);
+      },
+      setCursor: (cursor) => {
+        if (this.#canvas) this.#canvas.element.style.cursor = cursor;
+      },
+    });
   }
 
   mount(target: HTMLElement): Promise<void> {
@@ -108,7 +123,7 @@ export class PixiRenderer implements GameRenderer<HTMLElement> {
     this.#canvas = null;
     this.#listeners.clear();
     this.#assets.destroy();
-    this.#input?.destroy();
+    this.#pointerInput?.destroy();
     // PixiJS starts asynchronously. A canvas that arrives late must not stay.
     const canvas = await this.#starting?.catch(() => null);
     canvas?.destroy();
@@ -122,9 +137,39 @@ export class PixiRenderer implements GameRenderer<HTMLElement> {
     this.#canvas = canvas;
     // The size can change while PixiJS starts.
     if (this.#size && this.#size !== size) canvas.resize(this.#size);
-    canvas.stage.addChild(this.#tree.world, this.#tree.screen);
+    canvas.stage.addChild(this.#tree.world, this.#tree.screen, this.#lifted.container);
     target.append(canvas.element);
-    this.#input = new PointerInput(canvas.element, {
+    this.#pointerInput = this.#createPointerInput(canvas);
+  }
+
+  #createPointerInput(canvas: Canvas): PointerInput {
+    const nodes = this.#nodeInput;
+    return new PointerInput(canvas.element, {
+      hover: (point) => {
+        nodes.hover(point);
+        canvas.redraw();
+      },
+      press: (point) => {
+        const movement = nodes.press(point);
+        canvas.redraw();
+        return movement;
+      },
+      click: (point) => {
+        nodes.click(point);
+        canvas.redraw();
+      },
+      drag: (point) => {
+        nodes.drag(point);
+        canvas.redraw();
+      },
+      drop: (point) => {
+        nodes.drop(point);
+        canvas.redraw();
+      },
+      cancel: () => {
+        nodes.cancel();
+        canvas.redraw();
+      },
       canMove: () => this.#camera.canMove,
       panBy: (x, y) => {
         this.#moveCamera(() => {
@@ -139,6 +184,12 @@ export class PixiRenderer implements GameRenderer<HTMLElement> {
     });
   }
 
+  /** The model can change between an action and its intent, for example during a drag. */
+  #emit(intent: InteractionIntent): void {
+    if (!this.#model || !isIntentOffered(this.#model, intent)) return;
+    for (const listener of [...this.#listeners]) listener(intent);
+  }
+
   #updateTree(): void {
     const model = this.#model;
     const canvas = this.#canvas;
@@ -146,7 +197,9 @@ export class PixiRenderer implements GameRenderer<HTMLElement> {
     const places = layoutScreen(model.screen, canvas.size, (node) =>
       measureText(node, this.#context),
     );
+    this.#nodeInput.beforeUpdate();
     this.#tree.update(model, places);
+    this.#nodeInput.afterUpdate();
     this.#moveCamera(() => {
       this.#camera.update(model.world.camera ?? null, canvas.size);
     });

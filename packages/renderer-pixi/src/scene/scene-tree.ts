@@ -1,6 +1,8 @@
 import type {
   GamePresentationModel,
+  Point,
   Rectangle,
+  SceneNode,
   ScreenLayout,
 } from '@boardgame-studio/presentation-contract';
 import { Container } from 'pixi.js';
@@ -14,7 +16,9 @@ import {
   type ParentId,
   type Scene,
 } from './compare.js';
+import { getStageTransform } from './lift-layer.js';
 import { NodeView } from './node-view.js';
+import { contains } from './outline.js';
 
 /** Keeps the display objects equal to the newest model, and touches only what changed. */
 export class SceneTree {
@@ -29,6 +33,10 @@ export class SceneTree {
 
   constructor(context: DrawContext) {
     this.#context = context;
+  }
+
+  getNode(id: string): SceneNode | null {
+    return this.#scene.get(id)?.node ?? null;
   }
 
   getView(id: string): NodeView | null {
@@ -71,6 +79,62 @@ export class SceneTree {
   /** Draws every node again with the next update. */
   invalidate(): void {
     for (const view of this.#views.values()) view.invalidate();
+  }
+
+  /**
+   * Finds the front node at a point of the stage that `accepts` wants. A hit of a child counts for
+   * its parents too.
+   *
+   * On the board, a node without a use does not block what is behind it, such as the cell below a
+   * piece. On the screen it does, so that a click on a panel never reaches the board.
+   */
+  hit(point: Point, accepts: (node: SceneNode) => boolean, ignoredId?: string): SceneNode | null {
+    for (const id of this.#findAt(point, ignoredId)) {
+      const node = this.#findAccepted(id, accepts);
+      if (node) return node;
+      if (this.#covers(id)) return null;
+    }
+    return null;
+  }
+
+  /** Says whether the front node at a point belongs to the screen, and not to the board. */
+  isOnScreen(point: Point): boolean {
+    for (const id of this.#findAt(point)) if (this.#covers(id)) return true;
+    return false;
+  }
+
+  /** Returns the nodes at a point, from the front to the back. */
+  *#findAt(point: Point, ignoredId?: string): Generator<string, void> {
+    yield* this.#findIn(this.screen, point, ignoredId);
+    yield* this.#findIn(this.world, point, ignoredId);
+  }
+
+  *#findIn(container: Container, point: Point, ignoredId?: string): Generator<string, void> {
+    for (const { label: id } of container.children.toReversed()) {
+      const view = this.getView(id);
+      if (!view?.root.visible || id === ignoredId) continue;
+      yield* this.#findIn(view.children, point, ignoredId);
+      const local = getStageTransform(view.root).applyInverse(point);
+      if (view.outline && contains(view.outline, local)) yield id;
+    }
+  }
+
+  #findAccepted(id: string, accepts: (node: SceneNode) => boolean): SceneNode | null {
+    for (
+      let entry = this.#scene.get(id);
+      entry;
+      entry = typeof entry.parent === 'string' ? this.#scene.get(entry.parent) : undefined
+    ) {
+      if (accepts(entry.node)) return entry.node;
+    }
+    return null;
+  }
+
+  #covers(id: string): boolean {
+    const entry = this.#scene.get(id);
+    if (!entry || this.#isInWorld(entry.parent)) return false;
+    const { node } = entry;
+    return node.kind === 'container' ? node.background !== undefined : node.kind !== 'text';
   }
 
   /** Sets how many pixels each unit of a text in the world gets. */
