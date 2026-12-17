@@ -1,0 +1,154 @@
+import type { GameInfo, MatchSettings, Seat } from '@boardgame-studio/studio-protocol';
+import { useId, useMemo, useState } from 'react';
+import { createOptionForm } from './option-fields.js';
+import { JsonOptions, OptionInput } from './option-input.js';
+import { createSeed, resizeSeats, restoreSettings } from './settings.js';
+
+const PERSON = '';
+
+/** Asks for everything that a match needs. */
+export function MatchSetup({
+  game,
+  refusal,
+  onStart,
+}: {
+  game: GameInfo;
+  /** Why the last start was not possible. */
+  refusal: string | null;
+  onStart: (settings: MatchSettings) => void;
+}) {
+  const storageKey = `bgs:settings:${game.id}`;
+  const { defaults, fields } = useMemo(() => createOptionForm(game.optionsSchema), [game]);
+  const [settings, setSettings] = useState(() =>
+    restoreSettings(game, defaults, localStorage.getItem(storageKey)),
+  );
+  const [isJsonValid, setJsonValid] = useState(true);
+  const { seats, seed } = settings;
+  const options = settings.options as Readonly<Record<string, unknown>>;
+  const { min, max } = game.players;
+  const countId = useId();
+  const seedId = useId();
+
+  const change = (changes: Partial<MatchSettings>) => {
+    setSettings((current) => ({ ...current, ...changes }));
+  };
+  const changeSeat = (index: number, changes: Partial<Seat>) => {
+    change({ seats: seats.map((seat, at) => (at === index ? { ...seat, ...changes } : seat)) });
+  };
+
+  return (
+    <form
+      className="setup"
+      aria-label="New match"
+      onSubmit={(event) => {
+        event.preventDefault();
+        localStorage.setItem(storageKey, JSON.stringify(settings));
+        onStart(settings);
+      }}
+    >
+      <h2>New match</h2>
+      {refusal !== null && (
+        <p role="alert" className="problem">
+          {refusal}
+        </p>
+      )}
+      {min !== max && (
+        <div className="field">
+          <label htmlFor={countId}>Players</label>
+          <input
+            id={countId}
+            type="number"
+            min={min}
+            max={max}
+            required
+            value={seats.length}
+            onChange={({ target }) => {
+              const count = target.valueAsNumber;
+              if (count >= min && count <= max) change({ seats: resizeSeats(game, seats, count) });
+            }}
+          />
+        </div>
+      )}
+      <fieldset>
+        <legend>Seats</legend>
+        {seats.map(({ name, agent }, index) => (
+          <div key={index} className="seat">
+            <input
+              aria-label={`Name of player ${index + 1}`}
+              value={name}
+              required
+              maxLength={40}
+              pattern=".*\S.*"
+              onChange={({ target }) => {
+                changeSeat(index, { name: target.value });
+              }}
+            />
+            <select
+              aria-label={`Who plays as player ${index + 1}`}
+              value={agent ?? PERSON}
+              onChange={({ target }) => {
+                changeSeat(index, { agent: target.value === PERSON ? null : target.value });
+              }}
+            >
+              <option value={PERSON}>Person</option>
+              {game.agents.map((option) => (
+                <option key={option} value={option}>
+                  Computer: {option}
+                </option>
+              ))}
+            </select>
+          </div>
+        ))}
+      </fieldset>
+      {fields === null ? (
+        <JsonOptions
+          value={options}
+          onChange={(value) => {
+            setJsonValid(value !== null);
+            if (value !== null) change({ options: value });
+          }}
+        />
+      ) : (
+        fields.length > 0 && (
+          <fieldset>
+            <legend>Options</legend>
+            {fields.map((field) => (
+              <OptionInput
+                key={field.name}
+                field={field}
+                value={options[field.name]}
+                onChange={(value) => {
+                  change({ options: { ...options, [field.name]: value } });
+                }}
+              />
+            ))}
+          </fieldset>
+        )
+      )}
+      <div className="field">
+        <label htmlFor={seedId}>Seed</label>
+        <input
+          id={seedId}
+          value={seed}
+          required
+          maxLength={200}
+          onChange={({ target }) => {
+            change({ seed: target.value });
+          }}
+        />
+        <button
+          type="button"
+          onClick={() => {
+            change({ seed: createSeed() });
+          }}
+        >
+          New seed
+        </button>
+      </div>
+      <p className="hint">The same seed and settings always give the same start.</p>
+      <button type="submit" className="primary" disabled={!isJsonValid}>
+        Start match
+      </button>
+    </form>
+  );
+}

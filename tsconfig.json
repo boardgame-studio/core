@@ -3,6 +3,7 @@
   "files": [],
   "references": [
     { "path": "apps/playground" },
+    { "path": "apps/studio" },
     { "path": "packages/game-sdk" },
     { "path": "packages/game-sdk/test" },
     { "path": "packages/state-engine" },

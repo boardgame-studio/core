@@ -1,0 +1,66 @@
+import { spawn } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { chromium, type Browser, type FrameLocator, type Page } from 'playwright';
+import { afterAll, beforeAll, onTestFinished } from 'vitest';
+
+export const main = path.resolve(import.meta.dirname, '../../dist/main.js');
+
+/** Runs `bgs dev` as a developer would, and returns the address that it prints. */
+export async function startStudio(folder: string): Promise<string> {
+  const child = spawn(process.execPath, [main, 'dev', '--no-open'], { cwd: folder });
+  onTestFinished(() => {
+    child.kill();
+  });
+  let output = '';
+  return new Promise<string>((resolve, reject) => {
+    const read = (data: Buffer) => {
+      output += data.toString();
+      const found = /http:\/\/localhost:\d+\//.exec(output);
+      if (found) resolve(found[0]);
+    };
+    child.stdout.on('data', read);
+    child.stderr.on('data', read);
+    child.on('exit', () => {
+      reject(new Error(output));
+    });
+  });
+}
+
+export interface StudioPage {
+  readonly page: Page;
+  /** The page of the game inside of the Studio. */
+  readonly game: FrameLocator;
+}
+
+/** Opens one browser for the tests of a file, and returns a function that opens a new page in it. */
+export function useBrowser(): (url: string) => Promise<StudioPage> {
+  let browser: Browser;
+  beforeAll(async () => {
+    browser = await chromium.launch({
+      args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+    });
+  });
+  afterAll(async () => {
+    await browser.close();
+  });
+  return async (url) => {
+    // Its own context, so that no settings of another test remain.
+    const context = await browser.newContext();
+    onTestFinished(() => context.close());
+    context.setDefaultTimeout(15_000);
+    const page = await context.newPage();
+    await page.goto(url);
+    return { page, game: page.frameLocator('iframe') };
+  };
+}
+
+export async function startMatch({ page }: StudioPage): Promise<void> {
+  await page.getByRole('button', { name: 'Start match' }).click();
+}
+
+export function edit(file: string, from: string, to: string): void {
+  const content = readFileSync(file, 'utf8');
+  if (!content.includes(from)) throw new Error(`${file} does not contain "${from}".`);
+  writeFileSync(file, content.replace(from, to));
+}

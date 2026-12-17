@@ -12,3 +12,17 @@ export {
   type SaveInfo,
   type ServerEvent,
 } from './api.js';
+export {
+  matchSettingsSchema,
+  MESSAGE_VERSION,
+  readMessageFromGame,
+  readMessageToGame,
+  wrapMessage,
+  type FromGame,
+  type GameInfo,
+  type MatchReport,
+  type MatchSettings,
+  type Seat,
+  type ToGame,
+  type Unwrapped,
+} from './messages.js';

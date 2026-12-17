@@ -1,0 +1,69 @@
+import { describe, expect, it } from 'vitest';
+import { copyGame, createFolder } from '../game-folder.js';
+import { startMatch, startStudio, useBrowser } from './studio.js';
+
+const open = useBrowser();
+
+describe('the start of a match', () => {
+  it('uses the seats and options that the developer chooses', async () => {
+    const folder = createFolder();
+    copyGame('hearts', folder);
+    const url = await startStudio(folder);
+    const studio = await open(url);
+    const { page, game } = studio;
+
+    await page.getByLabel('Name of player 1').fill('Ana');
+    await page.getByLabel('Who plays as player 2').selectOption('Person');
+    await page.getByLabel('target').fill('20');
+    await page.getByLabel('Seed').fill('same');
+    await startMatch(studio);
+    await game.getByText(/^Choose three cards/).waitFor({ state: 'attached' });
+    const tools = page.getByRole('complementary', { name: 'Tools' });
+    await tools.getByRole('row', { name: 'Ana Person' }).waitFor();
+    await tools.getByText('{"target":20}').waitFor();
+
+    /** The cards of the first player, who is always on the screen at the start. */
+    const getCards = () => game.locator('[data-node] >> visible=true').allTextContents();
+    const cards = await getCards();
+    await tools.getByRole('button', { name: 'Restart' }).click();
+    await tools.getByText(/^Move 1:/).waitFor();
+    await game.getByText(/^Choose three cards/).waitFor({ state: 'attached' });
+    expect(await getCards()).toEqual(cards);
+
+    // The choices stay for the next match, also after a visit to another page.
+    await tools.getByRole('button', { name: 'Leave match' }).click();
+    expect(await page.getByLabel('Name of player 1').inputValue()).toBe('Ana');
+    await page.reload();
+    expect(await page.getByLabel('Name of player 1').inputValue()).toBe('Ana');
+    expect(await page.getByLabel('target').inputValue()).toBe('20');
+  });
+
+  it('works with the keyboard', async () => {
+    const folder = createFolder();
+    copyGame('oware', folder);
+    const studio = await open(await startStudio(folder));
+    const { page, game } = studio;
+    await page.getByLabel('Seed').press('Enter');
+    await game.getByText(/^Your turn/).waitFor({ state: 'attached' });
+    await page.getByRole('button', { name: 'Restart' }).press('Tab');
+    await page.keyboard.press('Enter');
+    await page.getByRole('heading', { name: 'New match' }).waitFor();
+  });
+
+  it('explains settings that the game refuses', async () => {
+    const folder = createFolder();
+    copyGame('hearts', folder);
+    const studio = await open(await startStudio(folder));
+    const { page } = studio;
+    // The form checks the limits itself, so a wrong value needs a way around it.
+    await page.getByLabel('target').fill('0');
+    await page.locator('form').evaluate((form: HTMLFormElement) => {
+      form.noValidate = true;
+    });
+    await startMatch(studio);
+    await page
+      .getByRole('alert')
+      .getByText(/target/)
+      .waitFor();
+  });
+});

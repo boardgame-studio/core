@@ -21,7 +21,7 @@ export const layers = {
   },
 
   // The messages between the parts of the Studio.
-  'packages/studio-protocol': { platform: ['game-sdk'], npm: [] },
+  'packages/studio-protocol': { platform: ['game-sdk', 'state-engine'], npm: [] },
 
   // Runs in Node.js, and never loads the code of a game itself.
   'packages/cli': {

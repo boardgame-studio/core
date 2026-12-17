@@ -1,0 +1,86 @@
+import type { GameInfo } from '@boardgame-studio/studio-protocol';
+import { describe, expect, it } from 'vitest';
+import { createOptionForm } from '../src/setup/option-fields.js';
+import { resizeSeats, restoreSettings } from '../src/setup/settings.js';
+
+const game: GameInfo = {
+  id: 'pig',
+  version: 1,
+  players: { min: 2, max: 4 },
+  optionsSchema: null,
+  agents: ['Random'],
+};
+
+describe('createOptionForm', () => {
+  it('finds a simple input for each option', () => {
+    const { defaults, fields } = createOptionForm({
+      type: 'object',
+      properties: {
+        target: { type: 'integer', minimum: 1, maximum: 9007199254740991, default: 100 },
+        isFast: { type: 'boolean', default: false, description: 'Skips the bids.' },
+        mode: { type: 'string', enum: ['short', 'long'] },
+      },
+    });
+    expect(defaults).toEqual({ target: 100, isFast: false });
+    expect(fields).toEqual([
+      { name: 'target', description: null, kind: 'number', isInteger: true, min: 1 },
+      { name: 'isFast', description: 'Skips the bids.', kind: 'switch' },
+      { name: 'mode', description: null, kind: 'choice', choices: ['short', 'long'] },
+    ]);
+  });
+
+  it('has no inputs for a game without options', () => {
+    expect(createOptionForm({ type: 'object', properties: {} })).toEqual({
+      defaults: {},
+      fields: [],
+    });
+  });
+
+  it('needs JSON for anything else', () => {
+    expect(createOptionForm(null).fields).toBeNull();
+    const properties = { board: { type: 'array', default: [1] } };
+    expect(createOptionForm({ type: 'object', properties })).toEqual({
+      defaults: { board: [1] },
+      fields: null,
+    });
+  });
+});
+
+describe('the settings of a match', () => {
+  it('start with one person', () => {
+    expect(restoreSettings(game, { target: 100 }, null)).toMatchObject({
+      seats: [
+        { name: 'Player 1', agent: null },
+        { name: 'Player 2', agent: 'Random' },
+      ],
+      options: { target: 100 },
+    });
+  });
+
+  it('stay the same next time, as far as the game still has them', () => {
+    const last = {
+      seats: [
+        { name: 'Ana', agent: 'Clever' },
+        { name: 'Boris', agent: 'Random' },
+        { name: 'Ceca', agent: null },
+      ],
+      options: { target: 20, old: true },
+      seed: 'x',
+    };
+    const settings = restoreSettings(game, { target: 100 }, JSON.stringify(last));
+    expect(settings.seats).toEqual([
+      { name: 'Ana', agent: null },
+      { name: 'Boris', agent: 'Random' },
+      { name: 'Ceca', agent: null },
+    ]);
+    expect(settings.options).toEqual({ target: 20 });
+    expect(settings.seed).not.toBe('x');
+    expect(restoreSettings(game, {}, 'not JSON').seats).toHaveLength(2);
+  });
+
+  it('keep the first seats when their number changes', () => {
+    const seats = [{ name: 'Ana', agent: null }];
+    expect(resizeSeats(game, seats, 2).map(({ name }) => name)).toEqual(['Ana', 'Player 2']);
+    expect(resizeSeats(game, resizeSeats(game, seats, 2), 1)).toEqual(seats);
+  });
+});

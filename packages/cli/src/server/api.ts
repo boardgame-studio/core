@@ -158,13 +158,13 @@ export class StudioApi {
 /**
  * Accepts only the Studio itself and programs on this computer.
  *
- * A browser names the origin of a request, and a website cannot change that. The game page has
- * another origin than the Studio, so it is refused as well.
+ * A browser names the origin of a request, and a website cannot change that. The Studio uses the name
+ * `localhost`. The game page uses `127.0.0.1`, so it is refused as well.
  */
 function checkOrigin({ headers }: IncomingMessage): void {
   const { host = '', origin } = headers;
   const site = headers['sec-fetch-site'];
-  const isLocal = /^(?:localhost|127\.0\.0\.1)(?::\d+)?$/.test(host);
+  const isLocal = /^localhost:\d+$/.test(host);
   const isOwn = origin === undefined || origin === `http://${host}`;
   const isSameSite = site === undefined || site === 'same-origin' || site === 'none';
   if (!isLocal || !isOwn || !isSameSite) {

@@ -1,5 +1,6 @@
 import js from '@eslint/js';
 import { defineConfig, globalIgnores } from 'eslint/config';
+import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 import { deterministicFiles, determinismRules } from './tooling/eslint/determinism.js';
 
@@ -21,5 +22,6 @@ export default defineConfig(
       '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
     },
   },
+  { files: ['apps/studio/**/*.tsx'], ...reactHooks.configs.flat['recommended-latest'] },
   { files: deterministicFiles, rules: determinismRules },
 );
