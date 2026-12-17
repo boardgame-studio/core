@@ -37,6 +37,7 @@ const game = defineGame({
   optionsSchema: noOptions,
   commandSchema,
   setup: (): State => ({ deck: ['QS', 'AH'], hands: { ana: [], boris: [] } }),
+  getActivePlayers: ({ hands }: State) => Object.keys(hands),
   transition: (
     { deck, hands }: State,
     _command: Command,

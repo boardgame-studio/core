@@ -49,6 +49,7 @@ const parts = {
     players,
     lastPlayer: null,
   }),
+  getActivePlayers: ({ players }: State) => players,
   transition: (
     state: State,
     command: Add,
