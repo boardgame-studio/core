@@ -1,6 +1,7 @@
 import { reject } from '@boardgame-studio/game-sdk';
 import { describe, expect, it } from 'vitest';
 import { checkInvariants, checkPrivacy } from '../src/index.js';
+import { findText } from '../src/check-privacy.js';
 import { privacy, secretGame, type Event, type State, type View } from './secret-game.js';
 
 const countCards = ({ hands, table }: State) => Object.values(hands).flat().length + table.length;
@@ -109,9 +110,29 @@ describe('checkPrivacy', () => {
     }).toThrow(message);
   });
 
+  it('accepts other secrets for events', () => {
+    const shown = { ...secretGame, getPlayerEvent: (event: Event) => event };
+    checkPrivacy(shown, { ...privacy, eventSecrets: () => [] });
+    expect(() => {
+      checkPrivacy(secretGame, { ...privacy, eventSecrets: ({ card }) => [card] });
+    }).toThrow(/in "events\[0\]\.card"/);
+  });
+
   it('refuses rules that describe no secret', () => {
     expect(() => {
       checkPrivacy(secretGame, {});
     }).toThrow(/never described a secret/);
+  });
+});
+
+describe('findText', () => {
+  it('finds whole words only', () => {
+    expect(findText({ phase: 'PASS' }, ['AS'])).toBeNull();
+    expect(findText(['x', { id: 'PASS card-AS' }], ['AS'])).toEqual({
+      path: '[1].id',
+      secret: 'AS',
+    });
+    expect(findText({ a: { AS: 1 } }, ['AS'])).toEqual({ path: 'a.AS', secret: 'AS' });
+    expect(findText('', [''])).toBeNull();
   });
 });
