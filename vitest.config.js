@@ -40,7 +40,7 @@ export default defineConfig({
               toMatchScreenshot: {
                 comparatorName: 'pixelmatch',
                 // Systems draw the edges of letters in slightly different ways.
-                comparatorOptions: { threshold: 0.2, allowedMismatchedPixelRatio: 0.01 },
+                comparatorOptions: { threshold: 0.2, allowedMismatchedPixelRatio: 0.001 },
                 resolveScreenshotPath: ({ root, testFileDirectory, arg, ext }) =>
                   path.join(root, testFileDirectory, '__screenshots__', `${arg}${ext}`),
               },
