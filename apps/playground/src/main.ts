@@ -30,7 +30,8 @@ const assets = Object.fromEntries(
   Object.entries(assetFiles).map(([file, url]) => [file.replace(/^.*\/|\.\w+$/g, ''), url]),
 );
 
-const renderer: GameRenderer<HTMLElement> = new PixiRenderer({ assets });
+const pixi = new PixiRenderer({ assets });
+const renderer: GameRenderer<HTMLElement> = pixi;
 renderer.onIntent((intent) => {
   lastIntent.textContent = JSON.stringify(intent);
 });
@@ -51,4 +52,7 @@ select.addEventListener('change', () => {
   void show();
 });
 find('#replay', HTMLButtonElement).addEventListener('click', () => void show());
+find('#fit', HTMLButtonElement).addEventListener('click', () => {
+  pixi.showWholeBoard();
+});
 await show();

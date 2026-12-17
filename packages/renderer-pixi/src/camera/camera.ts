@@ -1,0 +1,123 @@
+import type { CameraModel, Point, Size } from '@boardgame-studio/presentation-contract';
+
+/** Where the world is on the screen: first scaled, and then moved. */
+export interface CameraView {
+  readonly x: number;
+  readonly y: number;
+  readonly scale: number;
+}
+
+const DEFAULT_MAX_ZOOM = 4;
+
+/**
+ * Decides which part of the board is on the screen.
+ *
+ * The position belongs to the player. It stays the same when the model or the size of the screen
+ * changes, unless the model asks for a reset.
+ */
+export class Camera {
+  #model: CameraModel | null = null;
+  #screen: Size = { width: 1, height: 1 };
+  /** The point of the world in the middle of the free part of the screen. */
+  #center: Point = { x: 0, y: 0 };
+  /** 1 shows the whole board. */
+  #zoom = 1;
+
+  /** Without a model, the world does not move. */
+  update(model: CameraModel | null, screen: Size): void {
+    const isReset = !this.#model || !model || this.#model.resetKey !== model.resetKey;
+    this.#model = model;
+    this.#screen = screen;
+    if (isReset) this.fit();
+    else this.#set(this.#zoom, this.#center);
+  }
+
+  get canMove(): boolean {
+    return this.#maxZoom > 1;
+  }
+
+  get view(): CameraView {
+    if (!this.#model) return { x: 0, y: 0, scale: 1 };
+    const { middle } = this.#getFreePart();
+    const scale = this.#getScale(this.#zoom);
+    return {
+      scale,
+      x: middle.x - this.#center.x * scale,
+      y: middle.y - this.#center.y * scale,
+    };
+  }
+
+  /** Shows the whole board. */
+  fit(): void {
+    if (this.#model) this.#set(1, getMiddle(this.#model));
+  }
+
+  /** Moves the board by a distance on the screen. */
+  panBy(x: number, y: number): void {
+    const scale = this.#getScale(this.#zoom);
+    this.#set(this.#zoom, { x: this.#center.x - x / scale, y: this.#center.y - y / scale });
+  }
+
+  /** Makes the board larger or smaller, while the given point of the screen stays in its place. */
+  zoomBy(factor: number, around: Point): void {
+    const fixed = this.toWorld(around);
+    const { middle } = this.#getFreePart();
+    const zoom = Math.min(Math.max(this.#zoom * factor, 1), this.#maxZoom);
+    const scale = this.#getScale(zoom);
+    this.#set(zoom, {
+      x: fixed.x + (middle.x - around.x) / scale,
+      y: fixed.y + (middle.y - around.y) / scale,
+    });
+  }
+
+  toWorld(point: Point): Point {
+    const { x, y, scale } = this.view;
+    return { x: (point.x - x) / scale, y: (point.y - y) / scale };
+  }
+
+  toScreen(point: Point): Point {
+    const { x, y, scale } = this.view;
+    return { x: point.x * scale + x, y: point.y * scale + y };
+  }
+
+  get #maxZoom(): number {
+    return this.#model ? Math.max(this.#model.maxZoom ?? DEFAULT_MAX_ZOOM, 1) : 1;
+  }
+
+  #getScale(zoom: number): number {
+    if (!this.#model) return 1;
+    const { width, height } = this.#getFreePart();
+    const { bounds } = this.#model;
+    return Math.min(width / bounds.width, height / bounds.height) * zoom;
+  }
+
+  #getFreePart(): Size & { readonly middle: Point } {
+    const { top = 0, right = 0, bottom = 0, left = 0 } = this.#model?.insets ?? {};
+    // On a very small screen, the insets can leave no room.
+    const width = Math.max(this.#screen.width - left - right, 1);
+    const height = Math.max(this.#screen.height - top - bottom, 1);
+    return { width, height, middle: { x: left + width / 2, y: top + height / 2 } };
+  }
+
+  /** Keeps the board inside its limits, and in the middle of a side where all of it is visible. */
+  #set(zoom: number, center: Point): void {
+    if (!this.#model) return;
+    this.#zoom = Math.min(zoom, this.#maxZoom);
+    const { bounds } = this.#model;
+    const { width, height } = this.#getFreePart();
+    const scale = this.#getScale(this.#zoom);
+    const middle = getMiddle(this.#model);
+    const clamp = (value: number, start: number, length: number, visible: number, rest: number) =>
+      length <= visible
+        ? rest
+        : Math.min(Math.max(value, start + visible / 2), start + length - visible / 2);
+    this.#center = {
+      x: clamp(center.x, bounds.x, bounds.width, width / scale, middle.x),
+      y: clamp(center.y, bounds.y, bounds.height, height / scale, middle.y),
+    };
+  }
+}
+
+function getMiddle({ bounds }: CameraModel): Point {
+  return { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
+}

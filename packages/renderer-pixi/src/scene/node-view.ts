@@ -1,5 +1,5 @@
 import type { Rectangle, SceneNode, Size } from '@boardgame-studio/presentation-contract';
-import { Container } from 'pixi.js';
+import { Container, Text } from 'pixi.js';
 import { drawNode } from '../draw/draw-node.js';
 import type { DrawContext } from '../draw/style.js';
 import { isSame } from './compare.js';
@@ -13,6 +13,7 @@ export class NodeView {
   /** Holds the display objects of the children. */
   readonly children = new Container();
   readonly #context: DrawContext;
+  #textResolution = 1;
   #drawn: { readonly look: object; readonly size: Size | null } | null = null;
 
   constructor(id: string, context: DrawContext) {
@@ -45,6 +46,13 @@ export class NodeView {
     this.#clear();
     const drawing = drawNode(node, size, this.#context);
     if (drawing.length > 0) this.body.addChild(...drawing);
+    this.#sharpen(this.body);
+  }
+
+  setTextResolution(resolution: number): void {
+    if (resolution === this.#textResolution) return;
+    this.#textResolution = resolution;
+    this.#sharpen(this.body);
   }
 
   /** Draws the node again at the next update, for example with a font that has arrived. */
@@ -56,6 +64,13 @@ export class NodeView {
   destroy(): void {
     this.children.removeChildren();
     this.root.destroy({ children: true });
+  }
+
+  #sharpen(parent: Container): void {
+    for (const child of parent.children) {
+      if (child instanceof Text) child.resolution = this.#textResolution;
+      else this.#sharpen(child);
+    }
   }
 
   #clear(): void {

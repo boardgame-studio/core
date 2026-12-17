@@ -25,6 +25,7 @@ export class SceneTree {
   readonly #context: DrawContext;
   readonly #views = new Map<string, NodeView>();
   #scene: Scene = EMPTY_SCENE;
+  #worldTextResolution = 1;
 
   constructor(context: DrawContext) {
     this.#context = context;
@@ -49,7 +50,9 @@ export class SceneTree {
       const place = places.get(id);
       // One change can move every node on the screen.
       if (place || changed.has(id)) {
-        this.getView(id)?.update(node, place ? this.#toLocal(id, place, places) : null);
+        const view = this.getView(id);
+        view?.setTextResolution(place ? window.devicePixelRatio : this.#worldTextResolution);
+        view?.update(node, place ? this.#toLocal(id, place, places) : null);
       }
     }
 
@@ -68,6 +71,21 @@ export class SceneTree {
   /** Draws every node again with the next update. */
   invalidate(): void {
     for (const view of this.#views.values()) view.invalidate();
+  }
+
+  /** Sets how many pixels each unit of a text in the world gets. */
+  setWorldTextResolution(resolution: number): void {
+    if (resolution === this.#worldTextResolution) return;
+    this.#worldTextResolution = resolution;
+    for (const [id, { parent }] of this.#scene) {
+      if (this.#isInWorld(parent)) this.getView(id)?.setTextResolution(resolution);
+    }
+  }
+
+  #isInWorld(parent: ParentId): boolean {
+    if (typeof parent === 'symbol') return parent === WORLD;
+    const entry = this.#scene.get(parent);
+    return entry !== undefined && this.#isInWorld(entry.parent);
   }
 
   #toLocal(id: string, place: Rectangle, places: ScreenLayout): Rectangle {

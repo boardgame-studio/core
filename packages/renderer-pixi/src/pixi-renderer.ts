@@ -7,9 +7,10 @@ import {
   type Size,
 } from '@boardgame-studio/presentation-contract';
 import { AssetStore } from './assets/asset-store.js';
-import { fitCamera } from './camera/fit.js';
+import { Camera } from './camera/camera.js';
 import { Canvas } from './canvas.js';
 import { measureText, type DrawContext } from './draw/style.js';
+import { PointerInput } from './input/pointer-input.js';
 import { SceneTree } from './scene/scene-tree.js';
 
 export interface PixiRendererOptions {
@@ -33,6 +34,8 @@ export class PixiRenderer implements GameRenderer<HTMLElement> {
   #canvas: Canvas | null = null;
   readonly #context: DrawContext;
   readonly #tree: SceneTree;
+  readonly #camera = new Camera();
+  #input: PointerInput | null = null;
   #model: GamePresentationModel | null = null;
   /** The last reported size, until then the size of the target. */
   #size: Size | null = null;
@@ -88,6 +91,13 @@ export class PixiRenderer implements GameRenderer<HTMLElement> {
     this.#updateTree();
   }
 
+  /** Shows the whole board again, for example for a button of the application. */
+  showWholeBoard(): void {
+    this.#moveCamera(() => {
+      this.#camera.fit();
+    });
+  }
+
   destroy(): Promise<void> {
     this.#destroying ??= this.#destroy();
     return this.#destroying;
@@ -98,6 +108,7 @@ export class PixiRenderer implements GameRenderer<HTMLElement> {
     this.#canvas = null;
     this.#listeners.clear();
     this.#assets.destroy();
+    this.#input?.destroy();
     // PixiJS starts asynchronously. A canvas that arrives late must not stay.
     const canvas = await this.#starting?.catch(() => null);
     canvas?.destroy();
@@ -113,21 +124,41 @@ export class PixiRenderer implements GameRenderer<HTMLElement> {
     if (this.#size && this.#size !== size) canvas.resize(this.#size);
     canvas.stage.addChild(this.#tree.world, this.#tree.screen);
     target.append(canvas.element);
+    this.#input = new PointerInput(canvas.element, {
+      canMove: () => this.#camera.canMove,
+      panBy: (x, y) => {
+        this.#moveCamera(() => {
+          this.#camera.panBy(x, y);
+        });
+      },
+      zoomBy: (factor, around) => {
+        this.#moveCamera(() => {
+          this.#camera.zoomBy(factor, around);
+        });
+      },
+    });
   }
 
   #updateTree(): void {
-    if (!this.#model || !this.#canvas) return;
-    const places = layoutScreen(this.#model.screen, this.#canvas.size, (node) =>
+    const model = this.#model;
+    const canvas = this.#canvas;
+    if (!model || !canvas) return;
+    const places = layoutScreen(model.screen, canvas.size, (node) =>
       measureText(node, this.#context),
     );
-    this.#tree.update(this.#model, places);
-    const { camera } = this.#model.world;
-    const { x, y, scale } = camera
-      ? fitCamera(camera, this.#canvas.size)
-      : { x: 0, y: 0, scale: 1 };
+    this.#tree.update(model, places);
+    this.#moveCamera(() => {
+      this.#camera.update(model.world.camera ?? null, canvas.size);
+    });
+  }
+
+  #moveCamera(move: () => void): void {
+    move();
+    const { x, y, scale } = this.#camera.view;
     this.#tree.world.position.set(x, y);
     this.#tree.world.scale.set(scale);
-    this.#canvas.redraw();
+    this.#tree.setWorldTextResolution(getTextResolution(scale));
+    this.#canvas?.redraw();
   }
 
   #isDestroyed(): boolean {
@@ -138,4 +169,9 @@ export class PixiRenderer implements GameRenderer<HTMLElement> {
     if (!this.#canvas) throw new Error('The renderer is not mounted.');
     return this.#canvas;
   }
+}
+
+/** Text needs more pixels when the board is larger. Few steps avoid drawing it again all the time. */
+function getTextResolution(scale: number): number {
+  return window.devicePixelRatio * 2 ** Math.min(Math.max(Math.ceil(Math.log2(scale)), -2), 3);
 }
