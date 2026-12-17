@@ -67,7 +67,16 @@ The API of the server gives access only to files in the game folder. The build c
 
 A developer can have games in many folders and repositories, and needs only one running Studio. `bgs studio` starts a small server with a list of all games. The list contains the paths of folders, and is in the home folder of the developer. `bgs dev` uses the same server, adds its folder to the list, and opens the game directly.
 
-Each game that the developer opens gets its own server with its own port. The server of a game knows only this game, so the three rules above stay true, and several games can run in different tabs.
+The developer uses one address with one port, such as `http://localhost:4700`. The Studio stays loaded on this address, and each game has a stable address in it: `/games/<id>`. The id comes from the name of the game folder: lowercase letters, digits and single hyphens. When two games would get the same id, the later one in the list gets a number, such as `hearts-2`. The list keeps its order, so a game keeps its id between runs.
+
+Each game that the developer opens still gets its own server, but nobody opens that server directly. The Studio forwards to it:
+
+- the page of the game and everything it loads, at `http://<id>.localhost:4700`;
+- the API of the game, at `http://localhost:4700/api/games/<id>/…`.
+
+The server of a game knows only this game, so the three rules above stay true, and several games can run at the same time. The Studio reaches a game only through these two addresses. So the servers of the games can later run in the cloud, and the Studio does not change.
+
+The Studio is made for Chrome. Chrome sends every name that ends with `.localhost` to this computer.
 
 The Studio opens only games with its own platform version. Later, it can start the CLI that is installed in the folder of the game instead.
 
