@@ -14,6 +14,8 @@
     { "path": "packages/presentation-contract/test" },
     { "path": "packages/presentation-sdk" },
     { "path": "packages/presentation-sdk/test" },
+    { "path": "packages/runtime-local" },
+    { "path": "packages/runtime-local/test" },
     { "path": "packages/game-examples/tic-tac-toe" },
     { "path": "packages/game-examples/tic-tac-toe/test" },
     { "path": "packages/game-examples/oware" },
