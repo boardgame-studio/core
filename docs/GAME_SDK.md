@@ -331,17 +331,20 @@ Cover at least setup, legal moves, illegal moves, the end of the game, and what 
 
 `playMatch` from `@boardgame-studio/runtime-headless` plays a complete match with computer players. `expectReplay` plays a saved match again and checks that it still ends in the same way.
 
-Two checks play many generated matches and look at the game after every command:
+Every game should also have this test. It plays many generated matches and checks that they end, that the rules agree with `getAvailableActions`, and that the game is deterministic:
 
 ```js
-checkInvariants(game, {
-  invariants: { 'there are always 52 cards': (state) => countCards(state) === 52 },
-});
+checkGame(game);
+```
 
-checkPrivacy(game, {
+It accepts two kinds of rules that only you can know. `checkInvariants` and `checkPrivacy` also check them on their own.
+
+```js
+checkGame(game, {
+  invariants: { 'there are always 52 cards': (state) => countCards(state) === 52 },
   // Texts that this player must not find in their view, events, errors, or actions.
   secrets: (state, playerId) => cardsOfOthers(state, playerId),
 });
 ```
 
-`checkPrivacy` finds only leaks of the secrets that you describe. For secrets that are not texts, use `changeSecrets`: it changes only hidden things, and the player's data must stay the same.
+It finds only leaks of the secrets that you describe. For secrets that are not texts, use `changeSecrets`: it changes only hidden things, and the player's data must stay the same.

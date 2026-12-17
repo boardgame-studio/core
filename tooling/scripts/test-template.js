@@ -1,23 +1,17 @@
 /**
  * Proves that a game can live outside this repository.
  *
- * It packs the SDK, copies the template to a temporary folder, installs the packed file there, and
- * runs the template's own checks.
+ * It packs the platform packages, copies the template to a temporary folder, installs the packed
+ * files there, and runs the template's own checks.
  */
 import { execFileSync } from 'node:child_process';
-import {
-  cpSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  realpathSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
+import { cpSync, mkdtempSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-const SDK = '@boardgame-studio/game-sdk';
+const SCOPE = '@boardgame-studio';
+/** The packages that the template uses, together with the packages that they need. */
+const packages = ['game-sdk', 'state-engine', 'runtime-headless', 'testkit'];
 const root = path.resolve(import.meta.dirname, '../..');
 const workDir = realpathSync(mkdtempSync(path.join(tmpdir(), 'game-template-')));
 const project = path.join(workDir, 'my-game');
@@ -29,22 +23,27 @@ function run(command, args, cwd) {
 
 try {
   run('pnpm', ['build'], root);
-  run('pnpm', ['--filter', SDK, 'pack', '--pack-destination', workDir], root);
-  const tarball = readdirSync(workDir).find((name) => name.endsWith('.tgz'));
-  if (!tarball) throw new Error('The SDK was not packed.');
+  const filters = packages.map((name) => `--filter=${SCOPE}/${name}`);
+  run('pnpm', [...filters, 'pack', '--pack-destination', workDir], root);
+  const tarballs = readdirSync(workDir).filter((name) => name.endsWith('.tgz'));
 
   cpSync(path.join(root, 'templates/game'), project, {
     recursive: true,
     filter: (source) => path.basename(source) !== 'node_modules',
   });
-  const packageFile = path.join(project, 'package.json');
-  const manifest = JSON.parse(readFileSync(packageFile, 'utf8'));
-  manifest.dependencies[SDK] = `file:../${tarball}`;
-  writeFileSync(packageFile, JSON.stringify(manifest, null, 2));
+  // The packages are not on npm, so every request for one of them must lead to its packed file.
+  const overrides = packages.map((name) => {
+    const tarball = tarballs.find((file) => file.startsWith(`boardgame-studio-${name}-`));
+    if (!tarball) throw new Error(`The package "${name}" was not packed.`);
+    return `  '${SCOPE}/${name}': 'file:../${tarball}'`;
+  });
+  writeFileSync(path.join(project, 'pnpm-workspace.yaml'), `overrides:\n${overrides.join('\n')}\n`);
 
   run('pnpm', ['install', '--no-frozen-lockfile'], project);
-  const installed = realpathSync(path.join(project, 'node_modules', SDK));
-  if (!installed.startsWith(project)) throw new Error(`The SDK is linked from ${installed}.`);
+  for (const name of ['game-sdk', 'testkit']) {
+    const installed = realpathSync(path.join(project, 'node_modules', SCOPE, name));
+    if (!installed.startsWith(project)) throw new Error(`"${name}" is linked from ${installed}.`);
+  }
 
   run('pnpm', ['typecheck'], project);
   run('pnpm', ['test'], project);
