@@ -137,4 +137,18 @@ describe('defineGame', () => {
     // @ts-expect-error a transition must return a result
     defineGame({ ...parts, transition: (state: State) => state });
   });
+
+  it.each([
+    { id: 'Tic Tac Toe' },
+    { id: '' },
+    { version: 0 },
+    { version: 1.5 },
+    { players: { min: 0, max: 2 } },
+    { players: { min: 3, max: 2 } },
+    { players: { min: 2, max: Infinity } },
+  ])('rejects the metadata %j', (metadata) => {
+    expect(() => defineGame({ ...parts, ...metadata })).toThrow(
+      expect.objectContaining({ code: 'INVALID_GAME_DEFINITION' }),
+    );
+  });
 });

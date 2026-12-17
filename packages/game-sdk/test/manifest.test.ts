@@ -1,0 +1,80 @@
+import { describe, expect, it } from 'vitest';
+import { parseManifest } from '../src/index.js';
+
+const minimal = {
+  manifestVersion: 1,
+  name: 'Hearts',
+  description: 'Avoid hearts and the queen of spades.',
+  platform: '^0.1.0',
+  rules: 'src/rules/index.ts',
+};
+
+describe('parseManifest', () => {
+  it('accepts a minimal manifest and fills in the defaults', () => {
+    expect(parseManifest(minimal)).toEqual({
+      ok: true,
+      manifest: { ...minimal, capabilities: [], tags: [] },
+    });
+  });
+
+  it('accepts every field', () => {
+    const complete = {
+      ...minimal,
+      $schema: 'https://example.com/schema.json',
+      presentation: 'src/presentation/index.ts',
+      agents: 'src/agents/index.ts',
+      assets: 'assets',
+      capabilities: ['hidden-information', 'simultaneous-turns'],
+      tags: ['cards', 'trick-taking'],
+    };
+    expect(parseManifest(complete)).toEqual({ ok: true, manifest: complete });
+  });
+
+  it.each(['1.2.3', '^1.2.0', '~1.2', '1.x', '>=1.0.0 <3.0.0', '^1.0.0 || ^2.0.0', '1.0.0-beta.1'])(
+    'accepts the platform range %s',
+    (platform) => {
+      expect(parseManifest({ ...minimal, platform }).ok).toBe(true);
+    },
+  );
+
+  it.each([
+    ['platform', 'latest'],
+    ['platform', ''],
+    ['rules', '/etc/passwd'],
+    ['rules', '../other/index.ts'],
+    ['rules', 'src/../../other.ts'],
+    ['rules', './src/index.ts'],
+    ['rules', 'C:\\game\\index.ts'],
+    ['rules', 'https://example.com/rules.js'],
+    ['name', '  '],
+    ['manifestVersion', 2],
+    ['capabilities', ['teleportation']],
+    ['tags', ['Trick Taking']],
+  ])('names the field when %s is %j', (field, value) => {
+    const result = parseManifest({ ...minimal, [field]: value });
+    expect(result.ok ? '' : result.message).toContain(`at ${field}`);
+  });
+
+  it('reports every problem in readable text', () => {
+    const result = parseManifest({
+      manifestVersion: 1,
+      platform: '^1.0.0',
+      rules: '..',
+      nmae: 'X',
+    });
+    expect(result.ok ? '' : result.message).toMatchInlineSnapshot(`
+      "✖ Unrecognized key: "nmae"
+      ✖ Invalid input: expected string, received undefined
+        → at name
+      ✖ Invalid input: expected string, received undefined
+        → at description
+      ✖ Expected a path inside the project, such as "src/rules/index.ts".
+        → at rules"
+    `);
+  });
+
+  it('rejects a file that does not contain an object', () => {
+    expect(parseManifest(null).ok).toBe(false);
+    expect(parseManifest([]).ok).toBe(false);
+  });
+});

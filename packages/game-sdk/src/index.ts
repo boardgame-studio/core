@@ -9,6 +9,7 @@ export {
   type SetupContext,
 } from './game-definition.js';
 export { isJsonValue, type JsonValue } from './json.js';
+export { parseManifest, type GameManifest, type ManifestResult } from './manifest.js';
 export { noOptions, type NoOptions } from './options.js';
 export type { PlayerId } from './player.js';
 export type { Random, WeightedChoice } from './random.js';
