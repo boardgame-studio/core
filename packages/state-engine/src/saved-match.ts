@@ -36,6 +36,12 @@ const savedMatchSchema = z.object({
         command: z.unknown(),
         events: z.array(z.unknown()),
       }),
+      z.object({
+        kind: z.literal('timeout'),
+        revision,
+        limitId: z.string(),
+        events: z.array(z.unknown()),
+      }),
       z.object({ kind: z.literal('undo'), revision, to: revision }),
     ]),
   ),

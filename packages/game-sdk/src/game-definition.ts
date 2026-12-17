@@ -3,6 +3,7 @@ import { PlatformError } from './errors.js';
 import type { PlayerId } from './player.js';
 import type { Random } from './random.js';
 import type { GameResult } from './result.js';
+import type { GameTimer } from './timer.js';
 import type { TransitionResult } from './transition.js';
 
 /** A player's decision, named in the imperative: `PLAY_CARD`. */
@@ -97,6 +98,9 @@ export interface GameDefinition<
    * It receives the player's view instead of the state, so it cannot reveal hidden information.
    */
   getAvailableActions?(view: NoInfer<View>, playerId: PlayerId): readonly NoInfer<Command>[];
+
+  /** Limits the time of the players. Leave it out for a game without time limits. */
+  readonly timer?: GameTimer<NoInfer<State>, NoInfer<Event>>;
 
   /** Returns the result when the match is over, and `null` while it continues. */
   getGameResult(state: State): GameResult | null;

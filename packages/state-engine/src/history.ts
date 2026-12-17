@@ -5,7 +5,8 @@ import type { PlayerId } from '@boardgame-studio/game-sdk';
  *
  * It contains secrets. Filter its events for each player with `getPlayerEvents`.
  */
-export type HistoryEntry<Command, Event> = CommandEntry<Command, Event> | UndoEntry;
+export type HistoryEntry<Command, Event> =
+  CommandEntry<Command, Event> | TimeoutEntry<Event> | UndoEntry;
 
 export interface CommandEntry<Command, Event> {
   readonly kind: 'command';
@@ -16,7 +17,15 @@ export interface CommandEntry<Command, Event> {
   readonly events: readonly Event[];
 }
 
-/** Takes the match back to an earlier revision. The commands in between stay in the history. */
+/** A time limit that was over. No player sent it. */
+export interface TimeoutEntry<Event> {
+  readonly kind: 'timeout';
+  readonly revision: number;
+  readonly limitId: string;
+  readonly events: readonly Event[];
+}
+
+/** Takes the match back to an earlier revision. The entries in between stay in the history. */
 export interface UndoEntry {
   readonly kind: 'undo';
   readonly revision: number;
