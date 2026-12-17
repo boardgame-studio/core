@@ -6,6 +6,7 @@
     { "path": "packages/runtime-headless" },
     { "path": "packages/testkit" },
     { "path": "packages/game-examples/tic-tac-toe" },
-    { "path": "packages/game-examples/oware" }
+    { "path": "packages/game-examples/oware" },
+    { "path": "packages/game-examples/hearts" }
   ]
 }

@@ -9,13 +9,21 @@ import {
 import { findDifference } from '@boardgame-studio/state-engine';
 import { generateSteps, type GeneratedMatches, type Step } from './generated-matches.js';
 
-/** Describes what a player must not learn. Give at least one of the two functions. */
-export interface PrivacyRules<State> {
+/** Describes what a player must not learn. Give at least `secrets` or `changeSecrets`. */
+export interface PrivacyRules<State, Event = unknown> {
   /**
    * Lists texts that the player must not find anywhere in their data, such as the cards in the
-   * hands of the others. Leave out what the player already knows.
+   * hands of the others. Leave out what the player already knows. Only whole words count, so `AS` is
+   * found in `card-AS` but not in `PASS`.
    */
   readonly secrets?: (state: State, playerId: PlayerId) => readonly string[];
+  /**
+   * Lists texts that the player must not find in their version of an event.
+   *
+   * By default, these are the `secrets` after the command. Use this function when that is not
+   * right, for example when an event shows a card that is dealt again at the same moment.
+   */
+  readonly eventSecrets?: (event: Event, playerId: PlayerId) => readonly string[];
   /**
    * Returns a state in which only things are different that the player cannot know, for example
    * after the hidden cards were dealt again. The player's data must then stay the same.
@@ -40,9 +48,14 @@ export function checkPrivacy<
   PlayerEvent extends GameEvent,
 >(
   game: GameDefinition<State, Command, Event, View, Options, PlayerEvent>,
-  { secrets, changeSecrets, ...generated }: PrivacyRules<State> & GeneratedMatches<View, Command>,
+  {
+    secrets,
+    eventSecrets,
+    changeSecrets,
+    ...generated
+  }: PrivacyRules<State, Event> & GeneratedMatches<View, Command>,
 ): void {
-  const checker = new PrivacyChecker(game, { secrets, changeSecrets });
+  const checker = new PrivacyChecker(game, { secrets, eventSecrets, changeSecrets });
   for (const step of generateSteps(game, generated)) checker.check(step);
   checker.finish();
 }
@@ -57,6 +70,7 @@ export class PrivacyChecker<
 > {
   readonly #game: GameDefinition<State, Command, Event, View, Options, PlayerEvent>;
   readonly #secrets: NonNullable<PrivacyRules<State>['secrets']>;
+  readonly #eventSecrets: PrivacyRules<State, Event>['eventSecrets'];
   readonly #changeSecrets: PrivacyRules<State>['changeSecrets'];
   #foundSecrets = false;
 
@@ -64,11 +78,15 @@ export class PrivacyChecker<
     game: GameDefinition<State, Command, Event, View, Options, PlayerEvent>,
     {
       secrets = () => [],
+      eventSecrets,
       changeSecrets,
-    }: { [Key in keyof PrivacyRules<State>]: PrivacyRules<State>[Key] | undefined },
+    }: {
+      [Key in keyof PrivacyRules<State, Event>]: PrivacyRules<State, Event>[Key] | undefined;
+    },
   ) {
     this.#game = game;
     this.#secrets = secrets;
+    this.#eventSecrets = eventSecrets;
     this.#changeSecrets = changeSecrets;
   }
 
@@ -100,10 +118,8 @@ export class PrivacyChecker<
 
     const secrets = this.#secrets(state, playerId);
     this.#foundSecrets ||= secrets.length > 0;
-    const leak = findText(
-      { ...knowledge, events: session.getPlayerEvents(events, playerId) },
-      secrets,
-    );
+    const leak =
+      findText(knowledge, secrets) ?? this.#findEventLeak(session, events, playerId, secrets);
     if (leak) throw fail(`${playerId} can see the secret "${leak.secret}" in "${leak.path}".`);
 
     if (!this.#changeSecrets) return;
@@ -117,6 +133,21 @@ export class PrivacyChecker<
         `${playerId} can see a secret in "${difference.path.slice(1)}". It changes from ${JSON.stringify(difference.expected)} to ${JSON.stringify(difference.actual)} when only secrets change.`,
       );
     }
+  }
+
+  #findEventLeak(
+    session: Step<State, Command, Event, View, Options, PlayerEvent>['session'],
+    events: readonly Event[],
+    playerId: PlayerId,
+    secrets: readonly string[],
+  ) {
+    for (const [index, event] of events.entries()) {
+      const hidden = this.#eventSecrets?.(event, playerId) ?? secrets;
+      const [received] = session.getPlayerEvents([event], playerId);
+      const leak = findText(received, hidden, `events[${index}]`);
+      if (leak) return leak;
+    }
+    return null;
   }
 
   /** Returns everything that the player can learn from a state. */
@@ -147,7 +178,7 @@ export function findText(
   path = '',
 ): { readonly path: string; readonly secret: string } | null {
   if (typeof value === 'string') {
-    const secret = secrets.find((text) => text !== '' && value.includes(text));
+    const secret = secrets.find((text) => containsWord(value, text));
     return secret === undefined ? null : { path, secret };
   }
   if (typeof value !== 'object' || value === null || secrets.length === 0) return null;
@@ -159,4 +190,14 @@ export function findText(
     if (found) return found;
   }
   return null;
+}
+
+function containsWord(text: string, word: string): boolean {
+  const isLetterOrDigit = (char: string) => /[\p{L}\p{N}]/u.test(char);
+  for (let at = text.indexOf(word); word !== '' && at !== -1; at = text.indexOf(word, at + 1)) {
+    if (!isLetterOrDigit(text.charAt(at - 1)) && !isLetterOrDigit(text.charAt(at + word.length))) {
+      return true;
+    }
+  }
+  return false;
 }

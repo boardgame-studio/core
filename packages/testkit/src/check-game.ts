@@ -15,8 +15,8 @@ import { findBrokenInvariant, type Invariants } from './check-invariants.js';
 import { PrivacyChecker, type PrivacyRules } from './check-privacy.js';
 import { generateSteps, type GeneratedMatches, type Step } from './generated-matches.js';
 
-export interface GameChecks<State, View, Command>
-  extends PrivacyRules<State>, GeneratedMatches<View, Command> {
+export interface GameChecks<State, Event, View, Command>
+  extends PrivacyRules<State, Event>, GeneratedMatches<View, Command> {
   readonly invariants?: Invariants<State>;
 }
 
@@ -39,11 +39,19 @@ export function checkGame<
   PlayerEvent extends GameEvent,
 >(
   game: GameDefinition<State, Command, Event, View, Options, PlayerEvent>,
-  { invariants = {}, secrets, changeSecrets, ...generated }: GameChecks<State, View, Command> = {},
+  {
+    invariants = {},
+    secrets,
+    eventSecrets,
+    changeSecrets,
+    ...generated
+  }: GameChecks<State, Event, View, Command> = {},
 ): void {
   checkSchema(game);
   const privacy =
-    secrets || changeSecrets ? new PrivacyChecker(game, { secrets, changeSecrets }) : null;
+    secrets || changeSecrets
+      ? new PrivacyChecker(game, { secrets, eventSecrets, changeSecrets })
+      : null;
   for (const step of generateSteps(game, generated)) {
     findBrokenInvariant(step, invariants);
     checkPlayerData(step);
