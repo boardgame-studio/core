@@ -1,7 +1,5 @@
 import {
-  createRandom,
   PlatformError,
-  z,
   type GameCommand,
   type GameDefinition,
   type GameEvent,
@@ -9,7 +7,7 @@ import {
   type PlayerId,
 } from '@boardgame-studio/game-sdk';
 import { applyCommand, Lock, type CommandError } from './apply-command.js';
-import { copy, seal } from './data.js';
+import { seal } from './data.js';
 import type { HistoryEntry } from './history.js';
 import { callGame, createPosition, type Position } from './position.js';
 import {
@@ -18,17 +16,7 @@ import {
   type MatchInfo,
   type SavedMatch,
 } from './saved-match.js';
-
-export interface MatchSetup {
-  /** The players in seat order. */
-  readonly players: readonly PlayerId[];
-  /** The same seed and commands always give the same match. */
-  readonly seed: string;
-  /** Checked with the game's `optionsSchema`. */
-  readonly options?: unknown;
-  /** The git commit of the game's code, when it is known. Saved matches mention it. */
-  readonly gameCommit?: string;
-}
+import { checkOptions, checkPlayers, startMatch, type MatchSetup } from './start-match.js';
 
 export type MatchStatus = 'active' | 'finished';
 
@@ -65,17 +53,8 @@ export function createSession<
   game: GameDefinition<State, Command, Event, View, Options, PlayerEvent>,
   setup: MatchSetup,
 ): GameSession<State, Command, Event, View, Options, PlayerEvent> {
-  const { options: givenOptions = {}, seed, gameCommit } = setup;
-  const players = checkPlayers(game, setup.players);
-  const options = checkOptions(game, givenOptions);
-  const random = createRandom(seed);
-  const state = callGame(game.id, 'setup', () => game.setup({ players, options, random }));
-  return new GameSession(
-    game,
-    { players, seed, options, ...(gameCommit === undefined ? {} : { gameCommit }) },
-    createPosition(game, players, state, random.getState()),
-    [],
-  );
+  const { info, position } = startMatch(game, setup);
+  return new GameSession(game, info, position, []);
 }
 
 /**
@@ -293,36 +272,4 @@ export class GameSession<
 /** The key includes the player, so that nobody can read the outcome of someone else's command. */
 function outcomeKey(playerId: PlayerId, commandId: string): string {
   return JSON.stringify([playerId, commandId]);
-}
-
-function checkPlayers(
-  game: { readonly id: string; readonly players: { readonly min: number; readonly max: number } },
-  players: readonly PlayerId[],
-): readonly PlayerId[] {
-  const { min, max } = game.players;
-  if (players.length < min || players.length > max) {
-    const range = min === max ? `${min}` : `${min} to ${max}`;
-    throw new PlatformError(
-      'INVALID_PLAYERS',
-      `The game "${game.id}" needs ${range} players, but got ${players.length}.`,
-    );
-  }
-  if (new Set(players).size !== players.length) {
-    throw new PlatformError('INVALID_PLAYERS', 'Every player needs a different ID.');
-  }
-  return seal([...players], 'players');
-}
-
-function checkOptions<Options>(
-  game: { readonly id: string; readonly optionsSchema: z.ZodType<Options> },
-  options: unknown,
-): Options {
-  const result = game.optionsSchema.safeParse(options);
-  if (!result.success) {
-    throw new PlatformError(
-      'INVALID_OPTIONS',
-      `The options do not fit the game "${game.id}":\n${z.prettifyError(result.error)}`,
-    );
-  }
-  return seal(copy(result.data), 'options');
 }
