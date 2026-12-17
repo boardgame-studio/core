@@ -62,7 +62,7 @@ async function playToTheEnd({ runtime, stage, errors }: Awaited<ReturnType<typeo
 
 describe('the reference games', () => {
   it('are all on the page', () => {
-    expect(gameNames).toEqual(['hearts', 'oware', 'tic-tac-toe']);
+    expect(gameNames).toEqual(['hearts', 'ne-ljuti-se-covece', 'oware', 'tic-tac-toe']);
   });
 
   it('play Tic-tac-toe with two people', { timeout: 60_000 }, async () => {
@@ -74,6 +74,12 @@ describe('the reference games', () => {
 
   it('play Oware against the computer on a phone', { timeout: 120_000 }, async () => {
     const table = await open('oware', PHONE);
+    await playToTheEnd(table);
+    expect(table.errors).toEqual([]);
+  });
+
+  it('play Ne ljuti se čoveče on a phone', { timeout: 120_000 }, async () => {
+    const table = await open('ne-ljuti-se-covece', PHONE);
     await playToTheEnd(table);
     expect(table.errors).toEqual([]);
   });
