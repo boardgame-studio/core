@@ -43,22 +43,199 @@
           "opacity": 1,
           "children": [
             {
-              "kind": "card",
+              "kind": "group",
               "id": "player-1-cards",
-              "width": 60,
-              "height": 84,
-              "face": null,
-              "back": {
-                "asset": "playing-cards:card-back",
-                "color": "#7b2d3b"
-              },
-              "visible": true
+              "rotation": 90,
+              "children": [
+                {
+                  "kind": "card",
+                  "id": "player-1-back-0",
+                  "x": -54,
+                  "y": 18,
+                  "rotation": -18,
+                  "width": 50,
+                  "height": 70,
+                  "face": null,
+                  "back": {
+                    "asset": "playing-cards:card-back",
+                    "color": "#7b2d3b"
+                  }
+                },
+                {
+                  "kind": "card",
+                  "id": "player-1-back-1",
+                  "x": -45,
+                  "y": 12.5,
+                  "rotation": -15,
+                  "width": 50,
+                  "height": 70,
+                  "face": null,
+                  "back": {
+                    "asset": "playing-cards:card-back",
+                    "color": "#7b2d3b"
+                  }
+                },
+                {
+                  "kind": "card",
+                  "id": "player-1-back-2",
+                  "x": -36,
+                  "y": 8,
+                  "rotation": -12,
+                  "width": 50,
+                  "height": 70,
+                  "face": null,
+                  "back": {
+                    "asset": "playing-cards:card-back",
+                    "color": "#7b2d3b"
+                  }
+                },
+                {
+                  "kind": "card",
+                  "id": "player-1-back-3",
+                  "x": -27,
+                  "y": 4.5,
+                  "rotation": -9,
+                  "width": 50,
+                  "height": 70,
+                  "face": null,
+                  "back": {
+                    "asset": "playing-cards:card-back",
+                    "color": "#7b2d3b"
+                  }
+                },
+                {
+                  "kind": "card",
+                  "id": "player-1-back-4",
+                  "x": -18,
+                  "y": 2,
+                  "rotation": -6,
+                  "width": 50,
+                  "height": 70,
+                  "face": null,
+                  "back": {
+                    "asset": "playing-cards:card-back",
+                    "color": "#7b2d3b"
+                  }
+                },
+                {
+                  "kind": "card",
+                  "id": "player-1-back-5",
+                  "x": -9,
+                  "y": 0.5,
+                  "rotation": -3,
+                  "width": 50,
+                  "height": 70,
+                  "face": null,
+                  "back": {
+                    "asset": "playing-cards:card-back",
+                    "color": "#7b2d3b"
+                  }
+                },
+                {
+                  "kind": "card",
+                  "id": "player-1-back-6",
+                  "x": 0,
+                  "y": 0,
+                  "rotation": 0,
+                  "width": 50,
+                  "height": 70,
+                  "face": null,
+                  "back": {
+                    "asset": "playing-cards:card-back",
+                    "color": "#7b2d3b"
+                  }
+                },
+                {
+                  "kind": "card",
+                  "id": "player-1-back-7",
+                  "x": 9,
+                  "y": 0.5,
+                  "rotation": 3,
+                  "width": 50,
+                  "height": 70,
+                  "face": null,
+                  "back": {
+                    "asset": "playing-cards:card-back",
+                    "color": "#7b2d3b"
+                  }
+                },
+                {
+                  "kind": "card",
+                  "id": "player-1-back-8",
+                  "x": 18,
+                  "y": 2,
+                  "rotation": 6,
+                  "width": 50,
+                  "height": 70,
+                  "face": null,
+                  "back": {
+                    "asset": "playing-cards:card-back",
+                    "color": "#7b2d3b"
+                  }
+                },
+                {
+                  "kind": "card",
+                  "id": "player-1-back-9",
+                  "x": 27,
+                  "y": 4.5,
+                  "rotation": 9,
+                  "width": 50,
+                  "height": 70,
+                  "face": null,
+                  "back": {
+                    "asset": "playing-cards:card-back",
+                    "color": "#7b2d3b"
+                  }
+                },
+                {
+                  "kind": "card",
+                  "id": "player-1-back-10",
+                  "x": 36,
+                  "y": 8,
+                  "rotation": 12,
+                  "width": 50,
+                  "height": 70,
+                  "face": null,
+                  "back": {
+                    "asset": "playing-cards:card-back",
+                    "color": "#7b2d3b"
+                  }
+                },
+                {
+                  "kind": "card",
+                  "id": "player-1-back-11",
+                  "x": 45,
+                  "y": 12.5,
+                  "rotation": 15,
+                  "width": 50,
+                  "height": 70,
+                  "face": null,
+                  "back": {
+                    "asset": "playing-cards:card-back",
+                    "color": "#7b2d3b"
+                  }
+                },
+                {
+                  "kind": "card",
+                  "id": "player-1-back-12",
+                  "x": 54,
+                  "y": 18,
+                  "rotation": 18,
+                  "width": 50,
+                  "height": 70,
+                  "face": null,
+                  "back": {
+                    "asset": "playing-cards:card-back",
+                    "color": "#7b2d3b"
+                  }
+                }
+              ]
             },
             {
               "kind": "shape",
               "id": "player-1-badge",
-              "x": 30,
-              "y": -34,
+              "x": 44,
+              "y": -88,
               "form": {
                 "type": "circle",
                 "radius": 16
@@ -68,8 +245,8 @@
             {
               "kind": "text",
               "id": "player-1-count",
-              "x": 30,
-              "y": -34,
+              "x": 44,
+              "y": -88,
               "text": "13",
               "size": 17,
               "weight": "bold",
@@ -80,7 +257,7 @@
               "id": "player-1-name",
               "color": "#f7f5ef",
               "text": "Boris",
-              "y": 58,
+              "y": 100,
               "size": 20,
               "weight": "bold"
             },
@@ -89,7 +266,7 @@
               "id": "player-1-score",
               "color": "#f7f5ef",
               "text": "0 points",
-              "y": 82,
+              "y": 124,
               "size": 17,
               "weight": "normal"
             },
@@ -98,7 +275,7 @@
               "id": "player-1-round",
               "color": "#f7f5ef",
               "text": "+0 now",
-              "y": 104,
+              "y": 146,
               "size": 17,
               "weight": "normal"
             }
@@ -113,22 +290,199 @@
           "opacity": 1,
           "children": [
             {
-              "kind": "card",
+              "kind": "group",
               "id": "player-2-cards",
-              "width": 60,
-              "height": 84,
-              "face": null,
-              "back": {
-                "asset": "playing-cards:card-back",
-                "color": "#7b2d3b"
-              },
-              "visible": true
+              "rotation": 180,
+              "children": [
+                {
+                  "kind": "card",
+                  "id": "player-2-back-0",
+                  "x": -54,
+                  "y": 18,
+                  "rotation": -18,
+                  "width": 50,
+                  "height": 70,
+                  "face": null,
+                  "back": {
+                    "asset": "playing-cards:card-back",
+                    "color": "#7b2d3b"
+                  }
+                },
+                {
+                  "kind": "card",
+                  "id": "player-2-back-1",
+                  "x": -45,
+                  "y": 12.5,
+                  "rotation": -15,
+                  "width": 50,
+                  "height": 70,
+                  "face": null,
+                  "back": {
+                    "asset": "playing-cards:card-back",
+                    "color": "#7b2d3b"
+                  }
+                },
+                {
+                  "kind": "card",
+                  "id": "player-2-back-2",
+                  "x": -36,
+                  "y": 8,
+                  "rotation": -12,
+                  "width": 50,
+                  "height": 70,
+                  "face": null,
+                  "back": {
+                    "asset": "playing-cards:card-back",
+                    "color": "#7b2d3b"
+                  }
+                },
+                {
+                  "kind": "card",
+                  "id": "player-2-back-3",
+                  "x": -27,
+                  "y": 4.5,
+                  "rotation": -9,
+                  "width": 50,
+                  "height": 70,
+                  "face": null,
+                  "back": {
+                    "asset": "playing-cards:card-back",
+                    "color": "#7b2d3b"
+                  }
+                },
+                {
+                  "kind": "card",
+                  "id": "player-2-back-4",
+                  "x": -18,
+                  "y": 2,
+                  "rotation": -6,
+                  "width": 50,
+                  "height": 70,
+                  "face": null,
+                  "back": {
+                    "asset": "playing-cards:card-back",
+                    "color": "#7b2d3b"
+                  }
+                },
+                {
+                  "kind": "card",
+                  "id": "player-2-back-5",
+                  "x": -9,
+                  "y": 0.5,
+                  "rotation": -3,
+                  "width": 50,
+                  "height": 70,
+                  "face": null,
+                  "back": {
+                    "asset": "playing-cards:card-back",
+                    "color": "#7b2d3b"
+                  }
+                },
+                {
+                  "kind": "card",
+                  "id": "player-2-back-6",
+                  "x": 0,
+                  "y": 0,
+                  "rotation": 0,
+                  "width": 50,
+                  "height": 70,
+                  "face": null,
+                  "back": {
+                    "asset": "playing-cards:card-back",
+                    "color": "#7b2d3b"
+                  }
+                },
+                {
+                  "kind": "card",
+                  "id": "player-2-back-7",
+                  "x": 9,
+                  "y": 0.5,
+                  "rotation": 3,
+                  "width": 50,
+                  "height": 70,
+                  "face": null,
+                  "back": {
+                    "asset": "playing-cards:card-back",
+                    "color": "#7b2d3b"
+                  }
+                },
+                {
+                  "kind": "card",
+                  "id": "player-2-back-8",
+                  "x": 18,
+                  "y": 2,
+                  "rotation": 6,
+                  "width": 50,
+                  "height": 70,
+                  "face": null,
+                  "back": {
+                    "asset": "playing-cards:card-back",
+                    "color": "#7b2d3b"
+                  }
+                },
+                {
+                  "kind": "card",
+                  "id": "player-2-back-9",
+                  "x": 27,
+                  "y": 4.5,
+                  "rotation": 9,
+                  "width": 50,
+                  "height": 70,
+                  "face": null,
+                  "back": {
+                    "asset": "playing-cards:card-back",
+                    "color": "#7b2d3b"
+                  }
+                },
+                {
+                  "kind": "card",
+                  "id": "player-2-back-10",
+                  "x": 36,
+                  "y": 8,
+                  "rotation": 12,
+                  "width": 50,
+                  "height": 70,
+                  "face": null,
+                  "back": {
+                    "asset": "playing-cards:card-back",
+                    "color": "#7b2d3b"
+                  }
+                },
+                {
+                  "kind": "card",
+                  "id": "player-2-back-11",
+                  "x": 45,
+                  "y": 12.5,
+                  "rotation": 15,
+                  "width": 50,
+                  "height": 70,
+                  "face": null,
+                  "back": {
+                    "asset": "playing-cards:card-back",
+                    "color": "#7b2d3b"
+                  }
+                },
+                {
+                  "kind": "card",
+                  "id": "player-2-back-12",
+                  "x": 54,
+                  "y": 18,
+                  "rotation": 18,
+                  "width": 50,
+                  "height": 70,
+                  "face": null,
+                  "back": {
+                    "asset": "playing-cards:card-back",
+                    "color": "#7b2d3b"
+                  }
+                }
+              ]
             },
             {
               "kind": "shape",
               "id": "player-2-badge",
-              "x": 30,
-              "y": -34,
+              "x": 98,
+              "y": -30,
               "form": {
                 "type": "circle",
                 "radius": 16
@@ -138,8 +492,8 @@
             {
               "kind": "text",
               "id": "player-2-count",
-              "x": 30,
-              "y": -34,
+              "x": 98,
+              "y": -30,
               "text": "13",
               "size": 17,
               "weight": "bold",
@@ -183,22 +537,199 @@
           "opacity": 1,
           "children": [
             {
-              "kind": "card",
+              "kind": "group",
               "id": "player-3-cards",
-              "width": 60,
-              "height": 84,
-              "face": null,
-              "back": {
-                "asset": "playing-cards:card-back",
-                "color": "#7b2d3b"
-              },
-              "visible": true
+              "rotation": -90,
+              "children": [
+                {
+                  "kind": "card",
+                  "id": "player-3-back-0",
+                  "x": -54,
+                  "y": 18,
+                  "rotation": -18,
+                  "width": 50,
+                  "height": 70,
+                  "face": null,
+                  "back": {
+                    "asset": "playing-cards:card-back",
+                    "color": "#7b2d3b"
+                  }
+                },
+                {
+                  "kind": "card",
+                  "id": "player-3-back-1",
+                  "x": -45,
+                  "y": 12.5,
+                  "rotation": -15,
+                  "width": 50,
+                  "height": 70,
+                  "face": null,
+                  "back": {
+                    "asset": "playing-cards:card-back",
+                    "color": "#7b2d3b"
+                  }
+                },
+                {
+                  "kind": "card",
+                  "id": "player-3-back-2",
+                  "x": -36,
+                  "y": 8,
+                  "rotation": -12,
+                  "width": 50,
+                  "height": 70,
+                  "face": null,
+                  "back": {
+                    "asset": "playing-cards:card-back",
+                    "color": "#7b2d3b"
+                  }
+                },
+                {
+                  "kind": "card",
+                  "id": "player-3-back-3",
+                  "x": -27,
+                  "y": 4.5,
+                  "rotation": -9,
+                  "width": 50,
+                  "height": 70,
+                  "face": null,
+                  "back": {
+                    "asset": "playing-cards:card-back",
+                    "color": "#7b2d3b"
+                  }
+                },
+                {
+                  "kind": "card",
+                  "id": "player-3-back-4",
+                  "x": -18,
+                  "y": 2,
+                  "rotation": -6,
+                  "width": 50,
+                  "height": 70,
+                  "face": null,
+                  "back": {
+                    "asset": "playing-cards:card-back",
+                    "color": "#7b2d3b"
+                  }
+                },
+                {
+                  "kind": "card",
+                  "id": "player-3-back-5",
+                  "x": -9,
+                  "y": 0.5,
+                  "rotation": -3,
+                  "width": 50,
+                  "height": 70,
+                  "face": null,
+                  "back": {
+                    "asset": "playing-cards:card-back",
+                    "color": "#7b2d3b"
+                  }
+                },
+                {
+                  "kind": "card",
+                  "id": "player-3-back-6",
+                  "x": 0,
+                  "y": 0,
+                  "rotation": 0,
+                  "width": 50,
+                  "height": 70,
+                  "face": null,
+                  "back": {
+                    "asset": "playing-cards:card-back",
+                    "color": "#7b2d3b"
+                  }
+                },
+                {
+                  "kind": "card",
+                  "id": "player-3-back-7",
+                  "x": 9,
+                  "y": 0.5,
+                  "rotation": 3,
+                  "width": 50,
+                  "height": 70,
+                  "face": null,
+                  "back": {
+                    "asset": "playing-cards:card-back",
+                    "color": "#7b2d3b"
+                  }
+                },
+                {
+                  "kind": "card",
+                  "id": "player-3-back-8",
+                  "x": 18,
+                  "y": 2,
+                  "rotation": 6,
+                  "width": 50,
+                  "height": 70,
+                  "face": null,
+                  "back": {
+                    "asset": "playing-cards:card-back",
+                    "color": "#7b2d3b"
+                  }
+                },
+                {
+                  "kind": "card",
+                  "id": "player-3-back-9",
+                  "x": 27,
+                  "y": 4.5,
+                  "rotation": 9,
+                  "width": 50,
+                  "height": 70,
+                  "face": null,
+                  "back": {
+                    "asset": "playing-cards:card-back",
+                    "color": "#7b2d3b"
+                  }
+                },
+                {
+                  "kind": "card",
+                  "id": "player-3-back-10",
+                  "x": 36,
+                  "y": 8,
+                  "rotation": 12,
+                  "width": 50,
+                  "height": 70,
+                  "face": null,
+                  "back": {
+                    "asset": "playing-cards:card-back",
+                    "color": "#7b2d3b"
+                  }
+                },
+                {
+                  "kind": "card",
+                  "id": "player-3-back-11",
+                  "x": 45,
+                  "y": 12.5,
+                  "rotation": 15,
+                  "width": 50,
+                  "height": 70,
+                  "face": null,
+                  "back": {
+                    "asset": "playing-cards:card-back",
+                    "color": "#7b2d3b"
+                  }
+                },
+                {
+                  "kind": "card",
+                  "id": "player-3-back-12",
+                  "x": 54,
+                  "y": 18,
+                  "rotation": 18,
+                  "width": 50,
+                  "height": 70,
+                  "face": null,
+                  "back": {
+                    "asset": "playing-cards:card-back",
+                    "color": "#7b2d3b"
+                  }
+                }
+              ]
             },
             {
               "kind": "shape",
               "id": "player-3-badge",
-              "x": 30,
-              "y": -34,
+              "x": 44,
+              "y": -88,
               "form": {
                 "type": "circle",
                 "radius": 16
@@ -208,8 +739,8 @@
             {
               "kind": "text",
               "id": "player-3-count",
-              "x": 30,
-              "y": -34,
+              "x": 44,
+              "y": -88,
               "text": "13",
               "size": 17,
               "weight": "bold",
@@ -220,7 +751,7 @@
               "id": "player-3-name",
               "color": "#f7f5ef",
               "text": "Dejan",
-              "y": 58,
+              "y": 100,
               "size": 20,
               "weight": "bold"
             },
@@ -229,7 +760,7 @@
               "id": "player-3-score",
               "color": "#f7f5ef",
               "text": "0 points",
-              "y": 82,
+              "y": 124,
               "size": 17,
               "weight": "normal"
             },
@@ -238,7 +769,7 @@
               "id": "player-3-round",
               "color": "#f7f5ef",
               "text": "+0 now",
-              "y": 104,
+              "y": 146,
               "size": 17,
               "weight": "normal"
             }
