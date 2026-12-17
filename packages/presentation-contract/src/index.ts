@@ -1,4 +1,6 @@
 export type { Point, Rectangle } from './geometry.js';
+export { isIntentOffered, type InteractionIntent } from './intent.js';
+export type { InteractionBinding } from './interaction.js';
 export {
   getScreenSize,
   layoutScreen,

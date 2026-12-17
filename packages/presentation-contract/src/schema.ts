@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { walkNodes, type GamePresentationModel } from './model.js';
-import type { ScreenNode, WorldNode } from './nodes.js';
+import type { SceneNode, ScreenNode, WorldNode } from './nodes.js';
 
 const size = z.number().positive();
 const id = z.string().min(1);
@@ -18,6 +18,17 @@ const base = {
   visible: z.boolean().optional(),
   layer: z.number().optional(),
   label: z.string().min(1).optional(),
+  interaction: z
+    .strictObject({
+      activate: z.boolean().optional(),
+      select: z.strictObject({ selected: z.boolean() }).optional(),
+      drag: z.strictObject({ targets: z.array(id) }).optional(),
+      disabled: z.boolean().optional(),
+    })
+    .refine(({ activate, select }) => !(activate && select), {
+      error: 'A node can be activated or selected, but not both, because both use a click.',
+    })
+    .optional(),
 };
 
 const sprite = z.strictObject({
@@ -99,6 +110,7 @@ const containerShape = {
   visible: base.visible,
   layer: base.layer,
   label: base.label,
+  interaction: base.interaction,
   kind: z.literal('container'),
   layout: z.enum(['row', 'column', 'absolute']),
   gap: z.number().min(0).optional(),
@@ -174,11 +186,25 @@ export function findModelProblems(model: unknown): string[] {
   if (!parsed.success) {
     return parsed.error.issues.map(({ path, message }) => `${path.join('.')}: ${message}`);
   }
-  const ids = new Set<string>();
+  const nodes = new Map<string, SceneNode>();
   const problems: string[] = [];
   for (const node of walkNodes(parsed.data as GamePresentationModel)) {
-    if (ids.has(node.id)) problems.push(`The ID "${node.id}" is used twice.`);
-    ids.add(node.id);
+    if (nodes.has(node.id)) problems.push(`The ID "${node.id}" is used twice.`);
+    nodes.set(node.id, node);
+  }
+  const needsLabel = new Set<string>();
+  for (const { id: nodeId, interaction } of nodes.values()) {
+    if (interaction) needsLabel.add(nodeId);
+    for (const target of interaction?.drag?.targets ?? []) {
+      if (nodes.has(target)) needsLabel.add(target);
+      else problems.push(`"${nodeId}" can be dragged to "${target}", which does not exist.`);
+    }
+  }
+  for (const nodeId of needsLabel) {
+    const node = nodes.get(nodeId);
+    if (node && !node.label && !('text' in node)) {
+      problems.push(`Players can use "${nodeId}", so it needs a label.`);
+    }
   }
   return problems;
 }
