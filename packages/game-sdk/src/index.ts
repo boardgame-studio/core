@@ -41,7 +41,7 @@ export {
   type Grid,
   type GridPosition,
 } from './grid.js';
-export { isJsonValue, type JsonValue } from './json.js';
+export { findNonJson, isJsonValue, type JsonValue } from './json.js';
 export { parseManifest, type GameManifest, type ManifestResult } from './manifest.js';
 export { noOptions, type NoOptions } from './options.js';
 export { finishPhaseFor, isPhaseFinished, startPhase, type Phase } from './phases.js';

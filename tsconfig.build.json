@@ -1,4 +1,8 @@
 {
   "files": [],
-  "references": [{ "path": "packages/game-sdk" }, { "path": "packages/game-examples/tic-tac-toe" }]
+  "references": [
+    { "path": "packages/game-sdk" },
+    { "path": "packages/state-engine" },
+    { "path": "packages/game-examples/tic-tac-toe" }
+  ]
 }

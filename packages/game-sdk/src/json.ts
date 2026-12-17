@@ -9,38 +9,61 @@ export type JsonValue =
  * class instances, sparse arrays, and circular references.
  */
 export function isJsonValue(value: unknown): value is JsonValue {
-  return check(value, new Set());
+  return findNonJson(value) === null;
 }
 
-function check(value: unknown, ancestors: Set<object>): boolean {
-  if (value === null || typeof value === 'boolean' || typeof value === 'string') return true;
-  if (typeof value === 'number') return Number.isFinite(value) && !Object.is(value, -0);
-  if (typeof value !== 'object' || ancestors.has(value)) return false;
+/**
+ * Finds the first part of a value that is not plain JSON data, and returns the path to it, such as
+ * `.hands.ana[2]`. The path is empty when the value itself is the problem. Returns `null` when
+ * everything is valid.
+ *
+ * `isKnown` can name objects that were checked before, so that they are not checked again.
+ */
+export function findNonJson(
+  value: unknown,
+  isKnown: (value: object) => boolean = () => false,
+): string | null {
+  const ancestors = new Set<object>();
 
-  const entries = Array.isArray(value) ? arrayEntries(value) : objectEntries(value);
-  if (entries === null) return false;
+  function check(current: unknown): string | null {
+    if (current === null || typeof current === 'boolean' || typeof current === 'string') {
+      return null;
+    }
+    if (typeof current === 'number') {
+      return Number.isFinite(current) && !Object.is(current, -0) ? null : '';
+    }
+    if (typeof current !== 'object' || ancestors.has(current)) return '';
+    if (isKnown(current)) return null;
 
-  ancestors.add(value);
-  const valid = entries.every((entry) => check(entry, ancestors));
-  ancestors.delete(value);
-  return valid;
-}
+    ancestors.add(current);
+    const problem = Array.isArray(current) ? checkArray(current) : checkObject(current);
+    ancestors.delete(current);
+    return problem;
+  }
 
-/** Returns the items, or null when the array has holes or extra properties. */
-function arrayEntries(value: readonly unknown[]): readonly unknown[] | null {
-  const keys = Reflect.ownKeys(value).filter((key) => key !== 'length');
-  const dense = keys.length === value.length && keys.every((key, index) => key === String(index));
-  return dense ? value : null;
-}
+  function checkArray(items: readonly unknown[]): string | null {
+    // Holes and extra properties change the list of keys.
+    const keys = Reflect.ownKeys(items);
+    if (keys.length !== items.length + 1) return '';
+    for (let index = 0; index < items.length; index++) {
+      if (!Object.hasOwn(items, index)) return '';
+      const problem = check(items[index]);
+      if (problem !== null) return `[${index}]${problem}`;
+    }
+    return null;
+  }
 
-/** Returns the property values, or null when the object is not plain data. */
-function objectEntries(value: object): readonly unknown[] | null {
-  const prototype: unknown = Object.getPrototypeOf(value);
-  if (prototype !== Object.prototype && prototype !== null) return null;
+  function checkObject(object: object): string | null {
+    const prototype: unknown = Object.getPrototypeOf(object);
+    if (prototype !== Object.prototype && prototype !== null) return '';
+    if (Object.getOwnPropertySymbols(object).length > 0) return '';
+    for (const [key, property] of Object.entries(Object.getOwnPropertyDescriptors(object))) {
+      const valid = key !== 'toJSON' && property.enumerable === true && 'value' in property;
+      const problem = valid ? check(property.value) : '';
+      if (problem !== null) return `.${key}${problem}`;
+    }
+    return null;
+  }
 
-  const descriptors = Object.entries(Object.getOwnPropertyDescriptors(value));
-  const plain =
-    Object.getOwnPropertySymbols(value).length === 0 &&
-    descriptors.every(([key, item]) => key !== 'toJSON' && item.enumerable && 'value' in item);
-  return plain ? descriptors.map(([, item]) => item.value as unknown) : null;
+  return check(value);
 }

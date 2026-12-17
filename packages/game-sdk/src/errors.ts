@@ -6,8 +6,9 @@ export class PlatformError extends Error {
     /** A stable code for programs, such as `INVALID_ARGUMENT`. */
     readonly code: string,
     message: string,
+    options?: ErrorOptions,
   ) {
-    super(message);
+    super(message, options);
   }
 }
 
