@@ -6,6 +6,8 @@
     { "path": "packages/game-sdk/test" },
     { "path": "packages/state-engine" },
     { "path": "packages/state-engine/test" },
+    { "path": "packages/runtime-headless" },
+    { "path": "packages/runtime-headless/test" },
     { "path": "packages/game-examples/tic-tac-toe" },
     { "path": "packages/game-examples/tic-tac-toe/test" }
   ]
