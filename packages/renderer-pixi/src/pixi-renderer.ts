@@ -5,6 +5,7 @@ import type {
   Size,
 } from '@boardgame-studio/presentation-contract';
 import { Canvas } from './canvas.js';
+import { SceneTree } from './scene/scene-tree.js';
 
 /** Draws presentation models with PixiJS inside an element of the page. */
 export class PixiRenderer implements GameRenderer<HTMLElement> {
@@ -12,6 +13,7 @@ export class PixiRenderer implements GameRenderer<HTMLElement> {
   #state: 'new' | 'mounted' | 'destroyed' = 'new';
   #mounting: Promise<void> | null = null;
   #canvas: Canvas | null = null;
+  readonly #tree = new SceneTree();
   /** The last reported size, until then the size of the target. */
   #size: Size | null = null;
 
@@ -25,7 +27,9 @@ export class PixiRenderer implements GameRenderer<HTMLElement> {
   }
 
   render(model: GamePresentationModel): Promise<void> {
-    this.#requireCanvas().setBackground(model.world.background);
+    const canvas = this.#requireCanvas();
+    canvas.setBackground(model.world.background);
+    this.#tree.update(model);
     return Promise.resolve();
   }
 
@@ -64,6 +68,7 @@ export class PixiRenderer implements GameRenderer<HTMLElement> {
     this.#canvas = canvas;
     // The size can change while PixiJS starts.
     if (this.#size && this.#size !== size) canvas.resize(this.#size);
+    canvas.stage.addChild(this.#tree.world, this.#tree.screen);
     target.append(canvas.element);
   }
 
