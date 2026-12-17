@@ -10,6 +10,7 @@ import {
 } from '@boardgame-studio/game-sdk';
 import { applyCommand, Lock, type CommandError } from './apply-command.js';
 import { copy, seal } from './data.js';
+import type { HistoryEntry } from './history.js';
 import { callGame, createPosition, type Position } from './position.js';
 
 export interface MatchSetup {
@@ -22,6 +23,16 @@ export interface MatchSetup {
 }
 
 export type MatchStatus = 'active' | 'finished';
+
+export interface SubmitOptions {
+  /**
+   * Identifies the command, so that it is safe to send it again after a lost answer. A repeated ID
+   * from the same player returns the first outcome, and the command does not run again.
+   */
+  readonly commandId?: string;
+  /** Refuses the command when the match has moved on since this revision. */
+  readonly expectedRevision?: number;
+}
 
 /** The outcome of a command. A refused command changes nothing. */
 export type SubmitResult<Event> =
@@ -70,8 +81,10 @@ export class GameSession<
 > {
   readonly #game: GameDefinition<State, Command, Event, View, Options, PlayerEvent>;
   readonly #lock = new Lock();
+  readonly #history: HistoryEntry<Command, Event>[] = [];
+  /** The outcomes of commands with an ID. */
+  readonly #outcomes = new Map<string, SubmitResult<Event>>();
   #position: Position<State>;
-  #revision = 0;
 
   /** The players in seat order. */
   readonly players: readonly PlayerId[];
@@ -89,7 +102,12 @@ export class GameSession<
 
   /** The number of the current state. It starts at 0 and grows by 1 with each accepted command. */
   get revision(): number {
-    return this.#revision;
+    return this.#history.length;
+  }
+
+  /** Every change so far, from the first to the last. It contains all secrets. */
+  get history(): readonly HistoryEntry<Command, Event>[] {
+    return [...this.#history];
   }
 
   get status(): MatchStatus {
@@ -118,15 +136,52 @@ export class GameSession<
    * throws only when the player is unknown or when the game itself has a bug. The match does not
    * change in that case.
    */
-  submit(playerId: PlayerId, command: unknown): SubmitResult<Event> {
+  submit(
+    playerId: PlayerId,
+    command: unknown,
+    { commandId, expectedRevision }: SubmitOptions = {},
+  ): SubmitResult<Event> {
     this.#requirePlayer(playerId);
     return this.#lock.run(() => {
-      const applied = applyCommand(this.#game, this.players, this.#position, playerId, command);
-      if (!applied.ok) return applied;
-      this.#position = applied.position;
-      this.#revision++;
-      return { ok: true, revision: this.#revision, events: applied.events };
+      if (commandId === undefined) return this.#apply(playerId, command, {}, expectedRevision);
+
+      // The key includes the player, so that nobody can read the outcome of someone else's command.
+      const key = JSON.stringify([playerId, commandId]);
+      const known = this.#outcomes.get(key);
+      if (known) return known;
+      const outcome = this.#apply(playerId, command, { commandId }, expectedRevision);
+      this.#outcomes.set(key, outcome);
+      return outcome;
     });
+  }
+
+  #apply(
+    playerId: PlayerId,
+    input: unknown,
+    id: { readonly commandId?: string },
+    expectedRevision = this.revision,
+  ): SubmitResult<Event> {
+    if (expectedRevision !== this.revision) {
+      return {
+        ok: false,
+        error: {
+          source: 'engine',
+          code: 'STALE_REVISION',
+          message: `The match is at revision ${this.revision}, not ${expectedRevision}.`,
+          details: { revision: this.revision },
+        },
+      };
+    }
+    const applied = applyCommand(this.#game, this.players, this.#position, playerId, input);
+    if (!applied.ok) return applied;
+
+    const { command, events } = applied;
+    const revision = this.revision + 1;
+    this.#position = applied.position;
+    this.#history.push(
+      Object.freeze({ kind: 'command', revision, playerId, ...id, command, events }),
+    );
+    return { ok: true, revision, events };
   }
 
   getPlayerView(playerId: PlayerId): View {
