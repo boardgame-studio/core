@@ -9,13 +9,19 @@ import { chromium } from 'playwright';
 export async function playInStudio(project) {
   const main = path.join(project, 'node_modules/@boardgame-studio/cli/dist/main.js');
   const server = spawn(process.execPath, [main, 'dev', '--no-open'], { cwd: project });
+  const output = [];
+  server.stdout.on('data', (data) => output.push(data));
+  server.stderr.on('data', (data) => output.push(data));
   const browser = await chromium.launch({
     args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--site-per-process'],
   });
   let page = null;
   try {
-    const url = await readUrl(server);
+    const url = await readUrl(server, output);
     page = await browser.newPage();
+    page.on('response', (response) => {
+      if (!response.ok()) console.log(`${response.status()} ${response.url()}`);
+    });
     page.on('console', (message) => {
       if (message.type() === 'error') console.log(`The browser says: ${message.text()}`);
     });
@@ -40,6 +46,7 @@ export async function playInStudio(project) {
     console.log('- A saved match can be watched.');
   } catch (error) {
     if (page) console.log(`The Studio shows:\n${await page.locator('body').innerText()}`);
+    console.log(`The server says:\n${output.join('')}`);
     throw error;
   } finally {
     await browser.close();
@@ -48,18 +55,14 @@ export async function playInStudio(project) {
   }
 }
 
-function readUrl(server) {
+function readUrl(server, output) {
   return new Promise((resolve, reject) => {
-    let output = '';
-    const read = (data) => {
-      output += data;
-      const found = /http:\/\/localhost:\d+\//.exec(output);
+    server.stdout.on('data', () => {
+      const found = /http:\/\/localhost:\d+\//.exec(output.join(''));
       if (found) resolve(found[0]);
-    };
-    server.stdout.on('data', read);
-    server.stderr.on('data', read);
+    });
     server.once('exit', () => {
-      reject(new Error(`The Studio did not start.\n${output}`));
+      reject(new Error(`The Studio did not start.\n${output.join('')}`));
     });
   });
 }
