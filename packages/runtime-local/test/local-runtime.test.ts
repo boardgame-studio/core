@@ -34,6 +34,38 @@ function passThree(renderer: FakeRenderer): void {
   renderer.activate('pass');
 }
 
+describe('the tools for developers', () => {
+  it('can take back commands', async () => {
+    const { renderer, base } = prepare();
+    const runtime = new LocalRuntime({ ...base, setup: { ...setup, allowUndo: true } });
+    runtime.start();
+    runtime.submit('ana', { type: 'PLACE_MARK', cell: 0 });
+    await settle();
+    expect(runtime.nextViewer).toBe('boris');
+    runtime.undo();
+    await settle();
+    expect(runtime.nextViewer).toBeNull();
+    expect(renderer.textOf('status')).toBe('Your turn, Ana');
+    expect(renderer.model.revision).toBe(2);
+  });
+
+  it('can pause computer players', async () => {
+    const { clock, base } = prepare();
+    const runtime = new LocalRuntime({ ...base, agents: { boris: randomAgent } });
+    runtime.start();
+    runtime.submit('ana', { type: 'PLACE_MARK', cell: 0 });
+    await settle();
+    runtime.setPaused(true);
+    await clock.advance(5000);
+    await settle();
+    expect(runtime.session.revision).toBe(1);
+    runtime.setPaused(false);
+    await clock.advance(5000);
+    await settle();
+    expect(runtime.session.revision).toBe(2);
+  });
+});
+
 describe('a match of two people', () => {
   it('goes from intents to commands to pictures', async () => {
     const { renderer, base, onError } = prepare();

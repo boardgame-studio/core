@@ -52,6 +52,11 @@ button:disabled {
   opacity: 0.5;
 }
 
+button[aria-pressed='true'] {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
 button.primary {
   color: var(--on-accent);
   background: var(--accent);
@@ -188,14 +193,24 @@ dt {
 .setup {
   display: grid;
   gap: 14px;
+}
+
+.welcome {
+  display: grid;
+  gap: 16px;
   width: min(440px, 100%);
+}
+
+.setup,
+.card {
   padding: 24px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 10px;
 }
 
-.setup h2 {
+.setup h2,
+.card h2 {
   font-size: 18px;
 }
 
@@ -479,6 +494,37 @@ tr.active {
   font-size: 12px;
   background: var(--changed);
   border-radius: 8px;
+}
+
+.save-panel {
+  display: grid;
+  gap: 8px;
+}
+
+.saves ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.saves li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.saves .name {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.saves time {
+  display: block;
+  font-size: 12px;
+  color: var(--quiet);
 }
 
 @media (max-width: 800px) {

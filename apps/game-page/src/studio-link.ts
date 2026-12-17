@@ -23,7 +23,7 @@ export class StudioLink {
       if (origin !== this.#studioOrigin || source !== window.parent) return;
       const read = readMessageToGame(data);
       if (read?.ok) listener(read.message);
-      else if (read) this.send({ type: 'refused', message: read.problem });
+      else if (read) this.send({ type: 'notice', message: read.problem });
     });
   }
 }

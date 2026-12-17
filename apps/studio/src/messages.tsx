@@ -2,7 +2,7 @@ import type { GameConnection, GameState } from './game/game-connection.js';
 
 /** Everything that went wrong, from the most to the least important. */
 export function Messages({
-  state: { failure, notices, isStuck },
+  state: { failure, notices, isStuck, refusal, settings, match },
   projectProblem,
   connection,
 }: {
@@ -11,7 +11,10 @@ export function Messages({
   projectProblem: string | null;
   connection: GameConnection;
 }) {
-  if (!isStuck && !failure && projectProblem === null && notices.length === 0) return null;
+  // Without a match, the form shows it.
+  const shownRefusal = settings ? refusal : null;
+  const problem = [shownRefusal, projectProblem].filter((text) => text !== null).join('\n\n');
+  if (!isStuck && !failure && problem === '' && notices.length === 0) return null;
   return (
     <div className="messages">
       {isStuck && (
@@ -30,6 +33,16 @@ export function Messages({
       {failure && (
         <div role="alert" className="problem">
           <pre>{failure.message}</pre>
+          {match && (
+            <button
+              type="button"
+              onClick={() => {
+                connection.resume();
+              }}
+            >
+              Continue from the last position
+            </button>
+          )}
           {failure.stack !== null && (
             <details>
               <summary>Where it happened</summary>
@@ -38,9 +51,9 @@ export function Messages({
           )}
         </div>
       )}
-      {projectProblem !== null && (
+      {problem !== '' && (
         <pre role="alert" className="problem">
-          {projectProblem}
+          {problem}
         </pre>
       )}
       {notices.length > 0 && (

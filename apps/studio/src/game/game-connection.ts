@@ -1,3 +1,4 @@
+import type { SavedMatch } from '@boardgame-studio/state-engine';
 import {
   readMessageFromGame,
   wrapMessage,
@@ -19,7 +20,7 @@ export interface GameState {
   readonly match: MatchReport | null;
   /** The player whose picture stays on the screen, or `null` when it follows the turns. */
   readonly viewer: string | null;
-  /** Why the match could not start. */
+  /** Why the last match could not start. An earlier match continues. */
   readonly refusal: string | null;
   /** What the developer should know, such as the IDs of broken assets. */
   readonly notices: readonly string[];
@@ -46,6 +47,8 @@ export class GameConnection {
   #pageNumber = 1;
   /** Questions without an answer since the page said something. `null` until it has said something. */
   #openPings: number | null = null;
+  /** What applies as soon as the game page has started the match. */
+  #next: Pick<GameState, 'settings' | 'viewer'> | null = null;
   /** Waits for the answers to commands. */
   readonly #waiting = new Map<number, (problem: CommandProblem | null) => void>();
   #lastCommand = 0;
@@ -97,10 +100,31 @@ export class GameConnection {
     };
   };
 
-  /** Starts a match, and ends the one before. */
-  start(settings: MatchSettings): void {
-    this.#change({ settings, viewer: null, ...NO_MATCH });
-    this.#send({ type: 'start', settings, repeat: null, viewer: null });
+  /** Starts a match, and ends the one before. With `saved`, it continues that match. */
+  start(settings: MatchSettings, saved: SavedMatch | null = null): void {
+    const from = saved && ({ saved, how: 'load' } as const);
+    this.#next = { settings, viewer: null };
+    // A computer player must not move before the developer has seen the loaded position.
+    this.#send({ type: 'start', settings, from, viewer: null, isPaused: from !== null });
+  }
+
+  /** Continues the match from its last position, for example after a bug has stopped it. */
+  resume(): void {
+    const { settings, viewer, match } = this.#state;
+    if (!settings) return;
+    const from = match && ({ saved: match.saved, how: 'repeat' } as const);
+    this.#next = { settings, viewer };
+    this.#send({ type: 'start', settings, from, viewer, isPaused: match?.isPaused ?? false });
+  }
+
+  /** Takes back the last command. Computer players wait then. */
+  undo(): void {
+    this.#send({ type: 'undo' });
+  }
+
+  /** Stops computer players and time limits, or lets them continue. */
+  setPaused(isPaused: boolean): void {
+    this.#send({ type: 'pause', isPaused });
   }
 
   /** Keeps the picture of one player. With `null`, the picture follows the turns. */
@@ -119,6 +143,7 @@ export class GameConnection {
   }
 
   leave(): void {
+    this.#next = null;
     this.#change({ settings: null, ...NO_MATCH });
     this.#send({ type: 'leave' });
   }
@@ -147,21 +172,27 @@ export class GameConnection {
   }
 
   #handle(message: FromGame): void {
-    const { settings, match, viewer } = this.#state;
+    const { settings } = this.#state;
     switch (message.type) {
       case 'ready':
         this.#change({ game: message.game, refusal: null, notices: [], failure: null });
         // The page was loaded again during a match, because the code has changed.
-        if (settings) {
-          this.#send({ type: 'start', settings, repeat: match?.saved ?? null, viewer });
-        }
+        this.resume();
+        return;
+      case 'started':
+        if (this.#next) this.#change({ ...this.#next, ...NO_MATCH });
+        this.#next = null;
         return;
       case 'match':
         // It can be a late message of a match that the developer has left already.
         if (settings) this.#change({ match: message.match });
         return;
       case 'refused':
-        this.#change({ settings: null, ...NO_MATCH, refusal: message.message });
+        this.#next = null;
+        this.#change({
+          ...(!message.hasMatch && { settings: null, ...NO_MATCH }),
+          refusal: message.message,
+        });
         return;
       case 'notice':
         this.#change({ notices: [...this.#state.notices, message.message] });

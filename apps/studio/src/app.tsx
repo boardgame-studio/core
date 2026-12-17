@@ -12,6 +12,9 @@ import { getPlayerName } from './panels/players.js';
 import { StatePanel } from './panels/state-panel.js';
 import { TimelinePanel } from './panels/timeline-panel.js';
 import { ViewPanel } from './panels/view-panel.js';
+import { readMatchFile } from './saves/match-file.js';
+import { SavePanel } from './saves/save-panel.js';
+import { SavesList } from './saves/saves-list.js';
 import { MatchSetup } from './setup/match-setup.js';
 
 /** The game is in the middle, and the tools are at the side. */
@@ -33,6 +36,12 @@ export function App({ connection }: { connection: GameConnection }) {
     );
   }
 
+  const load = (file: unknown) => {
+    if (!game) return;
+    const { settings: next, saved } = readMatchFile(game, file);
+    connection.start(next, saved);
+  };
+
   return (
     <div className="studio">
       <Header project={project} game={game} />
@@ -47,14 +56,20 @@ export function App({ connection }: { connection: GameConnection }) {
         {!settings && (
           <div className="cover">
             {game ? (
-              <MatchSetup
-                key={JSON.stringify(game)}
-                game={game}
-                refusal={refusal}
-                onStart={(next) => {
-                  connection.start(next);
-                }}
-              />
+              <div className="welcome">
+                <MatchSetup
+                  key={JSON.stringify(game)}
+                  game={game}
+                  refusal={refusal}
+                  onStart={(next) => {
+                    connection.start(next);
+                  }}
+                />
+                <section className="card">
+                  <h2>Saved matches</h2>
+                  <SavesList version={0} onLoad={load} />
+                </section>
+              </div>
             ) : (
               !failure && <p role="status">Loading the game…</p>
             )}
@@ -79,6 +94,26 @@ export function App({ connection }: { connection: GameConnection }) {
               }}
             >
               Leave match
+            </button>
+            <button
+              type="button"
+              disabled={!match || match.undoableSteps === 0}
+              onClick={() => {
+                connection.undo();
+              }}
+            >
+              Undo
+            </button>
+            <button
+              type="button"
+              aria-pressed={match?.isPaused ?? false}
+              disabled={!match}
+              title="Stops the computer players and the time limits"
+              onClick={() => {
+                connection.setPaused(!match?.isPaused);
+              }}
+            >
+              Pause
             </button>
             {match && (
               <label>
@@ -119,6 +154,7 @@ export function App({ connection }: { connection: GameConnection }) {
               <Tabs.Trigger value="timeline">Timeline</Tabs.Trigger>
               <Tabs.Trigger value="state">State</Tabs.Trigger>
               <Tabs.Trigger value="view">Player view</Tabs.Trigger>
+              <Tabs.Trigger value="saves">Saves</Tabs.Trigger>
             </Tabs.List>
             <Tabs.Content value="match">
               {match && <MatchPanel settings={settings} match={match} />}
@@ -138,6 +174,9 @@ export function App({ connection }: { connection: GameConnection }) {
             <Tabs.Content value="state">{match && <StatePanel match={match} />}</Tabs.Content>
             <Tabs.Content value="view">
               {match && <ViewPanel settings={settings} match={match} />}
+            </Tabs.Content>
+            <Tabs.Content value="saves">
+              {match && <SavePanel settings={settings} match={match} onLoad={load} />}
             </Tabs.Content>
           </Tabs.Root>
         </aside>

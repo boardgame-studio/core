@@ -3,7 +3,14 @@ import type { GameInfo, ToGame } from '@boardgame-studio/studio-protocol';
 import { getAgents } from './agents.js';
 import { getAdapter, getGame, type AnyGame, type GameModules } from './game-modules.js';
 import { listAdapter } from './list-adapter.js';
-import { openMatchTable, type MatchTable, type MatchTableOptions } from './match-table.js';
+import {
+  openMatchTable,
+  prepareMatch,
+  type MatchTable,
+  type MatchTableOptions,
+  type PreparedMatch,
+  type StartMessage,
+} from './match-table.js';
 import { StudioLink } from './studio-link.js';
 
 export interface GamePageOptions {
@@ -52,26 +59,35 @@ export async function openGamePage(options: GamePageOptions): Promise<void> {
       link.send({ type: 'pong' });
       return;
     }
-    work = work
-      .then(async () => {
-        if (message.type === 'view') {
-          table?.setViewer(message.viewer);
-          return;
-        }
-        if (message.type === 'command') {
-          const { id, player, command } = message;
-          const problem = table
-            ? table.submit(player, command)
-            : { code: 'NO_MATCH', message: 'There is no match.' };
-          link.send({ type: 'answer', id, problem });
-          return;
-        }
-        await leave();
-        if (message.type === 'start') await start(message);
-        else link.send({ type: 'match', match: null });
-      })
-      .catch(fail);
+    work = work.then(() => handle(message)).catch(fail);
   });
+  const handle = async (message: Exclude<ToGame, { type: 'ping' }>) => {
+    switch (message.type) {
+      case 'start':
+        await start(message);
+        return;
+      case 'leave':
+        await leave();
+        link.send({ type: 'match', match: null });
+        return;
+      case 'view':
+        table?.setViewer(message.viewer);
+        return;
+      case 'undo':
+        table?.undo();
+        return;
+      case 'pause':
+        table?.setPaused(message.isPaused);
+        return;
+      case 'command': {
+        const { id, player, command } = message;
+        const problem = table
+          ? table.submit(player, command)
+          : { code: 'NO_MATCH', message: 'There is no match.' };
+        link.send({ type: 'answer', id, problem });
+      }
+    }
+  };
 
   try {
     const modules = await load();
@@ -93,14 +109,24 @@ export async function openGamePage(options: GamePageOptions): Promise<void> {
       },
       onError: fail,
     };
-    start = async ({ settings, repeat, viewer }) => {
+    start = async (message) => {
+      let prepared: PreparedMatch;
       try {
-        table = await openMatchTable(tableOptions, settings, repeat, viewer);
+        prepared = prepareMatch(tableOptions, message);
       } catch (error) {
-        // Wrong settings are not a bug of the game.
-        if (!(error instanceof PlatformError) || error.code === 'GAME_CODE_FAILED') throw error;
-        link.send({ type: 'refused', message: error.message });
+        // Wrong settings are not a bug of the game, and the match before can continue.
+        if (error instanceof PlatformError && error.code !== 'GAME_CODE_FAILED') {
+          link.send({ type: 'refused', message: error.message, hasMatch: table !== null });
+          return;
+        }
+        await leave();
+        link.send({ type: 'started' });
+        throw error;
       }
+      await leave();
+      link.send({ type: 'started' });
+      if (prepared.notice !== null) link.send({ type: 'notice', message: prepared.notice });
+      table = await openMatchTable(tableOptions, prepared, message);
     };
     link.send({ type: 'ready', game: describeGame(game, [...agents.keys()]) });
   } catch (error) {
@@ -109,8 +135,6 @@ export async function openGamePage(options: GamePageOptions): Promise<void> {
     if (buildErrors.length === 0) fail(error);
   }
 }
-
-type StartMessage = Extract<ToGame, { type: 'start' }>;
 
 function describeGame(game: AnyGame, agents: string[]): GameInfo {
   const { id, version, players, optionsSchema } = game;

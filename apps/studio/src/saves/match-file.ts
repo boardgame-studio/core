@@ -1,0 +1,46 @@
+import type { SavedMatch } from '@boardgame-studio/state-engine';
+import {
+  matchSettingsSchema,
+  type GameInfo,
+  type MatchReport,
+  type MatchSettings,
+} from '@boardgame-studio/studio-protocol';
+
+/**
+ * A saved match as the engine knows it, and in addition who sits where. Other programs can read it
+ * as a normal saved match.
+ */
+export interface MatchFile extends SavedMatch {
+  readonly seats: MatchSettings['seats'];
+}
+
+export function createMatchFile({ seats }: MatchSettings, { saved }: MatchReport): MatchFile {
+  return { ...saved, seats };
+}
+
+/**
+ * Finds the settings for a file, also when it comes from somewhere else and knows no seats. The
+ * game page checks the match itself.
+ */
+export function readMatchFile(
+  game: GameInfo,
+  file: unknown,
+): { readonly settings: MatchSettings; readonly saved: SavedMatch } {
+  const content = typeof file === 'object' && file !== null ? file : {};
+  const { seats, players, options, seed } = content as Partial<MatchFile>;
+  const known = matchSettingsSchema.shape.seats.safeParse(seats);
+  const given = known.success ? known.data : [];
+  const count = Array.isArray(players) ? players.length : 0;
+  return {
+    settings: {
+      seats: Array.from({ length: Math.max(count, 1) }, (_item, index) => {
+        const { name = `Player ${index + 1}`, agent = null } = given[index] ?? {};
+        // The computer player may be gone since then.
+        return { name, agent: agent !== null && game.agents.includes(agent) ? agent : null };
+      }),
+      options,
+      seed: typeof seed === 'string' && seed !== '' ? seed : 'unknown',
+    },
+    saved: content as SavedMatch,
+  };
+}
