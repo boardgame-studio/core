@@ -1,0 +1,5 @@
+{
+  // Every project, including tests. tsconfig.build.json lists only what ships.
+  "files": [],
+  "references": [{ "path": "packages/game-sdk" }, { "path": "packages/game-sdk/test" }]
+}
