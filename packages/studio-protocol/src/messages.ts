@@ -42,6 +42,13 @@ const toGameSchema = z.discriminatedUnion('type', [
   }),
   z.object({ type: z.literal('leave') }),
   z.object({ type: z.literal('view'), viewer: viewerSchema }),
+  /** Sends a command as any player. The answer is `answer` with the same ID. */
+  z.object({
+    type: z.literal('command'),
+    id: z.int(),
+    player: z.string(),
+    command: z.unknown(),
+  }),
   /** The answer is `pong`. Without it, the game is busy or stuck. */
   z.object({ type: z.literal('ping') }),
 ]);
@@ -67,12 +74,32 @@ const positionSchema = z.object({
 });
 export type MatchPosition = z.infer<typeof positionSchema>;
 
+const eventSightSchema = z.object({
+  /** The players who see the whole event. */
+  all: z.array(z.string()),
+  /** The players who see a changed event, such as one without the value of a card. */
+  partly: z.array(z.string()),
+});
+export type EventSight = z.infer<typeof eventSightSchema>;
+
+const commandProblemSchema = z.object({
+  code: z.string(),
+  message: z.string(),
+  details: z.unknown().optional(),
+});
+/** Why a command was refused. */
+export type CommandProblem = z.infer<typeof commandProblemSchema>;
+
 const matchReportSchema = positionSchema.extend({
   /** The position before, or `null` at the start of the match. */
   before: positionSchema.nullable(),
   /** The complete match with all secrets. */
   saved: savedMatchSchema,
+  /** Who can see each event. The first list is for the first entry of the history, and so on. */
+  sights: z.array(z.array(eventSightSchema)),
   activePlayers: z.array(z.string()),
+  /** The commands that the game lists for each player. */
+  actions: z.record(z.string(), z.array(z.unknown())),
   result: z
     .object({ winners: z.array(z.string()) })
     .loose()
@@ -92,6 +119,12 @@ const fromGameSchema = z.discriminatedUnion('type', [
   /** Something that the developer should know. The match continues. */
   z.object({ type: z.literal('notice'), message: z.string() }),
   z.object({ type: z.literal('pong') }),
+  z.object({
+    type: z.literal('answer'),
+    id: z.int(),
+    /** `null` when the command was accepted. */
+    problem: commandProblemSchema.nullable(),
+  }),
   /** The code of the game has a bug, or cannot be loaded. The match has stopped. */
   z.object({ type: z.literal('failed'), message: z.string(), stack: z.string().nullable() }),
 ]);

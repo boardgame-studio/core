@@ -47,4 +47,49 @@ describe('the inspectors', () => {
     await page.getByLabel('Show as').selectOption('Player 3');
     await game.getByText('Choose three cards for Player 4').waitFor({ state: 'attached' });
   });
+
+  it('send commands as any player, and explain why the rules refuse them', async () => {
+    const { page, game } = await openForPeople('tic-tac-toe', 2);
+    await page.getByRole('tab', { name: 'Commands' }).click();
+    await page.getByRole('button', { name: 'Send {"type":"PLACE_MARK","cell":4}' }).click();
+    const answer = page.getByRole('status', { name: 'Answer of the rules' });
+    await answer.getByText('The rules accepted it.').waitFor();
+    await game.getByText('Your turn, Player 2').waitFor({ state: 'attached' });
+
+    const command = page.getByLabel('Own command as JSON');
+    await command.fill('{ "type": ');
+    expect(await page.getByRole('button', { name: 'Send', exact: true }).isDisabled()).toBe(true);
+    await command.fill('{ "type": "PLACE_MARK", "cell": 4 }');
+    await page.getByRole('button', { name: 'Send', exact: true }).click();
+    await answer.getByText('CELL_OCCUPIED').waitFor();
+    await answer.getByText('This cell is already taken.').waitFor();
+    await page.getByLabel('Send as').selectOption('Player 1');
+    await page.getByText('It is not the turn of this player.').waitFor();
+    await page.getByRole('button', { name: 'Send', exact: true }).click();
+    await answer.getByText('NOT_ACTIVE').waitFor();
+  });
+
+  it('list events with the players who can see them', async () => {
+    const { page } = await openForPeople('hearts', 4);
+    await page.getByRole('tab', { name: 'Commands' }).click();
+    // Everybody passes three cards. Only the two players of each pass may see them.
+    for (let player = 1; player <= 4; player++) {
+      await page.getByLabel('Send as').selectOption(`Player ${player}`);
+      await page
+        .getByRole('button', { name: /^Send \{/ })
+        .first()
+        .click();
+      await page
+        .getByRole('status', { name: 'Answer of the rules' })
+        .getByText(`Player ${player} sent`)
+        .waitFor();
+    }
+    await page.getByRole('tab', { name: 'Timeline' }).click();
+    const timeline = page.getByRole('list', { name: 'Timeline' });
+    await timeline
+      .getByText('Only for Player 1, Player 2. A part for Player 3, Player 4')
+      .waitFor();
+    const started = timeline.getByRole('listitem').filter({ hasText: 'PASS_CHOSEN' }).last();
+    expect(await started.innerText()).not.toContain('Only for');
+  });
 });

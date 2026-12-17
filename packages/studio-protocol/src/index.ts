@@ -18,6 +18,8 @@ export {
   readMessageFromGame,
   readMessageToGame,
   wrapMessage,
+  type CommandProblem,
+  type EventSight,
   type FromGame,
   type GameInfo,
   type MatchPosition,

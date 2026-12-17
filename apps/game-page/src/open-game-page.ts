@@ -58,6 +58,14 @@ export async function openGamePage(options: GamePageOptions): Promise<void> {
           table?.setViewer(message.viewer);
           return;
         }
+        if (message.type === 'command') {
+          const { id, player, command } = message;
+          const problem = table
+            ? table.submit(player, command)
+            : { code: 'NO_MATCH', message: 'There is no match.' };
+          link.send({ type: 'answer', id, problem });
+          return;
+        }
         await leave();
         if (message.type === 'start') await start(message);
         else link.send({ type: 'match', match: null });
