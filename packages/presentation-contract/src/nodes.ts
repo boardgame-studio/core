@@ -1,4 +1,5 @@
 import type { Point } from './geometry.js';
+import type { InteractionBinding } from './interaction.js';
 
 /** A color in the form `#rrggbb`. */
 export type Color = string;
@@ -39,8 +40,13 @@ interface NodeBase {
    * cover earlier ones. The default is 0.
    */
   readonly layer?: number;
-  /** Describes the node to players who cannot see it, such as "Queen of spades". */
+  /**
+   * Describes the node to players who cannot see it, such as "Queen of spades".
+   *
+   * A node needs it when players can use it or drop something on it, unless it shows a text.
+   */
   readonly label?: string;
+  readonly interaction?: InteractionBinding;
 }
 
 /** Moves, turns, scales, or hides several nodes together. */
