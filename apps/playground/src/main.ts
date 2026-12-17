@@ -1,58 +1,59 @@
-import type { GameRenderer, PresentationFixture } from '@boardgame-studio/presentation-contract';
-import { PixiRenderer } from '@boardgame-studio/renderer-pixi';
-
-const files = import.meta.glob<PresentationFixture>(
-  '../../../packages/presentation-contract/fixtures/*.json',
-  { eager: true, import: 'default' },
-);
-const fixtures = new Map(
-  Object.entries(files).map(([file, fixture]) => [file.replace(/^.*\/|\.json$/g, ''), fixture]),
-);
-
-function find<Type extends Element>(selector: string, type: new () => Type): Type {
-  const element = document.querySelector(selector);
-  if (!(element instanceof type)) throw new Error(`The page has no ${selector}.`);
-  return element;
-}
+import { gameNames, loadGame } from './games.js';
+import { find } from './page.js';
+import { openTable } from './table.js';
 
 const stage = find('#stage', HTMLElement);
-const select = find('#fixture', HTMLSelectElement);
-const lastIntent = find('#last-intent', HTMLOutputElement);
+const gameSelect = find('#game', HTMLSelectElement);
+const peopleSelect = find('#people', HTMLSelectElement);
+const problem = find('#problem', HTMLOutputElement);
 
-select.append(...[...fixtures.keys()].map((name) => new Option(name)));
-select.value = decodeURIComponent(location.hash.slice(1)) || 'all-nodes';
+let table: Awaited<ReturnType<typeof openTable>> | null = null;
+/** Opening a table takes time, so each one waits for the one before. */
+let opening = Promise.resolve();
 
-const assetFiles = import.meta.glob<string>(
-  '../../../packages/presentation-contract/fixtures/assets/*',
-  { eager: true, query: '?url', import: 'default' },
-);
-const assets = Object.fromEntries(
-  Object.entries(assetFiles).map(([file, url]) => [file.replace(/^.*\/|\.\w+$/g, ''), url]),
-);
-
-const pixi = new PixiRenderer({ assets });
-const renderer: GameRenderer<HTMLElement> = pixi;
-renderer.onIntent((intent) => {
-  lastIntent.textContent = JSON.stringify(intent);
-});
-await renderer.mount(stage);
-new ResizeObserver(() => {
-  renderer.resize({ width: stage.clientWidth, height: stage.clientHeight });
-}).observe(stage);
-
-async function show(): Promise<void> {
-  const fixture = fixtures.get(select.value);
-  if (!fixture) return;
-  if (fixture.previous) await renderer.render(fixture.previous);
-  await renderer.render(fixture.model, fixture.effect);
+function showError(error: unknown): void {
+  console.error(error);
+  problem.textContent = error instanceof Error ? error.message : String(error);
 }
 
-select.addEventListener('change', () => {
-  location.hash = encodeURIComponent(select.value);
-  void show();
-});
-find('#replay', HTMLButtonElement).addEventListener('click', () => void show());
+async function startMatch(): Promise<void> {
+  problem.textContent = '';
+  await table?.close();
+  table = null;
+  const game = await loadGame(gameSelect.value);
+  // The page does not offer more than the smallest number of players.
+  const { min } = game.rules.players;
+  peopleSelect.replaceChildren(
+    ...Array.from({ length: min }, (_item, index) => new Option(`${index + 1}`)),
+  );
+  const chosen = new URLSearchParams(location.hash.slice(1)).get('people') ?? '1';
+  peopleSelect.value = Number(chosen) <= min ? chosen : '1';
+  table = await openTable(stage, game, {
+    people: Number(peopleSelect.value),
+    playerCount: min,
+    seed: crypto.randomUUID(),
+    onError: showError,
+  });
+}
+
+function restart(): void {
+  opening = opening.then(startMatch).catch(showError);
+}
+
+function saveChoice(): void {
+  location.hash = new URLSearchParams({
+    game: gameSelect.value,
+    people: peopleSelect.value,
+  }).toString();
+  restart();
+}
+
+gameSelect.append(...gameNames.map((name) => new Option(name)));
+gameSelect.value = new URLSearchParams(location.hash.slice(1)).get('game') ?? gameNames[0] ?? '';
+gameSelect.addEventListener('change', saveChoice);
+peopleSelect.addEventListener('change', saveChoice);
+find('#new-match', HTMLButtonElement).addEventListener('click', restart);
 find('#fit', HTMLButtonElement).addEventListener('click', () => {
-  pixi.showWholeBoard();
+  table?.renderer.showWholeBoard();
 });
-await show();
+restart();

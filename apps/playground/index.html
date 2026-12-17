@@ -3,19 +3,24 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Renderer playground</title>
+    <title>Games - Playground</title>
     <link rel="stylesheet" href="/src/style.css" />
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
     <header>
       <label
-        >Fixture
-        <select id="fixture"></select
+        >Game
+        <select id="game"></select
       ></label>
-      <button id="replay" type="button">Play the animation</button>
+      <label
+        >People
+        <select id="people"></select
+      ></label>
+      <button id="new-match" type="button">New match</button>
       <button id="fit" type="button">Show the whole board</button>
-      <output id="last-intent"></output>
+      <a href="/fixtures.html">Fixtures</a>
+      <output id="problem" role="alert"></output>
     </header>
     <main id="stage"></main>
   </body>

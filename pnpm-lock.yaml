@@ -44,12 +44,21 @@ importers:
 
   apps/playground:
     dependencies:
+      '@boardgame-studio/game-sdk':
+        specifier: workspace:*
+        version: link:../../packages/game-sdk
       '@boardgame-studio/presentation-contract':
         specifier: workspace:*
         version: link:../../packages/presentation-contract
+      '@boardgame-studio/presentation-sdk':
+        specifier: workspace:*
+        version: link:../../packages/presentation-sdk
       '@boardgame-studio/renderer-pixi':
         specifier: workspace:*
         version: link:../../packages/renderer-pixi
+      '@boardgame-studio/runtime-local':
+        specifier: workspace:*
+        version: link:../../packages/runtime-local
     devDependencies:
       vite:
         specifier: 8.4.4
