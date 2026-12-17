@@ -1,4 +1,4 @@
 {
   "files": [],
-  "references": [{ "path": "packages/game-sdk" }]
+  "references": [{ "path": "packages/game-sdk" }, { "path": "packages/game-examples/tic-tac-toe" }]
 }
