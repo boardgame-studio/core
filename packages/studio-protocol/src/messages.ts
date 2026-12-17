@@ -32,16 +32,30 @@ const savedMatchSchema = z.custom<SavedMatch>(
 const viewerSchema = z.string().nullable();
 
 const toGameSchema = z.discriminatedUnion('type', [
-  /** Starts a match, and ends the one before. The answer is `match` or `refused`. */
+  /** Starts a match, and ends the one before. The answer is `started` or `refused`. */
   z.object({
     type: z.literal('start'),
     settings: matchSettingsSchema,
-    /** Repeats the commands of this match, as far as the rules still accept them. */
-    repeat: savedMatchSchema.nullable(),
+    /** The match to continue, or `null` for a new one. */
+    from: z
+      .object({
+        saved: savedMatchSchema,
+        /**
+         * `load` continues exactly with the saved state, and refuses another version of the rules.
+         * `repeat` plays all commands again, as far as the rules still accept them.
+         */
+        how: z.enum(['load', 'repeat']),
+      })
+      .nullable(),
     viewer: viewerSchema,
+    isPaused: z.boolean(),
   }),
   z.object({ type: z.literal('leave') }),
   z.object({ type: z.literal('view'), viewer: viewerSchema }),
+  /** Takes back the last command or timeout. */
+  z.object({ type: z.literal('undo') }),
+  /** Stops the computer players and the time limits. People can still play. */
+  z.object({ type: z.literal('pause'), isPaused: z.boolean() }),
   /** Sends a command as any player. The answer is `answer` with the same ID. */
   z.object({
     type: z.literal('command'),
@@ -106,16 +120,20 @@ const matchReportSchema = positionSchema.extend({
     .nullable(),
   /** The player whose picture is on the screen. */
   viewer: z.string(),
+  undoableSteps: z.int(),
+  isPaused: z.boolean(),
 });
 export type MatchReport = z.infer<typeof matchReportSchema>;
 
 const fromGameSchema = z.discriminatedUnion('type', [
   /** The page has loaded the game, and waits for a match. */
   z.object({ type: z.literal('ready'), game: gameInfoSchema }),
+  /** The match from the last `start` follows. Nothing is left from the match before. */
+  z.object({ type: z.literal('started') }),
   /** The match after each change, or `null` without a match. */
   z.object({ type: z.literal('match'), match: matchReportSchema.nullable() }),
-  /** The Studio asked for something that is not possible. Nothing has changed. */
-  z.object({ type: z.literal('refused'), message: z.string() }),
+  /** The match cannot start. An earlier match continues, if there is one. */
+  z.object({ type: z.literal('refused'), message: z.string(), hasMatch: z.boolean() }),
   /** Something that the developer should know. The match continues. */
   z.object({ type: z.literal('notice'), message: z.string() }),
   z.object({ type: z.literal('pong') }),

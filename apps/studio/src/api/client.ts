@@ -2,6 +2,7 @@ import {
   API_PATH,
   type ApiError,
   type ProjectInfo,
+  type SaveInfo,
   type ServerEvent,
 } from '@boardgame-studio/studio-protocol';
 
@@ -25,8 +26,18 @@ async function request(method: string, path: string, body?: unknown): Promise<un
   return content;
 }
 
+const getSavePath = (name: string) => `saves/${encodeURIComponent(name)}`;
+
 export const api = {
   getProject: () => request('GET', 'project') as Promise<ProjectInfo>,
+  listSaves: () => request('GET', 'saves') as Promise<SaveInfo[]>,
+  readSave: (name: string) => request('GET', getSavePath(name)),
+  writeSave: async (name: string, content: object): Promise<void> => {
+    await request('PUT', getSavePath(name), content);
+  },
+  deleteSave: async (name: string): Promise<void> => {
+    await request('DELETE', getSavePath(name));
+  },
 };
 
 /** Reports changes of the project and of jobs. Returns a function that stops it. */

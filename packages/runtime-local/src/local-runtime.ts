@@ -102,6 +102,7 @@ export class LocalRuntime<
   readonly #cleanups = new Set<() => void>();
   #state: 'new' | 'running' | 'stopped' = 'new';
   #timer: MatchTimer<Event> | null = null;
+  #isPaused = false;
   #screen: Size;
   #viewer: PlayerId;
   #fixedViewer: PlayerId | null = null;
@@ -176,6 +177,7 @@ export class LocalRuntime<
       this.#timer = new MatchTimer(this.#session, this.#clock, (outcome) => {
         if (outcome.ok) this.#showChange(outcome.events);
       });
+      this.#updateTimer();
       void this.#render();
       this.#options.onChange?.();
       this.#continue();
@@ -217,6 +219,34 @@ export class LocalRuntime<
       if (result.ok) this.#showChange(result.events);
     });
     return this.#state === 'running' ? (results[0] ?? null) : null;
+  }
+
+  /** Says whether computer players and time limits stand still. */
+  get isPaused(): boolean {
+    return this.#isPaused;
+  }
+
+  /**
+   * Stops computer players and time limits, or lets them continue. A time limit then starts again
+   * with the full time. People can play also during a pause.
+   */
+  setPaused(isPaused: boolean): void {
+    if (isPaused === this.#isPaused) return;
+    this.#isPaused = isPaused;
+    this.#guard(() => {
+      this.#updateTimer();
+      this.#options.onChange?.();
+      if (!isPaused) this.#continue();
+    });
+  }
+
+  /** Takes back the last commands and timeouts. The setup must allow it. */
+  undo(steps = 1): void {
+    this.#guard(() => {
+      this.#session.undo(steps);
+      this.#nextViewer = null;
+      this.#showChange([]);
+    });
   }
 
   /** Reports a new size of the screen. */
@@ -267,9 +297,14 @@ export class LocalRuntime<
     void this.#render();
   }
 
+  #updateTimer(): void {
+    if (this.#isPaused) this.#timer?.stop();
+    else this.#timer?.update();
+  }
+
   #showChange(events: readonly Event[]): void {
     const { adapter, onChange } = this.#options;
-    this.#timer?.update();
+    this.#updateTimer();
     let shown: Promise<void> | null = null;
     if (this.#nextViewer === null) {
       this.#interaction = adapter.updateInteraction
@@ -292,7 +327,7 @@ export class LocalRuntime<
   #continue(): void {
     const { activePlayers, revision } = this.#session;
     const agent = activePlayers.find((id) => this.#agents.has(id));
-    if (agent !== undefined) {
+    if (agent !== undefined && !this.#isPaused) {
       this.#schedule(() => {
         if (revision === this.#session.revision) this.#askAgent(agent);
       }, this.#options.agentDelay ?? 600);
@@ -322,6 +357,7 @@ export class LocalRuntime<
   }
 
   #askAgent(playerId: PlayerId): void {
+    if (this.#isPaused) return;
     const { revision } = this.#session;
     const random =
       this.#randoms.get(playerId) ??
@@ -338,7 +374,7 @@ export class LocalRuntime<
     });
     this.#after(Promise.resolve(choice), (command) => {
       // Somebody else has acted in between, so the agent is asked again with the new view.
-      if (revision !== this.#session.revision) return;
+      if (revision !== this.#session.revision || this.#isPaused) return;
       const result = this.#session.submit(playerId, command);
       if (!result.ok) {
         throw new PlatformError(

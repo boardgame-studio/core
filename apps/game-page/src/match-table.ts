@@ -4,15 +4,16 @@ import { LocalRuntime } from '@boardgame-studio/runtime-local';
 import {
   createSession,
   rebuildSession,
+  restoreSession,
   type GameSession,
   type ReplayDifference,
-  type SavedMatch,
 } from '@boardgame-studio/state-engine';
 import type {
   CommandProblem,
   MatchPosition,
   MatchReport,
   MatchSettings,
+  ToGame,
 } from '@boardgame-studio/studio-protocol';
 import type { AnyAgent } from './agents.js';
 import type { AnyAdapter, AnyGame } from './game-modules.js';
@@ -40,25 +41,50 @@ export interface MatchTable {
   setViewer(viewer: string | null): void;
   /** Sends a command as any player. Returns why it was refused, or `null`. */
   submit(player: string, command: unknown): CommandProblem | null;
+  /** Takes back the last command or timeout. Computer players wait then. */
+  undo(): void;
+  setPaused(isPaused: boolean): void;
   close(): Promise<void>;
 }
 
+export type StartMessage = Extract<ToGame, { type: 'start' }>;
+
 type AnySession = GameSession<unknown, GameCommand, GameEvent, unknown, unknown, GameEvent>;
 
-/**
- * Starts a match. With `repeat`, it first repeats the commands of that match.
- *
- * Throws a `PlatformError` when the settings do not fit the game.
- */
+/** A match that can start. */
+export interface PreparedMatch {
+  readonly session: AnySession;
+  readonly names: Readonly<Record<string, string>>;
+  readonly agents: Readonly<Record<string, AnyAgent>>;
+  /** What the developer should know about the match. */
+  readonly notice: string | null;
+}
+
+/** Throws a `PlatformError` when the settings or the saved match do not fit the game. */
+export function prepareMatch(
+  options: Pick<MatchTableOptions, 'game' | 'commit' | 'agents'>,
+  { settings, from }: Pick<StartMessage, 'settings' | 'from'>,
+): PreparedMatch {
+  const { session, notice } = createMatch(options, settings, from);
+  const seats = session.players.map((id, index) => [id, settings.seats[index]] as const);
+  return {
+    session,
+    notice,
+    names: Object.fromEntries(seats.map(([id, seat]) => [id, seat?.name ?? id])),
+    agents: Object.fromEntries(
+      seats.flatMap(([id, seat]) =>
+        seat?.agent == null ? [] : [[id, findAgent(options.agents, seat.agent)] as const],
+      ),
+    ),
+  };
+}
+
+/** Shows a match, and lets it run. */
 export async function openMatchTable(
-  options: MatchTableOptions,
-  settings: MatchSettings,
-  repeat: SavedMatch | null,
-  viewer: string | null,
+  { stage, label, game, adapter, assets, onChange, onNotice, onError }: MatchTableOptions,
+  { session, names, agents }: PreparedMatch,
+  { viewer, isPaused }: Pick<StartMessage, 'viewer' | 'isPaused'>,
 ): Promise<MatchTable> {
-  const { stage, label, game, adapter, agents, assets, onChange, onNotice, onError } = options;
-  const { seats } = settings;
-  const session = repeat ? repeatMatch(options, repeat) : createMatch(options, settings);
   const { players } = session;
   const track = createTracker(session);
   const sights = new SightFinder(game, players);
@@ -77,15 +103,8 @@ export async function openMatchTable(
       renderer,
       setup: session,
       screen: getSize(),
-      names: Object.fromEntries(
-        players.map((id, index) => [id, seats[index]?.name ?? id] as const),
-      ),
-      agents: Object.fromEntries(
-        players.flatMap((id, index) => {
-          const agent = seats[index]?.agent ?? null;
-          return agent === null ? [] : [[id, findAgent(agents, agent)] as const];
-        }),
-      ),
+      names,
+      agents,
       // One developer plays all seats, so nothing must be hidden from them.
       hidesBetweenPlayers: false,
       onChange: () => {
@@ -100,11 +119,14 @@ export async function openMatchTable(
           activePlayers: [...activePlayers],
           result: result && { ...result, winners: [...result.winners] },
           viewer: runtime.viewer,
+          undoableSteps: session.undoableSteps,
+          isPaused: runtime.isPaused,
         });
       },
       onError,
     });
     runtime.setViewer(viewer);
+    runtime.setPaused(isPaused);
     await renderer.mount(stage);
     runtime.start();
     const observer = new ResizeObserver(() => {
@@ -119,6 +141,15 @@ export async function openMatchTable(
         const result = runtime.submit(player, command);
         if (result?.ok) return null;
         return result?.error ?? { code: 'STOPPED', message: 'The match has stopped.' };
+      },
+      undo() {
+        if (session.undoableSteps === 0) return;
+        // Without a pause, a computer player would make its move again immediately.
+        runtime.setPaused(true);
+        runtime.undo();
+      },
+      setPaused(next) {
+        runtime.setPaused(next);
       },
       async close() {
         observer.disconnect();
@@ -151,22 +182,25 @@ function createTracker(session: AnySession): () => MatchPosition & Pick<MatchRep
 }
 
 function createMatch(
-  { game, commit }: MatchTableOptions,
+  { game, commit }: Pick<MatchTableOptions, 'game' | 'commit'>,
   { seats, options, seed }: MatchSettings,
-): AnySession {
-  return createSession(game, {
+  from: StartMessage['from'],
+): { readonly session: AnySession; readonly notice: string | null } {
+  const gameCommit = commit ?? undefined;
+  if (from?.how === 'load') return { session: restoreSession(game, from.saved), notice: null };
+  if (from) {
+    const { session, difference } = rebuildSession(game, from.saved, { gameCommit });
+    const { revision } = from.saved;
+    return { session, notice: difference && explain(difference, session.revision, revision) };
+  }
+  const session = createSession(game, {
     players: seats.map((_seat, index) => `player-${index + 1}`),
     options,
     seed,
     allowUndo: true,
-    ...(commit !== null && { gameCommit: commit }),
+    ...(gameCommit !== undefined && { gameCommit }),
   });
-}
-
-function repeatMatch({ game, commit, onNotice }: MatchTableOptions, saved: SavedMatch): AnySession {
-  const { session, difference } = rebuildSession(game, saved, { gameCommit: commit ?? undefined });
-  if (difference) onNotice(explain(difference, session.revision, saved.revision));
-  return session;
+  return { session, notice: null };
 }
 
 function explain(

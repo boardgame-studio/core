@@ -6,8 +6,9 @@ describe('messages', () => {
     const message: ToGame = {
       type: 'start',
       settings: { seats: [{ name: 'Ana', agent: null }], options: {}, seed: 's' },
-      repeat: null,
+      from: null,
       viewer: null,
+      isPaused: false,
     };
     expect(readMessageToGame(wrapMessage(message))).toEqual({ ok: true, message });
   });

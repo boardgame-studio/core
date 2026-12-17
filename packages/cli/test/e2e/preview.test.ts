@@ -101,7 +101,7 @@ describe('the preview', () => {
     for (let round = 0; round < 3; round++) {
       await page.getByRole('button', { name: 'Restart' }).click();
       await page.getByText(/^Move 1:/).waitFor();
-      expect(await game.locator('canvas').count()).toBe(1);
+      await expect.poll(() => game.locator('canvas').count()).toBe(1);
     }
     await page.getByRole('button', { name: 'Leave match' }).click();
     await game.locator('canvas').waitFor({ state: 'detached' });
