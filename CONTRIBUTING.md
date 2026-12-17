@@ -15,3 +15,12 @@ Bug reports, questions, and ideas are welcome as GitHub issues. For a bug, pleas
 We do not accept code contributions from outside the project yet. The core contracts still change often, and the terms for contributions are not decided. Please open an issue instead of a pull request.
 
 You are free to fork and change the code under the [MIT License](LICENSE).
+
+## How we work
+
+This part is for the people who work on the project, and for their coding agents.
+
+1. Every change starts with a Linear issue, before the work starts. This includes small fixes, and problems found during other work.
+2. The issue says why the change is needed, and how to see that it is done.
+3. The pull request names its issues, for example with "Closes MAL-12". Linear closes them after the merge.
+4. Decisions, known limits, and follow-ups are written in the issue. They are also written in `docs/` when users or developers need them.
