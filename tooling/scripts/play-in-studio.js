@@ -75,7 +75,9 @@ function readUrl(server, output) {
 async function startForTwo({ page }) {
   await page.getByLabel('Who plays as player 2').selectOption('Person');
   await page.getByLabel('target').fill('10');
-  await page.getByRole('button', { name: 'Start match' }).click();
+  // The form lies over the frame of the game. Chrome gives a click to the frame as long as it has not
+  // painted the form, but a key always reaches the button.
+  await page.getByRole('button', { name: 'Start match' }).press('Enter');
   await page.getByText('Move 1: Player 1').waitFor();
 }
 
@@ -136,7 +138,7 @@ async function saveAndLoad({ page }) {
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await page.getByText('Saved "Two rolls" at revision 2.').waitFor();
   await page.getByRole('button', { name: 'Leave match' }).click();
-  await page.getByRole('button', { name: 'Load Two rolls' }).click();
+  await page.getByRole('button', { name: 'Load Two rolls' }).press('Enter');
   await page.getByText('Move 3:').waitFor();
 }
 

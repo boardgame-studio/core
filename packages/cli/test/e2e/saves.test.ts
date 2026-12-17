@@ -41,7 +41,7 @@ describe('saves and undo', () => {
 
     // The save is there also after a restart of the Studio, and knows the names.
     await page.reload();
-    await page.getByRole('button', { name: 'Load Center taken' }).click();
+    await page.getByRole('button', { name: 'Load Center taken' }).press('Enter');
     await page.getByText('Move 2: Player 2').waitFor();
     await page.getByRole('rowheader', { name: 'Ana' }).waitFor();
     await game.getByText('Your turn, Player 2').waitFor({ state: 'attached' });
@@ -50,7 +50,7 @@ describe('saves and undo', () => {
     edit(path.join(folder, 'src/rules/index.ts'), 'version: 1', 'version: 2');
     await page.getByText('version 2').waitFor();
     await page.getByRole('tab', { name: 'Saves' }).click();
-    await page.getByRole('button', { name: 'Load Center taken' }).click();
+    await page.getByRole('button', { name: 'Load Center taken' }).press('Enter');
     await page
       .getByRole('alert')
       .getByText(/needs version 1 of the game/)

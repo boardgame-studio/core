@@ -37,7 +37,8 @@ describe('bgs dev', () => {
       .waitFor();
     edit(manifest, '"name": ""', '"name": "My hearts"');
     await page.getByRole('heading', { name: 'My hearts' }).waitFor();
-    expect(await page.getByRole('alert').count()).toBe(0);
+    // Only this message. The computer players still pass three cards, so the new rules refuse that.
+    await page.getByText(/has problems/).waitFor({ state: 'detached' });
   });
 
   it('loads an asset again after a change', async () => {
