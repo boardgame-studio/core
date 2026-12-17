@@ -10,12 +10,12 @@ You need Node.js 24 and [pnpm](https://pnpm.io). The exact versions are in `.nvm
 
 ```sh
 pnpm install
-pnpm check # type-check, lint, and test
+pnpm check # type-check, lint, check package boundaries, and test
 pnpm build # compile the packages to dist/
 pnpm format # fix formatting and simple lint problems
 ```
 
-Applications live in `apps/`, libraries in `packages/`, and shared configuration in `tooling/`. A new package also needs an entry in `tsconfig.json` and `tsconfig.build.json`.
+Applications live in `apps/`, libraries in `packages/`, and shared configuration in `tooling/`. A new package also needs an entry in `tsconfig.json`, in `tsconfig.build.json`, and in `tooling/boundaries/layers.js`, which lists what each package may import.
 
 ## License
 
