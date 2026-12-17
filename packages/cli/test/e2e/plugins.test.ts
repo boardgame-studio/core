@@ -47,7 +47,11 @@ describe('a plugin in another folder', () => {
       'import type',
       "import { BACK, getText } from 'my-cards/presentation';\nimport type",
     );
-    edit(adapter, 'back: CARD_BACK', 'back: { ...CARD_BACK, asset: BACK }');
+    edit(
+      adapter,
+      'spread: 9 }),',
+      'spread: 9 }).map((card) => ({ ...card, back: { asset: BACK } })),',
+    );
     edit(adapter, '`Choose three cards', '`${getText()}');
     await game.getByText(/^Pick three cards/).waitFor({ state: 'attached' });
     expect((await image).status()).toBe(200);
