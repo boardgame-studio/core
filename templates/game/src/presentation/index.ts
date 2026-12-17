@@ -1,6 +1,7 @@
 import type { ScreenNode } from '@boardgame-studio/presentation-contract';
 import {
   describeStatus,
+  markWinner,
   type GamePresentationAdapter,
   type PresentationInput,
 } from '@boardgame-studio/presentation-sdk';
@@ -10,11 +11,11 @@ const COLORS = { background: '#3b2f4a', text: '#f5f7fa', current: '#f7c948' } as
 
 type Input = PresentationInput<State, Command, null>;
 
-function buildScores({ view, names, activePlayers }: Input): ScreenNode[] {
+function buildScores({ view, names, activePlayers, result }: Input): ScreenNode[] {
   return Object.entries(view.scores).map(([id, score], seat) => ({
     kind: 'text',
     id: `score-${seat}`,
-    text: `${names[id] ?? id}: ${score}`,
+    text: `${markWinner(names[id] ?? id, id, result)}: ${score}`,
     size: 18,
     color: activePlayers.includes(id) ? COLORS.current : COLORS.text,
   }));

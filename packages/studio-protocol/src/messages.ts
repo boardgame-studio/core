@@ -128,7 +128,11 @@ const matchReportSchema = positionSchema.extend({
   /** The commands that the game lists for each player. */
   actions: z.record(z.string(), z.array(z.unknown())),
   result: z
-    .object({ winners: z.array(z.string()) })
+    .object({
+      winners: z.array(z.string()),
+      ranking: z.array(z.array(z.string()).readonly()).readonly().optional(),
+      scores: z.record(z.string(), z.number()).readonly().optional(),
+    })
     .loose()
     .nullable(),
   /** The player whose picture is on the screen. */
