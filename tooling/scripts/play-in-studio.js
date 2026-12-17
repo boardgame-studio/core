@@ -1,0 +1,134 @@
+/** Uses the Studio with a new game from the template, like the developer of a game. */
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { chromium } from 'playwright';
+
+/** `project` is a folder from `bgs create` with installed packages. */
+export async function playInStudio(project) {
+  const main = path.join(project, 'node_modules/@boardgame-studio/cli/dist/main.js');
+  const server = spawn(process.execPath, [main, 'dev', '--no-open'], { cwd: project });
+  const browser = await chromium.launch({
+    args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--site-per-process'],
+  });
+  try {
+    const url = await readUrl(server);
+    const page = await browser.newPage();
+    page.setDefaultTimeout(30_000);
+    await page.goto(url);
+    const studio = { page, game: page.frameLocator('iframe') };
+
+    await startForTwo(studio);
+    await playToTheEnd(studio);
+    console.log('- A complete match works.');
+    await page.getByRole('button', { name: 'Leave match' }).click();
+    await startForTwo(studio);
+    await act(studio, 'ROLL', 1);
+    await changeThePicture(studio, project);
+    console.log('- The match continues after a change of the code.');
+    await act(studio, 'ROLL', 2);
+    await inspect(studio);
+    console.log('- The inspectors show the match.');
+    await saveAndLoad(studio);
+    console.log('- A saved match can be loaded.');
+    await watchReplay(studio);
+    console.log('- A saved match can be watched.');
+  } finally {
+    await browser.close();
+    server.kill();
+    if (server.exitCode === null) await new Promise((resolve) => server.once('exit', resolve));
+  }
+}
+
+function readUrl(server) {
+  return new Promise((resolve, reject) => {
+    let output = '';
+    const read = (data) => {
+      output += data;
+      const found = /http:\/\/localhost:\d+\//.exec(output);
+      if (found) resolve(found[0]);
+    };
+    server.stdout.on('data', read);
+    server.stderr.on('data', read);
+    server.once('exit', () => {
+      reject(new Error(`The Studio did not start.\n${output}`));
+    });
+  });
+}
+
+async function startForTwo({ page }) {
+  await page.getByLabel('Who plays as player 2').selectOption('Person');
+  await page.getByLabel('target').fill('10');
+  await page.getByRole('button', { name: 'Start match' }).click();
+  await page.getByText('Move 1: Player 1').waitFor();
+}
+
+/** Presses a button in the game, and waits until the Studio knows the new revision. */
+async function act({ page, game }, button, revision) {
+  await game.locator(`[data-node="${button}"]`).press('Enter');
+  await page
+    .getByText(new RegExp(`^(Move ${revision + 1}:|Over after ${revision} moves)`))
+    .waitFor();
+}
+
+async function playToTheEnd({ page, game }) {
+  const status = page.getByText(/^(Move \d+:|Over after)/);
+  for (let revision = 1; revision < 500; revision++) {
+    const text = await status.innerText();
+    if (text.startsWith('Over')) {
+      assert.match(text, /Winner: Player \d/);
+      return;
+    }
+    // The picture of the next player comes after the animation.
+    const player = text.replace(/^Move \d+: /, '');
+    await game.getByText(`Your turn, ${player}`).waitFor({ state: 'attached' });
+    const keep = game.locator('[data-node="HOLD"]');
+    const canKeep = (await keep.getAttribute('aria-disabled')) !== 'true';
+    await act({ page, game }, canKeep ? 'HOLD' : 'ROLL', revision);
+  }
+  throw new Error('The match does not end.');
+}
+
+async function changeThePicture({ page, game }, project) {
+  const file = path.join(project, 'src/presentation/index.ts');
+  const code = readFileSync(file, 'utf8');
+  assert.ok(code.includes('points at risk'));
+  writeFileSync(file, code.replace('points at risk', 'points in danger'));
+  await game.getByText('points in danger').waitFor({ state: 'attached' });
+  await page.getByText('Move 2:').waitFor();
+}
+
+async function inspect({ page }) {
+  await page.getByRole('tab', { name: 'State' }).click();
+  await page.getByRole('region', { name: 'Complete state' }).getByText('lastRoll').waitFor();
+  await page
+    .getByText(/^changed/)
+    .first()
+    .waitFor();
+  await page.getByRole('tab', { name: 'Player view' }).click();
+  await page.getByRole('region', { name: 'View of the player' }).getByText('atRisk').waitFor();
+  await page.getByRole('tab', { name: 'Timeline' }).click();
+  await page
+    .getByText(/DIE_ROLLED/)
+    .first()
+    .waitFor();
+}
+
+async function saveAndLoad({ page }) {
+  await page.getByRole('tab', { name: 'Saves' }).click();
+  await page.getByLabel('Name', { exact: true }).fill('Two rolls');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await page.getByText('Saved "Two rolls" at revision 2.').waitFor();
+  await page.getByRole('button', { name: 'Leave match' }).click();
+  await page.getByRole('button', { name: 'Load Two rolls' }).click();
+  await page.getByText('Move 3:').waitFor();
+}
+
+async function watchReplay({ page }) {
+  await page.getByRole('tab', { name: 'Saves' }).click();
+  await page.getByRole('button', { name: 'Replay Two rolls' }).click();
+  await page.getByText('Revision 0 of 2').waitFor();
+  await page.getByRole('button', { name: 'Play' }).click();
+  await page.getByText('Revision 2 of 2').waitFor();
+}

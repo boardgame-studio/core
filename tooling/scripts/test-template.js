@@ -2,12 +2,13 @@
  * Proves that a game can live outside this repository.
  *
  * It packs the platform packages, installs the packed CLI in a temporary folder, creates a game with
- * it, and runs the game's own checks with the packed packages.
+ * it, runs the game's own checks with the packed packages, and uses the game in the Studio.
  */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { playInStudio } from './play-in-studio.js';
 
 const SCOPE = '@boardgame-studio';
 /** The packages that the template uses, together with the packages that they need. */
@@ -27,12 +28,9 @@ const project = path.join(workDir, 'my-game');
 
 function run(command, args, cwd) {
   console.log(`> ${command} ${args.join(' ')}`);
-  execFileSync(command, args, {
-    cwd,
-    stdio: 'inherit',
-    // On Windows, pnpm is a script and not a program.
-    shell: process.platform === 'win32',
-  });
+  // On Windows, pnpm is a script and not a program.
+  const shell = process.platform === 'win32' && command === 'pnpm';
+  execFileSync(command, args, { cwd, stdio: 'inherit', shell });
 }
 
 try {
@@ -74,6 +72,7 @@ try {
   const load =
     "const { default: game } = await import('./src/rules/index.ts'); console.log(game.id);";
   run('node', ['--input-type=module', '--eval', load], project);
+  await playInStudio(project);
   console.log('The template works outside the repository.');
 } finally {
   rmSync(workDir, { recursive: true, force: true });
