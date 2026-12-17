@@ -7,6 +7,8 @@ import type { TransitionResult } from './transition.js';
 /** A player's decision, named in the imperative: `PLAY_CARD`. */
 export interface GameCommand {
   readonly type: string;
+  /** Not allowed. The acting player is always `CommandContext.playerId`. */
+  readonly playerId?: never;
 }
 
 /**
@@ -62,7 +64,17 @@ export interface GameDefinition<
   /** Creates the state at the start of a match. */
   setup(context: SetupContext<Options>): State;
 
-  /** Applies one command. It returns a new state and leaves the given state unchanged. */
+  /**
+   * Returns the players who may act now: one in a game with turns, or several who choose at the same
+   * time. Every player may see this list. It is empty when the match is over.
+   */
+  getActivePlayers(state: State): readonly PlayerId[];
+
+  /**
+   * Applies one command. It returns a new state and leaves the given state unchanged.
+   *
+   * The engine calls it only for an active player and a command that matches `commandSchema`.
+   */
   transition(
     state: State,
     command: Command,
