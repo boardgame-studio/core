@@ -1,0 +1,53 @@
+# 6. The Studio runs the game in its own frame
+
+- Status: Accepted
+- Date: 2026-12-17
+
+## Context
+
+The Studio shows a running game next to its tools. The simplest way is to mount the renderer inside the React application. The game and the Studio then share one page, with these problems:
+
+- A game that is broken or half reloaded can break the Studio too.
+- The game sees the size of the whole window, so the Studio cannot show it as on a phone.
+- The Studio and the game must use the same copies of the platform packages.
+
+## Decision
+
+The game runs in a frame (`iframe`) with its own page. The Studio talks to it only with messages.
+
+| Page        | Contains                                                         |
+| ----------- | ---------------------------------------------------------------- |
+| Studio page | React, the tools, and the settings of a match. No code of a game |
+| Game page   | The rules, the adapter, the local runtime, and the renderer      |
+
+- The local server builds the game page. All platform packages in it come from the game's own dependencies.
+- The session lives on the game page. The Studio holds only copies of what it shows.
+- Messages are plain JSON, sent with `postMessage`. Both sides check the origin and the content of each message.
+- The messages have a version number, because the Studio and the game can use different platform versions.
+
+### Messages
+
+The exact list comes with the implementation. It covers at least:
+
+- **From the Studio:** start and leave a match, send a command as a player, undo, load a match, and choose a player's point of view.
+- **From the game:** ready, the state and the player views after each revision, commands and events, errors, and statistics of the renderer.
+
+### What this does not do
+
+The frame is not a security sandbox. The rule from [ADR 5](0005-game-projects.md) stays: a local game runs with the permissions of the developer.
+
+## Consequences
+
+- The Studio can reload the game page at any time, and nothing of the old game stays.
+- The Studio can give the game page the size of a phone.
+- React never mounts the renderer, so strict mode cannot start it twice.
+- Every tool needs a message. This is more work than a function call, but it keeps the border between the Studio and games clear.
+- Sending a large state after each move costs time. We measure it with Hearts before we optimize.
+- An endless loop in the rules probably still freezes the Studio, because the browser can run both pages in one process. A separate origin for the game page could prevent that. We test this while we build the preview.
+- Key presses inside the frame do not reach the Studio.
+
+## Alternatives considered
+
+- **The renderer inside the React application.** Less code at the start, but with the problems above.
+- **A separate browser window.** It isolates the game as well, but the tools and the game are then hard to see together.
+- **The rules in a web worker.** This solves the endless loop, but not the size, the styles, or the package copies. We can still add it later inside the game page.
