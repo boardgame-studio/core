@@ -6,8 +6,6 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '0 5 * * 1'
-  push:
-    branches: ['alemilosav/mal-92-*'] # temporary
 
 permissions:
   contents: read
@@ -17,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest]
+        os: [macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
