@@ -3,7 +3,7 @@ import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
 import { sourceAlias } from './tooling/vite/source-alias.js';
 
-const browserTests = 'packages/*/test/browser/**/*.test.ts';
+const browserTests = '{apps,packages}/*/test/browser/**/*.test.ts';
 
 export default defineConfig({
   resolve: { alias: sourceAlias },

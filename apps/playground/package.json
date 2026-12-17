@@ -3,14 +3,17 @@
   "version": "0.0.0",
   "private": true,
   "license": "MIT",
-  "description": "A page to develop the renderer with",
+  "description": "A page to play the reference games and to develop the renderer",
   "type": "module",
   "scripts": {
     "dev": "vite"
   },
   "dependencies": {
+    "@boardgame-studio/game-sdk": "workspace:*",
     "@boardgame-studio/presentation-contract": "workspace:*",
-    "@boardgame-studio/renderer-pixi": "workspace:*"
+    "@boardgame-studio/presentation-sdk": "workspace:*",
+    "@boardgame-studio/renderer-pixi": "workspace:*",
+    "@boardgame-studio/runtime-local": "workspace:*"
   },
   "devDependencies": {
     "vite": "8.4.4"
