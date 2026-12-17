@@ -53,6 +53,26 @@ describe('the life of a renderer', () => {
     vi.unstubAllGlobals();
   });
 
+  it('follows a change of the pixel density', async () => {
+    const screen = new EventTarget();
+    vi.stubGlobal('matchMedia', () => screen);
+    const setDensity = (density: number) => {
+      vi.stubGlobal('devicePixelRatio', density);
+      screen.dispatchEvent(new Event('change'));
+    };
+    const renderer = new PixiRenderer();
+    await renderer.mount(target);
+    const canvas = target.querySelector('canvas');
+    setDensity(2);
+    expect(canvas).toMatchObject({ width: 600, height: 400 });
+    setDensity(3);
+    expect(canvas).toMatchObject({ width: 900, height: 600 });
+    await renderer.destroy();
+    setDensity(1);
+    expect(canvas).toMatchObject({ width: 900, height: 600 });
+    vi.unstubAllGlobals();
+  });
+
   it('uses a size that arrives while it mounts', async () => {
     const renderer = new PixiRenderer();
     const mounting = renderer.mount(target);

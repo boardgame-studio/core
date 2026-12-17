@@ -153,6 +153,19 @@ describe('panels', () => {
   ] as const)('stay at the %s', (anchor, x, y) => {
     expect(layout({ anchor, margin: 10, children: [box('a')] })()).toEqual([x, y, 20, 10]);
   });
+
+  it('shrink to a screen that is smaller than their size', () => {
+    const place = layout({
+      anchor: 'top',
+      margin: 10,
+      width: 500,
+      height: 20,
+      justify: 'space-between',
+      children: [box('a'), box('b')],
+    });
+    expect(place()).toEqual([10, 10, 380, 20]);
+    expect(place('b')).toEqual([370, 15, 20, 10]);
+  });
 });
 
 describe('sizes', () => {
