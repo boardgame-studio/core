@@ -12,9 +12,13 @@ export async function playInStudio(project) {
   const browser = await chromium.launch({
     args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--site-per-process'],
   });
+  let page = null;
   try {
     const url = await readUrl(server);
-    const page = await browser.newPage();
+    page = await browser.newPage();
+    page.on('console', (message) => {
+      if (message.type() === 'error') console.log(`The browser says: ${message.text()}`);
+    });
     page.setDefaultTimeout(30_000);
     await page.goto(url);
     const studio = { page, game: page.frameLocator('iframe') };
@@ -34,6 +38,9 @@ export async function playInStudio(project) {
     console.log('- A saved match can be loaded.');
     await watchReplay(studio);
     console.log('- A saved match can be watched.');
+  } catch (error) {
+    if (page) console.log(`The Studio shows:\n${await page.locator('body').innerText()}`);
+    throw error;
   } finally {
     await browser.close();
     server.kill();

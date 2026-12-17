@@ -3,6 +3,7 @@ import path from 'node:path';
 import { parseManifest, type GameManifest } from '@boardgame-studio/game-sdk';
 import semver from 'semver';
 import { Problem } from '../problem.js';
+import { getRealPath } from './real-path.js';
 
 const MANIFEST = 'game.json';
 
@@ -18,7 +19,7 @@ export const PLATFORM_VERSION = readVersion(new URL('../../package.json', import
 
 /** Reads a game folder. Throws a `Problem` that says what to do. */
 export function readProject(givenFolder: string): Project {
-  const folder = path.resolve(givenFolder);
+  const folder = getRealPath(path.resolve(givenFolder));
   if (!existsSync(folder)) throw new Problem(`The folder ${folder} does not exist.`);
   if (!existsSync(path.join(folder, MANIFEST))) throw noManifest(folder);
   const manifest = readManifest(folder);

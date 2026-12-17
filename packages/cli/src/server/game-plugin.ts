@@ -5,6 +5,7 @@ import { normalizePath, type Plugin, type ViteDevServer } from 'vite';
 import { listAssets } from '../project/assets.js';
 import { getCodeVersion } from '../project/code-version.js';
 import type { OpenProject } from '../project/open-project.js';
+import { getRealPath } from '../project/real-path.js';
 import type { StudioApi } from './api.js';
 import { serveStudio } from './studio-pages.js';
 
@@ -17,7 +18,9 @@ const GAME = 'virtual:bgs/game';
 const START_URL = `/@id/__x00__${START}`;
 
 /** The prebuilt pages of this package. */
-export const PAGES = normalizePath(fileURLToPath(new URL('../../pages', import.meta.url)));
+export const PAGES = normalizePath(
+  getRealPath(fileURLToPath(new URL('../../pages', import.meta.url))),
+);
 
 export const GAME_PAGE_URL = '/bgs/game';
 
