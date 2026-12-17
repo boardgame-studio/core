@@ -1,0 +1,7 @@
+{
+  "extends": "../../../tooling/typescript/test.json",
+  "compilerOptions": { "rootDir": ".", "lib": ["ES2024", "DOM"] },
+  "include": ["."],
+  "exclude": [".tsbuild"],
+  "references": [{ "path": ".." }]
+}

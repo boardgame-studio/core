@@ -1,5 +1,6 @@
 /**
- * Which platform packages each package may import, and which npm packages it may use.
+ * Which platform packages each package may import, and which npm packages it may use. With `node`,
+ * it may also use the modules of Node.js.
  *
  * A package that is missing here fails the check, so a new package always needs a decision.
  * The reasons for these limits are in docs/ADR/.
@@ -18,6 +19,9 @@ export const layers = {
     platform: ['game-sdk', 'state-engine', 'presentation-contract', 'presentation-sdk'],
     npm: [],
   },
+
+  // Runs in Node.js, and never loads the code of a game itself.
+  'packages/cli': { platform: ['game-sdk'], npm: ['semver', 'vite'], node: true },
 
   // For the tests of games and of other packages.
   'packages/testkit': {

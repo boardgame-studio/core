@@ -14,13 +14,18 @@ const platform = (names) =>
 const npm = (names) =>
   names.flatMap((name) => [`^${escape(name)}(?:/|$)`, `node_modules/${escape(name)}(?:/|$)`]);
 
-const layerRules = Object.entries(layers).map(([folder, { platform: allowed, npm: external }]) => ({
-  name: `layer:${folder}`,
-  comment: `${folder} may import only: ${[...allowed, ...external].join(', ') || 'its own files'}.`,
-  severity: 'error',
-  from: { path: `^${escape(folder)}/src/` },
-  to: { pathNot: [`^${escape(folder)}/src/`, ...platform(allowed), ...npm(external)] },
-}));
+const layerRules = Object.entries(layers).map(
+  ([folder, { platform: allowed, npm: external, node = false }]) => ({
+    name: `layer:${folder}`,
+    comment: `${folder} may import only: ${[...allowed, ...external].join(', ') || 'its own files'}.`,
+    severity: 'error',
+    from: { path: `^${escape(folder)}/src/` },
+    to: {
+      pathNot: [`^${escape(folder)}/src/`, ...platform(allowed), ...npm(external)],
+      ...(node && { dependencyTypesNot: ['core'] }),
+    },
+  }),
+);
 
 const gameRules = Object.entries(gameLayers).map(([folder, { platform: allowed, folders }]) => ({
   name: `game:${folder}`,

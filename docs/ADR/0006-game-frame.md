@@ -20,7 +20,7 @@ The game runs in a frame (`iframe`) with its own page. The Studio talks to it on
 | Studio page | React, the tools, and the settings of a match. No code of a game |
 | Game page   | The rules, the adapter, the local runtime, and the renderer      |
 
-- The local server builds the game page. All platform packages in it come from the game's own dependencies.
+- The CLI contains a build of the game page with the runtime and the renderer. The local server adds the code of the game to it. Both use the SDK from the game's own dependencies.
 - The session lives on the game page. The Studio holds only copies of what it shows.
 - Messages are plain JSON, sent with `postMessage`. Both sides check the origin and the content of each message.
 - The messages have a version number, because the Studio and the game can use different platform versions.
