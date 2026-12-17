@@ -1,10 +1,11 @@
-import ticTacToe from '@boardgame-studio/example-tic-tac-toe/rules';
+import ticTacToe, { type Command, type View } from '@boardgame-studio/example-tic-tac-toe/rules';
+import { randomAgent, type PlayerAgent, type PlayerChoice } from '@boardgame-studio/game-sdk';
 import { describe, expect, it } from 'vitest';
-import { createSession, replayMatch, runMatch, type Choice } from '../src/index.js';
+import { createSession, playMatch, replayMatch, runMatch } from '../src/index.js';
 
 const players = ['ana', 'boris'];
-const chooseFirst = <Command>({ actions }: Choice<unknown, Command>) => actions[0] as Command;
-const chooseRandom = <Command>({ actions, random }: Choice<unknown, Command>) =>
+const chooseFirst = <Command>({ actions }: PlayerChoice<unknown, Command>) => actions[0] as Command;
+const chooseRandom = <Command>({ actions, random }: PlayerChoice<unknown, Command>) =>
   random.pick(actions);
 
 describe('a match that is played by hand', () => {
@@ -81,5 +82,41 @@ describe('runMatch', () => {
           'The game "tic-tac-toe" refused {"type":"PLACE_MARK","cell":4} from "boris" at revision 1, with the seed "bad". CELL_OCCUPIED: This cell is already taken.',
       }),
     );
+  });
+});
+
+describe('playMatch', () => {
+  it('plays tic-tac-toe with random agents', async () => {
+    const play = () => playMatch(ticTacToe, { players, seed: 'agents', agents: () => randomAgent });
+    const match = await play();
+    expect(match.status).toBe('finished');
+    expect((await play()).history).toEqual(match.history);
+    // The same choices give the same match, whether or not the players can wait.
+    const choose = (choice: PlayerChoice<View, Command>) => randomAgent.chooseCommand(choice);
+    expect(runMatch(ticTacToe, { players, seed: 'agents', choose }).history).toEqual(match.history);
+  });
+
+  it('waits for agents, and gives each player their own agent', async () => {
+    const seen: PlayerChoice<View, Command>[] = [];
+    const slow: PlayerAgent<View, Command> = {
+      chooseCommand: async (choice) => {
+        await Promise.resolve();
+        seen.push(choice);
+        return chooseFirst(choice);
+      },
+    };
+    const agents = (playerId: string) => (playerId === 'ana' ? slow : randomAgent);
+    const match = await playMatch(ticTacToe, { players, seed: 'mixed', agents });
+    expect(match.status).toBe('finished');
+    expect(new Set(seen.map(({ playerId }) => playerId))).toEqual(new Set(['ana']));
+    expect(Object.keys(seen[0] ?? {}).sort()).toEqual(['actions', 'playerId', 'random', 'view']);
+  });
+
+  it('explains that a random agent needs a list of commands', async () => {
+    const unlisted = { ...ticTacToe };
+    delete unlisted.getAvailableActions;
+    await expect(
+      playMatch(unlisted, { players, seed: 'unlisted', agents: () => randomAgent }),
+    ).rejects.toThrow(/needs a game with "getAvailableActions"/);
   });
 });

@@ -9,7 +9,7 @@ export const layers = {
   'packages/game-sdk': { platform: [], npm: ['zod'] },
   'packages/state-engine': { platform: ['game-sdk'], npm: ['zod'] },
   'packages/runtime-headless': { platform: ['game-sdk', 'state-engine'], npm: [] },
-  'packages/testkit': { platform: ['game-sdk', 'state-engine'], npm: [] },
+  'packages/testkit': { platform: ['game-sdk', 'state-engine', 'runtime-headless'], npm: [] },
 
   // Presentation: the contract stands alone, and renderers see nothing else.
   'packages/presentation-contract': { platform: [], npm: ['zod'] },

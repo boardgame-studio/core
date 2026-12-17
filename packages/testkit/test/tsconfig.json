@@ -17,6 +17,9 @@
     },
     {
       "path": "../../game-examples/tic-tac-toe"
+    },
+    {
+      "path": "../../runtime-headless"
     }
   ]
 }

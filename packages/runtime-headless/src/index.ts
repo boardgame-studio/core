@@ -5,4 +5,4 @@ export {
   type GameSession,
   type MatchSetup,
 } from '@boardgame-studio/state-engine';
-export { runMatch, type Choice, type RunOptions } from './run-match.js';
+export { playMatch, runMatch, type PlayOptions, type RunOptions } from './run-match.js';
