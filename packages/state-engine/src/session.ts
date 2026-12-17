@@ -8,6 +8,7 @@ import {
   type GameResult,
   type PlayerId,
 } from '@boardgame-studio/game-sdk';
+import { applyCommand, Lock, type CommandError } from './apply-command.js';
 import { copy, seal } from './data.js';
 import { callGame, createPosition, type Position } from './position.js';
 
@@ -21,6 +22,17 @@ export interface MatchSetup {
 }
 
 export type MatchStatus = 'active' | 'finished';
+
+/** The outcome of a command. A refused command changes nothing. */
+export type SubmitResult<Event> =
+  | {
+      readonly ok: true;
+      /** The revision that the command created. */
+      readonly revision: number;
+      /** All events with all secrets. Filter them with `getPlayerEvents` for each player. */
+      readonly events: readonly Event[];
+    }
+  | { readonly ok: false; readonly error: CommandError };
 
 /** Starts a match. Throws a `PlatformError` when the players or the options do not fit the game. */
 export function createSession<
@@ -57,7 +69,9 @@ export class GameSession<
   PlayerEvent extends GameEvent,
 > {
   readonly #game: GameDefinition<State, Command, Event, View, Options, PlayerEvent>;
-  readonly #position: Position<State>;
+  readonly #lock = new Lock();
+  #position: Position<State>;
+  #revision = 0;
 
   /** The players in seat order. */
   readonly players: readonly PlayerId[];
@@ -71,6 +85,11 @@ export class GameSession<
     this.#game = game;
     this.players = players;
     this.#position = position;
+  }
+
+  /** The number of the current state. It starts at 0 and grows by 1 with each accepted command. */
+  get revision(): number {
+    return this.#revision;
   }
 
   get status(): MatchStatus {
@@ -90,6 +109,24 @@ export class GameSession<
   /** The complete state with all secrets. It cannot be changed. */
   get state(): State {
     return this.#position.state;
+  }
+
+  /**
+   * Sends a player's command to the game.
+   *
+   * `playerId` must come from a trusted source, such as the login, and never from the command. It
+   * throws only when the player is unknown or when the game itself has a bug. The match does not
+   * change in that case.
+   */
+  submit(playerId: PlayerId, command: unknown): SubmitResult<Event> {
+    this.#requirePlayer(playerId);
+    return this.#lock.run(() => {
+      const applied = applyCommand(this.#game, this.players, this.#position, playerId, command);
+      if (!applied.ok) return applied;
+      this.#position = applied.position;
+      this.#revision++;
+      return { ok: true, revision: this.#revision, events: applied.events };
+    });
   }
 
   getPlayerView(playerId: PlayerId): View {
