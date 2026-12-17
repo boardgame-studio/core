@@ -8,7 +8,10 @@ import { chromium } from 'playwright';
 /** `project` is a folder from `bgs create` with installed packages. */
 export async function playInStudio(project) {
   const main = path.join(project, 'node_modules/@boardgame-studio/cli/dist/main.js');
-  const server = spawn(process.execPath, [main, 'dev', '--no-open'], { cwd: project });
+  const server = spawn(process.execPath, [main, 'dev', '--no-open'], {
+    cwd: project,
+    env: { ...process.env, BGS_HOME: path.join(project, '.bgs') },
+  });
   const output = [];
   server.stdout.on('data', (data) => output.push(data));
   server.stderr.on('data', (data) => output.push(data));
@@ -20,7 +23,7 @@ export async function playInStudio(project) {
     const url = await readUrl(server, output);
     page = await browser.newPage();
     page.on('response', (response) => {
-      if (!response.ok()) console.log(`${response.status()} ${response.url()}`);
+      if (response.status() >= 400) console.log(`${response.status()} ${response.url()}`);
     });
     page.on('console', (message) => {
       if (message.type() === 'error') console.log(`The browser says: ${message.text()}`);

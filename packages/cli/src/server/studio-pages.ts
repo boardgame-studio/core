@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { GAMES_PAGE } from '@boardgame-studio/studio-protocol';
 
 const FOLDER = fileURLToPath(new URL('../../pages/studio', import.meta.url));
 const BASE = '/bgs/studio/';
@@ -13,19 +14,20 @@ const TYPES: Readonly<Record<string, string>> = {
   '.svg': 'image/svg+xml',
 };
 
-/** Serves the prebuilt Studio. Returns `false` when the request is for something else. */
+/** Serves the prebuilt Studio. The page is either for one game, or for the list of all games. Returns `false` when the request is for something else. */
 export async function serveStudio(
   request: IncomingMessage,
   response: ServerResponse,
+  page: '/' | typeof GAMES_PAGE = '/',
 ): Promise<boolean> {
   const { pathname } = new URL(request.url ?? '/', 'http://localhost');
-  const isPage = pathname === '/';
+  const isPage = pathname === page;
   if (!isPage && !pathname.startsWith(BASE)) return false;
   const { host = '' } = request.headers;
   if (isPage && !host.startsWith('localhost:')) {
     // The Studio and the game need different origins, and the other name belongs to the game.
     const port = host.split(':')[1] ?? '';
-    response.writeHead(302, { location: `http://localhost:${port}/` }).end();
+    response.writeHead(302, { location: `http://localhost:${port}${page}` }).end();
     return true;
   }
   const name = isPage ? 'index.html' : pathname.slice(BASE.length);

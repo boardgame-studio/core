@@ -3,12 +3,22 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { chromium, type Browser, type FrameLocator, type Page } from 'playwright';
 import { afterAll, beforeAll, onTestFinished } from 'vitest';
+import { createFolder } from '../game-folder.js';
 
 export const main = path.resolve(import.meta.dirname, '../../dist/main.js');
 
-/** Runs `bgs dev` as a developer would, and returns the address that it prints. */
-export async function startStudio(folder: string): Promise<string> {
-  const child = spawn(process.execPath, [main, 'dev', '--no-open'], { cwd: folder });
+/**
+ * Runs `bgs` as a developer would, and returns the address that it prints. `home` is the folder with
+ * the list of games.
+ */
+export async function startStudio(
+  folder: string,
+  { command = 'dev', home = createFolder() } = {},
+): Promise<string> {
+  const child = spawn(process.execPath, [main, command, '--no-open'], {
+    cwd: folder,
+    env: { ...process.env, BGS_HOME: home },
+  });
   onTestFinished(() => {
     child.kill();
   });

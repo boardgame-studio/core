@@ -7,23 +7,24 @@ import { StudioApi } from './api.js';
 export interface DevServer {
   /** The address of the Studio. */
   readonly url: string;
-  openBrowser(): void;
   close(): Promise<void>;
 }
 
 export interface DevServerOptions {
   /** The next free port is used when this one is busy. */
   readonly port: number;
+  /** The address of the list with all games. */
+  readonly gamesUrl: string;
 }
 
-/** Starts the local server. Only this computer can reach it. */
+/** Starts the server of one game. Only this computer can reach it. */
 export async function startDevServer(
   project: Project,
-  { port }: DevServerOptions,
+  { port, gamesUrl }: DevServerOptions,
 ): Promise<DevServer> {
   const { folder, manifest } = project;
   const openProject = new OpenProject(project);
-  const api = new StudioApi(openProject);
+  const api = new StudioApi(openProject, gamesUrl);
   const server: ViteDevServer = await createServer({
     // The game has no Vite config of its own, also when another tool left one in its folder.
     configFile: false,
@@ -51,9 +52,6 @@ export async function startDevServer(
   const usedPort = typeof address === 'object' && address ? address.port : port;
   return {
     url: `http://localhost:${usedPort}/`,
-    openBrowser: () => {
-      server.openBrowser();
-    },
     close: () => {
       // Open event streams would keep the server alive.
       api.close();

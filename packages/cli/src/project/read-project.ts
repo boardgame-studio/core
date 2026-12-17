@@ -1,11 +1,11 @@
-import { existsSync, globSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { parseManifest, type GameManifest } from '@boardgame-studio/game-sdk';
 import semver from 'semver';
 import { Problem } from '../problem.js';
 import { getRealPath } from './real-path.js';
 
-const MANIFEST = 'game.json';
+export const MANIFEST = 'game.json';
 
 /** A game folder that is ready to be opened. */
 export interface Project {
@@ -21,7 +21,11 @@ export const PLATFORM_VERSION = readVersion(new URL('../../package.json', import
 export function readProject(givenFolder: string): Project {
   const folder = getRealPath(path.resolve(givenFolder));
   if (!existsSync(folder)) throw new Problem(`The folder ${folder} does not exist.`);
-  if (!existsSync(path.join(folder, MANIFEST))) throw noManifest(folder);
+  if (!existsSync(path.join(folder, MANIFEST))) {
+    throw new Problem(
+      `${folder} has no ${MANIFEST}, so it is not a game folder.\nRun this command in the folder of a game, or give the folder: bgs dev my-game`,
+    );
+  }
   const manifest = readManifest(folder);
   checkFiles(folder, manifest);
   checkVersions(folder, manifest);
@@ -39,23 +43,6 @@ export function readManifest(folder: string): GameManifest {
   const result = parseManifest(json);
   if (!result.ok) throw new Problem(`${file} has problems:\n${result.message}`);
   return result.manifest;
-}
-
-/** In a repository with several games, the developer probably wants one of the folders below. */
-function noManifest(folder: string): Problem {
-  const games = globSync(`{*,*/*,*/*/*}/${MANIFEST}`, {
-    cwd: folder,
-    exclude: (name) => path.basename(name) === 'node_modules',
-  }).map((file) => path.dirname(file));
-  const hint =
-    games.length === 0
-      ? 'Run this command in the folder of a game, or give the folder: bgs dev my-game'
-      : `There are games in other folders. Choose one:\n${games
-          .sort()
-          .slice(0, 10)
-          .map((game) => `  bgs dev ${game}`)
-          .join('\n')}`;
-  return new Problem(`${folder} has no ${MANIFEST}, so it is not a game folder.\n${hint}`);
 }
 
 export function checkFiles(folder: string, manifest: GameManifest): void {

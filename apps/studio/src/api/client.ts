@@ -1,6 +1,9 @@
 import {
   API_PATH,
+  type AddFolderRequest,
   type ApiError,
+  type LibraryFolder,
+  type OpenedGame,
   type ProjectInfo,
   type SaveInfo,
   type ServerEvent,
@@ -18,7 +21,9 @@ async function request(method: string, path: string, body?: unknown): Promise<un
       }),
     });
   } catch {
-    throw new Error('The local server does not answer. Is "bgs dev" still running?');
+    throw new Error(
+      'The local server does not answer. Is the Studio still running in the terminal?',
+    );
   }
   const text = await response.text();
   const content: unknown = text === '' ? null : JSON.parse(text);
@@ -29,6 +34,15 @@ async function request(method: string, path: string, body?: unknown): Promise<un
 const getSavePath = (name: string) => `saves/${encodeURIComponent(name)}`;
 
 export const api = {
+  readLibrary: () => request('GET', 'library') as Promise<LibraryFolder[]>,
+  addFolder: async (folder: string): Promise<void> => {
+    await request('POST', 'library', { folder } satisfies AddFolderRequest);
+  },
+  removeFolder: async (folder: string): Promise<void> => {
+    await request('DELETE', `library/${encodeURIComponent(folder)}`);
+  },
+  openGame: (folder: string) =>
+    request('POST', `games/${encodeURIComponent(folder)}`) as Promise<OpenedGame>,
   getProject: () => request('GET', 'project') as Promise<ProjectInfo>,
   listSaves: () => request('GET', 'saves') as Promise<SaveInfo[]>,
   readSave: (name: string) => request('GET', getSavePath(name)),

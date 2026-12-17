@@ -22,6 +22,24 @@ bgs dev
 
 The command starts a local server and opens the Studio in the browser. `bgs --help` lists the options. Only your computer can reach the server.
 
+## All your games
+
+One Studio is enough for all your games, wherever they are on your computer:
+
+```sh
+bgs studio
+```
+
+The Studio shows a list of your games. A game gets into the list when you open it with `bgs dev`, or when you add its folder in the Studio. You can also add a folder that contains several games, up to three folders deep. Removing a folder from the list does not change its files.
+
+Each open game has its own address, so you can use several games in different tabs. **All games** leads back to the list. A game with a problem says what is wrong.
+
+All games in one Studio need the same version of the platform as the Studio.
+
+The list is in `.boardgame-studio` in your home folder. The variable `BGS_HOME` sets another folder.
+
+In the repository of the platform, `pnpm studio` builds everything and opens the reference games.
+
 ## Play
 
 Choose the players, the options, and the seed, and start a match. A person or a computer player can sit in each seat. The same seed and settings always give the same start.
