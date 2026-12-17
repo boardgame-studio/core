@@ -33,6 +33,16 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@24.19.5)(vite@8.4.4(@types/node@24.19.5))
 
+  packages/game-examples/oware:
+    dependencies:
+      '@boardgame-studio/game-sdk':
+        specifier: workspace:*
+        version: link:../../game-sdk
+    devDependencies:
+      '@boardgame-studio/testkit':
+        specifier: workspace:*
+        version: link:../../testkit
+
   packages/game-examples/tic-tac-toe:
     dependencies:
       '@boardgame-studio/game-sdk':

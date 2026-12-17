@@ -5,6 +5,7 @@
     { "path": "packages/state-engine" },
     { "path": "packages/runtime-headless" },
     { "path": "packages/testkit" },
-    { "path": "packages/game-examples/tic-tac-toe" }
+    { "path": "packages/game-examples/tic-tac-toe" },
+    { "path": "packages/game-examples/oware" }
   ]
 }
