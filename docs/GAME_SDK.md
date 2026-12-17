@@ -1,0 +1,289 @@
+# Game SDK
+
+This guide explains how to write the rules of a game with `@boardgame-studio/game-sdk`. It builds Tic-tac-toe step by step. The complete version is in [`packages/game-examples/tic-tac-toe`](../packages/game-examples/tic-tac-toe/src/rules/index.ts).
+
+To start your own game, copy the [template](../templates/game/README.md).
+
+## The idea
+
+A game is a set of functions without side effects. The State Engine calls them, and your code never calls the engine.
+
+1. `setup` creates the first **state**.
+2. A player sends a **command**, such as "place a mark in cell 4".
+3. `transition` returns a new state and the **events** that happened, or a **rule error**.
+4. `getPlayerView` and `getPlayerEvent` decide what each player may see.
+5. `getGameResult` says whether the match is over.
+
+Your rules know nothing about the screen, the network, or the clock.
+
+## State
+
+The state holds everything that the rules need to continue the match.
+
+```ts
+import {
+  accept,
+  defineGame,
+  noOptions,
+  reject,
+  z,
+  type CommandContext,
+  type GameResult,
+  type NoOptions,
+  type PlayerId,
+  type SetupContext,
+  type TransitionResult,
+} from '@boardgame-studio/game-sdk';
+
+interface State {
+  readonly players: readonly PlayerId[];
+  /** Nine cells. A cell holds the player who took it. */
+  readonly board: readonly (PlayerId | null)[];
+}
+
+function setup({ players }: SetupContext<NoOptions>): State {
+  return { players, board: Array<null>(9).fill(null) };
+}
+```
+
+State must be plain JSON data: `null`, booleans, finite numbers, strings, arrays, and plain objects. `isJsonValue` checks this, which is useful in a test.
+
+`players` contains opaque IDs in seat order. Do not read a meaning into them.
+
+## Commands
+
+A command is a player's decision. Describe its shape with a [Zod](https://zod.dev) schema, which the SDK exports as `z`.
+
+```ts
+const commandSchema = z.object({
+  type: z.literal('PLACE_MARK'),
+  cell: z.int().min(0).max(8),
+});
+type Command = z.infer<typeof commandSchema>;
+```
+
+- Name commands in the imperative: `PLACE_MARK`, `PLAY_CARD`.
+- For several commands, use `z.discriminatedUnion('type', [...])`.
+- A command never contains `playerId`. The acting player comes from the context, so nobody can act for someone else.
+- The schema must not transform values.
+
+## Active players
+
+`getActivePlayers` returns the players who may act now.
+
+```ts
+function getActivePlayers(state: State): readonly PlayerId[] {
+  if (getGameResult(state) !== null) return [];
+  const turn = state.board.filter((owner) => owner !== null).length;
+  return state.players.slice(turn % 2, (turn % 2) + 1);
+}
+```
+
+Return several players when they choose at the same time, as in the passing phase of Hearts. Every player may see this list.
+
+## Transitions, events, and errors
+
+The engine checks the command's shape and the active player before it calls `transition`. Your code checks only the rules of the game.
+
+```ts
+interface MarkPlaced {
+  readonly type: 'MARK_PLACED';
+  readonly playerId: PlayerId;
+  readonly cell: number;
+}
+
+function transition(
+  state: State,
+  { cell }: Command,
+  { playerId }: CommandContext,
+): TransitionResult<State, MarkPlaced> {
+  if (state.board[cell] !== null) return reject('CELL_OCCUPIED', 'This cell is already taken.');
+  return accept({ ...state, board: state.board.with(cell, playerId) }, [
+    { type: 'MARK_PLACED', playerId, cell },
+  ]);
+}
+```
+
+- **Return a new state.** Never change the state that you received.
+- **Events say what happened**, in the past tense. They do not mention positions on the screen, colors, or animations.
+- **Use `reject` for an illegal move.** The code is for programs and stays the same. The message is for people. Neither may reveal a secret.
+- **Throw only for a bug**, never for an illegal move.
+
+## Player views
+
+`getPlayerView` returns what one player may know. Everything in the view reaches that player's browser, where they can inspect it.
+
+```ts
+interface View {
+  readonly board: State['board'];
+  readonly activePlayer: PlayerId | null;
+}
+
+function getPlayerView(state: State): View {
+  return { board: state.board, activePlayer: getActivePlayers(state)[0] ?? null };
+}
+
+function getPlayerEvent(event: MarkPlaced): MarkPlaced {
+  return event;
+}
+```
+
+Tic-tac-toe has no secrets, so both functions are simple. A game with hidden cards must filter the events too:
+
+```ts
+interface CardDrawn {
+  readonly type: 'CARD_DRAWN';
+  readonly playerId: PlayerId;
+  /** `null` when the player may not know the card. */
+  readonly card: string | null;
+}
+
+function getCardEvent(event: CardDrawn, playerId: PlayerId): CardDrawn {
+  return event.playerId === playerId ? event : { ...event, card: null };
+}
+```
+
+Return `null` instead of an event when the player must not learn that it happened. `viewHands` hides the cards of other players in a view.
+
+## Available actions
+
+`getAvailableActions` is optional. Computer players, simulations, and the interface use it to find legal moves.
+
+```ts
+function getAvailableActions(view: View, playerId: PlayerId): readonly Command[] {
+  if (view.activePlayer !== playerId) return [];
+  return view.board.flatMap((owner, cell) =>
+    owner === null ? [{ type: 'PLACE_MARK', cell }] : [],
+  );
+}
+```
+
+It receives the view and not the state, so it cannot reveal a secret. The view must therefore contain everything that the player needs to choose.
+
+## Results
+
+`getGameResult` returns `null` while the match continues.
+
+```ts
+const LINES = [
+  [0, 1, 2],
+  [3, 4, 5],
+  [6, 7, 8],
+  [0, 3, 6],
+  [1, 4, 7],
+  [2, 5, 8],
+  [0, 4, 8],
+  [2, 4, 6],
+] as const;
+
+function getGameResult({ board }: State): GameResult | null {
+  for (const [a, b, c] of LINES) {
+    const owner = board[a];
+    if (owner && owner === board[b] && owner === board[c]) return { winners: [owner] };
+  }
+  return board.includes(null) ? null : { winners: [] };
+}
+```
+
+`winners` contains one player, several players who share the win, or nobody after a draw. `resultFromScores` creates a result with a ranking from the players' points.
+
+## The definition
+
+`defineGame` puts the parts together. A project exports it as the default export of its rules.
+
+```ts
+export default defineGame({
+  id: 'tic-tac-toe',
+  version: 1,
+  players: { min: 2, max: 2 },
+  optionsSchema: noOptions,
+  commandSchema,
+  setup,
+  getActivePlayers,
+  transition,
+  getPlayerView,
+  getPlayerEvent,
+  getAvailableActions,
+  getGameResult,
+});
+```
+
+Annotate the return type of every function, as in the examples. Otherwise TypeScript treats `'PLACE_MARK'` as any `string` and reports an error.
+
+Increase `version` when the same seed and commands could produce a different match. A change to a text or a picture does not count.
+
+### Options
+
+A game with options describes them with a schema and receives them in `setup`.
+
+```ts
+const optionsSchema = z.object({
+  target: z.int().min(10).max(1000).default(100),
+});
+
+function setupWithTarget({ options }: SetupContext<z.infer<typeof optionsSchema>>) {
+  return { target: options.target };
+}
+```
+
+## Randomness
+
+`setup` and `transition` receive a random number generator in their context. The same seed always gives the same numbers.
+
+```ts
+function rollForAttack({ random }: CommandContext) {
+  return {
+    dice: random.rollDice(3),
+    firstPlayer: random.pick(['ana', 'boris']),
+    deck: random.shuffle(['2C', '3C', '4C']),
+    damage: random.integer(1, 10),
+    loot: random.pickWeighted([
+      { item: 'wood', weight: 3 },
+      { item: 'gold', weight: 1 },
+    ]),
+  };
+}
+```
+
+Do not store the generator in the state. The engine saves and restores it for you. In tests, create one with `createRandom('any text')`.
+
+## Determinism
+
+The same version, players, options, seed, and commands must always produce the same match. Replays, undo, and simulations depend on it. [ADR 2](ADR/0002-determinism.md) explains the rules in full.
+
+| Do not use                                | Use instead                            |
+| ----------------------------------------- | -------------------------------------- |
+| `Math.random()`, `crypto`                 | `context.random`                       |
+| `Date`, `performance`                     | Nothing: rules never read a clock      |
+| `localeCompare`, `toLocaleString`, `Intl` | `<` and `>`, or a fixed order          |
+| Variables that change outside a function  | The state                              |
+| Network requests and files                | Options, or data in the game's modules |
+
+## Common mistakes
+
+| Mistake                                               | What happens                                       |
+| ----------------------------------------------------- | -------------------------------------------------- |
+| Changing the received state, for example with `push`  | Undo and replay give wrong results                 |
+| A `Map`, `Set`, `Date`, or class instance in state    | The match cannot be saved                          |
+| `undefined` in state                                  | The value disappears when the match is saved       |
+| A secret in a view, with a plan to hide it on screen  | Players can read it in their browser               |
+| Filtering the view but not the events                 | An event reveals the hidden card                   |
+| A card ID that stays visible while the card is hidden | Players can follow the card and learn what it is   |
+| Comparing cards that are objects with `===`           | It is never equal after a save, so use text or IDs |
+
+## Optional helpers
+
+All helpers are pure functions on plain data. Use only those that fit your game.
+
+| Topic     | Helpers                                                                                        |
+| --------- | ---------------------------------------------------------------------------------------------- |
+| Turns     | `createTurnOrder`, `nextTurn`, `reverseTurns`, `startRound`                                    |
+| Phases    | `startPhase`, `finishPhaseFor`, `isPhaseFinished`                                              |
+| Cards     | `createPlayingCards`, `suitOf`, `rankOf`, `dealCards`, `drawCards`, `removeCards`, `viewHands` |
+| Grids     | `createGrid`, `getCell`, `setCell`, `isInsideGrid`, `getLines`                                 |
+| Resources | `addResources`, `removeResources`                                                              |
+| Scores    | `createScores`, `addScore`, `resultFromScores`                                                 |
+
+## Testing
+
+Rules are ordinary functions, so a test can call them directly. The [Tic-tac-toe tests](../packages/game-examples/tic-tac-toe/test/rules.test.ts) show how. Cover at least setup, legal moves, illegal moves, the end of the game, and what each player can see.
