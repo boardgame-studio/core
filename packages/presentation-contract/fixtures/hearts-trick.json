@@ -1,0 +1,1176 @@
+{
+  "description": "The last card of a trick in Hearts. The card moves to the table.",
+  "screen": {
+    "width": 1280,
+    "height": 720
+  },
+  "previous": {
+    "version": 1,
+    "revision": 7,
+    "world": {
+      "background": "#1d4d3a",
+      "camera": {
+        "bounds": {
+          "x": -290,
+          "y": -305,
+          "width": 580,
+          "height": 450
+        },
+        "insets": {
+          "top": 70,
+          "right": 8,
+          "bottom": 202,
+          "left": 8
+        }
+      },
+      "children": [
+        {
+          "kind": "shape",
+          "id": "table",
+          "form": {
+            "type": "circle",
+            "radius": 150
+          },
+          "fill": "#246148"
+        },
+        {
+          "kind": "group",
+          "id": "player-0",
+          "x": 220,
+          "y": -20,
+          "label": "Ana: 12 cards, 0 points, 0 in this round",
+          "opacity": 0.65,
+          "children": [
+            {
+              "kind": "card",
+              "id": "player-0-cards",
+              "width": 60,
+              "height": 84,
+              "face": null,
+              "back": {
+                "asset": "card-back",
+                "color": "#7b2d3b"
+              },
+              "visible": true
+            },
+            {
+              "kind": "shape",
+              "id": "player-0-badge",
+              "x": 30,
+              "y": -34,
+              "form": {
+                "type": "circle",
+                "radius": 16
+              },
+              "fill": "#f7f5ef"
+            },
+            {
+              "kind": "text",
+              "id": "player-0-count",
+              "x": 30,
+              "y": -34,
+              "text": "12",
+              "size": 17,
+              "weight": "bold",
+              "color": "#1f2933"
+            },
+            {
+              "kind": "text",
+              "id": "player-0-name",
+              "color": "#f7f5ef",
+              "text": "Ana",
+              "y": 58,
+              "size": 20,
+              "weight": "bold"
+            },
+            {
+              "kind": "text",
+              "id": "player-0-score",
+              "color": "#f7f5ef",
+              "text": "0 points",
+              "y": 82,
+              "size": 17,
+              "weight": "normal"
+            },
+            {
+              "kind": "text",
+              "id": "player-0-round",
+              "color": "#f7f5ef",
+              "text": "+0 now",
+              "y": 104,
+              "size": 17,
+              "weight": "normal"
+            }
+          ]
+        },
+        {
+          "kind": "group",
+          "id": "player-2",
+          "x": -220,
+          "y": -20,
+          "label": "Ceca: 12 cards, 0 points, 0 in this round",
+          "opacity": 0.65,
+          "children": [
+            {
+              "kind": "card",
+              "id": "player-2-cards",
+              "width": 60,
+              "height": 84,
+              "face": null,
+              "back": {
+                "asset": "card-back",
+                "color": "#7b2d3b"
+              },
+              "visible": true
+            },
+            {
+              "kind": "shape",
+              "id": "player-2-badge",
+              "x": 30,
+              "y": -34,
+              "form": {
+                "type": "circle",
+                "radius": 16
+              },
+              "fill": "#f7f5ef"
+            },
+            {
+              "kind": "text",
+              "id": "player-2-count",
+              "x": 30,
+              "y": -34,
+              "text": "12",
+              "size": 17,
+              "weight": "bold",
+              "color": "#1f2933"
+            },
+            {
+              "kind": "text",
+              "id": "player-2-name",
+              "color": "#f7f5ef",
+              "text": "Ceca",
+              "y": 58,
+              "size": 20,
+              "weight": "bold"
+            },
+            {
+              "kind": "text",
+              "id": "player-2-score",
+              "color": "#f7f5ef",
+              "text": "0 points",
+              "y": 82,
+              "size": 17,
+              "weight": "normal"
+            },
+            {
+              "kind": "text",
+              "id": "player-2-round",
+              "color": "#f7f5ef",
+              "text": "+0 now",
+              "y": 104,
+              "size": 17,
+              "weight": "normal"
+            }
+          ]
+        },
+        {
+          "kind": "group",
+          "id": "player-3",
+          "x": 0,
+          "y": -235,
+          "label": "Dejan: 12 cards, 0 points, 0 in this round",
+          "opacity": 0.65,
+          "children": [
+            {
+              "kind": "card",
+              "id": "player-3-cards",
+              "width": 60,
+              "height": 84,
+              "face": null,
+              "back": {
+                "asset": "card-back",
+                "color": "#7b2d3b"
+              },
+              "visible": true
+            },
+            {
+              "kind": "shape",
+              "id": "player-3-badge",
+              "x": 30,
+              "y": -34,
+              "form": {
+                "type": "circle",
+                "radius": 16
+              },
+              "fill": "#f7f5ef"
+            },
+            {
+              "kind": "text",
+              "id": "player-3-count",
+              "x": 30,
+              "y": -34,
+              "text": "12",
+              "size": 17,
+              "weight": "bold",
+              "color": "#1f2933"
+            },
+            {
+              "kind": "text",
+              "id": "player-3-name",
+              "color": "#f7f5ef",
+              "text": "Dejan",
+              "y": 58,
+              "size": 20,
+              "weight": "bold"
+            },
+            {
+              "kind": "text",
+              "id": "player-3-score",
+              "color": "#f7f5ef",
+              "text": "0 points",
+              "y": 82,
+              "size": 17,
+              "weight": "normal"
+            },
+            {
+              "kind": "text",
+              "id": "player-3-round",
+              "color": "#f7f5ef",
+              "text": "+0 now",
+              "y": 104,
+              "size": 17,
+              "weight": "normal"
+            }
+          ]
+        },
+        {
+          "kind": "card",
+          "id": "card-1-2C",
+          "label": "2 of clubs, played by Ceca",
+          "x": -78,
+          "y": 0,
+          "rotation": -6,
+          "width": 90,
+          "height": 126,
+          "face": {
+            "text": "2",
+            "symbol": "♣",
+            "color": "#1f2933",
+            "background": "#fdfaf5"
+          }
+        },
+        {
+          "kind": "card",
+          "id": "card-1-6C",
+          "label": "6 of clubs, played by Dejan",
+          "x": 0,
+          "y": -72,
+          "rotation": 4,
+          "width": 90,
+          "height": 126,
+          "face": {
+            "text": "6",
+            "symbol": "♣",
+            "color": "#1f2933",
+            "background": "#fdfaf5"
+          }
+        },
+        {
+          "kind": "card",
+          "id": "card-1-5C",
+          "label": "5 of clubs, played by Ana",
+          "x": 78,
+          "y": 0,
+          "rotation": 8,
+          "width": 90,
+          "height": 126,
+          "face": {
+            "text": "5",
+            "symbol": "♣",
+            "color": "#1f2933",
+            "background": "#fdfaf5"
+          }
+        }
+      ]
+    },
+    "screen": {
+      "panels": [
+        {
+          "kind": "container",
+          "id": "header",
+          "layout": "column",
+          "anchor": "top",
+          "margin": 12,
+          "gap": 6,
+          "children": [
+            {
+              "kind": "text",
+              "id": "status",
+              "text": "Your turn, Boris",
+              "size": 22,
+              "weight": "bold",
+              "color": "#f7f5ef"
+            }
+          ]
+        },
+        {
+          "kind": "container",
+          "id": "own",
+          "label": "Your hand, Boris",
+          "layout": "column",
+          "anchor": "bottom",
+          "margin": 8,
+          "gap": 18,
+          "children": [
+            {
+              "kind": "container",
+              "id": "controls",
+              "layout": "row",
+              "gap": 16,
+              "children": [
+                {
+                  "kind": "text",
+                  "id": "own-score",
+                  "text": "0 points, +0 now",
+                  "size": 17,
+                  "color": "#f7f5ef"
+                }
+              ]
+            },
+            {
+              "kind": "container",
+              "id": "hand",
+              "layout": "column",
+              "gap": 8,
+              "children": [
+                {
+                  "kind": "container",
+                  "id": "hand-0",
+                  "layout": "row",
+                  "gap": 6,
+                  "overlap": true,
+                  "children": [
+                    {
+                      "kind": "card",
+                      "id": "card-1-3C",
+                      "label": "3 of clubs",
+                      "width": 84,
+                      "height": 118,
+                      "y": 0,
+                      "face": {
+                        "text": "3",
+                        "symbol": "♣",
+                        "color": "#1f2933",
+                        "background": "#fdfaf5"
+                      },
+                      "opacity": 1,
+                      "interaction": {
+                        "activate": true
+                      }
+                    },
+                    {
+                      "kind": "card",
+                      "id": "card-1-TC",
+                      "label": "10 of clubs",
+                      "width": 84,
+                      "height": 118,
+                      "y": 0,
+                      "face": {
+                        "text": "10",
+                        "symbol": "♣",
+                        "color": "#1f2933",
+                        "background": "#fdfaf5"
+                      },
+                      "opacity": 1,
+                      "interaction": {
+                        "activate": true
+                      }
+                    },
+                    {
+                      "kind": "card",
+                      "id": "card-1-QC",
+                      "label": "Queen of clubs",
+                      "width": 84,
+                      "height": 118,
+                      "y": 0,
+                      "face": {
+                        "text": "Q",
+                        "symbol": "♣",
+                        "color": "#1f2933",
+                        "background": "#fdfaf5"
+                      },
+                      "opacity": 1,
+                      "interaction": {
+                        "activate": true
+                      }
+                    },
+                    {
+                      "kind": "card",
+                      "id": "card-1-7D",
+                      "label": "7 of diamonds",
+                      "width": 84,
+                      "height": 118,
+                      "y": 0,
+                      "face": {
+                        "text": "7",
+                        "symbol": "♦",
+                        "color": "#c0392b",
+                        "background": "#fdfaf5"
+                      },
+                      "opacity": 0.55,
+                      "interaction": {
+                        "activate": true,
+                        "disabled": true
+                      }
+                    },
+                    {
+                      "kind": "card",
+                      "id": "card-1-7S",
+                      "label": "7 of spades",
+                      "width": 84,
+                      "height": 118,
+                      "y": 0,
+                      "face": {
+                        "text": "7",
+                        "symbol": "♠",
+                        "color": "#1f2933",
+                        "background": "#fdfaf5"
+                      },
+                      "opacity": 0.55,
+                      "interaction": {
+                        "activate": true,
+                        "disabled": true
+                      }
+                    },
+                    {
+                      "kind": "card",
+                      "id": "card-1-TS",
+                      "label": "10 of spades",
+                      "width": 84,
+                      "height": 118,
+                      "y": 0,
+                      "face": {
+                        "text": "10",
+                        "symbol": "♠",
+                        "color": "#1f2933",
+                        "background": "#fdfaf5"
+                      },
+                      "opacity": 0.55,
+                      "interaction": {
+                        "activate": true,
+                        "disabled": true
+                      }
+                    },
+                    {
+                      "kind": "card",
+                      "id": "card-1-JS",
+                      "label": "Jack of spades",
+                      "width": 84,
+                      "height": 118,
+                      "y": 0,
+                      "face": {
+                        "text": "J",
+                        "symbol": "♠",
+                        "color": "#1f2933",
+                        "background": "#fdfaf5"
+                      },
+                      "opacity": 0.55,
+                      "interaction": {
+                        "activate": true,
+                        "disabled": true
+                      }
+                    },
+                    {
+                      "kind": "card",
+                      "id": "card-1-QS",
+                      "label": "Queen of spades",
+                      "width": 84,
+                      "height": 118,
+                      "y": 0,
+                      "face": {
+                        "text": "Q",
+                        "symbol": "♠",
+                        "color": "#1f2933",
+                        "background": "#fdfaf5"
+                      },
+                      "opacity": 0.55,
+                      "interaction": {
+                        "activate": true,
+                        "disabled": true
+                      }
+                    },
+                    {
+                      "kind": "card",
+                      "id": "card-1-AS",
+                      "label": "Ace of spades",
+                      "width": 84,
+                      "height": 118,
+                      "y": 0,
+                      "face": {
+                        "text": "A",
+                        "symbol": "♠",
+                        "color": "#1f2933",
+                        "background": "#fdfaf5"
+                      },
+                      "opacity": 0.55,
+                      "interaction": {
+                        "activate": true,
+                        "disabled": true
+                      }
+                    },
+                    {
+                      "kind": "card",
+                      "id": "card-1-3H",
+                      "label": "3 of hearts",
+                      "width": 84,
+                      "height": 118,
+                      "y": 0,
+                      "face": {
+                        "text": "3",
+                        "symbol": "♥",
+                        "color": "#c0392b",
+                        "background": "#fdfaf5"
+                      },
+                      "opacity": 0.55,
+                      "interaction": {
+                        "activate": true,
+                        "disabled": true
+                      }
+                    },
+                    {
+                      "kind": "card",
+                      "id": "card-1-4H",
+                      "label": "4 of hearts",
+                      "width": 84,
+                      "height": 118,
+                      "y": 0,
+                      "face": {
+                        "text": "4",
+                        "symbol": "♥",
+                        "color": "#c0392b",
+                        "background": "#fdfaf5"
+                      },
+                      "opacity": 0.55,
+                      "interaction": {
+                        "activate": true,
+                        "disabled": true
+                      }
+                    },
+                    {
+                      "kind": "card",
+                      "id": "card-1-8H",
+                      "label": "8 of hearts",
+                      "width": 84,
+                      "height": 118,
+                      "y": 0,
+                      "face": {
+                        "text": "8",
+                        "symbol": "♥",
+                        "color": "#c0392b",
+                        "background": "#fdfaf5"
+                      },
+                      "opacity": 0.55,
+                      "interaction": {
+                        "activate": true,
+                        "disabled": true
+                      }
+                    },
+                    {
+                      "kind": "card",
+                      "id": "card-1-TH",
+                      "label": "10 of hearts",
+                      "width": 84,
+                      "height": 118,
+                      "y": 0,
+                      "face": {
+                        "text": "10",
+                        "symbol": "♥",
+                        "color": "#c0392b",
+                        "background": "#fdfaf5"
+                      },
+                      "opacity": 0.55,
+                      "interaction": {
+                        "activate": true,
+                        "disabled": true
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "model": {
+    "version": 1,
+    "revision": 8,
+    "world": {
+      "background": "#1d4d3a",
+      "camera": {
+        "bounds": {
+          "x": -290,
+          "y": -305,
+          "width": 580,
+          "height": 450
+        },
+        "insets": {
+          "top": 70,
+          "right": 8,
+          "bottom": 202,
+          "left": 8
+        }
+      },
+      "children": [
+        {
+          "kind": "shape",
+          "id": "table",
+          "form": {
+            "type": "circle",
+            "radius": 150
+          },
+          "fill": "#246148"
+        },
+        {
+          "kind": "group",
+          "id": "player-0",
+          "x": 220,
+          "y": -20,
+          "label": "Ana: 12 cards, 0 points, 0 in this round",
+          "opacity": 0.65,
+          "children": [
+            {
+              "kind": "card",
+              "id": "player-0-cards",
+              "width": 60,
+              "height": 84,
+              "face": null,
+              "back": {
+                "asset": "card-back",
+                "color": "#7b2d3b"
+              },
+              "visible": true
+            },
+            {
+              "kind": "shape",
+              "id": "player-0-badge",
+              "x": 30,
+              "y": -34,
+              "form": {
+                "type": "circle",
+                "radius": 16
+              },
+              "fill": "#f7f5ef"
+            },
+            {
+              "kind": "text",
+              "id": "player-0-count",
+              "x": 30,
+              "y": -34,
+              "text": "12",
+              "size": 17,
+              "weight": "bold",
+              "color": "#1f2933"
+            },
+            {
+              "kind": "text",
+              "id": "player-0-name",
+              "color": "#f7f5ef",
+              "text": "Ana",
+              "y": 58,
+              "size": 20,
+              "weight": "bold"
+            },
+            {
+              "kind": "text",
+              "id": "player-0-score",
+              "color": "#f7f5ef",
+              "text": "0 points",
+              "y": 82,
+              "size": 17,
+              "weight": "normal"
+            },
+            {
+              "kind": "text",
+              "id": "player-0-round",
+              "color": "#f7f5ef",
+              "text": "+0 now",
+              "y": 104,
+              "size": 17,
+              "weight": "normal"
+            }
+          ]
+        },
+        {
+          "kind": "group",
+          "id": "player-2",
+          "x": -220,
+          "y": -20,
+          "label": "Ceca: 12 cards, 0 points, 0 in this round",
+          "opacity": 0.65,
+          "children": [
+            {
+              "kind": "card",
+              "id": "player-2-cards",
+              "width": 60,
+              "height": 84,
+              "face": null,
+              "back": {
+                "asset": "card-back",
+                "color": "#7b2d3b"
+              },
+              "visible": true
+            },
+            {
+              "kind": "shape",
+              "id": "player-2-badge",
+              "x": 30,
+              "y": -34,
+              "form": {
+                "type": "circle",
+                "radius": 16
+              },
+              "fill": "#f7f5ef"
+            },
+            {
+              "kind": "text",
+              "id": "player-2-count",
+              "x": 30,
+              "y": -34,
+              "text": "12",
+              "size": 17,
+              "weight": "bold",
+              "color": "#1f2933"
+            },
+            {
+              "kind": "text",
+              "id": "player-2-name",
+              "color": "#f7f5ef",
+              "text": "Ceca",
+              "y": 58,
+              "size": 20,
+              "weight": "bold"
+            },
+            {
+              "kind": "text",
+              "id": "player-2-score",
+              "color": "#f7f5ef",
+              "text": "0 points",
+              "y": 82,
+              "size": 17,
+              "weight": "normal"
+            },
+            {
+              "kind": "text",
+              "id": "player-2-round",
+              "color": "#f7f5ef",
+              "text": "+0 now",
+              "y": 104,
+              "size": 17,
+              "weight": "normal"
+            }
+          ]
+        },
+        {
+          "kind": "group",
+          "id": "player-3",
+          "x": 0,
+          "y": -235,
+          "label": "Dejan: 12 cards, 0 points, 0 in this round",
+          "opacity": 1,
+          "children": [
+            {
+              "kind": "card",
+              "id": "player-3-cards",
+              "width": 60,
+              "height": 84,
+              "face": null,
+              "back": {
+                "asset": "card-back",
+                "color": "#7b2d3b"
+              },
+              "visible": true
+            },
+            {
+              "kind": "shape",
+              "id": "player-3-badge",
+              "x": 30,
+              "y": -34,
+              "form": {
+                "type": "circle",
+                "radius": 16
+              },
+              "fill": "#f7f5ef"
+            },
+            {
+              "kind": "text",
+              "id": "player-3-count",
+              "x": 30,
+              "y": -34,
+              "text": "12",
+              "size": 17,
+              "weight": "bold",
+              "color": "#1f2933"
+            },
+            {
+              "kind": "text",
+              "id": "player-3-name",
+              "color": "#f7f5ef",
+              "text": "Dejan",
+              "y": 58,
+              "size": 20,
+              "weight": "bold"
+            },
+            {
+              "kind": "text",
+              "id": "player-3-score",
+              "color": "#f7f5ef",
+              "text": "0 points",
+              "y": 82,
+              "size": 17,
+              "weight": "normal"
+            },
+            {
+              "kind": "text",
+              "id": "player-3-round",
+              "color": "#f7f5ef",
+              "text": "+0 now",
+              "y": 104,
+              "size": 17,
+              "weight": "normal"
+            }
+          ]
+        },
+        {
+          "kind": "card",
+          "id": "last-2C",
+          "label": "2 of clubs, played by Ceca",
+          "x": -78,
+          "y": 0,
+          "rotation": -6,
+          "width": 90,
+          "height": 126,
+          "face": {
+            "text": "2",
+            "symbol": "♣",
+            "color": "#1f2933",
+            "background": "#fdfaf5"
+          }
+        },
+        {
+          "kind": "card",
+          "id": "last-6C",
+          "label": "6 of clubs, played by Dejan",
+          "x": 0,
+          "y": -72,
+          "rotation": 4,
+          "width": 90,
+          "height": 126,
+          "face": {
+            "text": "6",
+            "symbol": "♣",
+            "color": "#1f2933",
+            "background": "#fdfaf5"
+          },
+          "outline": {
+            "color": "#f7c948",
+            "width": 4
+          }
+        },
+        {
+          "kind": "card",
+          "id": "last-5C",
+          "label": "5 of clubs, played by Ana",
+          "x": 78,
+          "y": 0,
+          "rotation": 8,
+          "width": 90,
+          "height": 126,
+          "face": {
+            "text": "5",
+            "symbol": "♣",
+            "color": "#1f2933",
+            "background": "#fdfaf5"
+          }
+        },
+        {
+          "kind": "card",
+          "id": "last-3C",
+          "label": "3 of clubs, played by Boris",
+          "x": 0,
+          "y": 72,
+          "rotation": 0,
+          "width": 90,
+          "height": 126,
+          "face": {
+            "text": "3",
+            "symbol": "♣",
+            "color": "#1f2933",
+            "background": "#fdfaf5"
+          }
+        }
+      ]
+    },
+    "screen": {
+      "panels": [
+        {
+          "kind": "container",
+          "id": "header",
+          "layout": "column",
+          "anchor": "top",
+          "margin": 12,
+          "gap": 6,
+          "children": [
+            {
+              "kind": "text",
+              "id": "status",
+              "text": "Waiting for Dejan",
+              "size": 22,
+              "weight": "bold",
+              "color": "#f7f5ef"
+            }
+          ]
+        },
+        {
+          "kind": "container",
+          "id": "own",
+          "label": "Your hand, Boris",
+          "layout": "column",
+          "anchor": "bottom",
+          "margin": 8,
+          "gap": 18,
+          "children": [
+            {
+              "kind": "container",
+              "id": "controls",
+              "layout": "row",
+              "gap": 16,
+              "children": [
+                {
+                  "kind": "text",
+                  "id": "own-score",
+                  "text": "0 points, +0 now",
+                  "size": 17,
+                  "color": "#f7f5ef"
+                }
+              ]
+            },
+            {
+              "kind": "container",
+              "id": "hand",
+              "layout": "column",
+              "gap": 8,
+              "children": [
+                {
+                  "kind": "container",
+                  "id": "hand-0",
+                  "layout": "row",
+                  "gap": 6,
+                  "overlap": true,
+                  "children": [
+                    {
+                      "kind": "card",
+                      "id": "card-1-TC",
+                      "label": "10 of clubs",
+                      "width": 84,
+                      "height": 118,
+                      "y": 0,
+                      "face": {
+                        "text": "10",
+                        "symbol": "♣",
+                        "color": "#1f2933",
+                        "background": "#fdfaf5"
+                      },
+                      "opacity": 1
+                    },
+                    {
+                      "kind": "card",
+                      "id": "card-1-QC",
+                      "label": "Queen of clubs",
+                      "width": 84,
+                      "height": 118,
+                      "y": 0,
+                      "face": {
+                        "text": "Q",
+                        "symbol": "♣",
+                        "color": "#1f2933",
+                        "background": "#fdfaf5"
+                      },
+                      "opacity": 1
+                    },
+                    {
+                      "kind": "card",
+                      "id": "card-1-7D",
+                      "label": "7 of diamonds",
+                      "width": 84,
+                      "height": 118,
+                      "y": 0,
+                      "face": {
+                        "text": "7",
+                        "symbol": "♦",
+                        "color": "#c0392b",
+                        "background": "#fdfaf5"
+                      },
+                      "opacity": 1
+                    },
+                    {
+                      "kind": "card",
+                      "id": "card-1-7S",
+                      "label": "7 of spades",
+                      "width": 84,
+                      "height": 118,
+                      "y": 0,
+                      "face": {
+                        "text": "7",
+                        "symbol": "♠",
+                        "color": "#1f2933",
+                        "background": "#fdfaf5"
+                      },
+                      "opacity": 1
+                    },
+                    {
+                      "kind": "card",
+                      "id": "card-1-TS",
+                      "label": "10 of spades",
+                      "width": 84,
+                      "height": 118,
+                      "y": 0,
+                      "face": {
+                        "text": "10",
+                        "symbol": "♠",
+                        "color": "#1f2933",
+                        "background": "#fdfaf5"
+                      },
+                      "opacity": 1
+                    },
+                    {
+                      "kind": "card",
+                      "id": "card-1-JS",
+                      "label": "Jack of spades",
+                      "width": 84,
+                      "height": 118,
+                      "y": 0,
+                      "face": {
+                        "text": "J",
+                        "symbol": "♠",
+                        "color": "#1f2933",
+                        "background": "#fdfaf5"
+                      },
+                      "opacity": 1
+                    },
+                    {
+                      "kind": "card",
+                      "id": "card-1-QS",
+                      "label": "Queen of spades",
+                      "width": 84,
+                      "height": 118,
+                      "y": 0,
+                      "face": {
+                        "text": "Q",
+                        "symbol": "♠",
+                        "color": "#1f2933",
+                        "background": "#fdfaf5"
+                      },
+                      "opacity": 1
+                    },
+                    {
+                      "kind": "card",
+                      "id": "card-1-AS",
+                      "label": "Ace of spades",
+                      "width": 84,
+                      "height": 118,
+                      "y": 0,
+                      "face": {
+                        "text": "A",
+                        "symbol": "♠",
+                        "color": "#1f2933",
+                        "background": "#fdfaf5"
+                      },
+                      "opacity": 1
+                    },
+                    {
+                      "kind": "card",
+                      "id": "card-1-3H",
+                      "label": "3 of hearts",
+                      "width": 84,
+                      "height": 118,
+                      "y": 0,
+                      "face": {
+                        "text": "3",
+                        "symbol": "♥",
+                        "color": "#c0392b",
+                        "background": "#fdfaf5"
+                      },
+                      "opacity": 1
+                    },
+                    {
+                      "kind": "card",
+                      "id": "card-1-4H",
+                      "label": "4 of hearts",
+                      "width": 84,
+                      "height": 118,
+                      "y": 0,
+                      "face": {
+                        "text": "4",
+                        "symbol": "♥",
+                        "color": "#c0392b",
+                        "background": "#fdfaf5"
+                      },
+                      "opacity": 1
+                    },
+                    {
+                      "kind": "card",
+                      "id": "card-1-8H",
+                      "label": "8 of hearts",
+                      "width": 84,
+                      "height": 118,
+                      "y": 0,
+                      "face": {
+                        "text": "8",
+                        "symbol": "♥",
+                        "color": "#c0392b",
+                        "background": "#fdfaf5"
+                      },
+                      "opacity": 1
+                    },
+                    {
+                      "kind": "card",
+                      "id": "card-1-TH",
+                      "label": "10 of hearts",
+                      "width": 84,
+                      "height": 118,
+                      "y": 0,
+                      "face": {
+                        "text": "10",
+                        "symbol": "♥",
+                        "color": "#c0392b",
+                        "background": "#fdfaf5"
+                      },
+                      "opacity": 1
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "effect": {
+    "kind": "sequence",
+    "effects": [
+      {
+        "kind": "move",
+        "nodeId": "last-3C",
+        "from": "card-1-3C"
+      },
+      {
+        "kind": "highlight",
+        "nodeId": "last-6C",
+        "duration": 900
+      }
+    ]
+  }
+}

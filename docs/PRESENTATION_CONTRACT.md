@@ -1,0 +1,195 @@
+# Presentation contract
+
+This guide is for two readers. Authors of games learn how to draw a game. Authors of renderers learn what a renderer must do. [ADR 3](ADR/0003-renderer-boundary.md) explains why the two never meet.
+
+## The idea
+
+A game never draws. Its **adapter** builds a **model**: plain JSON data that describes the picture one player sees. A **renderer** shows the model and reports **intents**, such as "the player activated cell 4". The adapter turns an intent into a command.
+
+```text
+view ──► adapter ──► model ──► renderer
+command ◄── adapter ◄── intent ◄──┘
+```
+
+Two packages belong to this:
+
+- `@boardgame-studio/presentation-contract` describes models, intents, and effects. It knows nothing about games.
+- `@boardgame-studio/presentation-sdk` describes adapters, and contains helpers for them.
+
+## The model
+
+A model has two parts:
+
+- `world` is the board and everything on it. The player can move and zoom it with the camera.
+- `screen` holds hands, scores, and controls. They keep their place when the camera moves.
+
+A model describes the picture **after** all animations. A renderer that gets only the newest model shows the correct picture.
+
+### Nodes
+
+| Node        | Shows                                                            | In     |
+| ----------- | ---------------------------------------------------------------- | ------ |
+| `group`     | Several nodes that move, turn, and scale together                | world  |
+| `sprite`    | An image                                                         | both   |
+| `shape`     | A rectangle, a circle, or a polygon                              | both   |
+| `text`      | Text, on several lines when it has a `maxWidth`                  | both   |
+| `button`    | A control with a text. The renderer decides how it looks         | both   |
+| `card`      | A card with two sides. `face: null` means that it is face down   | both   |
+| `container` | A row, a column, or an `absolute` area that arranges other nodes | screen |
+
+- In the world, `x` and `y` are the center of a node, measured from its parent.
+- Rotation is in degrees, clockwise.
+- `layer` decides what covers what among siblings. In the same layer, later nodes cover earlier ones.
+- Colors have the form `#rrggbb`.
+- A node that players can use needs a `label`, unless it shows a text. Screen readers use it.
+
+### Stable IDs
+
+Every node has an ID that is unique in the whole model. The same thing keeps its ID in later models. The renderer needs this to update, move, and animate it.
+
+**An ID must never reveal a secret.** Every player can read it. For example, name a face-down card by its place, not by its value. A card that returns to the deck needs a new ID after the next deal, or else a player could follow it.
+
+### Places on the board
+
+Rules know only logical places, such as a row and a column. A layout turns them into positions:
+
+- `createSquareLayout` for cells in a grid
+- `createGraphLayout` for named points, such as cities on a map
+- `createFreeformLayout` for things with their own place and rotation
+
+`bounds` of a layout fits into `camera.bounds`.
+
+### Places on the screen
+
+A panel is a container with an `anchor`, such as `bottom`. Containers arrange their children, so a game does not calculate pixels. In a row or a column, `x` and `y` move a child away from its place, for example to lift a marked card. With `overlap`, children cover each other when there is not enough room.
+
+`getScreenSize` tells `compact` and `wide` screens apart.
+
+## Intents
+
+An `interaction` on a node says what the player can do with it:
+
+| Interaction | Meaning                                       | Intent     |
+| ----------- | --------------------------------------------- | ---------- |
+| `activate`  | The node reacts like a button                 | `activate` |
+| `select`    | The node can be marked                        | `select`   |
+| `drag`      | The node can be moved to one of its `targets` | `drag-end` |
+
+A node has `activate` or `select`, but not both, because both use a click. Each can be combined with `drag`.
+
+`disabled` shows that an action exists, but is not possible now.
+
+The renderer never changes the picture because of an intent. A node is marked only when the next model says so.
+
+## Effects
+
+An effect is an animation from the previous model to the new one: `move`, `fade`, `flip`, `highlight`, and `wait`, combined with `sequence`, `parallel`, and `stagger`. Every effect ends with the picture of the new model. Renderers can skip effects at any time.
+
+An effect can name nodes of both models. For example, a captured piece is only in the previous one.
+
+## Write an adapter
+
+This adapter is for a game in which players take coins from a pile.
+
+```ts
+import type { PlayerId } from '@boardgame-studio/game-sdk';
+import { describeStatus, type GamePresentationAdapter } from '@boardgame-studio/presentation-sdk';
+
+interface View {
+  readonly coins: number;
+}
+interface Command {
+  readonly type: 'TAKE';
+  readonly count: number;
+}
+interface Taken {
+  readonly type: 'TAKEN';
+  readonly playerId: PlayerId;
+  readonly count: number;
+}
+
+const adapter: GamePresentationAdapter<View, Command, Taken, null> = {
+  initialInteraction: null,
+
+  buildScene: (input) => ({
+    world: {
+      camera: { bounds: { x: -150, y: -40, width: 300, height: 80 } },
+      children: Array.from({ length: input.view.coins }, (_item, index) => ({
+        kind: 'shape',
+        id: `coin-${index}`,
+        x: index * 30 - 135,
+        form: { type: 'circle', radius: 12 },
+        fill: '#f7c948',
+      })),
+    },
+    screen: {
+      panels: [
+        {
+          kind: 'container',
+          id: 'controls',
+          layout: 'row',
+          anchor: 'bottom',
+          margin: 16,
+          gap: 8,
+          children: [
+            {
+              kind: 'text',
+              id: 'status',
+              text: describeStatus(input),
+              size: 20,
+              color: '#f5f7fa',
+            },
+            ...input.actions.map(
+              ({ count }) =>
+                ({
+                  kind: 'button',
+                  id: `take-${count}`,
+                  text: `Take ${count}`,
+                  interaction: { activate: true },
+                }) as const,
+            ),
+          ],
+        },
+      ],
+    },
+  }),
+
+  mapIntent: ({ nodeId }, { actions }) => {
+    const command = actions.find(({ count }) => nodeId === `take-${count}`);
+    return command ? { command } : null;
+  },
+
+  mapEvents: (events, { input }) => ({
+    kind: 'parallel',
+    effects: events.flatMap(({ count }) =>
+      Array.from(
+        { length: count },
+        (_item, index) => ({ kind: 'fade', nodeId: `coin-${input.view.coins + index}` }) as const,
+      ),
+    ),
+  }),
+};
+
+export default adapter;
+```
+
+- Use `actions` to decide what is interactive. Then the adapter needs no rules of its own.
+- For a choice with several steps, keep the marked things in `interaction`. [Hearts](../packages/game-examples/hearts/src/presentation/index.ts) marks three cards before it sends a command.
+- When players act at the same time, write `updateInteraction`. Without it, every change of the match resets the choice.
+- All functions are pure, and they receive only what the player may see.
+
+`checkPresentation(game, adapter)` from the test kit plays complete matches through the adapter. It finds illegal commands, dead ends, animations that do not fit, and secrets in the picture.
+
+## Write a renderer
+
+A renderer implements `GameRenderer`. It imports only the contract, never a game or the SDK.
+
+- `render` shows any model, also without the ones before it.
+- Report only intents that the shown model offers. `isIntentOffered` checks this.
+- `layoutScreen` places everything on the screen. You provide a function that measures text.
+- `scheduleEffects` turns an effect into a flat list with start times.
+- After `destroy`, nothing stays behind.
+
+The [fixtures](../packages/presentation-contract/fixtures) are examples to test with. `all-nodes.json` contains every node, interaction, and effect. The others come from the reference games.
+
+To update the fixtures after a change of the contract or of a game, run `pnpm test fixtures -u`, and review the difference.

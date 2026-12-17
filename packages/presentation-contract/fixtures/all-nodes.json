@@ -1,0 +1,1048 @@
+{
+  "description": "Every node, layout, interaction, and effect of the contract.",
+  "screen": {
+    "width": 1000,
+    "height": 700
+  },
+  "previous": {
+    "version": 1,
+    "revision": 1,
+    "world": {
+      "background": "#20303c",
+      "camera": {
+        "bounds": {
+          "x": -300,
+          "y": -200,
+          "width": 600,
+          "height": 400
+        },
+        "insets": {
+          "top": 60,
+          "right": 20,
+          "bottom": 150,
+          "left": 20
+        },
+        "maxZoom": 3,
+        "resetKey": "round-1"
+      },
+      "children": [
+        {
+          "kind": "shape",
+          "id": "triangle",
+          "label": "Triangle",
+          "x": -220,
+          "y": -120,
+          "form": {
+            "type": "polygon",
+            "points": [
+              {
+                "x": 0,
+                "y": -50
+              },
+              {
+                "x": 50,
+                "y": 40
+              },
+              {
+                "x": -50,
+                "y": 40
+              }
+            ]
+          },
+          "fill": "#3e6b89",
+          "stroke": {
+            "color": "#f5f7fa",
+            "width": 3
+          }
+        },
+        {
+          "kind": "shape",
+          "id": "circle",
+          "label": "Circle",
+          "x": -80,
+          "y": -120,
+          "form": {
+            "type": "circle",
+            "radius": 45
+          },
+          "stroke": {
+            "color": "#f7c948",
+            "width": 6
+          }
+        },
+        {
+          "kind": "shape",
+          "id": "rounded",
+          "x": 60,
+          "y": -120,
+          "rotation": 15,
+          "form": {
+            "type": "rectangle",
+            "width": 110,
+            "height": 70,
+            "radius": 16
+          },
+          "fill": "#8a5a34"
+        },
+        {
+          "kind": "shape",
+          "id": "piece",
+          "label": "Piece",
+          "x": -220,
+          "y": 0,
+          "layer": 2,
+          "form": {
+            "type": "circle",
+            "radius": 25
+          },
+          "fill": "#e66a6a",
+          "interaction": {
+            "select": {
+              "selected": false
+            },
+            "drag": {
+              "targets": [
+                "triangle",
+                "circle"
+              ]
+            }
+          }
+        },
+        {
+          "kind": "group",
+          "id": "turned-group",
+          "x": 210,
+          "y": -110,
+          "rotation": 45,
+          "scale": 1.5,
+          "opacity": 0.8,
+          "children": [
+            {
+              "kind": "shape",
+              "id": "in-group-1",
+              "x": -20,
+              "form": {
+                "type": "rectangle",
+                "width": 30,
+                "height": 30
+              },
+              "fill": "#62b0e8"
+            },
+            {
+              "kind": "group",
+              "id": "inner-group",
+              "x": 20,
+              "scale": 0.5,
+              "children": [
+                {
+                  "kind": "shape",
+                  "id": "in-group-2",
+                  "x": 0,
+                  "form": {
+                    "type": "rectangle",
+                    "width": 30,
+                    "height": 30
+                  },
+                  "fill": "#f7c948"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "shape",
+          "id": "covered",
+          "x": -70,
+          "form": {
+            "type": "rectangle",
+            "width": 30,
+            "height": 30
+          },
+          "fill": "#54705a",
+          "y": 10,
+          "layer": 1
+        },
+        {
+          "kind": "shape",
+          "id": "covering",
+          "x": -85,
+          "form": {
+            "type": "rectangle",
+            "width": 30,
+            "height": 30
+          },
+          "fill": "#b0d8b9",
+          "y": 20,
+          "layer": 1
+        },
+        {
+          "kind": "shape",
+          "id": "hidden",
+          "x": 0,
+          "form": {
+            "type": "rectangle",
+            "width": 30,
+            "height": 30
+          },
+          "fill": "#ff0000",
+          "label": "Hidden",
+          "visible": false,
+          "interaction": {
+            "activate": true
+          }
+        },
+        {
+          "kind": "sprite",
+          "id": "token",
+          "label": "Token",
+          "asset": "token",
+          "x": 60,
+          "y": 10,
+          "width": 60,
+          "height": 60
+        },
+        {
+          "kind": "text",
+          "id": "long-text",
+          "text": "A longer text continues on the next line.",
+          "x": 200,
+          "y": 20,
+          "size": 18,
+          "color": "#f5f7fa",
+          "maxWidth": 160,
+          "align": "left"
+        },
+        {
+          "kind": "card",
+          "width": 60,
+          "height": 84,
+          "id": "deck",
+          "label": "Deck",
+          "x": -220,
+          "y": 130,
+          "face": null,
+          "back": {
+            "asset": "card-back"
+          }
+        },
+        {
+          "kind": "card",
+          "width": 60,
+          "height": 84,
+          "id": "flipped",
+          "x": -60,
+          "y": 130,
+          "face": null,
+          "back": {
+            "color": "#7b2d3b"
+          }
+        },
+        {
+          "kind": "card",
+          "width": 60,
+          "height": 84,
+          "id": "discarded",
+          "x": 20,
+          "y": 130,
+          "face": {
+            "text": "2",
+            "symbol": "♣",
+            "color": "#1f2933"
+          }
+        },
+        {
+          "kind": "card",
+          "width": 60,
+          "height": 84,
+          "id": "picture",
+          "label": "Picture card",
+          "x": 100,
+          "y": 130,
+          "face": {
+            "asset": "token"
+          },
+          "outline": {
+            "color": "#62b0e8",
+            "width": 3
+          }
+        },
+        {
+          "kind": "button",
+          "id": "board-button",
+          "text": "On the board",
+          "interaction": {
+            "activate": true
+          },
+          "x": 220,
+          "y": 130,
+          "width": 130,
+          "height": 44
+        }
+      ]
+    },
+    "screen": {
+      "panels": [
+        {
+          "kind": "container",
+          "id": "title-bar",
+          "layout": "row",
+          "anchor": "top",
+          "margin": 8,
+          "width": 500,
+          "padding": 10,
+          "justify": "space-between",
+          "background": {
+            "fill": "#323f4b",
+            "stroke": {
+              "color": "#52606d",
+              "width": 1
+            },
+            "radius": 8
+          },
+          "children": [
+            {
+              "kind": "text",
+              "id": "title",
+              "text": "All nodes",
+              "size": 20,
+              "weight": "bold",
+              "color": "#f5f7fa"
+            },
+            {
+              "kind": "text",
+              "id": "subtitle",
+              "text": "Example",
+              "size": 14,
+              "color": "#cbd2d9"
+            }
+          ]
+        },
+        {
+          "kind": "container",
+          "id": "buttons",
+          "layout": "column",
+          "anchor": "bottom-right",
+          "margin": 12,
+          "gap": 8,
+          "align": "end",
+          "children": [
+            {
+              "kind": "button",
+              "id": "primary",
+              "text": "Primary",
+              "interaction": {
+                "activate": true
+              },
+              "tone": "primary"
+            },
+            {
+              "kind": "button",
+              "id": "neutral",
+              "text": "Neutral",
+              "interaction": {
+                "activate": true
+              }
+            },
+            {
+              "kind": "button",
+              "id": "disabled",
+              "text": "Disabled",
+              "interaction": {
+                "activate": true,
+                "disabled": true
+              }
+            }
+          ]
+        },
+        {
+          "kind": "container",
+          "id": "hand",
+          "label": "Hand",
+          "layout": "row",
+          "anchor": "bottom-left",
+          "margin": 12,
+          "width": 240,
+          "overlap": true,
+          "children": [
+            {
+              "kind": "card",
+              "width": 60,
+              "height": 84,
+              "id": "hand-3",
+              "label": "3 of hearts",
+              "y": 0,
+              "face": {
+                "text": "3",
+                "symbol": "♥",
+                "color": "#c0392b",
+                "background": "#fdfaf5"
+              },
+              "interaction": {
+                "select": {
+                  "selected": false
+                }
+              }
+            },
+            {
+              "kind": "card",
+              "width": 60,
+              "height": 84,
+              "id": "hand-4",
+              "label": "4 of hearts",
+              "y": -12,
+              "face": {
+                "text": "4",
+                "symbol": "♥",
+                "color": "#c0392b",
+                "background": "#fdfaf5"
+              },
+              "interaction": {
+                "select": {
+                  "selected": true
+                }
+              }
+            },
+            {
+              "kind": "card",
+              "width": 60,
+              "height": 84,
+              "id": "hand-5",
+              "label": "5 of hearts",
+              "y": 0,
+              "face": {
+                "text": "5",
+                "symbol": "♥",
+                "color": "#c0392b",
+                "background": "#fdfaf5"
+              },
+              "interaction": {
+                "select": {
+                  "selected": false
+                }
+              }
+            },
+            {
+              "kind": "card",
+              "width": 60,
+              "height": 84,
+              "id": "hand-6",
+              "label": "6 of hearts",
+              "y": 0,
+              "face": {
+                "text": "6",
+                "symbol": "♥",
+                "color": "#c0392b",
+                "background": "#fdfaf5"
+              },
+              "interaction": {
+                "select": {
+                  "selected": false
+                }
+              }
+            },
+            {
+              "kind": "card",
+              "width": 60,
+              "height": 84,
+              "id": "hand-7",
+              "label": "7 of hearts",
+              "y": 0,
+              "face": {
+                "text": "7",
+                "symbol": "♥",
+                "color": "#c0392b",
+                "background": "#fdfaf5"
+              },
+              "interaction": {
+                "select": {
+                  "selected": false
+                }
+              }
+            },
+            {
+              "kind": "card",
+              "width": 60,
+              "height": 84,
+              "id": "hand-8",
+              "label": "8 of hearts",
+              "y": 0,
+              "face": {
+                "text": "8",
+                "symbol": "♥",
+                "color": "#c0392b",
+                "background": "#fdfaf5"
+              },
+              "interaction": {
+                "select": {
+                  "selected": false
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "container",
+          "id": "badge",
+          "layout": "absolute",
+          "anchor": "right",
+          "margin": 12,
+          "width": 60,
+          "height": 60,
+          "background": {
+            "fill": "#52606d",
+            "radius": 30
+          },
+          "children": [
+            {
+              "kind": "text",
+              "id": "badge-text",
+              "text": "12",
+              "x": 30,
+              "y": 30,
+              "size": 22,
+              "color": "#f5f7fa"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "model": {
+    "version": 1,
+    "revision": 2,
+    "world": {
+      "background": "#20303c",
+      "camera": {
+        "bounds": {
+          "x": -300,
+          "y": -200,
+          "width": 600,
+          "height": 400
+        },
+        "insets": {
+          "top": 60,
+          "right": 20,
+          "bottom": 150,
+          "left": 20
+        },
+        "maxZoom": 3,
+        "resetKey": "round-1"
+      },
+      "children": [
+        {
+          "kind": "shape",
+          "id": "triangle",
+          "label": "Triangle",
+          "x": -220,
+          "y": -120,
+          "form": {
+            "type": "polygon",
+            "points": [
+              {
+                "x": 0,
+                "y": -50
+              },
+              {
+                "x": 50,
+                "y": 40
+              },
+              {
+                "x": -50,
+                "y": 40
+              }
+            ]
+          },
+          "fill": "#3e6b89",
+          "stroke": {
+            "color": "#f5f7fa",
+            "width": 3
+          }
+        },
+        {
+          "kind": "shape",
+          "id": "circle",
+          "label": "Circle",
+          "x": -80,
+          "y": -120,
+          "form": {
+            "type": "circle",
+            "radius": 45
+          },
+          "stroke": {
+            "color": "#f7c948",
+            "width": 6
+          }
+        },
+        {
+          "kind": "shape",
+          "id": "rounded",
+          "x": 60,
+          "y": -120,
+          "rotation": 15,
+          "form": {
+            "type": "rectangle",
+            "width": 110,
+            "height": 70,
+            "radius": 16
+          },
+          "fill": "#8a5a34"
+        },
+        {
+          "kind": "shape",
+          "id": "piece",
+          "label": "Piece",
+          "x": -80,
+          "y": -120,
+          "layer": 2,
+          "form": {
+            "type": "circle",
+            "radius": 25
+          },
+          "fill": "#e66a6a",
+          "interaction": {
+            "select": {
+              "selected": false
+            },
+            "drag": {
+              "targets": [
+                "triangle",
+                "circle"
+              ]
+            }
+          }
+        },
+        {
+          "kind": "group",
+          "id": "turned-group",
+          "x": 210,
+          "y": -110,
+          "rotation": 45,
+          "scale": 1.5,
+          "opacity": 0.8,
+          "children": [
+            {
+              "kind": "shape",
+              "id": "in-group-1",
+              "x": -20,
+              "form": {
+                "type": "rectangle",
+                "width": 30,
+                "height": 30
+              },
+              "fill": "#62b0e8"
+            },
+            {
+              "kind": "group",
+              "id": "inner-group",
+              "x": 20,
+              "scale": 0.5,
+              "children": [
+                {
+                  "kind": "shape",
+                  "id": "in-group-2",
+                  "x": 0,
+                  "form": {
+                    "type": "rectangle",
+                    "width": 30,
+                    "height": 30
+                  },
+                  "fill": "#f7c948"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "shape",
+          "id": "covering",
+          "x": -85,
+          "form": {
+            "type": "rectangle",
+            "width": 30,
+            "height": 30
+          },
+          "fill": "#b0d8b9",
+          "y": 20,
+          "layer": 1
+        },
+        {
+          "kind": "shape",
+          "id": "hidden",
+          "x": 0,
+          "form": {
+            "type": "rectangle",
+            "width": 30,
+            "height": 30
+          },
+          "fill": "#ff0000",
+          "label": "Hidden",
+          "visible": false,
+          "interaction": {
+            "activate": true
+          }
+        },
+        {
+          "kind": "sprite",
+          "id": "token",
+          "label": "Token",
+          "asset": "token",
+          "x": 60,
+          "y": 10,
+          "width": 60,
+          "height": 60
+        },
+        {
+          "kind": "text",
+          "id": "long-text",
+          "text": "A longer text continues on the next line.",
+          "x": 200,
+          "y": 20,
+          "size": 18,
+          "color": "#f5f7fa",
+          "maxWidth": 160,
+          "align": "left"
+        },
+        {
+          "kind": "card",
+          "width": 60,
+          "height": 84,
+          "id": "deck",
+          "label": "Deck",
+          "x": -220,
+          "y": 130,
+          "face": null,
+          "back": {
+            "asset": "card-back"
+          }
+        },
+        {
+          "kind": "card",
+          "width": 60,
+          "height": 84,
+          "id": "flipped",
+          "x": -60,
+          "y": 130,
+          "face": {
+            "text": "Q",
+            "symbol": "♠",
+            "color": "#1f2933"
+          },
+          "back": {
+            "color": "#7b2d3b"
+          }
+        },
+        {
+          "kind": "card",
+          "width": 60,
+          "height": 84,
+          "id": "picture",
+          "label": "Picture card",
+          "x": 100,
+          "y": 130,
+          "face": {
+            "asset": "token"
+          },
+          "outline": {
+            "color": "#62b0e8",
+            "width": 3
+          }
+        },
+        {
+          "kind": "button",
+          "id": "board-button",
+          "text": "On the board",
+          "interaction": {
+            "activate": true
+          },
+          "x": 220,
+          "y": 130,
+          "width": 130,
+          "height": 44
+        },
+        {
+          "kind": "card",
+          "width": 60,
+          "height": 84,
+          "id": "drawn",
+          "label": "New card",
+          "x": -140,
+          "y": 130,
+          "face": {
+            "text": "K",
+            "symbol": "♦",
+            "color": "#c0392b"
+          }
+        }
+      ]
+    },
+    "screen": {
+      "panels": [
+        {
+          "kind": "container",
+          "id": "title-bar",
+          "layout": "row",
+          "anchor": "top",
+          "margin": 8,
+          "width": 500,
+          "padding": 10,
+          "justify": "space-between",
+          "background": {
+            "fill": "#323f4b",
+            "stroke": {
+              "color": "#52606d",
+              "width": 1
+            },
+            "radius": 8
+          },
+          "children": [
+            {
+              "kind": "text",
+              "id": "title",
+              "text": "All nodes",
+              "size": 20,
+              "weight": "bold",
+              "color": "#f5f7fa"
+            },
+            {
+              "kind": "text",
+              "id": "subtitle",
+              "text": "Example",
+              "size": 14,
+              "color": "#cbd2d9"
+            }
+          ]
+        },
+        {
+          "kind": "container",
+          "id": "buttons",
+          "layout": "column",
+          "anchor": "bottom-right",
+          "margin": 12,
+          "gap": 8,
+          "align": "end",
+          "children": [
+            {
+              "kind": "button",
+              "id": "primary",
+              "text": "Primary",
+              "interaction": {
+                "activate": true
+              },
+              "tone": "primary"
+            },
+            {
+              "kind": "button",
+              "id": "neutral",
+              "text": "Neutral",
+              "interaction": {
+                "activate": true
+              }
+            },
+            {
+              "kind": "button",
+              "id": "disabled",
+              "text": "Disabled",
+              "interaction": {
+                "activate": true,
+                "disabled": true
+              }
+            }
+          ]
+        },
+        {
+          "kind": "container",
+          "id": "hand",
+          "label": "Hand",
+          "layout": "row",
+          "anchor": "bottom-left",
+          "margin": 12,
+          "width": 240,
+          "overlap": true,
+          "children": [
+            {
+              "kind": "card",
+              "width": 60,
+              "height": 84,
+              "id": "hand-3",
+              "label": "3 of hearts",
+              "y": 0,
+              "face": {
+                "text": "3",
+                "symbol": "♥",
+                "color": "#c0392b",
+                "background": "#fdfaf5"
+              },
+              "interaction": {
+                "select": {
+                  "selected": false
+                }
+              }
+            },
+            {
+              "kind": "card",
+              "width": 60,
+              "height": 84,
+              "id": "hand-4",
+              "label": "4 of hearts",
+              "y": -12,
+              "face": {
+                "text": "4",
+                "symbol": "♥",
+                "color": "#c0392b",
+                "background": "#fdfaf5"
+              },
+              "interaction": {
+                "select": {
+                  "selected": true
+                }
+              }
+            },
+            {
+              "kind": "card",
+              "width": 60,
+              "height": 84,
+              "id": "hand-5",
+              "label": "5 of hearts",
+              "y": 0,
+              "face": {
+                "text": "5",
+                "symbol": "♥",
+                "color": "#c0392b",
+                "background": "#fdfaf5"
+              },
+              "interaction": {
+                "select": {
+                  "selected": false
+                }
+              }
+            },
+            {
+              "kind": "card",
+              "width": 60,
+              "height": 84,
+              "id": "hand-6",
+              "label": "6 of hearts",
+              "y": 0,
+              "face": {
+                "text": "6",
+                "symbol": "♥",
+                "color": "#c0392b",
+                "background": "#fdfaf5"
+              },
+              "interaction": {
+                "select": {
+                  "selected": false
+                }
+              }
+            },
+            {
+              "kind": "card",
+              "width": 60,
+              "height": 84,
+              "id": "hand-7",
+              "label": "7 of hearts",
+              "y": 0,
+              "face": {
+                "text": "7",
+                "symbol": "♥",
+                "color": "#c0392b",
+                "background": "#fdfaf5"
+              },
+              "interaction": {
+                "select": {
+                  "selected": false
+                }
+              }
+            },
+            {
+              "kind": "card",
+              "width": 60,
+              "height": 84,
+              "id": "hand-8",
+              "label": "8 of hearts",
+              "y": 0,
+              "face": {
+                "text": "8",
+                "symbol": "♥",
+                "color": "#c0392b",
+                "background": "#fdfaf5"
+              },
+              "interaction": {
+                "select": {
+                  "selected": false
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "container",
+          "id": "badge",
+          "layout": "absolute",
+          "anchor": "right",
+          "margin": 12,
+          "width": 60,
+          "height": 60,
+          "background": {
+            "fill": "#52606d",
+            "radius": 30
+          },
+          "children": [
+            {
+              "kind": "text",
+              "id": "badge-text",
+              "text": "12",
+              "x": 30,
+              "y": 30,
+              "size": 22,
+              "color": "#f5f7fa"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "effect": {
+    "kind": "sequence",
+    "effects": [
+      {
+        "kind": "move",
+        "nodeId": "piece",
+        "duration": 400
+      },
+      {
+        "kind": "parallel",
+        "effects": [
+          {
+            "kind": "move",
+            "nodeId": "drawn",
+            "from": "deck"
+          },
+          {
+            "kind": "move",
+            "nodeId": "discarded",
+            "to": "hand-8"
+          },
+          {
+            "kind": "fade",
+            "nodeId": "covered"
+          }
+        ]
+      },
+      {
+        "kind": "wait",
+        "duration": 100
+      },
+      {
+        "kind": "flip",
+        "nodeId": "flipped"
+      },
+      {
+        "kind": "highlight",
+        "nodeId": "circle",
+        "color": "#f7c948",
+        "duration": 500
+      }
+    ]
+  }
+}

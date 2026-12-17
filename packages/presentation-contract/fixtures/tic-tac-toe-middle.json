@@ -1,0 +1,275 @@
+{
+  "description": "Tic-tac-toe after two moves.",
+  "screen": {
+    "width": 1280,
+    "height": 720
+  },
+  "previous": null,
+  "model": {
+    "version": 1,
+    "revision": 2,
+    "world": {
+      "background": "#1f2933",
+      "camera": {
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 316,
+          "height": 316
+        },
+        "insets": {
+          "top": 90,
+          "right": 16,
+          "bottom": 16,
+          "left": 16
+        }
+      },
+      "children": [
+        {
+          "kind": "shape",
+          "id": "cell-0",
+          "x": 50,
+          "y": 50,
+          "label": "Row 1, column 1, O of Boris",
+          "form": {
+            "type": "rectangle",
+            "width": 100,
+            "height": 100,
+            "radius": 10
+          },
+          "fill": "#323f4b"
+        },
+        {
+          "kind": "shape",
+          "id": "cell-1",
+          "x": 158,
+          "y": 50,
+          "label": "Row 1, column 2, empty",
+          "form": {
+            "type": "rectangle",
+            "width": 100,
+            "height": 100,
+            "radius": 10
+          },
+          "fill": "#3e4c59",
+          "interaction": {
+            "activate": true
+          }
+        },
+        {
+          "kind": "shape",
+          "id": "cell-2",
+          "x": 266,
+          "y": 50,
+          "label": "Row 1, column 3, empty",
+          "form": {
+            "type": "rectangle",
+            "width": 100,
+            "height": 100,
+            "radius": 10
+          },
+          "fill": "#3e4c59",
+          "interaction": {
+            "activate": true
+          }
+        },
+        {
+          "kind": "shape",
+          "id": "cell-3",
+          "x": 50,
+          "y": 158,
+          "label": "Row 2, column 1, empty",
+          "form": {
+            "type": "rectangle",
+            "width": 100,
+            "height": 100,
+            "radius": 10
+          },
+          "fill": "#3e4c59",
+          "interaction": {
+            "activate": true
+          }
+        },
+        {
+          "kind": "shape",
+          "id": "cell-4",
+          "x": 158,
+          "y": 158,
+          "label": "Row 2, column 2, X of Ana",
+          "form": {
+            "type": "rectangle",
+            "width": 100,
+            "height": 100,
+            "radius": 10
+          },
+          "fill": "#323f4b"
+        },
+        {
+          "kind": "shape",
+          "id": "cell-5",
+          "x": 266,
+          "y": 158,
+          "label": "Row 2, column 3, empty",
+          "form": {
+            "type": "rectangle",
+            "width": 100,
+            "height": 100,
+            "radius": 10
+          },
+          "fill": "#3e4c59",
+          "interaction": {
+            "activate": true
+          }
+        },
+        {
+          "kind": "shape",
+          "id": "cell-6",
+          "x": 50,
+          "y": 266,
+          "label": "Row 3, column 1, empty",
+          "form": {
+            "type": "rectangle",
+            "width": 100,
+            "height": 100,
+            "radius": 10
+          },
+          "fill": "#3e4c59",
+          "interaction": {
+            "activate": true
+          }
+        },
+        {
+          "kind": "shape",
+          "id": "cell-7",
+          "x": 158,
+          "y": 266,
+          "label": "Row 3, column 2, empty",
+          "form": {
+            "type": "rectangle",
+            "width": 100,
+            "height": 100,
+            "radius": 10
+          },
+          "fill": "#3e4c59",
+          "interaction": {
+            "activate": true
+          }
+        },
+        {
+          "kind": "shape",
+          "id": "cell-8",
+          "x": 266,
+          "y": 266,
+          "label": "Row 3, column 3, empty",
+          "form": {
+            "type": "rectangle",
+            "width": 100,
+            "height": 100,
+            "radius": 10
+          },
+          "fill": "#3e4c59",
+          "interaction": {
+            "activate": true
+          }
+        },
+        {
+          "id": "mark-0",
+          "x": 50,
+          "y": 50,
+          "layer": 1,
+          "opacity": 1,
+          "kind": "shape",
+          "form": {
+            "type": "circle",
+            "radius": 28
+          },
+          "stroke": {
+            "color": "#f7c948",
+            "width": 12
+          }
+        },
+        {
+          "id": "mark-4",
+          "x": 158,
+          "y": 158,
+          "layer": 1,
+          "opacity": 1,
+          "kind": "group",
+          "children": [
+            {
+              "kind": "shape",
+              "id": "mark-4-line-45",
+              "rotation": 45,
+              "form": {
+                "type": "rectangle",
+                "width": 80,
+                "height": 12,
+                "radius": 6
+              },
+              "fill": "#62b0e8"
+            },
+            {
+              "kind": "shape",
+              "id": "mark-4-line--45",
+              "rotation": -45,
+              "form": {
+                "type": "rectangle",
+                "width": 80,
+                "height": 12,
+                "radius": 6
+              },
+              "fill": "#62b0e8"
+            }
+          ]
+        }
+      ]
+    },
+    "screen": {
+      "panels": [
+        {
+          "kind": "container",
+          "id": "header",
+          "layout": "column",
+          "anchor": "top",
+          "margin": 12,
+          "gap": 8,
+          "children": [
+            {
+              "kind": "text",
+              "id": "status",
+              "text": "Your turn, Ana",
+              "size": 24,
+              "weight": "bold",
+              "color": "#f5f7fa"
+            },
+            {
+              "kind": "container",
+              "id": "players",
+              "layout": "row",
+              "gap": 24,
+              "children": [
+                {
+                  "kind": "text",
+                  "id": "player-0",
+                  "text": "X  Ana",
+                  "size": 16,
+                  "color": "#62b0e8",
+                  "opacity": 1
+                },
+                {
+                  "kind": "text",
+                  "id": "player-1",
+                  "text": "O  Boris",
+                  "size": 16,
+                  "color": "#f7c948",
+                  "opacity": 0.5
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "effect": null
+}
