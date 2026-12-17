@@ -23,6 +23,7 @@ export interface GamePresentationModel {
 export interface WorldModel {
   /** The color behind everything. Without it, the page behind the game stays visible. */
   readonly background?: Color;
+  /** Without it, the world starts in the top left corner of the screen, and does not move. */
   readonly camera?: CameraModel;
   readonly children: readonly WorldNode[];
 }

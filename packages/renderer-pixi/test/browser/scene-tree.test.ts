@@ -15,12 +15,17 @@ const show = (children: readonly WorldNode[]): GamePresentationModel => ({
   screen: { panels: [{ kind: 'container', id: 'panel', layout: 'row', children: [] }] },
 });
 
+const createTree = () => new SceneTree({ getTexture: () => null, getFontFamily: () => 'serif' });
+const update = (tree: SceneTree, model: GamePresentationModel) => {
+  tree.update(model, new Map([['panel', { x: 0, y: 0, width: 0, height: 0 }]]));
+};
+
 describe('SceneTree', () => {
   it('keeps the display objects of nodes that stay', () => {
-    const tree = new SceneTree();
-    tree.update(show([dot('a'), dot('b')]));
+    const tree = createTree();
+    update(tree, show([dot('a'), dot('b')]));
     const [a, b] = [tree.getView('a'), tree.getView('b')];
-    tree.update(show([dot('b', 7), dot('a')]));
+    update(tree, show([dot('b', 7), dot('a')]));
     expect(tree.getView('a')).toBe(a);
     expect(tree.getView('b')).toBe(b);
     expect(b?.root.x).toBe(7);
@@ -28,18 +33,18 @@ describe('SceneTree', () => {
   });
 
   it('keeps a child whose parent is removed', () => {
-    const tree = new SceneTree();
-    tree.update(show([{ kind: 'group', id: 'box', children: [dot('a')] }]));
+    const tree = createTree();
+    update(tree, show([{ kind: 'group', id: 'box', children: [dot('a')] }]));
     const [box, a] = [tree.getView('box'), tree.getView('a')];
-    tree.update(show([dot('a')]));
+    update(tree, show([dot('a')]));
     expect(box?.root.destroyed).toBe(true);
     expect(a?.root.destroyed).toBe(false);
     expect(tree.world.children).toEqual([a?.root]);
   });
 
   it('separates the board from the screen', () => {
-    const tree = new SceneTree();
-    tree.update(show([dot('a')]));
+    const tree = createTree();
+    update(tree, show([dot('a')]));
     expect(tree.world.children).toEqual([tree.getView('a')?.root]);
     expect(tree.screen.children).toEqual([tree.getView('panel')?.root]);
   });
