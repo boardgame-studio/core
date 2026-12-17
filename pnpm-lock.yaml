@@ -87,6 +87,10 @@ importers:
       '@boardgame-studio/presentation-contract':
         specifier: workspace:*
         version: link:../presentation-contract
+    devDependencies:
+      fast-check:
+        specifier: 5.0.1
+        version: 5.0.1
 
   packages/runtime-headless:
     dependencies:

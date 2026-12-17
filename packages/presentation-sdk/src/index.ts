@@ -5,3 +5,10 @@ export {
   type PresentationInput,
   type PresentationScene,
 } from './adapter.js';
+export {
+  createFreeformLayout,
+  createGraphLayout,
+  createSquareLayout,
+  type BoardLayout,
+  type SearchableLayout,
+} from './layouts.js';

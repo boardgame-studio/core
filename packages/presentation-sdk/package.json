@@ -19,5 +19,8 @@
   "dependencies": {
     "@boardgame-studio/game-sdk": "workspace:*",
     "@boardgame-studio/presentation-contract": "workspace:*"
+  },
+  "devDependencies": {
+    "fast-check": "5.0.1"
   }
 }
