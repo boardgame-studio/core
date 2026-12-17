@@ -13,3 +13,23 @@ export interface RuleError {
   readonly message: string;
   readonly details?: JsonValue;
 }
+
+/** Accepts a command with the new state and the events that it caused. */
+export function accept<State, Event>(
+  state: State,
+  events: readonly Event[] = [],
+): TransitionResult<State, Event> {
+  return { ok: true, state, events };
+}
+
+/** Refuses a command. See `RuleError` for the meaning of each value. */
+export function reject(
+  code: string,
+  message: string,
+  details?: JsonValue,
+): TransitionResult<never, never> {
+  return {
+    ok: false,
+    error: details === undefined ? { code, message } : { code, message, details },
+  };
+}

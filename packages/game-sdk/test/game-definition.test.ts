@@ -1,7 +1,9 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import {
+  accept,
   defineGame,
   noOptions,
+  reject,
   z,
   type CommandContext,
   type GameDefinition,
@@ -22,10 +24,8 @@ interface State {
   players: readonly PlayerId[];
   lastPlayer: PlayerId | null;
 }
-interface Add {
-  type: 'ADD';
-  amount: number;
-}
+const commandSchema = z.object({ type: z.literal('ADD'), amount: z.int().positive() });
+type Add = z.infer<typeof commandSchema>;
 interface Added {
   type: 'ADDED';
   playerId: PlayerId;
@@ -42,6 +42,7 @@ const parts = {
   version: 1,
   players: { min: 2, max: 4 },
   optionsSchema,
+  commandSchema,
   setup: ({ players, options, random }: SetupContext<Options>): State => ({
     total: random.integer(0, 3),
     target: options.target,
@@ -54,22 +55,21 @@ const parts = {
     { playerId }: CommandContext,
   ): TransitionResult<State, Added> => {
     if (state.total + command.amount > state.target) {
-      return { ok: false, error: { code: 'TOO_MUCH', message: 'The total is too high.' } };
+      return reject('TOO_MUCH', 'The total is too high.');
     }
-    return {
-      ok: true,
-      state: { ...state, total: state.total + command.amount, lastPlayer: playerId },
-      events: [{ type: 'ADDED', playerId, amount: command.amount }],
-    };
+    return accept({ ...state, total: state.total + command.amount, lastPlayer: playerId }, [
+      { type: 'ADDED', playerId, amount: command.amount },
+    ]);
   },
   getPlayerView: ({ total, target }: State): View => ({ total, target }),
+  getPlayerEvent: (event: Added): Added => event,
   getGameResult: ({ total, target, lastPlayer }: State): GameResult | null =>
     total === target && lastPlayer !== null ? { winners: [lastPlayer] } : null,
 };
 
 type TypesOf<Game> =
-  Game extends GameDefinition<infer S, infer C, infer E, infer V, infer O>
-    ? [S, C, E, V, O]
+  Game extends GameDefinition<infer S, infer C, infer E, infer V, infer O, infer P>
+    ? [S, C, E, V, O, P]
     : never;
 
 const random: Random = { integer: (min) => min };
@@ -102,7 +102,7 @@ describe('defineGame', () => {
   });
 
   it('infers every type', () => {
-    expectTypeOf<TypesOf<typeof game>>().toEqualTypeOf<[State, Add, Added, View, Options]>();
+    expectTypeOf<TypesOf<typeof game>>().toEqualTypeOf<[State, Add, Added, View, Options, Added]>();
   });
 
   it('gives a game without options an empty options type', () => {
@@ -115,7 +115,7 @@ describe('defineGame', () => {
     });
     expect(withoutOptions.optionsSchema).toBe(noOptions);
     expectTypeOf<TypesOf<typeof withoutOptions>>().toEqualTypeOf<
-      [State, Add, Added, View, NoOptions]
+      [State, Add, Added, View, NoOptions, Added]
     >();
   });
 
