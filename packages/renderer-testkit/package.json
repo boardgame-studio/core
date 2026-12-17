@@ -1,0 +1,22 @@
+{
+  "name": "@boardgame-studio/renderer-testkit",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "A simple renderer, and the checks that every renderer must pass",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/.tsbuildinfo"
+  ],
+  "dependencies": {
+    "@boardgame-studio/presentation-contract": "workspace:*"
+  }
+}

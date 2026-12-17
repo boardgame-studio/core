@@ -9,6 +9,7 @@
     { "path": "packages/presentation-sdk" },
     { "path": "packages/runtime-local" },
     { "path": "packages/renderer-pixi" },
+    { "path": "packages/renderer-testkit" },
     { "path": "packages/game-examples/tic-tac-toe" },
     { "path": "packages/game-examples/oware" },
     { "path": "packages/game-examples/hearts" }

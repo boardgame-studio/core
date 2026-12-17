@@ -152,5 +152,13 @@ describe('the player', () => {
     vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
     expect(await watch(renderer.render(fixture.model, fixture.effect))()).toBe(true);
     vi.restoreAllMocks();
+    // The player can also leave the page during an animation.
+    await renderer.render(fixture.previous ?? fixture.model);
+    const isDone = watch(renderer.render(fixture.model, fixture.effect));
+    expect(await isDone()).toBe(false);
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(await isDone()).toBe(true);
+    vi.restoreAllMocks();
   });
 });
