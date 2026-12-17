@@ -82,6 +82,17 @@ describe('a match of two people', () => {
     }).toThrow('does not take part');
   });
 
+  it('accepts a command as any player', async () => {
+    const { renderer, base } = prepare();
+    const runtime = new LocalRuntime({ ...base, hidesBetweenPlayers: false });
+    expect(runtime.submit('ana', { type: 'PLACE_MARK', cell: 0 })).toBeNull();
+    runtime.start();
+    expect(runtime.submit('boris', { type: 'PLACE_MARK', cell: 0 })).toMatchObject({ ok: false });
+    expect(runtime.submit('ana', { type: 'PLACE_MARK', cell: 0 })).toMatchObject({ ok: true });
+    await settle();
+    expect(renderer.textOf('status')).toBe('Your turn, Boris');
+  });
+
   it('ignores an intent that the picture does not offer', async () => {
     const { renderer, base } = prepare();
     const runtime = new LocalRuntime({ ...base, hidesBetweenPlayers: false });

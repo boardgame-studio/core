@@ -27,6 +27,7 @@ import {
   type CommandError,
   GameSession,
   type MatchSetup,
+  type SubmitResult,
 } from '@boardgame-studio/state-engine';
 import { systemClock } from './clock.js';
 import { buildHandOver, READY_BUTTON } from './hand-over.js';
@@ -202,6 +203,20 @@ export class LocalRuntime<
     this.#guard(() => {
       this.#changeViewer(next);
     });
+  }
+
+  /**
+   * Sends a command as any player, also in the seat of a computer player. It is a tool for
+   * developers. Returns `null` when the match is not running, or has just stopped with a bug.
+   */
+  submit(playerId: PlayerId, command: unknown): SubmitResult<Event> | null {
+    const results: SubmitResult<Event>[] = [];
+    this.#guard(() => {
+      const result = this.#session.submit(playerId, command);
+      results.push(result);
+      if (result.ok) this.#showChange(result.events);
+    });
+    return this.#state === 'running' ? (results[0] ?? null) : null;
   }
 
   /** Reports a new size of the screen. */

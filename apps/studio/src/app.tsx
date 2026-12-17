@@ -6,9 +6,11 @@ import { GameFrame } from './game/game-frame.js';
 import { DEFAULT_SCREEN, SCREENS } from './game/screens.js';
 import { Header } from './header.js';
 import { Messages } from './messages.js';
+import { CommandPanel } from './panels/command-panel.js';
 import { MatchPanel } from './panels/match-panel.js';
 import { getPlayerName } from './panels/players.js';
 import { StatePanel } from './panels/state-panel.js';
+import { TimelinePanel } from './panels/timeline-panel.js';
 import { ViewPanel } from './panels/view-panel.js';
 import { MatchSetup } from './setup/match-setup.js';
 
@@ -113,11 +115,25 @@ export function App({ connection }: { connection: GameConnection }) {
           <Tabs.Root defaultValue="match" className="tabs">
             <Tabs.List aria-label="Tools" className="tab-list">
               <Tabs.Trigger value="match">Match</Tabs.Trigger>
+              <Tabs.Trigger value="commands">Commands</Tabs.Trigger>
+              <Tabs.Trigger value="timeline">Timeline</Tabs.Trigger>
               <Tabs.Trigger value="state">State</Tabs.Trigger>
               <Tabs.Trigger value="view">Player view</Tabs.Trigger>
             </Tabs.List>
             <Tabs.Content value="match">
               {match && <MatchPanel settings={settings} match={match} />}
+            </Tabs.Content>
+            <Tabs.Content value="commands">
+              {match && (
+                <CommandPanel
+                  settings={settings}
+                  match={match}
+                  onSend={(player, command) => connection.submit(player, command)}
+                />
+              )}
+            </Tabs.Content>
+            <Tabs.Content value="timeline">
+              {match && <TimelinePanel settings={settings} match={match} />}
             </Tabs.Content>
             <Tabs.Content value="state">{match && <StatePanel match={match} />}</Tabs.Content>
             <Tabs.Content value="view">

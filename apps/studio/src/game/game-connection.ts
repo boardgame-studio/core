@@ -1,6 +1,7 @@
 import {
   readMessageFromGame,
   wrapMessage,
+  type CommandProblem,
   type FromGame,
   type GameInfo,
   type MatchReport,
@@ -45,6 +46,9 @@ export class GameConnection {
   #pageNumber = 1;
   /** Questions without an answer since the page said something. `null` until it has said something. */
   #openPings: number | null = null;
+  /** Waits for the answers to commands. */
+  readonly #waiting = new Map<number, (problem: CommandProblem | null) => void>();
+  #lastCommand = 0;
 
   constructor(port: string) {
     this.#port = port;
@@ -105,6 +109,15 @@ export class GameConnection {
     this.#send({ type: 'view', viewer });
   }
 
+  /** Sends a command as any player. Returns why it was refused, or `null`. */
+  submit(player: string, command: unknown): Promise<CommandProblem | null> {
+    const id = ++this.#lastCommand;
+    return new Promise((resolve) => {
+      this.#waiting.set(id, resolve);
+      this.#send({ type: 'command', id, player, command });
+    });
+  }
+
   leave(): void {
     this.#change({ settings: null, ...NO_MATCH });
     this.#send({ type: 'leave' });
@@ -155,6 +168,10 @@ export class GameConnection {
         return;
       case 'failed':
         this.#change({ failure: { message: message.message, stack: message.stack } });
+        return;
+      case 'answer':
+        this.#waiting.get(message.id)?.(message.problem);
+        this.#waiting.delete(message.id);
         return;
       case 'pong':
     }

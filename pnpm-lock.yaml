@@ -100,6 +100,9 @@ importers:
       '@boardgame-studio/game-sdk':
         specifier: workspace:*
         version: link:../../packages/game-sdk
+      '@boardgame-studio/state-engine':
+        specifier: workspace:*
+        version: link:../../packages/state-engine
       '@boardgame-studio/studio-protocol':
         specifier: workspace:*
         version: link:../../packages/studio-protocol

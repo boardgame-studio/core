@@ -8,9 +8,15 @@ import {
   type ReplayDifference,
   type SavedMatch,
 } from '@boardgame-studio/state-engine';
-import type { MatchPosition, MatchReport, MatchSettings } from '@boardgame-studio/studio-protocol';
+import type {
+  CommandProblem,
+  MatchPosition,
+  MatchReport,
+  MatchSettings,
+} from '@boardgame-studio/studio-protocol';
 import type { AnyAgent } from './agents.js';
 import type { AnyAdapter, AnyGame } from './game-modules.js';
+import { SightFinder } from './sights.js';
 
 export interface MatchTableOptions {
   readonly stage: HTMLElement;
@@ -32,6 +38,8 @@ export interface MatchTableOptions {
 export interface MatchTable {
   /** Keeps the picture of one player. With `null`, the picture follows the turns. */
   setViewer(viewer: string | null): void;
+  /** Sends a command as any player. Returns why it was refused, or `null`. */
+  submit(player: string, command: unknown): CommandProblem | null;
   close(): Promise<void>;
 }
 
@@ -53,6 +61,7 @@ export async function openMatchTable(
   const session = repeat ? repeatMatch(options, repeat) : createMatch(options, settings);
   const { players } = session;
   const track = createTracker(session);
+  const sights = new SightFinder(game, players);
   const getSize = () => ({ width: stage.clientWidth, height: stage.clientHeight });
   const renderer = new PixiRenderer({
     label,
@@ -84,6 +93,10 @@ export async function openMatchTable(
         onChange({
           ...track(),
           saved: session.save(),
+          sights: sights.find(session.history),
+          actions: Object.fromEntries(
+            players.map((id) => [id, [...session.getAvailableActions(id)]]),
+          ),
           activePlayers: [...activePlayers],
           result: result && { ...result, winners: [...result.winners] },
           viewer: runtime.viewer,
@@ -101,6 +114,11 @@ export async function openMatchTable(
     return {
       setViewer: (next) => {
         runtime.setViewer(next);
+      },
+      submit(player, command) {
+        const result = runtime.submit(player, command);
+        if (result?.ok) return null;
+        return result?.error ?? { code: 'STOPPED', message: 'The match has stopped.' };
       },
       async close() {
         observer.disconnect();
