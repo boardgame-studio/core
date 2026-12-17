@@ -11,6 +11,7 @@ export {
 export { isJsonValue, type JsonValue } from './json.js';
 export { parseManifest, type GameManifest, type ManifestResult } from './manifest.js';
 export { noOptions, type NoOptions } from './options.js';
+export { finishPhaseFor, isPhaseFinished, startPhase, type Phase } from './phases.js';
 export type { PlayerId } from './player.js';
 export type { Random, WeightedChoice } from './random.js';
 export { resultFromScores, type GameResult } from './result.js';
@@ -21,3 +22,4 @@ export {
   type SeededRandom,
 } from './seeded-random.js';
 export { accept, reject, type RuleError, type TransitionResult } from './transition.js';
+export { createTurnOrder, nextTurn, reverseTurns, startRound, type TurnOrder } from './turns.js';
