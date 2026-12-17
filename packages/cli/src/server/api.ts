@@ -34,6 +34,7 @@ export class StudioApi {
   readonly #saves: SaveStore;
   readonly #jobs: JobRunner;
   readonly #streams = new Set<ServerResponse>();
+  #announcement: NodeJS.Timeout | null = null;
 
   constructor(project: OpenProject, jobTypes: Readonly<Record<string, JobType<unknown>>> = {}) {
     this.#project = project;
@@ -42,7 +43,7 @@ export class StudioApi {
       this.#send({ type: 'job-changed', job });
     });
     project.onChange(() => {
-      this.#send({ type: 'project-changed' });
+      this.announceChange();
     });
   }
 
@@ -65,7 +66,16 @@ export class StudioApi {
     return true;
   }
 
+  /** Tells the Studio that files have changed. Many changes at once become one message. */
+  announceChange(): void {
+    this.#announcement ??= setTimeout(() => {
+      this.#announcement = null;
+      this.#send({ type: 'project-changed' });
+    }, 100);
+  }
+
   close(): void {
+    if (this.#announcement) clearTimeout(this.#announcement);
     this.#jobs.cancelAll();
     for (const stream of this.#streams) stream.end();
   }

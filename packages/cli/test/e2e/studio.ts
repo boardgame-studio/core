@@ -38,7 +38,12 @@ export function useBrowser(): (url: string) => Promise<StudioPage> {
   let browser: Browser;
   beforeAll(async () => {
     browser = await chromium.launch({
-      args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+      args: [
+        '--use-angle=swiftshader',
+        '--enable-unsafe-swiftshader',
+        // Normal Chrome does this by default. It keeps the Studio alive when a game is stuck.
+        '--site-per-process',
+      ],
     });
   });
   afterAll(async () => {

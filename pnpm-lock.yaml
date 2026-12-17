@@ -62,6 +62,9 @@ importers:
       '@boardgame-studio/runtime-local':
         specifier: workspace:*
         version: link:../../packages/runtime-local
+      '@boardgame-studio/state-engine':
+        specifier: workspace:*
+        version: link:../../packages/state-engine
       '@boardgame-studio/studio-protocol':
         specifier: workspace:*
         version: link:../../packages/studio-protocol

@@ -1,0 +1,153 @@
+import { writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { copyGame, createFolder } from '../game-folder.js';
+import { edit, startMatch, startStudio, useBrowser, type StudioPage } from './studio.js';
+
+const open = useBrowser();
+
+const RULES = 'src/rules/index.ts';
+const ADAPTER = 'src/presentation/index.ts';
+const FREE = 'if (state.board[cell] !== null)';
+
+async function openGame(name: string) {
+  const folder = createFolder();
+  copyGame(name, folder);
+  const studio = await open(await startStudio(folder));
+  const change = (file: string, from: string, to: string) => {
+    edit(path.join(folder, file), from, to);
+  };
+  return { ...studio, folder, studio, change };
+}
+
+/** Starts Tic-Tac-Toe for two people. */
+async function openTwo() {
+  const opened = await openGame('tic-tac-toe');
+  await opened.page.getByLabel('Who plays as player 2').selectOption('Person');
+  await startMatch(opened.studio);
+  return opened;
+}
+
+/** The picture of the other player comes after the animation. */
+async function waitForTurn({ game }: Pick<StudioPage, 'game'>, player: number): Promise<void> {
+  await game
+    .getByText(new RegExp(`^(?:Your turn|Go on), Player ${player}`))
+    .waitFor({ state: 'attached' });
+}
+
+async function play({ game, page }: StudioPage, cell: number, move: number): Promise<void> {
+  await waitForTurn({ game }, 2 - (move % 2));
+  await game.locator(`[data-node="cell-${cell}"]`).press('Enter');
+  await page.getByText(new RegExp(`^Move ${move + 1}:`)).waitFor();
+}
+
+describe('a change of the code during a match', () => {
+  it('keeps the match when the adapter changes', async () => {
+    const { page, game, studio, change } = await openTwo();
+    await play(studio, 4, 1);
+    change(
+      ADAPTER,
+      'text: describeStatus(input)',
+      "text: describeStatus(input).replace('Your turn', 'Go on')",
+    );
+    await game.getByText('Go on, Player 2').waitFor({ state: 'attached' });
+    await page.getByText('Move 2: Player 2').waitFor();
+    expect(await page.getByText('The rules have changed').count()).toBe(0);
+    await play(studio, 0, 2);
+  });
+
+  it('repeats the match when the rules change, as far as possible', async () => {
+    const { page, studio, change } = await openTwo();
+    await play(studio, 4, 1);
+    await play(studio, 0, 2);
+    await play(studio, 8, 3);
+    change(RULES, FREE, 'if (cell === 0 || state.board[cell] !== null)');
+    await page
+      .getByText(/continues from revision 1 of 3\. Revision 2 does not work .* CELL_OCCUPIED/)
+      .waitFor();
+    await page.getByText('Move 2: Player 2').waitFor();
+    await play(studio, 1, 2);
+  });
+
+  it('shows a mistake in the code, and continues after the correction', async () => {
+    const { page, studio, change } = await openTwo();
+    await play(studio, 4, 1);
+    change(RULES, FREE, 'if (state.board[cell] !== null');
+    await page
+      .getByRole('alert')
+      .getByText(/src\/rules\/index\.ts/)
+      .first()
+      .waitFor();
+    change(RULES, 'if (state.board[cell] !== null', FREE);
+    await page.getByRole('alert').waitFor({ state: 'detached' });
+    await page.getByText('Move 2: Player 2').waitFor();
+
+    // This one appears only when somebody plays.
+    change(RULES, FREE, `if (cell === 1) throw new Error('Oops');\n  ${FREE}`);
+    await page.getByRole('alert').waitFor({ state: 'detached' });
+    await play(studio, 0, 2);
+    await waitForTurn(studio, 1);
+    await studio.game.locator('[data-node="cell-1"]').press('Enter');
+    await page.getByRole('alert').getByText(/Oops/).first().waitFor();
+    await page.getByRole('button', { name: 'Restart' }).click();
+    await page.getByRole('alert').waitFor({ state: 'detached' });
+    await play(studio, 0, 1);
+  });
+});
+
+describe('the preview', () => {
+  it('leaves nothing from an earlier match', async () => {
+    const { page, game } = await openTwo();
+    for (let round = 0; round < 3; round++) {
+      await page.getByRole('button', { name: 'Restart' }).click();
+      await page.getByText(/^Move 1:/).waitFor();
+      expect(await game.locator('canvas').count()).toBe(1);
+    }
+    await page.getByRole('button', { name: 'Leave match' }).click();
+    await game.locator('canvas').waitFor({ state: 'detached' });
+    expect(await game.locator('#stage > *').count()).toBe(0);
+  });
+
+  it('shows the game as on a phone', async () => {
+    const { page, game } = await openTwo();
+    const getSize = () => game.locator('#stage').evaluate(() => [innerWidth, innerHeight]);
+    await page.getByLabel('Screen').selectOption('Phone, upright');
+    expect(await getSize()).toEqual([390, 844]);
+    await page.getByLabel('Screen').selectOption('Phone, sideways');
+    expect(await getSize()).toEqual([844, 390]);
+    // The screen is as large as a real phone, and the Studio makes it smaller when it must.
+    await page.setViewportSize({ width: 700, height: 500 });
+    const getWidth = async () => (await page.locator('iframe').boundingBox())?.width;
+    await expect.poll(getWidth).toBeLessThanOrEqual(700);
+    expect(await getSize()).toEqual([844, 390]);
+  });
+
+  it('names broken assets, and the game continues', async () => {
+    const folder = createFolder();
+    copyGame('hearts', folder);
+    writeFileSync(path.join(folder, 'assets/card-back.svg'), 'not a picture');
+    writeFileSync(path.join(folder, 'assets/other.png'), 'not a picture');
+    const studio = await open(await startStudio(folder));
+    await startMatch(studio);
+    await studio.page.getByText('The asset "card-back" cannot be loaded.').waitFor();
+    await studio.page.getByText('The asset "other" cannot be loaded.').waitFor();
+    await studio.page.getByText(/^Move \d/).waitFor();
+  });
+
+  it('survives an endless loop in the rules', async () => {
+    const { page, studio, change } = await openTwo();
+    await play(studio, 4, 1);
+    change(RULES, FREE, `while (cell === 1);\n  ${FREE}`);
+    await page.getByText('Move 2: Player 2').waitFor();
+    await play(studio, 0, 2);
+    await waitForTurn(studio, 1);
+    // The answer of the stuck page never comes, so nothing may wait for it.
+    void studio.game
+      .locator('[data-node="cell-1"]')
+      .press('Enter')
+      .catch(() => undefined);
+    await page.getByRole('button', { name: 'Load the game again' }).click();
+    await page.getByText('Move 3: Player 1').waitFor();
+    await play(studio, 2, 3);
+  });
+});

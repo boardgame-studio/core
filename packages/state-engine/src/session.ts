@@ -146,6 +146,11 @@ export class GameSession<
     return this.#info.players;
   }
 
+  /** Whoever knows the seed can calculate everything random in the match, so it is a secret. */
+  get seed(): string {
+    return this.#info.seed;
+  }
+
   /** The number of the current state. It starts at 0 and grows by 1 with each accepted command. */
   get revision(): number {
     return this.#history.length;
