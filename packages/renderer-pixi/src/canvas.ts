@@ -37,6 +37,11 @@ export class Canvas {
     return this.#renderer.canvas;
   }
 
+  get size(): Size {
+    const { width, height } = this.#renderer.screen;
+    return { width, height };
+  }
+
   /** Draws the stage in the next frame. */
   redraw(): void {
     this.#frames.request();

@@ -1,5 +1,10 @@
-import type { GamePresentationModel } from '@boardgame-studio/presentation-contract';
+import type {
+  GamePresentationModel,
+  Rectangle,
+  ScreenLayout,
+} from '@boardgame-studio/presentation-contract';
 import { Container } from 'pixi.js';
+import type { DrawContext } from '../draw/style.js';
 import {
   compareScenes,
   EMPTY_SCENE,
@@ -17,22 +22,37 @@ export class SceneTree {
   readonly world = new Container({ label: 'world' });
   /** Covers the board, and does not move. */
   readonly screen = new Container({ label: 'screen' });
+  readonly #context: DrawContext;
   readonly #views = new Map<string, NodeView>();
   #scene: Scene = EMPTY_SCENE;
+
+  constructor(context: DrawContext) {
+    this.#context = context;
+  }
 
   getView(id: string): NodeView | null {
     return this.#views.get(id) ?? null;
   }
 
-  update(model: GamePresentationModel): void {
+  /** `places` contains the place of each visible node on the screen. */
+  update(model: GamePresentationModel, places: ScreenLayout): void {
     const next = toScene(model);
     const { removed, created, updated, arranged } = compareScenes(this.#scene, next);
     this.#scene = next;
 
     const old = removed.flatMap((id) => this.getView(id) ?? []);
     for (const id of removed) this.#views.delete(id);
-    for (const { node } of created) this.#views.set(node.id, new NodeView(node));
-    for (const { node } of updated) this.getView(node.id)?.update(node);
+    for (const { node } of created) this.#views.set(node.id, new NodeView(node.id, this.#context));
+
+    const changed = new Set([...created, ...updated].map(({ node }) => node.id));
+    for (const [id, { node }] of next) {
+      const place = places.get(id);
+      // One change can move every node on the screen.
+      if (place || changed.has(id)) {
+        this.getView(id)?.update(node, place ? this.#toLocal(id, place, places) : null);
+      }
+    }
+
     for (const { parent, children } of arranged) {
       const container = this.#getContainer(parent);
       container?.removeChildren();
@@ -43,6 +63,17 @@ export class SceneTree {
     }
     // Last, because children can move from a removed parent to another one.
     for (const view of old) view.destroy();
+  }
+
+  /** Draws every node again with the next update. */
+  invalidate(): void {
+    for (const view of this.#views.values()) view.invalidate();
+  }
+
+  #toLocal(id: string, place: Rectangle, places: ScreenLayout): Rectangle {
+    const parent = this.#scene.get(id)?.parent;
+    const corner = typeof parent === 'string' ? places.get(parent) : undefined;
+    return { ...place, x: place.x - (corner?.x ?? 0), y: place.y - (corner?.y ?? 0) };
   }
 
   #getContainer(parent: ParentId): Container | null {

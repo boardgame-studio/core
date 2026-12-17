@@ -1,11 +1,19 @@
-import type {
-  GamePresentationModel,
-  GameRenderer,
-  InteractionIntent,
-  Size,
+import {
+  layoutScreen,
+  type GamePresentationModel,
+  type GameRenderer,
+  type InteractionIntent,
+  type Size,
 } from '@boardgame-studio/presentation-contract';
+import { fitCamera } from './camera/fit.js';
 import { Canvas } from './canvas.js';
+import { measureText, type DrawContext } from './draw/style.js';
 import { SceneTree } from './scene/scene-tree.js';
+
+export interface PixiRendererOptions {
+  /** A CSS font family for all text without its own font. The default is the font of the system. */
+  readonly fontFamily?: string;
+}
 
 /** Draws presentation models with PixiJS inside an element of the page. */
 export class PixiRenderer implements GameRenderer<HTMLElement> {
@@ -13,9 +21,19 @@ export class PixiRenderer implements GameRenderer<HTMLElement> {
   #state: 'new' | 'mounted' | 'destroyed' = 'new';
   #mounting: Promise<void> | null = null;
   #canvas: Canvas | null = null;
-  readonly #tree = new SceneTree();
+  readonly #context: DrawContext;
+  readonly #tree: SceneTree;
+  #model: GamePresentationModel | null = null;
   /** The last reported size, until then the size of the target. */
   #size: Size | null = null;
+
+  constructor({ fontFamily = 'system-ui, sans-serif' }: PixiRendererOptions = {}) {
+    this.#context = {
+      getTexture: () => null,
+      getFontFamily: () => fontFamily,
+    };
+    this.#tree = new SceneTree(this.#context);
+  }
 
   mount(target: HTMLElement): Promise<void> {
     if (this.#state !== 'new') {
@@ -27,9 +45,9 @@ export class PixiRenderer implements GameRenderer<HTMLElement> {
   }
 
   render(model: GamePresentationModel): Promise<void> {
-    const canvas = this.#requireCanvas();
-    canvas.setBackground(model.world.background);
-    this.#tree.update(model);
+    this.#requireCanvas().setBackground(model.world.background);
+    this.#model = model;
+    this.#updateTree();
     return Promise.resolve();
   }
 
@@ -47,6 +65,7 @@ export class PixiRenderer implements GameRenderer<HTMLElement> {
   resize(size: Size): void {
     this.#size = size;
     this.#canvas?.resize(size);
+    this.#updateTree();
   }
 
   async destroy(): Promise<void> {
@@ -70,6 +89,21 @@ export class PixiRenderer implements GameRenderer<HTMLElement> {
     if (this.#size && this.#size !== size) canvas.resize(this.#size);
     canvas.stage.addChild(this.#tree.world, this.#tree.screen);
     target.append(canvas.element);
+  }
+
+  #updateTree(): void {
+    if (!this.#model || !this.#canvas) return;
+    const places = layoutScreen(this.#model.screen, this.#canvas.size, (node) =>
+      measureText(node, this.#context),
+    );
+    this.#tree.update(this.#model, places);
+    const { camera } = this.#model.world;
+    const { x, y, scale } = camera
+      ? fitCamera(camera, this.#canvas.size)
+      : { x: 0, y: 0, scale: 1 };
+    this.#tree.world.position.set(x, y);
+    this.#tree.world.scale.set(scale);
+    this.#canvas.redraw();
   }
 
   #isDestroyed(): boolean {

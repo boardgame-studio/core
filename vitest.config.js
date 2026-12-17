@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
 import { sourceAlias } from './tooling/vite/source-alias.js';
@@ -35,6 +36,18 @@ export default defineConfig({
               // The same software drawing on every computer keeps the pictures comparable.
               launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] },
             }),
+            expect: {
+              toMatchScreenshot: {
+                comparatorName: 'pixelmatch',
+                // The pictures were made on macOS. Other systems place letters a little differently.
+                comparatorOptions: {
+                  threshold: 0.2,
+                  allowedMismatchedPixelRatio: process.platform === 'darwin' ? 0.001 : 0.01,
+                },
+                resolveScreenshotPath: ({ root, testFileDirectory, arg, ext }) =>
+                  path.join(root, testFileDirectory, '__screenshots__', `${arg}${ext}`),
+              },
+            },
             viewport: { width: 1280, height: 720 },
             instances: [{ browser: 'chromium' }],
           },

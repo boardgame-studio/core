@@ -1,5 +1,5 @@
 import type { GamePresentationModel } from '@boardgame-studio/presentation-contract';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PixiRenderer } from '../../src/index.js';
 
 const model: GamePresentationModel = {
@@ -40,6 +40,17 @@ describe('the life of a renderer', () => {
       height: 80,
     });
     await renderer.destroy();
+  });
+
+  it('draws more pixels on a screen with a high density', async () => {
+    vi.stubGlobal('devicePixelRatio', 2);
+    const renderer = new PixiRenderer();
+    await renderer.mount(target);
+    const canvas = target.querySelector('canvas');
+    expect(canvas).toMatchObject({ width: 600, height: 400 });
+    expect(canvas?.getBoundingClientRect()).toMatchObject({ width: 300, height: 200 });
+    await renderer.destroy();
+    vi.unstubAllGlobals();
   });
 
   it('uses a size that arrives while it mounts', async () => {

@@ -1,1 +1,1 @@
-export { PixiRenderer } from './pixi-renderer.js';
+export { PixiRenderer, type PixiRendererOptions } from './pixi-renderer.js';

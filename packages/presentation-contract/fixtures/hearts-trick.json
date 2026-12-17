@@ -12,9 +12,9 @@
       "camera": {
         "bounds": {
           "x": -290,
-          "y": -305,
+          "y": -320,
           "width": 580,
-          "height": 450
+          "height": 465
         },
         "insets": {
           "top": 70,
@@ -177,7 +177,7 @@
           "kind": "group",
           "id": "player-3",
           "x": 0,
-          "y": -235,
+          "y": -262,
           "label": "Dejan: 12 cards, 0 points, 0 in this round",
           "opacity": 0.65,
           "children": [
@@ -611,9 +611,9 @@
       "camera": {
         "bounds": {
           "x": -290,
-          "y": -305,
+          "y": -320,
           "width": 580,
-          "height": 450
+          "height": 465
         },
         "insets": {
           "top": 70,
@@ -776,7 +776,7 @@
           "kind": "group",
           "id": "player-3",
           "x": 0,
-          "y": -235,
+          "y": -262,
           "label": "Dejan: 12 cards, 0 points, 0 in this round",
           "opacity": 1,
           "children": [
