@@ -1,0 +1,49 @@
+import { describe, expect, it } from 'vitest';
+import { copyGame, createFolder } from '../game-folder.js';
+import { startMatch, startStudio, useBrowser, type StudioPage } from './studio.js';
+
+const open = useBrowser();
+
+/** Player 1 wins Tic-Tac-Toe in the top row. */
+async function playToTheEnd(studio: StudioPage): Promise<void> {
+  const { page, game } = studio;
+  await page.getByLabel('Who plays as player 2').selectOption('Person');
+  await startMatch(studio);
+  for (const [move, cell] of [0, 3, 1, 4, 2].entries()) {
+    const player = (move % 2) + 1;
+    await game.getByText(`Your turn, Player ${player}`).waitFor({ state: 'attached' });
+    await game.locator(`[data-node="cell-${cell}"]`).press('Enter');
+    if (move < 4) await page.getByText(new RegExp(`^Move ${move + 2}:`)).waitFor();
+  }
+}
+
+describe('the end of a match', () => {
+  it('names the winner, and leads to a new match or the replay', async () => {
+    const folder = createFolder();
+    copyGame('tic-tac-toe', folder);
+    const studio = await open(await startStudio(folder));
+    const { page, game } = studio;
+    await playToTheEnd(studio);
+
+    const end = page.getByRole('dialog', { name: 'Player 1 wins' });
+    await end.waitFor();
+    expect(await end.getByText('Match over after 5 moves').count()).toBe(1);
+    expect(await end.getByRole('row', { name: /Player 1.*Winner/ }).count()).toBe(1);
+    await game.getByText('X  Player 1 (winner)').waitFor({ state: 'attached' });
+
+    await end.getByRole('button', { name: 'Show the board' }).click();
+    await end.waitFor({ state: 'detached' });
+    await page.getByRole('tab', { name: 'Timeline' }).waitFor();
+
+    await page.getByRole('button', { name: 'Leave match' }).click();
+    await playToTheEnd(studio);
+    await end.getByRole('button', { name: 'Watch the replay' }).click();
+    await page.getByRole('region', { name: 'Replay' }).waitFor();
+    await end.waitFor({ state: 'detached' });
+
+    await page.getByRole('button', { name: 'Close replay' }).click();
+    await playToTheEnd(studio);
+    await end.getByRole('button', { name: 'New match' }).click();
+    await page.getByRole('button', { name: 'Start match' }).waitFor();
+  });
+});

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeStatus } from '../src/index.js';
+import { describeStatus, markWinner } from '../src/index.js';
 
 const input = {
   playerId: 'a',
@@ -19,5 +19,14 @@ describe('describeStatus', () => {
     [{ result: { winners: [] } }, 'Nobody wins'],
   ])('describes %j', (change, text) => {
     expect(describeStatus({ ...input, ...change })).toBe(text);
+  });
+});
+
+describe('markWinner', () => {
+  it('marks only the winners of a finished match', () => {
+    const result = { winners: ['a', 'b'] };
+    expect(markWinner('Ana', 'a', result)).toBe('Ana (winner)');
+    expect(markWinner('Ceca', 'c', result)).toBe('Ceca');
+    expect(markWinner('Ana', 'a', null)).toBe('Ana');
   });
 });

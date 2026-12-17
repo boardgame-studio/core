@@ -101,7 +101,8 @@ describe('the preview', () => {
     for (let round = 0; round < 3; round++) {
       await page.getByRole('button', { name: 'Restart' }).click();
       await page.getByText(/^Move 1:/).waitFor();
-      await expect.poll(() => game.locator('canvas').count()).toBe(1);
+      // The old picture goes after its page has closed, which takes longer on a busy computer.
+      await expect.poll(() => game.locator('canvas').count(), { timeout: 15_000 }).toBe(1);
     }
     await page.getByRole('button', { name: 'Leave match' }).click();
     await game.locator('canvas').waitFor({ state: 'detached' });

@@ -1,4 +1,13 @@
+import type { GameResult } from '@boardgame-studio/game-sdk';
 import type { PresentationInput } from './adapter.js';
+
+/**
+ * Adds "winner" to the name of a player who has won the finished match. Every game marks the
+ * winner the same way.
+ */
+export function markWinner(name: string, playerId: string, result: GameResult | null): string {
+  return result?.winners.includes(playerId) ? `${name} (winner)` : name;
+}
 
 /** Says in one sentence who must act, or how the match ended. */
 export function describeStatus({

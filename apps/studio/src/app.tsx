@@ -7,6 +7,7 @@ import { DEFAULT_SCREEN, SCREENS } from './game/screens.js';
 import { Header } from './header.js';
 import { Messages } from './messages.js';
 import { CommandPanel } from './panels/command-panel.js';
+import { EndScreen } from './panels/end-screen.js';
 import { MatchPanel } from './panels/match-panel.js';
 import { ReplayBar } from './panels/replay-bar.js';
 import { StatePanel } from './panels/state-panel.js';
@@ -25,6 +26,8 @@ export function App({ connection }: { connection: GameConnection }) {
   const { url, game, settings, match, refusal, failure, viewer, playback } = state;
   const replay = match?.replay ?? null;
   const [screen, setScreen] = useState(DEFAULT_SCREEN);
+  /** The match whose end screen the developer has closed. */
+  const [closedEnd, setClosedEnd] = useState<object | null>(null);
   const name = project?.manifest.name;
   useEffect(() => {
     if (name !== undefined) document.title = `${name} - Boardgame Studio`;
@@ -63,6 +66,21 @@ export function App({ connection }: { connection: GameConnection }) {
           screen={SCREENS[screen] ?? null}
           attach={connection.attach}
         />
+        {settings && match?.result && !replay && closedEnd !== settings && (
+          <EndScreen
+            settings={settings}
+            match={match}
+            onNewMatch={() => {
+              connection.leave();
+            }}
+            onReplay={() => {
+              connection.watch(settings, match.saved);
+            }}
+            onClose={() => {
+              setClosedEnd(settings);
+            }}
+          />
+        )}
         {!settings && (
           <div className="cover">
             {game ? (
