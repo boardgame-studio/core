@@ -302,14 +302,16 @@ The same version, players, options, seed, and commands must always produce the s
 
 All helpers are pure functions on plain data. Use only those that fit your game.
 
-| Topic     | Helpers                                                                                        |
-| --------- | ---------------------------------------------------------------------------------------------- |
-| Turns     | `createTurnOrder`, `nextTurn`, `reverseTurns`, `startRound`, `getPlayerAfter`                  |
-| Phases    | `startPhase`, `finishPhaseFor`, `isPhaseFinished`                                              |
-| Cards     | `createPlayingCards`, `suitOf`, `rankOf`, `dealCards`, `drawCards`, `removeCards`, `viewHands` |
-| Grids     | `createGrid`, `getCell`, `setCell`, `isInsideGrid`, `getLines`                                 |
-| Resources | `addResources`, `removeResources`                                                              |
-| Scores    | `createScores`, `addScore`, `resultFromScores`                                                 |
+| Topic     | Helpers                                                                       |
+| --------- | ----------------------------------------------------------------------------- |
+| Turns     | `createTurnOrder`, `nextTurn`, `reverseTurns`, `startRound`, `getPlayerAfter` |
+| Phases    | `startPhase`, `finishPhaseFor`, `isPhaseFinished`                             |
+| Cards     | `dealCards`, `drawCards`, `removeCards`, `viewHands`                          |
+| Grids     | `createGrid`, `getCell`, `setCell`, `isInsideGrid`, `getLines`                |
+| Resources | `addResources`, `removeResources`                                             |
+| Scores    | `createScores`, `addScore`, `resultFromScores`                                |
+
+A deck of playing cards is in the plugin `@boardgame-studio/playing-cards`. The [plugin guide](PLUGINS.md) explains how to use it.
 
 ## Testing
 
@@ -349,4 +351,4 @@ checkGame(game, {
 });
 ```
 
-It finds only leaks of the secrets that you describe. For secrets that are not texts, use `changeSecrets`: it changes only hidden things, and the player's data must stay the same.
+It finds only leaks of the secrets that you describe. For secrets that are not texts, use `changeSecrets`: it changes only hidden things, and the player's data must stay the same. `shuffleHidden` exchanges hidden cards with each other.

@@ -25,5 +25,5 @@ export const determinismRules = {
 /** The code that must be deterministic. */
 export const deterministicFiles = [
   'packages/{game-sdk,state-engine}/src/**/*.ts',
-  'packages/game-examples/*/src/rules/**/*.ts',
+  'packages/{game-examples,plugins}/*/src/rules/**/*.ts',
 ];

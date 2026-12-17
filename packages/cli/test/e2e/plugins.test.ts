@@ -40,14 +40,14 @@ describe('a plugin in another folder', () => {
     await game.getByText(/^Choose three cards/).waitFor({ state: 'attached' });
 
     const image = page.waitForResponse(/my%20back\.svg/);
-    edit(path.join(folder, 'game.json'), '"tags"', '"plugins": ["my-cards"],\n  "tags"');
+    edit(path.join(folder, 'game.json'), '"plugins": [', '"plugins": ["my-cards", ');
     const adapter = path.join(folder, 'src/presentation/index.ts');
     edit(
       adapter,
       'import type',
       "import { BACK, getText } from 'my-cards/presentation';\nimport type",
     );
-    edit(adapter, "asset: 'card-back'", 'asset: BACK');
+    edit(adapter, 'back: CARD_BACK', 'back: { ...CARD_BACK, asset: BACK }');
     edit(adapter, '`Choose three cards', '`${getText()}');
     await game.getByText(/^Pick three cards/).waitFor({ state: 'attached' });
     expect((await image).status()).toBe(200);

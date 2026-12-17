@@ -117,15 +117,16 @@ describe('the plugins of a game', () => {
 
 describe('listAssets', () => {
   it('finds files in all folders', () => {
-    const folder = createGame();
+    const folder = createGame('ne-ljuti-se-covece');
     mkdirSync(path.join(folder, 'assets/sounds'));
     writeFileSync(path.join(folder, 'assets/sounds/card drop.mp3'), '');
     writeFileSync(path.join(folder, 'assets/.DS_Store'), '');
-    expect(listAssets(readProject(folder))).toEqual({
-      'card-back': { plugin: null, path: 'assets/card-back.svg' },
+    expect(listAssets(readProject(folder))).toMatchObject({
+      'die-1': { plugin: null, path: 'assets/die-1.svg' },
       'sounds/card drop': { plugin: null, path: 'assets/sounds/card drop.mp3' },
     });
-    writeFileSync(path.join(folder, 'assets/card-back.png'), '');
+    expect(Object.keys(listAssets(readProject(folder)))).toHaveLength(7);
+    writeFileSync(path.join(folder, 'assets/die-1.png'), '');
     expect(() => listAssets(readProject(folder))).toThrow('have the same asset ID');
   });
 

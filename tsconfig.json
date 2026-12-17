@@ -27,6 +27,8 @@
     { "path": "apps/game-page" },
     { "path": "packages/studio-protocol" },
     { "path": "packages/studio-protocol/test" },
+    { "path": "packages/plugins/playing-cards" },
+    { "path": "packages/plugins/playing-cards/test" },
     { "path": "packages/game-examples/tic-tac-toe" },
     { "path": "packages/game-examples/tic-tac-toe/test" },
     { "path": "packages/game-examples/ne-ljuti-se-covece" },

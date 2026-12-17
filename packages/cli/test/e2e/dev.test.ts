@@ -28,10 +28,6 @@ describe('bgs dev', () => {
       .first()
       .waitFor({ state: 'attached' });
 
-    const asset = page.waitForRequest(/card-back\.svg/);
-    edit(path.join(folder, 'assets/card-back.svg'), '<svg', '<!-- new --><svg');
-    await asset;
-
     // A mistake is shown, and the server continues.
     const manifest = path.join(folder, 'game.json');
     edit(manifest, '"name": "Hearts"', '"name": ""');
@@ -42,6 +38,18 @@ describe('bgs dev', () => {
     edit(manifest, '"name": ""', '"name": "My hearts"');
     await page.getByRole('heading', { name: 'My hearts' }).waitFor();
     expect(await page.getByRole('alert').count()).toBe(0);
+  });
+
+  it('loads an asset again after a change', async () => {
+    const folder = createFolder();
+    copyGame('ne-ljuti-se-covece', folder);
+    const studio = await open(await startStudio(folder));
+    const { page, game } = studio;
+    await startMatch(studio);
+    await game.getByText('A six brings a piece into the game').waitFor({ state: 'attached' });
+    const asset = page.waitForRequest(/die-1\.svg/);
+    edit(path.join(folder, 'assets/die-1.svg'), '<svg', '<!-- new --><svg');
+    await asset;
   });
 
   it('runs one of several games in a repository', async () => {

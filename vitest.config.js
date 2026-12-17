@@ -16,7 +16,7 @@ export default defineConfig({
           name: 'node',
           include: [
             '{apps,packages}/*/test/**/*.test.ts',
-            'packages/game-examples/*/test/**/*.test.ts',
+            'packages/{game-examples,plugins}/*/test/**/*.test.ts',
             'tooling/**/*.test.js',
           ],
           exclude: [browserTests, e2eTests],

@@ -48,7 +48,7 @@
               "height": 84,
               "face": null,
               "back": {
-                "asset": "card-back",
+                "asset": "playing-cards:card-back",
                 "color": "#7b2d3b"
               },
               "visible": true
@@ -118,7 +118,7 @@
               "height": 84,
               "face": null,
               "back": {
-                "asset": "card-back",
+                "asset": "playing-cards:card-back",
                 "color": "#7b2d3b"
               },
               "visible": true
@@ -188,7 +188,7 @@
               "height": 84,
               "face": null,
               "back": {
-                "asset": "card-back",
+                "asset": "playing-cards:card-back",
                 "color": "#7b2d3b"
               },
               "visible": true
@@ -647,7 +647,7 @@
               "height": 84,
               "face": null,
               "back": {
-                "asset": "card-back",
+                "asset": "playing-cards:card-back",
                 "color": "#7b2d3b"
               },
               "visible": true
@@ -717,7 +717,7 @@
               "height": 84,
               "face": null,
               "back": {
-                "asset": "card-back",
+                "asset": "playing-cards:card-back",
                 "color": "#7b2d3b"
               },
               "visible": true
@@ -787,7 +787,7 @@
               "height": 84,
               "face": null,
               "back": {
-                "asset": "card-back",
+                "asset": "playing-cards:card-back",
                 "color": "#7b2d3b"
               },
               "visible": true

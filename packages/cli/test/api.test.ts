@@ -81,10 +81,14 @@ describe('the project', () => {
     });
   });
 
-  it('lists its assets', async () => {
+  it('lists its assets, and those of its plugins', async () => {
     const { request } = await start();
     expect((await request('GET', 'assets')).body).toEqual([
-      { id: 'card-back', path: 'assets/card-back.svg', size: expect.any(Number) as number },
+      {
+        id: 'playing-cards:card-back',
+        path: '@boardgame-studio/playing-cards/assets/card-back.svg',
+        size: expect.any(Number) as number,
+      },
     ]);
   });
 });
