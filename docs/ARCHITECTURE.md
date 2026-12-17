@@ -77,6 +77,8 @@ flowchart BT
     ADAPTER[Game: presentation] --> RULES
     ADAPTER --> PSDK
     ADAPTER --> CONTRACT
+    RULES --> PRULES[Plugin: rules]
+    ADAPTER --> PVIEW[Plugin: presentation]
     HEADLESS[runtime-headless] --> ENGINE
     LOCAL[runtime-local] --> ENGINE
     LOCAL --> PSDK
@@ -94,7 +96,7 @@ These rules always hold:
 - The engine, the SDK, and game rules work without a browser, Node.js, React, or a renderer.
 - A renderer never sees game state, player views, commands, or game types.
 - Only a game's adapter turns intents into commands. React never interprets a command.
-- The engine does not know about runtimes, and no platform package knows a specific game.
+- The engine does not know about runtimes, and no platform package knows a specific game or plugin.
 
 The exact list is in [`tooling/boundaries/layers.js`](../tooling/boundaries/layers.js). CI fails on a forbidden import, a circular import, or a package that is missing from the list.
 

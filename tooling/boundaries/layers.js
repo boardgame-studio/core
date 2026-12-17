@@ -44,7 +44,10 @@ export const layers = {
   'packages/renderer-testkit': { platform: ['presentation-contract'], npm: [] },
 };
 
-/** Games import the platform by folder, so that rules stay independent of their presentation. */
+/**
+ * Games and plugins import the platform by folder, so that rules stay independent of pictures. They
+ * can import the same folders of a plugin as of their own.
+ */
 export const gameLayers = {
   rules: { platform: ['game-sdk'], folders: [] },
   presentation: {

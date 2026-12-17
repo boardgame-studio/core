@@ -10,15 +10,18 @@ const files = import.meta.glob<PresentationFixture>(
   { eager: true, import: 'default' },
 );
 
-const assetFiles = import.meta.glob<string>('../../../presentation-contract/fixtures/assets/*', {
+const assetFiles = import.meta.glob<string>('../../../presentation-contract/fixtures/assets/**/*', {
   eager: true,
   query: '?url',
   import: 'default',
 });
 
-/** The address of each asset that the fixtures use. */
+/** The address of each asset that the fixtures use. A folder has the assets of a plugin. */
 export const assets = Object.fromEntries(
-  Object.entries(assetFiles).map(([file, url]) => [file.replace(/^.*\/|\.\w+$/g, ''), url]),
+  Object.entries(assetFiles).map(([file, url]) => [
+    file.replace(/^.*\/assets\/|\.\w+$/g, '').replace('/', ':'),
+    url,
+  ]),
 );
 
 export const fixtures = Object.fromEntries(

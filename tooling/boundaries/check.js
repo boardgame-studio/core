@@ -16,7 +16,10 @@ export async function findViolations(baseDir) {
 function findUnregisteredPackages(baseDir) {
   return globSync('packages/*', { cwd: baseDir })
     .map((folder) => folder.split(path.sep).join('/'))
-    .filter((folder) => folder !== 'packages/game-examples' && !(folder in layers))
+    .filter(
+      (folder) =>
+        !['packages/game-examples', 'packages/plugins'].includes(folder) && !(folder in layers),
+    )
     .filter((folder) => existsSync(path.join(baseDir, folder, 'src')))
     .map(
       (folder) =>

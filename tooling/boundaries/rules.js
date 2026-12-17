@@ -2,6 +2,7 @@ import { gameLayers, layers } from './layers.js';
 
 const SCOPE = '@boardgame-studio';
 const GAMES = '^packages/game-examples';
+const PLUGINS = '^packages/plugins';
 
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 const anyOf = (items) => `(?:${items.map(escape).join('|')})`;
@@ -27,26 +28,38 @@ const layerRules = Object.entries(layers).map(
   }),
 );
 
-const gameRules = Object.entries(gameLayers).map(([folder, { platform: allowed, folders }]) => ({
-  name: `game:${folder}`,
-  comment: `A game's src/${folder} may import only: ${[...allowed, ...folders].join(', ')}.`,
-  severity: 'error',
-  from: { path: `${GAMES}/([^/]+)/src/${folder}/` },
-  to: {
-    pathNot: [`${GAMES}/$1/src/${anyOf([folder, ...folders])}/`, ...platform(allowed)],
-  },
-}));
+/** Matches some folders of every plugin, by its source, its build, or the name of its entry. */
+const plugins = (folders) => [
+  `${PLUGINS}/[^/]+/(?:src|dist)/${anyOf(folders)}/`,
+  `^(?:node_modules/)?${SCOPE}/[^/]+/${anyOf(folders)}$`,
+];
+
+const createFolderRules = (kind, place) =>
+  Object.entries(gameLayers).map(([folder, { platform: allowed, folders }]) => ({
+    name: `${kind}:${folder}`,
+    comment: `The src/${folder} of a ${kind} may import only: ${[...allowed, ...folders].join(', ')}, and the same folders of plugins.`,
+    severity: 'error',
+    from: { path: `${place}/([^/]+)/src/${folder}/` },
+    to: {
+      pathNot: [
+        `${place}/$1/src/${anyOf([folder, ...folders])}/`,
+        ...plugins([folder, ...folders]),
+        ...platform(allowed),
+      ],
+    },
+  }));
 
 export const forbidden = [
   ...layerRules,
-  ...gameRules,
+  ...createFolderRules('game', GAMES),
+  ...createFolderRules('plugin', PLUGINS),
   {
     name: 'game-folder',
-    comment: `Code in a game belongs in one of: ${Object.keys(gameLayers).join(', ')}.`,
+    comment: `Code in a game or a plugin belongs in one of: ${Object.keys(gameLayers).join(', ')}.`,
     severity: 'error',
     from: {
-      path: `${GAMES}/[^/]+/src/`,
-      pathNot: `${GAMES}/[^/]+/src/${anyOf(Object.keys(gameLayers))}/`,
+      path: `^packages/(?:game-examples|plugins)/[^/]+/src/`,
+      pathNot: `^packages/(?:game-examples|plugins)/[^/]+/src/${anyOf(Object.keys(gameLayers))}/`,
     },
     to: {},
   },
@@ -56,6 +69,13 @@ export const forbidden = [
     severity: 'error',
     from: { path: '^apps/[^/]+/src/' },
     to: { path: `${GAMES}/` },
+  },
+  {
+    name: 'platform-imports-plugin',
+    comment: 'The platform works without any plugin.',
+    severity: 'error',
+    from: { path: '^(?:apps|packages)/[^/]+/src/' },
+    to: { path: `${PLUGINS}/` },
   },
   {
     name: 'no-circular',

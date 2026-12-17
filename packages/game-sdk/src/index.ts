@@ -2,20 +2,12 @@ export { z } from 'zod';
 export { randomAgent, type PlayerAgent, type PlayerChoice } from './agent.js';
 export { findAssets } from './assets.js';
 export {
-  createPlayingCards,
   dealCards,
   drawCards,
-  RANKS,
-  rankOf,
   removeCards,
-  suitOf,
-  SUITS,
   viewHands,
   type Hands,
   type HandView,
-  type PlayingCard,
-  type Rank,
-  type Suit,
 } from './cards.js';
 export {
   addResources,

@@ -36,8 +36,13 @@ export function copyGame(
   }
   const scope = path.join(modules, 'node_modules/@boardgame-studio');
   mkdirSync(scope, { recursive: true });
-  for (const item of ['game-sdk', 'presentation-contract', 'presentation-sdk']) {
-    const link = path.join(scope, item);
+  for (const item of [
+    'game-sdk',
+    'presentation-contract',
+    'presentation-sdk',
+    'plugins/playing-cards',
+  ]) {
+    const link = path.join(scope, path.basename(item));
     if (!existsSync(link)) symlinkSync(path.join(repository, 'packages', item), link, 'junction');
   }
 }

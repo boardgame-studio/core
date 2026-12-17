@@ -124,12 +124,12 @@ describe('the preview', () => {
 
   it('names broken assets, and the game continues', async () => {
     const folder = createFolder();
-    copyGame('hearts', folder);
-    writeFileSync(path.join(folder, 'assets/card-back.svg'), 'not a picture');
+    copyGame('ne-ljuti-se-covece', folder);
+    writeFileSync(path.join(folder, 'assets/die-1.svg'), 'not a picture');
     writeFileSync(path.join(folder, 'assets/other.png'), 'not a picture');
     const studio = await open(await startStudio(folder));
     await startMatch(studio);
-    await studio.page.getByText('The asset "card-back" cannot be loaded.').waitFor();
+    await studio.page.getByText('The asset "die-1" cannot be loaded.').waitFor();
     await studio.page.getByText('The asset "other" cannot be loaded.').waitFor();
     await studio.page.getByText(/^Move \d/).waitFor();
   });

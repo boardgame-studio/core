@@ -1,0 +1,8 @@
+{
+  "manifestVersion": 1,
+  "id": "playing-cards",
+  "name": "Playing cards",
+  "description": "A deck of 52 cards, with faces, names, and an image for the back.",
+  "platform": "^0.0.0",
+  "assets": "assets"
+}

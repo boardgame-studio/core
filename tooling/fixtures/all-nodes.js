@@ -136,7 +136,7 @@ const previous = {
         x: -220,
         y: 130,
         face: null,
-        back: { asset: 'card-back' },
+        back: { asset: 'playing-cards:card-back' },
       },
       { ...card, id: 'flipped', x: -60, y: 130, face: null, back: { color: '#7b2d3b' } },
       {

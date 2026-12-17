@@ -222,7 +222,7 @@
           "y": 130,
           "face": null,
           "back": {
-            "asset": "card-back"
+            "asset": "playing-cards:card-back"
           }
         },
         {
@@ -712,7 +712,7 @@
           "y": 130,
           "face": null,
           "back": {
-            "asset": "card-back"
+            "asset": "playing-cards:card-back"
           }
         },
         {

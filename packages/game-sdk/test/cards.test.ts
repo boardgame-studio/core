@@ -1,24 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
-  createPlayingCards,
   createRandom,
   dealCards,
   drawCards,
   isJsonValue,
-  rankOf,
   removeCards,
-  suitOf,
   viewHands,
 } from '../src/index.js';
-
-describe('playing cards', () => {
-  it('are 52 different cards with a suit and a rank', () => {
-    const cards = createPlayingCards();
-    expect(new Set(cards).size).toBe(52);
-    expect(cards).toContain('TH');
-    expect([rankOf('QS'), suitOf('QS')]).toEqual(['Q', 'S']);
-  });
-});
 
 describe('decks and hands', () => {
   it('draw from the top', () => {
@@ -36,10 +24,10 @@ describe('decks and hands', () => {
   });
 
   it('deal a whole deck without losing a card', () => {
-    const deck = createRandom('deal').shuffle(createPlayingCards());
+    const deck = createRandom('deal').shuffle(Array.from({ length: 52 }, (_item, card) => card));
     const { hands, deck: rest } = dealCards(deck, ['ana', 'boris', 'ceca', 'dule'], 13);
     expect(rest).toEqual([]);
-    expect(Object.values(hands).flat().sort()).toEqual([...deck].sort());
+    expect(new Set(Object.values(hands).flat())).toEqual(new Set(deck));
   });
 
   it('remove one copy of each card, or nothing at all', () => {

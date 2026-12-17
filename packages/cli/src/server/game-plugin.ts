@@ -145,10 +145,9 @@ function getAssetUrl({ plugin, path: file }: AssetFile): string {
   const place = plugin
     ? `/@fs/${normalizePath(plugin.folder).replace(/^\//, '')}/${file}`
     : `/${file}`;
-  return place
-    .split('/')
-    .map((part) => encodeURIComponent(part).replaceAll('%40', '@').replaceAll('%3A', ':'))
-    .join('/');
+  // Vite reads the address with `decodeURI`, which does not know `%2B`. Package managers use folders
+  // with a plus.
+  return encodeURI(place).replaceAll('?', '%3F').replaceAll('#', '%23');
 }
 
 const START_CODE = `

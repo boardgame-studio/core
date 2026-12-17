@@ -30,6 +30,7 @@ async function rulesBrokenBy(file, imported) {
 
 const scope = '@boardgame-studio';
 const game = 'packages/game-examples/hearts/src';
+const plugin = 'packages/plugins/playing-cards/src';
 
 describe('package boundaries', () => {
   it.each([
@@ -39,6 +40,9 @@ describe('package boundaries', () => {
     ['packages/renderer-pixi/src/a.ts', 'pixi.js'],
     [`${game}/rules/a.ts`, `${scope}/game-sdk`],
     [`${game}/presentation/a.ts`, `${scope}/presentation-sdk`],
+    [`${game}/rules/a.ts`, `${scope}/playing-cards/rules`],
+    [`${game}/presentation/a.ts`, `${scope}/playing-cards/presentation`],
+    [`${plugin}/presentation/a.ts`, `${scope}/presentation-contract`],
     ['apps/studio/src/a.ts', 'react'],
   ])('%s may import %s', async (file, imported) => {
     expect(await rulesBrokenBy(file, imported)).toEqual([]);
@@ -62,6 +66,8 @@ describe('package boundaries', () => {
     [`${game}/rules/a.ts`, `${scope}/state-engine`, 'game:rules'],
     [`${game}/rules/a.ts`, `${scope}/presentation-contract`, 'game:rules'],
     [`${game}/presentation/a.ts`, `${scope}/renderer-pixi`, 'game:presentation'],
+    [`${game}/rules/a.ts`, `${scope}/playing-cards/presentation`, 'game:rules'],
+    [`${plugin}/rules/a.ts`, `${scope}/presentation-contract`, 'plugin:rules'],
   ])('%s must not import %s', async (file, imported, rule) => {
     expect(await rulesBrokenBy(file, imported)).toEqual([rule]);
   });

@@ -18,11 +18,14 @@ select.append(...[...fixtures.keys()].map((name) => new Option(name)));
 select.value = decodeURIComponent(location.hash.slice(1)) || 'all-nodes';
 
 const assetFiles = import.meta.glob<string>(
-  '../../../packages/presentation-contract/fixtures/assets/*',
+  '../../../packages/presentation-contract/fixtures/assets/**/*',
   { eager: true, query: '?url', import: 'default' },
 );
 const assets = Object.fromEntries(
-  Object.entries(assetFiles).map(([file, url]) => [file.replace(/^.*\/|\.\w+$/g, ''), url]),
+  Object.entries(assetFiles).map(([file, url]) => [
+    file.replace(/^.*\/assets\/|\.\w+$/g, '').replace('/', ':'),
+    url,
+  ]),
 );
 
 const pixi = new PixiRenderer({ assets });

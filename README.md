@@ -22,7 +22,7 @@ Before the first `pnpm check`, download the browser for the tests with `pnpm exe
 
 To play on a phone in the same network, run `pnpm playground --host`, and open the address that it shows. Other devices in the network can then open the page too.
 
-Applications live in `apps/`, libraries in `packages/`, the starting point for a new game in `templates/game/`, and shared configuration in `tooling/`. A new package also needs an entry in `tsconfig.json`, in `tsconfig.build.json`, and in `tooling/boundaries/layers.js`, which lists what each package may import.
+Applications live in `apps/`, libraries in `packages/`, plugins in `packages/plugins/`, the starting point for a new game in `templates/game/`, and shared configuration in `tooling/`. A new package also needs an entry in `tsconfig.json`, in `tsconfig.build.json`, and in `tooling/boundaries/layers.js`, which lists what each package may import.
 
 ## License
 

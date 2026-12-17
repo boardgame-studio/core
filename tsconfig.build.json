@@ -12,6 +12,7 @@
     { "path": "packages/renderer-testkit" },
     { "path": "packages/cli" },
     { "path": "packages/studio-protocol" },
+    { "path": "packages/plugins/playing-cards" },
     { "path": "packages/game-examples/tic-tac-toe" },
     { "path": "packages/game-examples/ne-ljuti-se-covece" },
     { "path": "packages/game-examples/tablic" },

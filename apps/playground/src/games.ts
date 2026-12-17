@@ -1,10 +1,12 @@
 import {
   findAssets,
   parseManifest,
+  parsePluginManifest,
   type GameCommand,
   type GameDefinition,
   type GameEvent,
   type GameManifest,
+  type PluginManifest,
 } from '@boardgame-studio/game-sdk';
 import type { GamePresentationAdapter } from '@boardgame-studio/presentation-sdk';
 
@@ -18,6 +20,7 @@ export interface LoadedGame {
 }
 
 const FOLDER = '../../../packages/game-examples/';
+const PLUGINS = '../../../packages/plugins/';
 
 const manifests = import.meta.glob<unknown>('../../../packages/game-examples/*/game.json', {
   eager: true,
@@ -31,7 +34,11 @@ const adapters = import.meta.glob<LoadedGame['adapter']>(
   '../../../packages/game-examples/*/src/presentation/index.ts',
   { import: 'default' },
 );
-const files = import.meta.glob<string>('../../../packages/game-examples/*/assets/**/*', {
+const plugins = import.meta.glob<unknown>('../../../packages/plugins/*/plugin.json', {
+  eager: true,
+  import: 'default',
+});
+const files = import.meta.glob<string>('../../../packages/{game-examples,plugins}/*/assets/**/*', {
   eager: true,
   query: '?url',
   import: 'default',
@@ -59,11 +66,32 @@ export async function loadGame(name: string): Promise<LoadedGame> {
     load(rules, manifest.rules),
     load(adapters, manifest.presentation),
   ]);
+  const assets = {
+    ...getAssets(folder, manifest),
+    ...Object.assign({}, ...manifest.plugins.map(getPluginAssets)),
+  } as Record<string, string>;
+  return { manifest, rules: game, adapter, assets };
+}
+
+/** The plugins of the reference games are in this repository, in a folder with their short name. */
+function getPluginAssets(packageName: string): Record<string, string> {
+  const folder = `${PLUGINS}${packageName.split('/').at(-1) ?? ''}/`;
+  const parsed = parsePluginManifest(plugins[`${folder}plugin.json`]);
+  if (!parsed.ok) throw new Error(`The manifest of "${packageName}" is not valid.`);
+  return getAssets(folder, parsed.manifest);
+}
+
+function getAssets(
+  folder: string,
+  manifest: GameManifest | PluginManifest,
+): Record<string, string> {
   const paths = Object.keys(files).flatMap((file) =>
     file.startsWith(folder) ? [file.slice(folder.length)] : [],
   );
-  const assets = Object.entries(findAssets(manifest, paths)).map(
-    ([id, path]) => [id, files[folder + path] ?? ''] as const,
+  return Object.fromEntries(
+    Object.entries(findAssets(manifest, paths)).map(([id, path]) => [
+      id,
+      files[folder + path] ?? '',
+    ]),
   );
-  return { manifest, rules: game, adapter, assets: Object.fromEntries<string>(assets) };
 }
