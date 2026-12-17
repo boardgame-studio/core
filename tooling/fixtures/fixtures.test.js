@@ -29,7 +29,11 @@ describe('presentation fixtures', () => {
 
   it('have no file without a source', () => {
     const files = Object.keys(fixtures).map((name) => `${name}.json`);
-    expect(readdirSync(folder).sort()).toEqual(files.sort());
+    expect(
+      readdirSync(folder)
+        .filter((name) => name !== 'assets')
+        .sort(),
+    ).toEqual(files.sort());
   });
 
   it('contain every kind of node and effect', () => {

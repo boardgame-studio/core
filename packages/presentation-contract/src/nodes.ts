@@ -5,7 +5,8 @@ import type { InteractionBinding } from './interaction.js';
 export type Color = string;
 
 /**
- * Names a file of the game, such as `card-back`. The game's manifest knows the path.
+ * Names a file of the game by its path in the `assets` folder of the manifest, without the ending.
+ * For example, `assets/cards/back.svg` is `cards/back`.
  *
  * Every player can read it, so it must not reveal a hidden card.
  */
