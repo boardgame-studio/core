@@ -9,7 +9,6 @@ export const layers = {
   'packages/game-sdk': { platform: [], npm: ['zod'] },
   'packages/state-engine': { platform: ['game-sdk'], npm: ['zod'] },
   'packages/runtime-headless': { platform: ['game-sdk', 'state-engine'], npm: [] },
-  'packages/testkit': { platform: ['game-sdk', 'state-engine', 'runtime-headless'], npm: [] },
 
   // Presentation: the contract stands alone, and renderers see nothing else.
   'packages/presentation-contract': { platform: [], npm: ['zod'] },
@@ -17,6 +16,18 @@ export const layers = {
   'packages/renderer-pixi': { platform: ['presentation-contract'], npm: ['pixi.js'] },
   'packages/runtime-local': {
     platform: ['game-sdk', 'state-engine', 'presentation-contract', 'presentation-sdk'],
+    npm: [],
+  },
+
+  // For the tests of games and of other packages.
+  'packages/testkit': {
+    platform: [
+      'game-sdk',
+      'state-engine',
+      'runtime-headless',
+      'presentation-contract',
+      'presentation-sdk',
+    ],
     npm: [],
   },
 };

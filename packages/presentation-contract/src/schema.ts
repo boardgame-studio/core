@@ -167,6 +167,7 @@ const modelSchema = z.strictObject({
   version: z.literal(1),
   revision: z.int().min(0),
   world: z.strictObject({
+    background: color.optional(),
     camera: z
       .strictObject({
         bounds: z.strictObject({ x: z.number(), y: z.number(), width: size, height: size }),

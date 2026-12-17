@@ -1,5 +1,5 @@
 import type { Rectangle } from './geometry.js';
-import type { SceneNode, ScreenPanel, WorldNode } from './nodes.js';
+import type { Color, SceneNode, ScreenPanel, WorldNode } from './nodes.js';
 
 /** Increases when a renderer for the previous version could not show the model. */
 export const PRESENTATION_VERSION = 1;
@@ -21,6 +21,8 @@ export interface GamePresentationModel {
 }
 
 export interface WorldModel {
+  /** The color behind everything. Without it, the page behind the game stays visible. */
+  readonly background?: Color;
   readonly camera?: CameraModel;
   readonly children: readonly WorldNode[];
 }

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   findModelProblems,
   isIntentOffered,
+  listOfferedIntents,
   type GamePresentationModel,
   type InteractionBinding,
   type WorldNode,
@@ -76,6 +77,21 @@ describe('isIntentOffered', () => {
     expect(isIntentOffered(target, { type: 'drag-end', nodeId: 'piece', targetId: 'cell' })).toBe(
       false,
     );
+  });
+});
+
+describe('listOfferedIntents', () => {
+  it('lists each action, and one drag for each target', () => {
+    const offered = withBinding({
+      select: { selected: false },
+      drag: { targets: ['cell', 'other'] },
+    });
+    expect(listOfferedIntents(offered)).toEqual([
+      { type: 'select', nodeId: 'piece' },
+      { type: 'drag-end', nodeId: 'piece', targetId: 'cell' },
+      { type: 'drag-end', nodeId: 'piece', targetId: 'other' },
+      { type: 'activate', nodeId: 'pass' },
+    ]);
   });
 });
 

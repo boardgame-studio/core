@@ -1,4 +1,4 @@
-import type { GamePresentationModel } from './model.js';
+import { walkNodes, type GamePresentationModel } from './model.js';
 import type { SceneNode } from './nodes.js';
 
 /**
@@ -42,4 +42,19 @@ function findVisibleNode({ world, screen }: GamePresentationModel, id: string): 
     return null;
   };
   return search(world.children) ?? search(screen.panels);
+}
+
+/** Lists everything that the player can do now. */
+export function listOfferedIntents(model: GamePresentationModel): InteractionIntent[] {
+  return [...walkNodes(model)]
+    .flatMap(({ id: nodeId, interaction }): InteractionIntent[] => [
+      { type: 'activate', nodeId },
+      { type: 'select', nodeId },
+      ...(interaction?.drag?.targets ?? []).map((targetId): InteractionIntent => ({
+        type: 'drag-end',
+        nodeId,
+        targetId,
+      })),
+    ])
+    .filter((intent) => isIntentOffered(model, intent));
 }
