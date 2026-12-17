@@ -1,6 +1,7 @@
 import js from '@eslint/js';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import tseslint from 'typescript-eslint';
+import { deterministicFiles, determinismRules } from './tooling/eslint/determinism.js';
 
 export default defineConfig(
   globalIgnores(['**/dist/', '**/.tsbuild/', '**/coverage/']),
@@ -15,5 +16,9 @@ export default defineConfig(
     languageOptions: {
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
     },
+    rules: {
+      '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
+    },
   },
+  { files: deterministicFiles, rules: determinismRules },
 );

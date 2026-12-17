@@ -1,6 +1,7 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import {
   accept,
+  createRandom,
   defineGame,
   noOptions,
   reject,
@@ -8,7 +9,6 @@ import {
   type CommandContext,
   type GameResult,
   type PlayerId,
-  type Random,
   type TransitionResult,
 } from '../src/index.js';
 
@@ -28,7 +28,7 @@ interface CardDrawnBySomeone {
   playerId: PlayerId;
 }
 
-const random: Random = { integer: (min) => min };
+const random = createRandom('test');
 
 const game = defineGame({
   id: 'draw',

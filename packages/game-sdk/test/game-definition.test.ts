@@ -1,6 +1,7 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import {
   accept,
+  createRandom,
   defineGame,
   noOptions,
   reject,
@@ -10,7 +11,6 @@ import {
   type GameResult,
   type NoOptions,
   type PlayerId,
-  type Random,
   type SetupContext,
   type TransitionResult,
 } from '../src/index.js';
@@ -73,7 +73,7 @@ type TypesOf<Game> =
     ? [S, C, E, V, O, P]
     : never;
 
-const random: Random = { integer: (min) => min };
+const random = createRandom('test');
 
 describe('defineGame', () => {
   const game = defineGame({
@@ -98,7 +98,7 @@ describe('defineGame', () => {
     if (!action) throw new Error('Expected an available action');
     const accepted = game.transition(start, action, { playerId: 'ana', random });
     if (!accepted.ok) throw new Error('Expected the command to be accepted');
-    expect(accepted.events).toEqual([{ type: 'ADDED', playerId: 'ana', amount: 5 }]);
+    expect(accepted.events).toEqual([{ type: 'ADDED', playerId: 'ana', amount: action.amount }]);
     expect(game.getGameResult(accepted.state)).toEqual({ winners: ['ana'] });
   });
 

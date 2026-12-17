@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   accept,
+  createRandom,
   defineGame,
   noOptions,
   z,
@@ -8,7 +9,6 @@ import {
   type GameDefinition,
   type GameResult,
   type PlayerId,
-  type Random,
   type SetupContext,
   type TransitionResult,
 } from '../src/index.js';
@@ -25,7 +25,7 @@ interface Chosen {
   playerId: PlayerId;
 }
 
-const random: Random = { integer: (min) => min };
+const random = createRandom('test');
 const waiting = ({ players, choices }: State) =>
   players.filter((playerId) => !Object.hasOwn(choices, playerId));
 
