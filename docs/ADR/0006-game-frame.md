@@ -31,11 +31,11 @@ The package `studio-protocol` describes every message. The Studio starts and con
 
 ### Addresses
 
-The Studio has the address `localhost`, and the game page has `127.0.0.1`. The browser treats them as two websites:
+The Studio has the address `localhost`, and the page of a game has `<id>.localhost`, on the same port ([ADR 5](0005-game-projects.md)). The browser treats them as different websites:
 
 - The game cannot use the API of the local server.
 - We tested an endless loop in the rules with Chrome in December 2026. The Studio continues to work, because each website has its own process. With the same address for both, the Studio freezes too.
-- After such a loop, a new game page with the same address does not load, because it gets the process that is stuck. So the Studio then uses a new address, such as `game-2.localhost`.
+- After such a loop, a new game page with the same address does not load, because it gets the process that is stuck. So the Studio then uses a new address, such as `<id>--2.localhost`. An id never contains two hyphens in a row, so the Studio still knows the game.
 
 ### Code changes
 
