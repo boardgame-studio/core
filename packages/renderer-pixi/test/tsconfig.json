@@ -1,0 +1,18 @@
+{
+  "extends": "../../../tooling/typescript/test.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "resolveJsonModule": true
+  },
+  "include": ["."],
+  "exclude": [".tsbuild"],
+  "references": [
+    {
+      "path": ".."
+    },
+    {
+      "path": "../../presentation-contract"
+    }
+  ]
+}
