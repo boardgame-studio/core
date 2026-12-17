@@ -38,6 +38,10 @@ importers:
       '@boardgame-studio/game-sdk':
         specifier: workspace:*
         version: link:../../game-sdk
+    devDependencies:
+      '@boardgame-studio/testkit':
+        specifier: workspace:*
+        version: link:../../testkit
 
   packages/game-sdk:
     dependencies:
@@ -67,6 +71,19 @@ importers:
       fast-check:
         specifier: 5.0.1
         version: 5.0.1
+
+  packages/testkit:
+    dependencies:
+      '@boardgame-studio/game-sdk':
+        specifier: workspace:*
+        version: link:../game-sdk
+      '@boardgame-studio/state-engine':
+        specifier: workspace:*
+        version: link:../state-engine
+    devDependencies:
+      '@boardgame-studio/example-tic-tac-toe':
+        specifier: workspace:*
+        version: link:../game-examples/tic-tac-toe
 
 packages:
 

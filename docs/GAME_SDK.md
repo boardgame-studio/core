@@ -309,4 +309,20 @@ All helpers are pure functions on plain data. Use only those that fit your game.
 
 ## Testing
 
-Rules are ordinary functions, so a test can call them directly. The [Tic-tac-toe tests](../packages/game-examples/tic-tac-toe/test/rules.test.ts) show how. Cover at least setup, legal moves, illegal moves, the end of the game, and what each player can see.
+`@boardgame-studio/testkit` plays a match in a few lines. It works with every test runner.
+
+```js
+import { createTestMatch } from '@boardgame-studio/testkit';
+
+createTestMatch(game)
+  .play({ type: 'PLACE_MARK', cell: 0 }, { type: 'PLACE_MARK', cell: 4 })
+  .expectActive('ana')
+  .expectRefused('ana', { type: 'PLACE_MARK', cell: 4 }, 'CELL_OCCUPIED');
+```
+
+- `play` sends each command for the player whose turn it is, and `send` names the player.
+- `expectState`, `expectView`, and `expectEvents` compare only the properties that you mention.
+- `from` starts the match from a state of your choice, such as the last round.
+- A failed check names the revision, the last command, and the seed.
+
+Cover at least setup, legal moves, illegal moves, the end of the game, and what each player can see. The [Tic-tac-toe tests](../packages/game-examples/tic-tac-toe/test/rules.test.ts) are an example.
