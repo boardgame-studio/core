@@ -1,6 +1,8 @@
 import { createServer, searchForWorkspaceRoot, type ViteDevServer } from 'vite';
 import { createGamePlugin, PAGES } from './game-plugin.js';
-import type { Project } from './project.js';
+import { OpenProject } from '../project/open-project.js';
+import type { Project } from '../project/read-project.js';
+import { StudioApi } from './api.js';
 
 export interface DevServer {
   /** The address of the Studio. */
@@ -20,6 +22,8 @@ export async function startDevServer(
   { port }: DevServerOptions,
 ): Promise<DevServer> {
   const { folder, manifest } = project;
+  const openProject = new OpenProject(project);
+  const api = new StudioApi(openProject);
   const server: ViteDevServer = await createServer({
     // The game has no Vite config of its own, also when another tool left one in its folder.
     configFile: false,
@@ -27,7 +31,7 @@ export async function startDevServer(
     appType: 'custom',
     clearScreen: false,
     logLevel: 'warn',
-    plugins: [createGamePlugin(project)],
+    plugins: [createGamePlugin(openProject, api)],
     server: {
       host: '127.0.0.1',
       port,
@@ -48,6 +52,10 @@ export async function startDevServer(
     openBrowser: () => {
       server.openBrowser();
     },
-    close: () => server.close(),
+    close: () => {
+      // Open event streams would keep the server alive.
+      api.close();
+      return server.close();
+    },
   };
 }

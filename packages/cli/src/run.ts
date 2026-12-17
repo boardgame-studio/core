@@ -1,7 +1,7 @@
 import { parseArgs } from 'node:util';
-import { startDevServer } from './dev-server.js';
+import { startDevServer } from './server/dev-server.js';
 import { Problem } from './problem.js';
-import { PLATFORM_VERSION, readProject } from './project.js';
+import { PLATFORM_VERSION, readProject } from './project/read-project.js';
 
 const HELP = `Usage: bgs dev [folder]
 

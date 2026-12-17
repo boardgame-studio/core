@@ -1,8 +1,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { listAssets } from '../src/assets.js';
-import { readProject } from '../src/project.js';
+import { listAssets } from '../src/project/assets.js';
+import { readProject } from '../src/project/read-project.js';
 import { copyGame, createFolder, writeJson } from './game-folder.js';
 
 /** Changes one JSON file of a game. */

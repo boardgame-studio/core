@@ -20,8 +20,15 @@ export const layers = {
     npm: [],
   },
 
+  // The messages between the parts of the Studio.
+  'packages/studio-protocol': { platform: ['game-sdk'], npm: [] },
+
   // Runs in Node.js, and never loads the code of a game itself.
-  'packages/cli': { platform: ['game-sdk'], npm: ['semver', 'vite'], node: true },
+  'packages/cli': {
+    platform: ['game-sdk', 'studio-protocol'],
+    npm: ['semver', 'vite'],
+    node: true,
+  },
 
   // For the tests of games and of other packages.
   'packages/testkit': {

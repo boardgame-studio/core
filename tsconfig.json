@@ -24,6 +24,8 @@
     { "path": "packages/cli" },
     { "path": "packages/cli/test" },
     { "path": "apps/game-page" },
+    { "path": "packages/studio-protocol" },
+    { "path": "packages/studio-protocol/test" },
     { "path": "packages/game-examples/tic-tac-toe" },
     { "path": "packages/game-examples/tic-tac-toe/test" },
     { "path": "packages/game-examples/oware" },
