@@ -10,6 +10,17 @@ const files = import.meta.glob<PresentationFixture>(
   { eager: true, import: 'default' },
 );
 
+const assetFiles = import.meta.glob<string>('../../../presentation-contract/fixtures/assets/*', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+
+/** The address of each asset that the fixtures use. */
+export const assets = Object.fromEntries(
+  Object.entries(assetFiles).map(([file, url]) => [file.replace(/^.*\/|\.\w+$/g, ''), url]),
+);
+
 export const fixtures = Object.fromEntries(
   Object.entries(files).map(([file, fixture]) => [file.replace(/^.*\/|\.json$/g, ''), fixture]),
 );
@@ -35,7 +46,7 @@ export async function mountRenderer(
   stage.dataset.testid = 'stage';
   stage.style.cssText = 'position: fixed; inset: 0';
   document.body.append(stage);
-  const renderer = new PixiRenderer({ fontFamily, ...options });
+  const renderer = new PixiRenderer({ fontFamily, assets, ...options });
   onTestFinished(async () => {
     await renderer.destroy();
     stage.remove();

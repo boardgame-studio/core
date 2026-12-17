@@ -49,6 +49,12 @@ Every node has an ID that is unique in the whole model. The same thing keeps its
 
 **An ID must never reveal a secret.** Every player can read it. For example, name a face-down card by its place, not by its value. A card that returns to the deck needs a new ID after the next deal, or else a player could follow it.
 
+### Assets
+
+An asset ID is the path of a file in the `assets` folder of the game, without the ending. For example, `assets/cards/back.svg` is `cards/back`. `findAssets` from the Game SDK lists them. An asset ID must not reveal a secret either.
+
+A renderer shows a sign in place of a missing image, and the game continues.
+
 ### Places on the board
 
 Rules know only logical places, such as a row and a column. A layout turns them into positions:
