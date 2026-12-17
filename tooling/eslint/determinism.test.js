@@ -1,0 +1,37 @@
+import path from 'node:path';
+import { ESLint, Linter } from 'eslint';
+import { describe, expect, it } from 'vitest';
+import { determinismRules } from './determinism.js';
+
+const lint = (code) =>
+  new Linter().verify(code, [{ rules: determinismRules }]).map(({ ruleId }) => ruleId);
+
+describe('determinism rules', () => {
+  it.each([
+    'Math.random();',
+    'const { random } = Math;',
+    'Date.now();',
+    'new Date();',
+    'performance.now();',
+    'crypto.randomUUID();',
+    "['b', 'a'].sort((a, b) => a.localeCompare(b));",
+    '(1.5).toLocaleString();',
+    'new Intl.NumberFormat();',
+  ])('forbid %s', (code) => {
+    expect(lint(code)).toHaveLength(1);
+  });
+
+  it('allow ordinary code', () => {
+    expect(lint('Math.max(1, 2); context.random.pick([1]);')).toEqual([]);
+  });
+
+  it.each([
+    ['packages/game-examples/hearts/src/rules/index.ts', true],
+    ['packages/state-engine/src/session.ts', true],
+    ['packages/game-examples/hearts/src/presentation/index.ts', false],
+  ])('apply to %s: %s', async (file, applies) => {
+    const cwd = path.resolve(import.meta.dirname, '../..');
+    const { rules } = await new ESLint({ cwd }).calculateConfigForFile(file);
+    expect('no-restricted-globals' in rules).toBe(applies);
+  });
+});

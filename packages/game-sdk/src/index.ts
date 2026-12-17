@@ -1,4 +1,5 @@
 export { z } from 'zod';
+export { PlatformError } from './errors.js';
 export {
   defineGame,
   type CommandContext,
@@ -10,6 +11,12 @@ export {
 export { isJsonValue, type JsonValue } from './json.js';
 export { noOptions, type NoOptions } from './options.js';
 export type { PlayerId } from './player.js';
-export type { Random } from './random.js';
+export type { Random, WeightedChoice } from './random.js';
 export { resultFromScores, type GameResult } from './result.js';
+export {
+  createRandom,
+  restoreRandom,
+  type RandomState,
+  type SeededRandom,
+} from './seeded-random.js';
 export { accept, reject, type RuleError, type TransitionResult } from './transition.js';
