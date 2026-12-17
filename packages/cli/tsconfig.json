@@ -1,0 +1,10 @@
+{
+  "extends": "../../tooling/typescript/base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "lib": ["ES2024"],
+    "types": ["node"]
+  },
+  "include": ["src"],
+  "references": [{ "path": "../game-sdk" }]
+}

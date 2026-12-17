@@ -42,6 +42,28 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@24.19.5)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.4(@types/node@24.19.5))
 
+  apps/game-page:
+    dependencies:
+      '@boardgame-studio/game-sdk':
+        specifier: workspace:*
+        version: link:../../packages/game-sdk
+      '@boardgame-studio/presentation-contract':
+        specifier: workspace:*
+        version: link:../../packages/presentation-contract
+      '@boardgame-studio/presentation-sdk':
+        specifier: workspace:*
+        version: link:../../packages/presentation-sdk
+      '@boardgame-studio/renderer-pixi':
+        specifier: workspace:*
+        version: link:../../packages/renderer-pixi
+      '@boardgame-studio/runtime-local':
+        specifier: workspace:*
+        version: link:../../packages/runtime-local
+    devDependencies:
+      vite:
+        specifier: 8.4.4
+        version: 8.4.4(@types/node@24.19.5)
+
   apps/playground:
     dependencies:
       '@boardgame-studio/game-sdk':
@@ -63,6 +85,22 @@ importers:
       vite:
         specifier: 8.4.4
         version: 8.4.4(@types/node@24.19.5)
+
+  packages/cli:
+    dependencies:
+      '@boardgame-studio/game-sdk':
+        specifier: workspace:*
+        version: link:../game-sdk
+      semver:
+        specifier: 7.8.6
+        version: 7.8.6
+      vite:
+        specifier: 8.4.4
+        version: 8.4.4(@types/node@24.19.5)
+    devDependencies:
+      '@types/semver':
+        specifier: 7.8.0
+        version: 7.8.0
 
   packages/game-examples/hearts:
     dependencies:
@@ -465,6 +503,9 @@ packages:
 
   '@types/node@24.19.5':
     resolution: {integrity: sha512-ec/rFZqAUZi/EC7ULlCz+5PA1LhVyJRuKosNWxIwxqmTBl2s3HrNfHePxJboPKzzjPl4POoSp1b0bSyrjz2sRQ==}
+
+  '@types/semver@7.8.0':
+    resolution: {integrity: sha512-1mAINjtQCXXeLkJ9ehXkwOcBpqtLxiVtKhpUf83DdRNdQKV0iXZpaHYqRr7nj+wvxuJzoAmAwXI+sCNMv1CzLQ==}
 
   '@typescript-eslint/eslint-plugin@8.76.0':
     resolution: {integrity: sha512-zZlTnZBaPtAuFcbFsFjUU5DcAj47rn4YH6I1gmIt9KqWYwsSjVDM6Sw/HlahpynfX/a2tTu3ybRCqUeuLMWS2g==}
@@ -1495,6 +1536,8 @@ snapshots:
   '@types/node@24.19.5':
     dependencies:
       undici-types: 7.24.6
+
+  '@types/semver@7.8.0': {}
 
   '@typescript-eslint/eslint-plugin@8.76.0(@typescript-eslint/parser@8.76.0(eslint@10.17.0)(typescript@6.0.3))(eslint@10.17.0)(typescript@6.0.3)':
     dependencies:

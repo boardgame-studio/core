@@ -4,3 +4,4 @@ coverage/
 pnpm-lock.yaml
 board-game-platform-development-plan.md
 packages/presentation-contract/fixtures/
+packages/cli/pages/

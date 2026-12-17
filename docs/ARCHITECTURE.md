@@ -84,6 +84,9 @@ flowchart BT
     GAMEPAGE[Game page] --> LOCAL
     GAMEPAGE --> PIXI
     STUDIO[apps/studio] -. messages .-> GAMEPAGE
+    CLI[cli] -->|contains the build of| GAMEPAGE
+    CLI -->|contains the build of| STUDIO
+    CLI --> SDK
 ```
 
 These rules always hold:
@@ -130,6 +133,7 @@ Data that crosses a trust boundary is checked at run time with Zod. This include
 - Every bug fix comes with a test that fails without the fix.
 - Tests do not depend on the clock, the network, or an unseeded random number. A failing random test prints its seed.
 - Every game has tests for setup, legal moves, illegal moves, the end of the game, and player privacy.
+- End-to-end tests are in `test/e2e/`. They run the built CLI and a real browser. Run `pnpm build` before `pnpm test:e2e`.
 - `pnpm check` must pass before a merge.
 
 ## Decision records

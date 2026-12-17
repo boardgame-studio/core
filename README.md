@@ -11,6 +11,7 @@ You need Node.js 24 and [pnpm](https://pnpm.io). The exact versions are in `.nvm
 ```sh
 pnpm install
 pnpm playground # play the reference games in the browser
+pnpm build && node packages/cli/dist/main.js dev packages/game-examples/hearts # open a game like its developer
 pnpm check # type-check, lint, check package boundaries, and test
 pnpm build # compile the packages to dist/
 pnpm test:template # test the game template outside this repository

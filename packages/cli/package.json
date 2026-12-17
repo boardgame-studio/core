@@ -1,0 +1,24 @@
+{
+  "name": "@boardgame-studio/cli",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Opens a game folder in the Studio",
+  "type": "module",
+  "bin": {
+    "bgs": "./dist/main.js"
+  },
+  "files": [
+    "dist",
+    "!dist/.tsbuildinfo",
+    "pages"
+  ],
+  "dependencies": {
+    "@boardgame-studio/game-sdk": "workspace:*",
+    "semver": "7.8.6",
+    "vite": "8.4.4"
+  },
+  "devDependencies": {
+    "@types/semver": "7.8.0"
+  }
+}

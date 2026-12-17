@@ -3,6 +3,7 @@ import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
 import { sourceAlias } from './tooling/vite/source-alias.js';
 
+const e2eTests = 'packages/*/test/e2e/**/*.test.ts';
 const browserTests = '{apps,packages}/*/test/browser/**/*.test.ts';
 
 export default defineConfig({
@@ -18,8 +19,12 @@ export default defineConfig({
             'packages/game-examples/*/test/**/*.test.ts',
             'tooling/**/*.test.js',
           ],
-          exclude: [browserTests],
+          exclude: [browserTests, e2eTests],
         },
+      },
+      {
+        extends: true,
+        test: { name: 'e2e', include: [e2eTests], testTimeout: 60_000, hookTimeout: 60_000 },
       },
       {
         extends: true,

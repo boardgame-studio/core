@@ -86,7 +86,7 @@ Locally, a game runs with the developer's own permissions and without a sandbox,
 ## Consequences
 
 - The SDK needs stable packages and clear compatibility rules earlier than it otherwise would.
-- The page that runs the game must contain one copy of each platform package. The CLI has to ensure that. The Studio is a separate page, as described in [ADR 6](0006-game-frame.md).
+- The page that runs the game must contain one copy of the SDK. The CLI takes it from the game folder, and refuses a version that differs from its own. The Studio is a separate page, as described in [ADR 6](0006-game-frame.md).
 - One version number for all packages is simple, but some packages will get releases without changes.
 - Comparing two versions of a game needs git. It means checking out two commits, each with its own dependencies.
 - Without git, a developer can lose work and cannot return to older code. The documentation recommends git for every game that is more than an experiment.
