@@ -1,5 +1,12 @@
 export type { Point, Rectangle } from './geometry.js';
 export {
+  getScreenSize,
+  layoutScreen,
+  type MeasureText,
+  type ScreenLayout,
+  type Size,
+} from './layout.js';
+export {
   findNode,
   PRESENTATION_VERSION,
   walkNodes,
@@ -15,9 +22,11 @@ export type {
   CardFace,
   CardNode,
   Color,
+  ContainerNode,
   GroupNode,
   SceneNode,
   ScreenNode,
+  ScreenPanel,
   ShapeNode,
   SpriteNode,
   Stroke,

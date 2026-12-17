@@ -128,6 +128,53 @@ export interface CardFace {
 
 /** A node on the board. */
 export type WorldNode = GroupNode | SpriteNode | ShapeNode | TextNode | ButtonNode | CardNode;
+/**
+ * Arranges nodes on the screen, so that a game does not have to calculate positions.
+ *
+ * In a row or a column, the position of a child moves it away from its place, for example to lift a
+ * selected card. In an `absolute` container, it is the distance from the top left corner.
+ */
+export interface ContainerNode extends Omit<NodeBase, 'rotation' | 'scale'> {
+  readonly kind: 'container';
+  readonly layout: 'row' | 'column' | 'absolute';
+  readonly children: readonly ScreenNode[];
+  /** The space between children. The default is 0. */
+  readonly gap?: number;
+  /** The space between the edge and the children. The default is 0. */
+  readonly padding?: number;
+  /** Without a size, the container is as large as its children need. */
+  readonly width?: number;
+  readonly height?: number;
+  /** Where the children are when the container is larger than they need. The default is `start`. */
+  readonly justify?: 'start' | 'center' | 'end' | 'space-between';
+  /** Where children are across the direction of the layout. The default is `center`. */
+  readonly align?: 'start' | 'center' | 'end';
+  /** Children cover each other when there is not enough room, like the cards in a hand. */
+  readonly overlap?: boolean;
+  readonly background?: {
+    readonly fill?: Color;
+    readonly stroke?: Stroke;
+    readonly radius?: number;
+  };
+}
+
+/** A container with a fixed place on the screen. */
+export interface ScreenPanel extends ContainerNode {
+  /** The default is `top-left`. */
+  readonly anchor?:
+    | 'top-left'
+    | 'top'
+    | 'top-right'
+    | 'left'
+    | 'center'
+    | 'right'
+    | 'bottom-left'
+    | 'bottom'
+    | 'bottom-right';
+  /** The smallest distance to the edges of the screen. The default is 0. */
+  readonly margin?: number;
+}
+
 /** A node on the screen. */
-export type ScreenNode = Exclude<WorldNode, GroupNode>;
+export type ScreenNode = Exclude<WorldNode, GroupNode> | ContainerNode;
 export type SceneNode = WorldNode | ScreenNode;
