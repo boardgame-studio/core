@@ -12,6 +12,12 @@ import { applyCommand, Lock, type CommandError } from './apply-command.js';
 import { copy, seal } from './data.js';
 import type { HistoryEntry } from './history.js';
 import { callGame, createPosition, type Position } from './position.js';
+import {
+  createSavedMatch,
+  parseSavedMatch,
+  type MatchInfo,
+  type SavedMatch,
+} from './saved-match.js';
 
 export interface MatchSetup {
   /** The players in seat order. */
@@ -20,6 +26,8 @@ export interface MatchSetup {
   readonly seed: string;
   /** Checked with the game's `optionsSchema`. */
   readonly options?: unknown;
+  /** The git commit of the game's code, when it is known. Saved matches mention it. */
+  readonly gameCommit?: string;
 }
 
 export type MatchStatus = 'active' | 'finished';
@@ -57,12 +65,57 @@ export function createSession<
   game: GameDefinition<State, Command, Event, View, Options, PlayerEvent>,
   setup: MatchSetup,
 ): GameSession<State, Command, Event, View, Options, PlayerEvent> {
-  const { options: givenOptions = {} } = setup;
+  const { options: givenOptions = {}, seed, gameCommit } = setup;
   const players = checkPlayers(game, setup.players);
   const options = checkOptions(game, givenOptions);
-  const random = createRandom(setup.seed);
+  const random = createRandom(seed);
   const state = callGame(game.id, 'setup', () => game.setup({ players, options, random }));
-  return new GameSession(game, players, createPosition(game, players, state, random.getState()));
+  return new GameSession(
+    game,
+    { players, seed, options, ...(gameCommit === undefined ? {} : { gameCommit }) },
+    createPosition(game, players, state, random.getState()),
+    [],
+  );
+}
+
+/**
+ * Continues a match that `GameSession.save` returned earlier.
+ *
+ * Throws a `PlatformError` when the data is not valid, or when it belongs to another game or to
+ * another version of the game's rules.
+ */
+export function restoreSession<
+  State,
+  Command extends GameCommand,
+  Event extends GameEvent,
+  View,
+  Options,
+  PlayerEvent extends GameEvent,
+>(
+  game: GameDefinition<State, Command, Event, View, Options, PlayerEvent>,
+  savedMatch: unknown,
+): GameSession<State, Command, Event, View, Options, PlayerEvent> {
+  const saved = parseSavedMatch(game, savedMatch);
+  if (saved.game.version !== game.version) {
+    throw new PlatformError(
+      'INCOMPATIBLE_GAME_VERSION',
+      `This match needs version ${saved.game.version} of the game "${game.id}", but this is version ${game.version}.`,
+    );
+  }
+  const players = checkPlayers(game, saved.players);
+  const options = checkOptions(game, saved.options);
+  const { seed } = saved;
+  return new GameSession(
+    game,
+    {
+      players,
+      seed,
+      options,
+      ...(saved.game.commit === undefined ? {} : { gameCommit: saved.game.commit }),
+    },
+    createPosition(game, players, saved.state as State, saved.random),
+    seal(saved.history, 'history') as readonly HistoryEntry<Command, Event>[],
+  );
 }
 
 /**
@@ -81,23 +134,33 @@ export class GameSession<
 > {
   readonly #game: GameDefinition<State, Command, Event, View, Options, PlayerEvent>;
   readonly #lock = new Lock();
-  readonly #history: HistoryEntry<Command, Event>[] = [];
+  readonly #info: MatchInfo;
+  readonly #history: HistoryEntry<Command, Event>[];
   /** The outcomes of commands with an ID. */
   readonly #outcomes = new Map<string, SubmitResult<Event>>();
   #position: Position<State>;
 
-  /** The players in seat order. */
-  readonly players: readonly PlayerId[];
-
-  /** Use `createSession`. */
+  /** Use `createSession` or `restoreSession`. */
   constructor(
     game: GameDefinition<State, Command, Event, View, Options, PlayerEvent>,
-    players: readonly PlayerId[],
+    info: MatchInfo,
     position: Position<State>,
+    history: readonly HistoryEntry<Command, Event>[],
   ) {
     this.#game = game;
-    this.players = players;
+    this.#info = info;
     this.#position = position;
+    this.#history = [...history];
+    for (const { playerId, commandId, revision, events } of history) {
+      if (commandId !== undefined) {
+        this.#outcomes.set(outcomeKey(playerId, commandId), { ok: true, revision, events });
+      }
+    }
+  }
+
+  /** The players in seat order. */
+  get players(): readonly PlayerId[] {
+    return this.#info.players;
   }
 
   /** The number of the current state. It starts at 0 and grows by 1 with each accepted command. */
@@ -145,8 +208,7 @@ export class GameSession<
     return this.#lock.run(() => {
       if (commandId === undefined) return this.#apply(playerId, command, {}, expectedRevision);
 
-      // The key includes the player, so that nobody can read the outcome of someone else's command.
-      const key = JSON.stringify([playerId, commandId]);
+      const key = outcomeKey(playerId, commandId);
       const known = this.#outcomes.get(key);
       if (known) return known;
       const outcome = this.#apply(playerId, command, { commandId }, expectedRevision);
@@ -216,11 +278,21 @@ export class GameSession<
     );
   }
 
+  /** Returns the match as plain JSON data, with all secrets. See `restoreSession`. */
+  save(): SavedMatch {
+    return createSavedMatch(this.#game, this.#info, this.#position, this.history);
+  }
+
   #requirePlayer(playerId: PlayerId): void {
     if (!this.players.includes(playerId)) {
       throw new PlatformError('UNKNOWN_PLAYER', `"${playerId}" does not take part in this match.`);
     }
   }
+}
+
+/** The key includes the player, so that nobody can read the outcome of someone else's command. */
+function outcomeKey(playerId: PlayerId, commandId: string): string {
+  return JSON.stringify([playerId, commandId]);
 }
 
 function checkPlayers(
