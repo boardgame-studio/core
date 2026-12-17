@@ -1,4 +1,28 @@
 export { z } from 'zod';
+export {
+  createPlayingCards,
+  dealCards,
+  drawCards,
+  RANKS,
+  rankOf,
+  removeCards,
+  suitOf,
+  SUITS,
+  viewHands,
+  type Hands,
+  type HandView,
+  type PlayingCard,
+  type Rank,
+  type Suit,
+} from './cards.js';
+export {
+  addResources,
+  addScore,
+  createScores,
+  removeResources,
+  type ResourceCounts,
+  type Scores,
+} from './counts.js';
 export { PlatformError } from './errors.js';
 export {
   defineGame,
@@ -8,6 +32,15 @@ export {
   type GameEvent,
   type SetupContext,
 } from './game-definition.js';
+export {
+  createGrid,
+  getCell,
+  getLines,
+  isInsideGrid,
+  setCell,
+  type Grid,
+  type GridPosition,
+} from './grid.js';
 export { isJsonValue, type JsonValue } from './json.js';
 export { parseManifest, type GameManifest, type ManifestResult } from './manifest.js';
 export { noOptions, type NoOptions } from './options.js';
