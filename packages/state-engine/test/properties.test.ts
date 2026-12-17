@@ -9,6 +9,7 @@ const players = ['ana', 'boris', 'ceca'];
 const attempt = fc.record({
   by: fc.constantFrom('active' as const, ...players),
   /** The number of commands to take back instead. Most attempts do not undo anything. */
+  timeout: fc.oneof({ weight: 6, arbitrary: fc.constant(false) }, fc.boolean()),
   undo: fc.oneof({ weight: 6, arbitrary: fc.constant(0) }, fc.integer({ min: 1, max: 3 })),
   command: fc.oneof(
     { weight: 4, arbitrary: fc.constant({ type: 'DIG' }) },
@@ -36,7 +37,8 @@ type Session = ReturnType<typeof start>;
 const start = (seed: string, target: number) =>
   createSession(treasure, { players, seed, options: { target }, allowUndo: true });
 
-const send = (session: Session, { by, command, undo }: Attempt) => {
+const send = (session: Session, { by, command, undo, timeout }: Attempt) => {
+  if (timeout) return session.submitTimeout(session.timeLimit?.id ?? 'none');
   if (undo > 0 && undo <= session.undoableSteps) {
     return { ok: true, revision: session.undo(undo), events: [] };
   }
@@ -88,6 +90,7 @@ describe('for every match', () => {
         const clean = start(seed, target);
         for (const entry of session.history) {
           if (entry.kind === 'undo') clean.undo(clean.undoableSteps - depthAt(session, entry.to));
+          else if (entry.kind === 'timeout') clean.submitTimeout(entry.limitId);
           else clean.submit(entry.playerId, entry.command);
         }
         expect(clean.save()).toEqual(session.save());

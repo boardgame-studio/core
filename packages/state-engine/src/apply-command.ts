@@ -10,15 +10,15 @@ import {
   type TransitionResult,
 } from '@boardgame-studio/game-sdk';
 import { copy, seal } from './data.js';
-import { callGame, createPosition, type Position, type Rules } from './position.js';
+import { callGame, createPosition, invalidData, type Position, type Rules } from './position.js';
 
 /** Explains why a command was refused. It is safe to show to the player who sent the command. */
 export interface CommandError {
   /** `rules` when the game refused the command, and `engine` when it never reached the game. */
   readonly source: 'engine' | 'rules';
   /**
-   * A stable code. The engine uses `MATCH_OVER`, `INVALID_COMMAND`, `NOT_ACTIVE`, and
-   * `STALE_REVISION`. Each game has its own codes.
+   * A stable code. The engine uses `MATCH_OVER`, `INVALID_COMMAND`, `NOT_ACTIVE`,
+   * `STALE_REVISION`, and `STALE_TIMEOUT`. Each game has its own codes.
    */
   readonly code: string;
   readonly message: string;
@@ -32,7 +32,7 @@ export type Applied<State, Command, Event> =
       readonly events: readonly Event[];
       readonly position: Position<State>;
     }
-  | { readonly ok: false; readonly error: CommandError };
+  | Refusal;
 
 /** Calculates what a command does. The given position does not change. */
 export function applyCommand<State, Command extends GameCommand, Event extends GameEvent>(
@@ -76,7 +76,35 @@ export function applyCommand<State, Command extends GameCommand, Event extends G
   };
 }
 
-function refuse(code: string, message: string): { ok: false; error: CommandError } {
+/** Calculates what happens when a time limit is over. The given position does not change. */
+export function applyTimeout<State, Command extends GameCommand, Event extends GameEvent>(
+  game: Rules<State, Command, Event>,
+  players: readonly PlayerId[],
+  position: Position<State>,
+  limitId: string,
+): Omit<Extract<Applied<State, Command, Event>, { ok: true }>, 'command'> | Refusal {
+  const { timer } = game;
+  if (!timer || position.timeLimit?.id !== limitId) {
+    return refuse('STALE_TIMEOUT', 'This time limit does not apply anymore.');
+  }
+  const random = restoreRandom(position.random);
+  const result = callGame(game.id, 'onTimeout', () => timer.onTimeout(position.state, { random }));
+  if (!result.ok) {
+    throw invalidData(game.id, `"onTimeout" refused the timeout: ${result.error.message}`);
+  }
+  return {
+    ok: true,
+    events: seal(result.events, 'events'),
+    position: createPosition(game, players, result.state, random.getState()),
+  };
+}
+
+interface Refusal {
+  readonly ok: false;
+  readonly error: CommandError;
+}
+
+function refuse(code: string, message: string): Refusal {
   return { ok: false, error: { source: 'engine', code, message } };
 }
 

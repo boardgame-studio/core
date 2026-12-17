@@ -29,6 +29,7 @@ import {
   z,
   type CommandContext,
   type GameResult,
+  type GameTimer,
   type NoOptions,
   type PlayerId,
   type SetupContext,
@@ -226,6 +227,28 @@ function setupWithTarget({ options }: SetupContext<z.infer<typeof optionsSchema>
 }
 ```
 
+## Time limits
+
+Rules never read a clock. A game with a time limit declares it, and the runtime measures the time.
+
+```ts
+interface TimedState {
+  readonly turn: number;
+}
+interface TurnSkipped {
+  readonly type: 'TURN_SKIPPED';
+}
+
+const timer: GameTimer<TimedState, TurnSkipped> = {
+  getTimeLimit: (state) => ({ id: `turn-${state.turn}`, seconds: 60 }),
+  onTimeout: (state) => accept({ turn: state.turn + 1 }, [{ type: 'TURN_SKIPPED' }]),
+};
+```
+
+Pass it to `defineGame` as `timer`. The clock continues while the `id` stays the same, so a player can make several moves within one limit. It starts again when the `id` changes.
+
+A timeout becomes a part of the match's history. A replay therefore gives the same result without waiting. Players cannot send a timeout.
+
 ## Randomness
 
 `setup` and `transition` receive a random number generator in their context. The same seed always gives the same numbers.
@@ -254,7 +277,7 @@ The same version, players, options, seed, and commands must always produce the s
 | Do not use                                | Use instead                            |
 | ----------------------------------------- | -------------------------------------- |
 | `Math.random()`, `crypto`                 | `context.random`                       |
-| `Date`, `performance`                     | Nothing: rules never read a clock      |
+| `Date`, `performance`                     | `timer`, as described above            |
 | `localeCompare`, `toLocaleString`, `Intl` | `<` and `>`, or a fixed order          |
 | Variables that change outside a function  | The state                              |
 | Network requests and files                | Options, or data in the game's modules |

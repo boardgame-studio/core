@@ -6,9 +6,9 @@ import {
   type GameResult,
   type PlayerId,
 } from '@boardgame-studio/game-sdk';
-import { applyCommand } from './apply-command.js';
+import { applyCommand, applyTimeout } from './apply-command.js';
 import { findDifference, type Difference } from './compare.js';
-import type { HistoryEntry } from './history.js';
+import type { CommandEntry, HistoryEntry, TimeoutEntry } from './history.js';
 import type { Position, Rules } from './position.js';
 import { ENGINE_VERSION, parseSavedMatch } from './saved-match.js';
 import { startMatch } from './start-match.js';
@@ -102,30 +102,31 @@ export function runHistory<State, Command extends GameCommand, Event extends Gam
       positions.push(current);
       continue;
     }
-    const { playerId, command, events } = entry;
-    const applied = tryCommand(game, players, current, playerId, command);
+    const applied = tryEntry(game, players, current, entry);
     if (typeof applied === 'string') {
-      const difference = { revision, path: 'command', expected: 'accepted', actual: applied };
+      const difference = { revision, path: entry.kind, expected: 'accepted', actual: applied };
       return { positions, difference };
     }
     current = applied.position;
     positions.push(current);
-    const difference = findDifference(events, applied.events, 'events');
+    const difference = findDifference(entry.events, applied.events, 'events');
     if (difference) return { positions, difference: { revision, ...difference } };
   }
   return { positions, difference: null };
 }
 
-/** Returns a text with the reason when the command does not work. */
-function tryCommand<State, Command extends GameCommand, Event extends GameEvent>(
+/** Returns a text with the reason when the command or the timeout does not work. */
+function tryEntry<State, Command extends GameCommand, Event extends GameEvent>(
   game: Rules<State, Command, Event>,
   players: readonly PlayerId[],
   position: Position<State>,
-  playerId: PlayerId,
-  command: Command,
+  entry: CommandEntry<Command, Event> | TimeoutEntry<Event>,
 ) {
   try {
-    const applied = applyCommand(game, players, position, playerId, command);
+    const applied =
+      entry.kind === 'timeout'
+        ? applyTimeout(game, players, position, entry.limitId)
+        : applyCommand(game, players, position, entry.playerId, entry.command);
     return applied.ok ? applied : `${applied.error.code}: ${applied.error.message}`;
   } catch (error) {
     if (error instanceof PlatformError) return `${error.code}: ${error.message}`;

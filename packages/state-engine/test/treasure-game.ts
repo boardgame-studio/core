@@ -32,6 +32,7 @@ export interface State {
 }
 export type Event =
   | { readonly type: 'DUG'; readonly playerId: PlayerId; readonly found?: number }
+  | { readonly type: 'SLEPT'; readonly playerId: PlayerId; readonly lost: number }
   | { readonly type: 'GIVEN'; readonly from: PlayerId; readonly to: PlayerId };
 export interface View {
   readonly score: number;
@@ -87,8 +88,20 @@ export const treasure = defineGame({
     if (event.type === 'DUG') {
       return event.playerId === playerId ? event : { type: 'DUG', playerId: event.playerId };
     }
+    if (event.type === 'SLEPT') return event;
     return event.from === playerId || event.to === playerId ? event : null;
   },
   getAvailableActions: (): readonly Command[] => [{ type: 'DIG' }],
+  timer: {
+    getTimeLimit: ({ turns }) => ({ id: `round-${turns.round}-${turns.current}`, seconds: 30 }),
+    onTimeout: ({ turns, scores, ...state }, { random }) => {
+      const playerId = turns.current;
+      const lost = Math.min(random.integer(0, 2), scores[playerId] ?? 0);
+      return accept(
+        { ...state, turns: nextTurn(turns), scores: addScore(scores, playerId, -lost) },
+        [{ type: 'SLEPT', playerId, lost }],
+      );
+    },
+  },
   getGameResult,
 });

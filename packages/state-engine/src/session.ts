@@ -5,8 +5,9 @@ import {
   type GameEvent,
   type GameResult,
   type PlayerId,
+  type TimeLimit,
 } from '@boardgame-studio/game-sdk';
-import { applyCommand, Lock, type CommandError } from './apply-command.js';
+import { applyCommand, applyTimeout, Lock, type CommandError } from './apply-command.js';
 import { seal } from './data.js';
 import { getValidRevisions, type HistoryEntry } from './history.js';
 import { callGame, createPosition, type Position } from './position.js';
@@ -155,7 +156,7 @@ export class GameSession<
     return [...this.#history];
   }
 
-  /** How many commands `undo` can take back now. It is 0 when the match does not allow undo. */
+  /** How many commands and timeouts `undo` can take back now. It is 0 when the match does not allow undo. */
   get undoableSteps(): number {
     return this.#info.allowUndo ? getValidRevisions(this.#history).length - 1 : 0;
   }
@@ -172,6 +173,11 @@ export class GameSession<
   /** The players who may act now. The list is empty when the match is over. */
   get activePlayers(): readonly PlayerId[] {
     return this.#position.activePlayers;
+  }
+
+  /** The time limit that applies now, or `null`. `MatchTimer` watches it. */
+  get timeLimit(): TimeLimit | null {
+    return this.#position.timeLimit;
   }
 
   /** The complete state with all secrets. It cannot be changed. */
@@ -205,7 +211,25 @@ export class GameSession<
   }
 
   /**
-   * Takes back the last commands, also after the end of the match. Returns the new revision.
+   * Reports that the time limit with the given ID is over.
+   *
+   * Only the runtime may call it, never a player. It is refused when another limit applies by now,
+   * for example because a command arrived just in time.
+   */
+  submitTimeout(limitId: string): SubmitResult<Event> {
+    return this.#lock.run(() => {
+      const applied = applyTimeout(this.#game, this.players, this.#position, limitId);
+      if (!applied.ok) return applied;
+      const { events } = applied;
+      const revision = this.revision + 1;
+      this.#position = applied.position;
+      this.#history.push(Object.freeze({ kind: 'timeout', revision, limitId, events }));
+      return { ok: true, revision, events };
+    });
+  }
+
+  /**
+   * Takes back the last commands and timeouts, also after the end of the match. Returns the new revision.
    *
    * An undo creates a new revision, so a revision number never stands for two different states. Use
    * it only when all players trust each other, because they remember what they saw.
