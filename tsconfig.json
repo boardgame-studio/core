@@ -10,6 +10,8 @@
     { "path": "packages/runtime-headless/test" },
     { "path": "packages/testkit" },
     { "path": "packages/testkit/test" },
+    { "path": "packages/presentation-contract" },
+    { "path": "packages/presentation-contract/test" },
     { "path": "packages/game-examples/tic-tac-toe" },
     { "path": "packages/game-examples/tic-tac-toe/test" },
     { "path": "packages/game-examples/oware" },
