@@ -8,7 +8,7 @@ export default defineConfig(
   globalIgnores(['**/dist/', '**/.tsbuild/', '**/coverage/', 'templates/']),
   js.configs.recommended,
   {
-    files: ['tooling/**/*.js'],
+    files: ['tooling/**/*.js', '*.config.js'],
     languageOptions: { globals: { console: 'readonly', process: 'readonly' } },
   },
   {
