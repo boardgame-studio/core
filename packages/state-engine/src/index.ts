@@ -1,4 +1,5 @@
 export type { CommandError } from './apply-command.js';
+export { findDifference, type Difference } from './compare.js';
 export type { CommandEntry, HistoryEntry, TimeoutEntry, UndoEntry } from './history.js';
 export { MatchTimer, type Clock } from './match-timer.js';
 export { replayMatch, type Replay, type ReplayDifference, type ReplayStep } from './replay.js';

@@ -330,3 +330,18 @@ createTestMatch(game)
 Cover at least setup, legal moves, illegal moves, the end of the game, and what each player can see. The [Tic-tac-toe tests](../packages/game-examples/tic-tac-toe/test/rules.test.ts) are an example.
 
 `playMatch` from `@boardgame-studio/runtime-headless` plays a complete match with computer players. `expectReplay` plays a saved match again and checks that it still ends in the same way.
+
+Two checks play many generated matches and look at the game after every command:
+
+```js
+checkInvariants(game, {
+  invariants: { 'there are always 52 cards': (state) => countCards(state) === 52 },
+});
+
+checkPrivacy(game, {
+  // Texts that this player must not find in their view, events, errors, or actions.
+  secrets: (state, playerId) => cardsOfOthers(state, playerId),
+});
+```
+
+`checkPrivacy` finds only leaks of the secrets that you describe. For secrets that are not texts, use `changeSecrets`: it changes only hidden things, and the player's data must stay the same.

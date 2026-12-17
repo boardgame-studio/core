@@ -13,6 +13,7 @@ import {
 } from '@boardgame-studio/state-engine';
 import { MatchAssertionError } from './assertion-error.js';
 import { findMismatch, type Expected } from './mismatch.js';
+import { testPlayers } from './players.js';
 
 export interface TestMatchOptions<State> extends Partial<MatchSetup> {
   /**
@@ -23,8 +24,6 @@ export interface TestMatchOptions<State> extends Partial<MatchSetup> {
    */
   readonly from?: (start: State) => State;
 }
-
-const NAMES = ['ana', 'boris', 'ceca', 'dejan', 'ema', 'filip', 'goran', 'hana'];
 
 /**
  * Starts a match for a test.
@@ -41,13 +40,14 @@ export function createTestMatch<
   PlayerEvent extends GameEvent,
 >(
   game: GameDefinition<State, Command, Event, View, Options, PlayerEvent>,
-  { from, players, seed = 'test', ...setup }: TestMatchOptions<State> = {},
+  {
+    from,
+    players = testPlayers(game.players.min),
+    seed = 'test',
+    ...setup
+  }: TestMatchOptions<State> = {},
 ): TestMatch<State, Command, Event, View, Options, PlayerEvent> {
-  const names = Array.from(
-    { length: game.players.min },
-    (_item, seat) => NAMES[seat] ?? `player-${seat + 1}`,
-  );
-  let session = createSession(game, { players: players ?? names, seed, ...setup });
+  let session = createSession(game, { players, seed, ...setup });
   if (from) session = restoreSession(game, { ...session.save(), state: from(session.state) });
   return new TestMatch(session, seed);
 }
