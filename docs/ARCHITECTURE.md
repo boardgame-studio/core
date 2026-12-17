@@ -139,6 +139,6 @@ Data that crosses a trust boundary is checked at run time with Zod. This include
 | [ADR 2](ADR/0002-determinism.md)               | Games are deterministic                                        |
 | [ADR 3](ADR/0003-renderer-boundary.md)         | The renderer knows only the Presentation Contract              |
 | [ADR 4](ADR/0004-player-privacy.md)            | Everything a player receives is filtered for that player       |
-| [ADR 5](ADR/0005-game-repositories.md)         | Each game project is its own git repository                    |
+| [ADR 5](ADR/0005-game-projects.md)             | A game project is a folder, and git is optional                |
 
 To change a decision, add a new record that replaces the old one. The project owner approves a record by merging its pull request.
