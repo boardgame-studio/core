@@ -193,6 +193,22 @@ importers:
         specifier: workspace:*
         version: link:../../testkit
 
+  packages/game-examples/tablic:
+    dependencies:
+      '@boardgame-studio/game-sdk':
+        specifier: workspace:*
+        version: link:../../game-sdk
+      '@boardgame-studio/presentation-contract':
+        specifier: workspace:*
+        version: link:../../presentation-contract
+      '@boardgame-studio/presentation-sdk':
+        specifier: workspace:*
+        version: link:../../presentation-sdk
+    devDependencies:
+      '@boardgame-studio/testkit':
+        specifier: workspace:*
+        version: link:../../testkit
+
   packages/game-examples/tic-tac-toe:
     dependencies:
       '@boardgame-studio/game-sdk':

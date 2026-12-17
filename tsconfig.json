@@ -31,6 +31,8 @@
     { "path": "packages/game-examples/tic-tac-toe/test" },
     { "path": "packages/game-examples/ne-ljuti-se-covece" },
     { "path": "packages/game-examples/ne-ljuti-se-covece/test" },
+    { "path": "packages/game-examples/tablic" },
+    { "path": "packages/game-examples/tablic/test" },
     { "path": "packages/game-examples/oware" },
     { "path": "packages/game-examples/oware/test" },
     { "path": "packages/game-examples/hearts" },

@@ -62,7 +62,7 @@ async function playToTheEnd({ runtime, stage, errors }: Awaited<ReturnType<typeo
 
 describe('the reference games', () => {
   it('are all on the page', () => {
-    expect(gameNames).toEqual(['hearts', 'ne-ljuti-se-covece', 'oware', 'tic-tac-toe']);
+    expect(gameNames).toEqual(['hearts', 'ne-ljuti-se-covece', 'oware', 'tablic', 'tic-tac-toe']);
   });
 
   it('play Tic-tac-toe with two people', { timeout: 60_000 }, async () => {
@@ -81,6 +81,14 @@ describe('the reference games', () => {
   it('play Ne ljuti se čoveče on a phone', { timeout: 120_000 }, async () => {
     const table = await open('ne-ljuti-se-covece', PHONE);
     await playToTheEnd(table);
+    expect(table.errors).toEqual([]);
+  });
+
+  it('play Tablić with one person and three agents on a phone', { timeout: 120_000 }, async () => {
+    const table = await open('tablic', PHONE, { playerCount: 4, options: { target: 1 } });
+    const clicks = await playToTheEnd(table);
+    // Every player has twelve cards in a deal.
+    expect(clicks).toBeGreaterThanOrEqual(12);
     expect(table.errors).toEqual([]);
   });
 
