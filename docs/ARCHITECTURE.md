@@ -146,5 +146,6 @@ Data that crosses a trust boundary is checked at run time with Zod. This include
 | [ADR 4](ADR/0004-player-privacy.md)            | Everything a player receives is filtered for that player       |
 | [ADR 5](ADR/0005-game-projects.md)             | A game project is a folder, and git is optional                |
 | [ADR 6](ADR/0006-game-frame.md)                | The Studio runs the game in its own frame                      |
+| [ADR 7](ADR/0007-plugins.md)                   | A plugin is an npm package that a game lists                   |
 
 To change a decision, add a new record that replaces the old one. The project owner approves a record by merging its pull request.
