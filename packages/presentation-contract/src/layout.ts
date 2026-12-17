@@ -123,10 +123,11 @@ function getOwnSize(node: Exclude<ScreenNode, ContainerNode>, measureText: Measu
 
 function arrangeContainer(node: ContainerNode, room: Size, measureText: MeasureText): Arranged {
   const padding = node.padding ?? 0;
-  const inner = {
-    width: (node.width ?? room.width) - 2 * padding,
-    height: (node.height ?? room.height) - 2 * padding,
+  const outer = {
+    width: Math.min(node.width ?? Infinity, room.width),
+    height: Math.min(node.height ?? Infinity, room.height),
   };
+  const inner = { width: outer.width - 2 * padding, height: outer.height - 2 * padding };
   const visible = node.children.filter((child) => child.visible !== false);
   const items = visible.map((child) => arrange(child, inner, measureText));
   const { content, positions } =
@@ -136,8 +137,8 @@ function arrangeContainer(node: ContainerNode, room: Size, measureText: MeasureT
   return {
     id: node.id,
     size: {
-      width: node.width ?? content.width + 2 * padding,
-      height: node.height ?? content.height + 2 * padding,
+      width: node.width === undefined ? content.width + 2 * padding : outer.width,
+      height: node.height === undefined ? content.height + 2 * padding : outer.height,
     },
     children: items.map((item, index) => ({
       item,

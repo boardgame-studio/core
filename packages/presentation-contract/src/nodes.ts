@@ -149,7 +149,10 @@ export interface ContainerNode extends Omit<NodeBase, 'rotation' | 'scale'> {
   readonly gap?: number;
   /** The space between the edge and the children. The default is 0. */
   readonly padding?: number;
-  /** Without a size, the container is as large as its children need. */
+  /**
+   * Without a size, the container is as large as its children need. With a size, it is still never
+   * larger than the room that it has.
+   */
   readonly width?: number;
   readonly height?: number;
   /** Where the children are when the container is larger than they need. The default is `start`. */

@@ -1,17 +1,22 @@
 import type { Size } from '@boardgame-studio/presentation-contract';
 import { autoDetectRenderer, Container, type Renderer } from 'pixi.js';
 import { FrameScheduler } from './frame.js';
+import { watchPixelDensity } from './pixel-density.js';
 
 /** A canvas in an element of the page, and everything that PixiJS needs to draw on it. */
 export class Canvas {
   readonly stage = new Container();
   readonly #renderer: Renderer;
   readonly #frames: FrameScheduler;
+  readonly #stopWatching: () => void;
 
   private constructor(renderer: Renderer) {
     this.#renderer = renderer;
     this.#frames = new FrameScheduler(() => {
       renderer.render(this.stage);
+    });
+    this.#stopWatching = watchPixelDensity(() => {
+      this.resize(this.size);
     });
     this.element.addEventListener('webglcontextrestored', this.#redraw);
   }
@@ -60,6 +65,7 @@ export class Canvas {
 
   destroy(): void {
     this.#frames.cancel();
+    this.#stopWatching();
     this.element.removeEventListener('webglcontextrestored', this.#redraw);
     this.stage.destroy({ children: true });
     this.#renderer.destroy({ removeView: true });
