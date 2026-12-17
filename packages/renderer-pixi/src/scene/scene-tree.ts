@@ -28,6 +28,8 @@ export class SceneTree {
   readonly screen = new Container({ label: 'screen' });
   readonly #context: DrawContext;
   readonly #views = new Map<string, NodeView>();
+  /** Nodes that are gone, but still needed for an animation. */
+  readonly #kept = new Map<string, NodeView>();
   #scene: Scene = EMPTY_SCENE;
   #worldTextResolution = 1;
 
@@ -43,13 +45,36 @@ export class SceneTree {
     return this.#views.get(id) ?? null;
   }
 
-  /** `places` contains the place of each visible node on the screen. */
-  update(model: GamePresentationModel, places: ScreenLayout): void {
+  /** Returns a node and everything inside it. */
+  getFamily(id: string): string[] {
+    const node = this.getNode(id);
+    const children = node && 'children' in node ? node.children : [];
+    return [id, ...children.flatMap((child) => this.getFamily(child.id))];
+  }
+
+  isInWorld(id: string): boolean {
+    const parent = this.#scene.get(id)?.parent;
+    return parent !== undefined && this.#isInWorld(parent);
+  }
+
+  /**
+   * `places` contains the place of each visible node on the screen. Nodes in `kept` disappear from
+   * the tree, but their display objects stay until `destroyKept`.
+   */
+  update(
+    model: GamePresentationModel,
+    places: ScreenLayout,
+    kept: ReadonlySet<string> = new Set(),
+  ): void {
     const next = toScene(model);
     const { removed, created, updated, arranged } = compareScenes(this.#scene, next);
     this.#scene = next;
 
-    const old = removed.flatMap((id) => this.getView(id) ?? []);
+    const old = removed.filter((id) => !kept.has(id)).flatMap((id) => this.getView(id) ?? []);
+    for (const id of removed) {
+      const view = this.getView(id);
+      if (view && kept.has(id)) this.#kept.set(id, view);
+    }
     for (const id of removed) this.#views.delete(id);
     for (const { node } of created) this.#views.set(node.id, new NodeView(node.id, this.#context));
 
@@ -74,6 +99,13 @@ export class SceneTree {
     }
     // Last, because children can move from a removed parent to another one.
     for (const view of old) view.destroy();
+  }
+
+  destroyKept(ids: readonly string[]): void {
+    for (const id of ids) {
+      this.#kept.get(id)?.destroy();
+      this.#kept.delete(id);
+    }
   }
 
   /** Draws every node again with the next update. */
