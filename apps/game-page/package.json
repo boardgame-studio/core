@@ -14,6 +14,7 @@
     "@boardgame-studio/presentation-sdk": "workspace:*",
     "@boardgame-studio/renderer-pixi": "workspace:*",
     "@boardgame-studio/runtime-local": "workspace:*",
+    "@boardgame-studio/state-engine": "workspace:*",
     "@boardgame-studio/studio-protocol": "workspace:*"
   },
   "devDependencies": {

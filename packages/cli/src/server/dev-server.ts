@@ -35,6 +35,8 @@ export async function startDevServer(
     server: {
       host: '127.0.0.1',
       port,
+      // The Studio shows mistakes in the code.
+      hmr: { overlay: false },
       fs: { allow: [searchForWorkspaceRoot(folder), PAGES] },
       watch: { ignored: ['**/.bgs/**'] },
     },

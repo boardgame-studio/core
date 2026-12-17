@@ -23,15 +23,22 @@ export const matchSettingsSchema = z.object({
 });
 export type MatchSettings = z.infer<typeof matchSettingsSchema>;
 
+/** Complete matches are checked by the engine, which knows their format. */
+const savedMatchSchema = z.custom<SavedMatch>(
+  (value) => typeof value === 'object' && value !== null,
+);
+
 const toGameSchema = z.discriminatedUnion('type', [
   /** Starts a match, and ends the one before. The answer is `match` or `refused`. */
   z.object({
     type: z.literal('start'),
     settings: matchSettingsSchema,
-    /** The git commit of the game, when it is known exactly. */
-    commit: z.string().nullable(),
+    /** Repeats the commands of this match, as far as the rules still accept them. */
+    repeat: savedMatchSchema.nullable(),
   }),
   z.object({ type: z.literal('leave') }),
+  /** The answer is `pong`. Without it, the game is busy or stuck. */
+  z.object({ type: z.literal('ping') }),
 ]);
 export type ToGame = z.infer<typeof toGameSchema>;
 
@@ -48,7 +55,7 @@ export type GameInfo = z.infer<typeof gameInfoSchema>;
 
 const matchReportSchema = z.object({
   /** The complete match with all secrets. */
-  saved: z.custom<SavedMatch>((value) => typeof value === 'object' && value !== null),
+  saved: savedMatchSchema,
   activePlayers: z.array(z.string()),
   result: z
     .object({ winners: z.array(z.string()) })
@@ -66,7 +73,10 @@ const fromGameSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('match'), match: matchReportSchema.nullable() }),
   /** The Studio asked for something that is not possible. Nothing has changed. */
   z.object({ type: z.literal('refused'), message: z.string() }),
-  /** The code of the game has a bug. The match has stopped. */
+  /** Something that the developer should know. The match continues. */
+  z.object({ type: z.literal('notice'), message: z.string() }),
+  z.object({ type: z.literal('pong') }),
+  /** The code of the game has a bug, or cannot be loaded. The match has stopped. */
   z.object({ type: z.literal('failed'), message: z.string(), stack: z.string().nullable() }),
 ]);
 export type FromGame = z.infer<typeof fromGameSchema>;

@@ -8,7 +8,7 @@ const root = document.querySelector('#root');
 if (!root) throw new Error('The page has no #root.');
 
 // The game has another origin than the Studio, so it cannot use the API of the server.
-const connection = new GameConnection(`http://127.0.0.1:${location.port}`);
+const connection = new GameConnection(location.port);
 createRoot(root).render(
   <StrictMode>
     <App connection={connection} />

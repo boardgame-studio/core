@@ -28,6 +28,9 @@
     },
     {
       "path": "../../packages/studio-protocol"
+    },
+    {
+      "path": "../../packages/state-engine"
     }
   ]
 }

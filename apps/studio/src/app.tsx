@@ -1,19 +1,20 @@
 import { Tabs } from 'radix-ui';
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useProject } from './api/use-project.js';
 import type { GameConnection } from './game/game-connection.js';
 import { GameFrame } from './game/game-frame.js';
+import { DEFAULT_SCREEN, SCREENS } from './game/screens.js';
 import { Header } from './header.js';
+import { Messages } from './messages.js';
 import { MatchPanel } from './panels/match-panel.js';
 import { MatchSetup } from './setup/match-setup.js';
 
 /** The game is in the middle, and the tools are at the side. */
 export function App({ connection }: { connection: GameConnection }) {
   const { project, error } = useProject();
-  const { game, settings, match, refusal, failure } = useSyncExternalStore(
-    connection.subscribe,
-    connection.getState,
-  );
+  const state = useSyncExternalStore(connection.subscribe, connection.getState);
+  const { url, game, settings, match, refusal, failure } = state;
+  const [screen, setScreen] = useState(DEFAULT_SCREEN);
   const name = project?.manifest.name;
   useEffect(() => {
     if (name !== undefined) document.title = `${name} - Boardgame Studio`;
@@ -26,20 +27,18 @@ export function App({ connection }: { connection: GameConnection }) {
       </p>
     );
   }
-  // The commit describes the code only when nothing has changed since.
-  const commit = project.code && !project.code.hasChanges ? project.code.commit : null;
-  const problem = failure?.message ?? project.problem ?? error;
 
   return (
     <div className="studio">
       <Header project={project} game={game} />
-      {problem !== null && (
-        <pre role="alert" className="problem banner">
-          {problem}
-        </pre>
-      )}
+      <Messages state={state} projectProblem={project.problem ?? error} connection={connection} />
       <main className="stage">
-        <GameFrame url={connection.url} name={project.manifest.name} attach={connection.attach} />
+        <GameFrame
+          url={url}
+          name={project.manifest.name}
+          screen={SCREENS[screen] ?? null}
+          attach={connection.attach}
+        />
         {!settings && (
           <div className="cover">
             {game ? (
@@ -48,11 +47,11 @@ export function App({ connection }: { connection: GameConnection }) {
                 game={game}
                 refusal={refusal}
                 onStart={(next) => {
-                  connection.start(next, commit);
+                  connection.start(next);
                 }}
               />
             ) : (
-              <p role="status">Loading the game…</p>
+              !failure && <p role="status">Loading the game…</p>
             )}
           </div>
         )}
@@ -63,7 +62,7 @@ export function App({ connection }: { connection: GameConnection }) {
             <button
               type="button"
               onClick={() => {
-                connection.start(settings, commit);
+                connection.start(settings);
               }}
             >
               Restart
@@ -76,6 +75,19 @@ export function App({ connection }: { connection: GameConnection }) {
             >
               Leave match
             </button>
+            <label>
+              Screen{' '}
+              <select
+                value={screen}
+                onChange={({ target }) => {
+                  setScreen(target.value);
+                }}
+              >
+                {Object.keys(SCREENS).map((option) => (
+                  <option key={option}>{option}</option>
+                ))}
+              </select>
+            </label>
           </div>
           <Tabs.Root defaultValue="match" className="tabs">
             <Tabs.List aria-label="Tools" className="tab-list">

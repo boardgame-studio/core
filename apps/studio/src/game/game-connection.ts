@@ -9,32 +9,44 @@ import {
 } from '@boardgame-studio/studio-protocol';
 
 export interface GameState {
-  /** `null` until the page has loaded the game. */
+  /** The address of the page that runs the game. */
+  readonly url: string;
+  /** `null` until the page has loaded the game for the first time. */
   readonly game: GameInfo | null;
   /** The settings of the running match, or `null`. */
   readonly settings: MatchSettings | null;
   readonly match: MatchReport | null;
-  /** Why the last request was not possible. */
+  /** Why the match could not start. */
   readonly refusal: string | null;
-  /** A bug in the code of the game. */
+  /** What the developer should know, such as the IDs of broken assets. */
+  readonly notices: readonly string[];
+  /** A bug in the code of the game. The match has stopped. */
   readonly failure: { readonly message: string; readonly stack: string | null } | null;
+  /** Says that the page does not answer, for example because of an endless loop. */
+  readonly isStuck: boolean;
 }
 
-const START: GameState = { game: null, settings: null, match: null, refusal: null, failure: null };
+const NO_MATCH = { match: null, refusal: null, notices: [], failure: null } as const;
+
+/** In milliseconds. */
+const PING_INTERVAL = 2000;
+/** So many questions without an answer mean that the page is stuck. */
+const LOST_PINGS = 3;
 
 /** Talks to the page that runs the game, and remembers what it said. */
 export class GameConnection {
-  /** The address of the page. */
-  readonly url: string;
-  readonly #origin: string;
+  readonly #port: string;
   readonly #listeners = new Set<() => void>();
-  #state = START;
+  #state: GameState;
   #frame: HTMLIFrameElement | null = null;
-  #commit: string | null = null;
+  /** Grows with each page that was stuck. */
+  #pageNumber = 1;
+  /** Questions without an answer since the page said something. `null` until it has said something. */
+  #openPings: number | null = null;
 
-  constructor(origin: string) {
-    this.#origin = origin;
-    this.url = `${origin}/bgs/game`;
+  constructor(port: string) {
+    this.#port = port;
+    this.#state = { url: this.#getUrl(), game: null, settings: null, isStuck: false, ...NO_MATCH };
   }
 
   /** For `useSyncExternalStore`. */
@@ -53,51 +65,83 @@ export class GameConnection {
     const receive = ({ origin, source, data }: MessageEvent<unknown>) => {
       if (origin !== this.#origin || source !== this.#frame?.contentWindow) return;
       const read = readMessageFromGame(data);
-      if (read?.ok) this.#handle(read.message);
-      else if (read) this.#change({ failure: { message: read.problem, stack: null } });
+      if (read === null) return;
+      this.#openPings = 0;
+      if (this.#state.isStuck) this.#change({ isStuck: false });
+      if (read.ok) this.#handle(read.message);
+      else this.#change({ failure: { message: read.problem, stack: null } });
     };
     this.#frame = frame;
+    this.#openPings = null;
     window.addEventListener('message', receive);
+    const timer = setInterval(() => {
+      this.#ping();
+    }, PING_INTERVAL);
     return () => {
+      clearInterval(timer);
       window.removeEventListener('message', receive);
       this.#frame = null;
-      this.#change({ ...START, settings: this.#state.settings });
     };
   };
 
-  /** Starts a match, and ends the one before. `commit` names the exact code, when it is known. */
-  start(settings: MatchSettings, commit: string | null): void {
-    this.#commit = commit;
-    this.#change({ settings, match: null, refusal: null, failure: null });
-    this.#send({ type: 'start', settings, commit });
+  /** Starts a match, and ends the one before. */
+  start(settings: MatchSettings): void {
+    this.#change({ settings, ...NO_MATCH });
+    this.#send({ type: 'start', settings, repeat: null });
   }
 
   leave(): void {
-    this.#change({ settings: null, match: null, refusal: null, failure: null });
+    this.#change({ settings: null, ...NO_MATCH });
     this.#send({ type: 'leave' });
   }
 
+  /** Replaces a page that is stuck. The match continues from its last known revision. */
+  replacePage(): void {
+    // The browser would run a new page of the same website in the process that is stuck.
+    this.#pageNumber++;
+    this.#change({ url: this.#getUrl(), isStuck: false });
+  }
+
+  get #origin(): string {
+    const host = this.#pageNumber === 1 ? '127.0.0.1' : `game-${this.#pageNumber}.localhost`;
+    return `http://${host}:${this.#port}`;
+  }
+
+  #getUrl(): string {
+    return `${this.#origin}/bgs/game`;
+  }
+
+  #ping(): void {
+    if (this.#openPings === null) return;
+    this.#openPings++;
+    if (this.#openPings > LOST_PINGS && !this.#state.isStuck) this.#change({ isStuck: true });
+    this.#send({ type: 'ping' });
+  }
+
   #handle(message: FromGame): void {
+    const { settings, match } = this.#state;
     switch (message.type) {
-      case 'ready': {
-        const { settings } = this.#state;
-        this.#change({ game: message.game, match: null, refusal: null, failure: null });
-        // The page was loaded again during a match.
-        if (settings) this.start(settings, this.#commit);
+      case 'ready':
+        this.#change({ game: message.game, refusal: null, notices: [], failure: null });
+        // The page was loaded again during a match, because the code has changed.
+        if (settings) {
+          this.#send({ type: 'start', settings, repeat: match?.saved ?? null });
+        }
         return;
-      }
       case 'match':
-        // A late message of a match that the developer has left already.
-        if (this.#state.settings) this.#change({ match: message.match });
+        // It can be a late message of a match that the developer has left already.
+        if (settings) this.#change({ match: message.match });
         return;
       case 'refused':
-        this.#change({
-          refusal: message.message,
-          settings: this.#state.match && this.#state.settings,
-        });
+        this.#change({ settings: null, ...NO_MATCH, refusal: message.message });
+        return;
+      case 'notice':
+        this.#change({ notices: [...this.#state.notices, message.message] });
         return;
       case 'failed':
         this.#change({ failure: { message: message.message, stack: message.stack } });
+        return;
+      case 'pong':
     }
   }
 

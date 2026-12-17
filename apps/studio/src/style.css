@@ -74,7 +74,7 @@ textarea {
 .studio {
   display: grid;
   grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) auto;
-  grid-template-areas: 'header header' 'problem problem' 'stage side';
+  grid-template-areas: 'header header' 'messages messages' 'stage side';
   height: 100dvh;
 }
 
@@ -117,14 +117,25 @@ dt {
   color: var(--problem);
 }
 
-.banner {
-  grid-area: problem;
+.messages {
+  grid-area: messages;
+  display: grid;
+  gap: 8px;
   padding: 10px 16px;
-  max-height: 30dvh;
+  max-height: 35dvh;
   overflow: auto;
-  white-space: pre-wrap;
   background: var(--surface);
   border-bottom: 1px solid var(--line);
+}
+
+.messages pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.messages ul {
+  margin: 0;
+  padding-left: 18px;
 }
 
 .notice {
@@ -137,11 +148,31 @@ dt {
   min-width: 0;
 }
 
-.game-frame {
+.game-space {
+  width: 100%;
+  height: 100%;
+}
+
+.game-space iframe {
   display: block;
   width: 100%;
   height: 100%;
   border: 0;
+}
+
+/* The frame keeps its real size in the layout, so it must not stretch the page. */
+.game-space.device {
+  position: relative;
+  overflow: hidden;
+  background: light-dark(#dde2e8, #0d1115);
+}
+
+.game-space.device iframe {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  transform-origin: top center;
 }
 
 .cover {
@@ -300,7 +331,7 @@ tr.active {
 @media (max-width: 800px) {
   .studio {
     grid-template: auto auto minmax(0, 3fr) minmax(0, 2fr) / minmax(0, 1fr);
-    grid-template-areas: 'header' 'problem' 'stage' 'side';
+    grid-template-areas: 'header' 'messages' 'stage' 'side';
   }
 
   .side {

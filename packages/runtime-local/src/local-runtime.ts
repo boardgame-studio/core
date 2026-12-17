@@ -25,7 +25,7 @@ import {
   MatchTimer,
   type Clock,
   type CommandError,
-  type GameSession,
+  GameSession,
   type MatchSetup,
 } from '@boardgame-studio/state-engine';
 import { systemClock } from './clock.js';
@@ -44,7 +44,8 @@ export interface LocalRuntimeOptions<
   readonly adapter: GamePresentationAdapter<View, Command, PlayerEvent, Interaction>;
   /** It must be mounted. The runtime does not destroy it. */
   readonly renderer: Pick<GameRenderer, 'render' | 'onIntent' | 'resize'>;
-  readonly setup: MatchSetup;
+  /** A new match, or a session to continue. */
+  readonly setup: MatchSetup | GameSession<State, Command, Event, View, Options, PlayerEvent>;
   /** The size of the screen. Report changes with `resize`. */
   readonly screen: Size;
   /** The default name of a player is their ID. */
@@ -93,6 +94,7 @@ export class LocalRuntime<
   >;
   readonly #session: GameSession<State, Command, Event, View, Options, PlayerEvent>;
   readonly #agents: ReadonlyMap<PlayerId, PlayerAgent<View, Command>>;
+  readonly #startRevision: number;
   readonly #randoms = new Map<PlayerId, SeededRandom>();
   readonly #clock: Clock;
   /** Removes everything that could still call the runtime. */
@@ -111,7 +113,8 @@ export class LocalRuntime<
   ) {
     const { game, setup, adapter, agents = {}, clock = systemClock, screen } = options;
     this.#options = options;
-    this.#session = createSession(game, setup);
+    this.#session = setup instanceof GameSession ? setup : createSession(game, setup);
+    this.#startRevision = this.#session.revision;
     this.#agents = new Map(Object.entries(agents));
     this.#interaction = adapter.initialInteraction;
     this.#screen = screen;
@@ -282,7 +285,10 @@ export class LocalRuntime<
     const { revision } = this.#session;
     const random =
       this.#randoms.get(playerId) ??
-      createRandom(JSON.stringify(['player', this.#options.setup.seed, playerId]));
+      createRandom(
+        // A continued match must not repeat the choices from its start.
+        JSON.stringify(['player', this.#session.seed, playerId, this.#startRevision]),
+      );
     this.#randoms.set(playerId, random);
     const choice = this.#agents.get(playerId)?.chooseCommand({
       playerId,

@@ -23,11 +23,14 @@ export function useProject(): ProjectState {
       );
     };
     load();
+    // The server does not see a new commit.
+    window.addEventListener('focus', load);
     const stop = watchServer(({ type }) => {
       if (type === 'project-changed') load();
     });
     return () => {
       isActive = false;
+      window.removeEventListener('focus', load);
       stop();
     };
   }, []);

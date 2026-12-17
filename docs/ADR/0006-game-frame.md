@@ -32,6 +32,18 @@ The exact list comes with the implementation. It covers at least:
 - **From the Studio:** start and leave a match, send a command as a player, undo, load a match, and choose a player's point of view.
 - **From the game:** ready, the state and the player views after each revision, commands and events, errors, and statistics of the renderer.
 
+### Addresses
+
+The Studio has the address `localhost`, and the game page has `127.0.0.1`. The browser treats them as two websites:
+
+- The game cannot use the API of the local server.
+- We tested an endless loop in the rules with Chrome in December 2026. The Studio continues to work, because each website has its own process. With the same address for both, the Studio freezes too.
+- After such a loop, a new game page with the same address does not load, because it gets the process that is stuck. So the Studio then uses a new address, such as `game-2.localhost`.
+
+### Code changes
+
+A change of any file of the game loads the game page again. The Studio then sends the current match, and the page repeats its commands with the new code. When the new rules refuse a command, the match continues from the revision before it, and the Studio explains why.
+
 ### What this does not do
 
 The frame is not a security sandbox. The rule from [ADR 5](0005-game-projects.md) stays: a local game runs with the permissions of the developer.
@@ -43,7 +55,7 @@ The frame is not a security sandbox. The rule from [ADR 5](0005-game-projects.md
 - React never mounts the renderer, so strict mode cannot start it twice.
 - Every tool needs a message. This is more work than a function call, but it keeps the border between the Studio and games clear.
 - Sending a large state after each move costs time. We measure it with Hearts before we optimize.
-- An endless loop in the rules probably still freezes the Studio, because the browser can run both pages in one process. A separate origin for the game page could prevent that. We test this while we build the preview.
+- An endless loop in the rules does not freeze the Studio in Chrome, because the two pages have different addresses. See below.
 - Key presses inside the frame do not reach the Studio.
 
 ## Alternatives considered
