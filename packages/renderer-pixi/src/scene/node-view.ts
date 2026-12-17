@@ -22,8 +22,11 @@ export class NodeView {
   /** Holds the display objects of the children. */
   readonly children = new Container();
   readonly #feedback = new Graphics();
+  readonly #highlight = new Graphics({ visible: false });
   readonly #context: DrawContext;
   #kind: Feedback | null = null;
+  #highlightColor: string | null = null;
+  #cardWidth: number | null = null;
   /** The edge of the node, or `null` for a group. */
   #outline: Outline | null = null;
   #textResolution = 1;
@@ -32,7 +35,7 @@ export class NodeView {
   constructor(id: string, context: DrawContext) {
     this.#context = context;
     this.root.label = id;
-    this.content.addChild(this.body, this.children, this.#feedback);
+    this.content.addChild(this.body, this.children, this.#highlight, this.#feedback);
     this.root.addChild(this.content);
   }
 
@@ -58,7 +61,9 @@ export class NodeView {
     if (this.#drawn && isSame(this.#drawn, { look, size })) return;
     this.#drawn = { look, size };
     this.#outline = getOutline(node, size);
+    this.#cardWidth = node.kind === 'card' ? node.width : null;
     this.#drawFeedback();
+    this.#highlightColor = null;
     this.#clear();
     const drawing = drawNode(node, size, this.#context);
     if (drawing.length > 0) this.body.addChild(...drawing);
@@ -67,6 +72,33 @@ export class NodeView {
 
   get outline(): Outline | null {
     return this.#outline;
+  }
+
+  /** The width of a card without its scale, or `null` for another node. */
+  get cardWidth(): number | null {
+    return this.#cardWidth;
+  }
+
+  /** Draws attention to the node. `strength` is between 0 and 1. */
+  setHighlight(color: string | null, strength: number): void {
+    this.#highlight.visible = color !== null;
+    this.#highlight.alpha = strength;
+    if (color === null || color === this.#highlightColor) return;
+    this.#highlightColor = color;
+    this.#drawEdge(this.#highlight.clear())
+      .fill({ color, alpha: 0.25 })
+      .stroke({ color, width: 6, alignment: 0.5 });
+  }
+
+  /** Puts the current drawing aside, so that it stays visible while the node gets a new one. */
+  keepDrawing(): Container {
+    const old = new Container();
+    // `removeChildren` returns them in the wrong order.
+    const drawing = [...this.body.children];
+    if (drawing.length > 0) old.addChild(...drawing);
+    this.content.addChildAt(old, 0);
+    this.#drawn = null;
+    return old;
   }
 
   setFeedback(kind: Feedback | null): void {
@@ -96,23 +128,25 @@ export class NodeView {
   #drawFeedback(): void {
     const graphics = this.#feedback.clear();
     if (this.#kind === null) return;
-    const style = FEEDBACK_STYLES[this.#kind];
+    const { color, width, fill } = FEEDBACK_STYLES[this.#kind];
+    this.#drawEdge(graphics).fill({ color, alpha: fill }).stroke({ color, width, alignment: 0.5 });
+  }
+
+  #drawEdge(graphics: Graphics): Graphics {
     if (!this.#outline) {
       const { x, y, width, height } = this.children.getLocalBounds();
-      graphics.rect(x, y, width, height);
-    } else if (this.#outline.type === 'box') {
-      const { x, y, size, radius } = this.#outline;
-      graphics.roundRect(x, y, size.width, size.height, radius);
-    } else if (this.#outline.type === 'circle') {
-      graphics.circle(0, 0, this.#outline.radius);
-    } else {
-      graphics.poly([...this.#outline.points]);
+      return graphics.rect(x, y, width, height);
     }
-    graphics.fill({ color: style.color, alpha: style.fill }).stroke({
-      color: style.color,
-      width: style.width,
-      alignment: 0.5,
-    });
+    switch (this.#outline.type) {
+      case 'box': {
+        const { x, y, size, radius } = this.#outline;
+        return graphics.roundRect(x, y, size.width, size.height, radius);
+      }
+      case 'circle':
+        return graphics.circle(0, 0, this.#outline.radius);
+      case 'polygon':
+        return graphics.poly([...this.#outline.points]);
+    }
   }
 
   #sharpen(parent: Container): void {

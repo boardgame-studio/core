@@ -52,6 +52,12 @@ export class Canvas {
     this.#frames.request();
   }
 
+  /** Draws the stage now. Call it only once in a frame. */
+  draw(): void {
+    this.#frames.cancel();
+    this.#renderer.render(this.stage);
+  }
+
   setBackground(color: string | undefined): void {
     this.#renderer.background.color = color ?? '#000000';
     this.#renderer.background.alpha = color === undefined ? 0 : 1;

@@ -5,15 +5,18 @@ import {
   type GamePresentationModel,
   type GameRenderer,
   type InteractionIntent,
+  type PresentationEffect,
   type Size,
 } from '@boardgame-studio/presentation-contract';
 import { AssetStore } from './assets/asset-store.js';
 import { Camera } from './camera/camera.js';
 import { Canvas } from './canvas.js';
 import { measureText, type DrawContext } from './draw/style.js';
+import { EffectPlayer } from './effects/effect-player.js';
 import { NodeInput } from './input/node-input.js';
 import { PointerInput } from './input/pointer-input.js';
 import { LiftLayer } from './scene/lift-layer.js';
+import { toScene } from './scene/compare.js';
 import { SceneTree } from './scene/scene-tree.js';
 
 export interface PixiRendererOptions {
@@ -21,6 +24,10 @@ export interface PixiRendererOptions {
   readonly fontFamily?: string;
   /** The address of each image and font by its asset ID. Files of another kind are ignored. */
   readonly assets?: Readonly<Record<AssetId, string>>;
+  /** How many times faster animations play. The default is 1. */
+  readonly animationSpeed?: number;
+  /** Shows moves at once. The default is the setting of the player's device. */
+  readonly reducedMotion?: boolean;
   /** Called while the assets load, which `mount` waits for. */
   readonly onProgress?: (loaded: number, total: number) => void;
   /** Called for each missing or broken asset. The game continues with a sign in its place. */
@@ -40,6 +47,7 @@ export class PixiRenderer implements GameRenderer<HTMLElement> {
   readonly #camera = new Camera();
   readonly #lifted = new LiftLayer();
   readonly #nodeInput: NodeInput;
+  readonly #effects: EffectPlayer;
   #pointerInput: PointerInput | null = null;
   #model: GamePresentationModel | null = null;
   /** The last reported size, until then the size of the target. */
@@ -48,6 +56,8 @@ export class PixiRenderer implements GameRenderer<HTMLElement> {
   constructor({
     fontFamily = 'system-ui, sans-serif',
     assets = {},
+    animationSpeed = 1,
+    reducedMotion,
     onProgress = () => undefined,
     onError = (error) => {
       console.error(error);
@@ -68,10 +78,28 @@ export class PixiRenderer implements GameRenderer<HTMLElement> {
       emit: (intent) => {
         this.#emit(intent);
       },
+      onDragStart: () => {
+        this.skipEffects();
+      },
       setCursor: (cursor) => {
         if (this.#canvas) this.#canvas.element.style.cursor = cursor;
       },
     });
+    this.#effects = new EffectPlayer({
+      tree: this.#tree,
+      lifted: this.#lifted,
+      draw: () => {
+        this.#canvas?.draw();
+      },
+      hasReducedMotion: () =>
+        reducedMotion ?? matchMedia('(prefers-reduced-motion: reduce)').matches,
+    });
+    this.#effects.speed = animationSpeed;
+  }
+
+  /** Changes the speed of animations, also of the running one. */
+  setAnimationSpeed(speed: number): void {
+    this.#effects.speed = speed;
   }
 
   mount(target: HTMLElement): Promise<void> {
@@ -82,15 +110,19 @@ export class PixiRenderer implements GameRenderer<HTMLElement> {
     return this.#mount(target);
   }
 
-  render(model: GamePresentationModel): Promise<void> {
+  render(model: GamePresentationModel, effect: PresentationEffect | null = null): Promise<void> {
     this.#requireCanvas().setBackground(model.world.background);
+    // The new model starts from the complete picture of the old one.
+    this.#effects.skip();
+    const next = effect && toScene(model);
+    const preparation = effect && this.#effects.prepare(effect, (id) => !next?.has(id));
     this.#model = model;
-    this.#updateTree();
-    return Promise.resolve();
+    this.#updateTree(preparation?.kept);
+    return preparation ? this.#effects.play(preparation) : Promise.resolve();
   }
 
   skipEffects(): void {
-    // There are no effects yet.
+    this.#effects.skip();
   }
 
   onIntent(listener: (intent: InteractionIntent) => void): () => void {
@@ -124,6 +156,7 @@ export class PixiRenderer implements GameRenderer<HTMLElement> {
     this.#listeners.clear();
     this.#assets.destroy();
     this.#pointerInput?.destroy();
+    this.#effects.skip();
     // PixiJS starts asynchronously. A canvas that arrives late must not stay.
     const canvas = await this.#starting?.catch(() => null);
     canvas?.destroy();
@@ -190,7 +223,7 @@ export class PixiRenderer implements GameRenderer<HTMLElement> {
     for (const listener of [...this.#listeners]) listener(intent);
   }
 
-  #updateTree(): void {
+  #updateTree(kept?: ReadonlySet<string>): void {
     const model = this.#model;
     const canvas = this.#canvas;
     if (!model || !canvas) return;
@@ -198,7 +231,7 @@ export class PixiRenderer implements GameRenderer<HTMLElement> {
       measureText(node, this.#context),
     );
     this.#nodeInput.beforeUpdate();
-    this.#tree.update(model, places);
+    this.#tree.update(model, places, kept);
     this.#nodeInput.afterUpdate();
     this.#moveCamera(() => {
       this.#camera.update(model.world.camera ?? null, canvas.size);

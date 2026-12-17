@@ -18,6 +18,8 @@ export interface NodeInputOptions {
   readonly tree: SceneTree;
   readonly lifted: LiftLayer;
   readonly emit: (intent: InteractionIntent) => void;
+  /** The player takes a node, so it must not move by itself any more. */
+  readonly onDragStart: () => void;
   readonly setCursor: (cursor: string) => void;
 }
 
@@ -59,11 +61,12 @@ export class NodeInput {
   }
 
   drag(point: Point): void {
-    const { tree, lifted, setCursor } = this.#options;
+    const { tree, lifted, setCursor, onDragStart } = this.#options;
     if (!this.#drag) {
       const pressed = this.#pressed;
       const view = pressed && tree.getView(pressed.id);
       if (!view) return;
+      onDragStart();
       const { id, point: start } = pressed;
       const { x, y } = lifted.getPose(view);
       this.#drag = { id, offset: { x: x - start.x, y: y - start.y }, target: null };
