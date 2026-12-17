@@ -1,3 +1,13 @@
+export {
+  DEFAULT_EFFECT_DURATION,
+  findEffectProblems,
+  parallel,
+  scheduleEffects,
+  sequence,
+  stagger,
+  type PresentationEffect,
+  type ScheduledEffect,
+} from './effects.js';
 export type { Point, Rectangle } from './geometry.js';
 export { isIntentOffered, type InteractionIntent } from './intent.js';
 export type { InteractionBinding } from './interaction.js';
@@ -35,4 +45,5 @@ export type {
   TextNode,
   WorldNode,
 } from './nodes.js';
+export type { GameRenderer } from './renderer.js';
 export { findModelProblems } from './schema.js';
