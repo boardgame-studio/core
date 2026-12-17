@@ -44,6 +44,12 @@ describe('documentation samples', { timeout: 30_000 }, () => {
     expect(typeCheck(samples)).toEqual([]);
   });
 
+  it('in PRESENTATION_CONTRACT.md pass the type check', () => {
+    const samples = readSamples('docs/PRESENTATION_CONTRACT.md');
+    expect(samples).toContain('GamePresentationAdapter<');
+    expect(typeCheck(samples)).toEqual([]);
+  });
+
   it('are really checked', () => {
     const samples = readSamples('docs/GAME_SDK.md');
     const broken = samples.replace("id: 'tic-tac-toe'", 'id: 1');

@@ -8,6 +8,7 @@ export {
   type PresentationEffect,
   type ScheduledEffect,
 } from './effects.js';
+export type { PresentationFixture } from './fixture.js';
 export type { Point, Rectangle } from './geometry.js';
 export { isIntentOffered, listOfferedIntents, type InteractionIntent } from './intent.js';
 export type { InteractionBinding } from './interaction.js';
