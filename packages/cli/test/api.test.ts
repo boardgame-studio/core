@@ -28,7 +28,7 @@ async function start({ name = 'hearts', jobs = {} } = {}) {
     server.closeAllConnections();
     server.close();
   });
-  const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const origin = `http://localhost:${(server.address() as AddressInfo).port}`;
   const request = async (method: string, address: string, body?: unknown, headers = {}) => {
     const response = await fetch(`${origin}/api/${address}`, {
       method,
@@ -202,8 +202,10 @@ describe('the server', () => {
       (await request('PUT', 'saves/one', {}, headers)).status;
     expect(await status({ origin })).toBe(204);
     expect(await status({ origin: 'https://evil.example' })).toBe(403);
-    expect(await status({ origin: origin.replace('127.0.0.1', 'localhost') })).toBe(403);
+    expect(await status({ origin: origin.replace('localhost', '127.0.0.1') })).toBe(403);
     expect(await status({ origin: 'null' })).toBe(403);
+    const game = await fetch(`${origin.replace('localhost', '127.0.0.1')}/api/project`);
+    expect(game.status).toBe(403);
   });
 
   it('knows only its own addresses', async () => {

@@ -5,6 +5,7 @@ import { normalizePath, type Plugin, type ViteDevServer } from 'vite';
 import { listAssets } from '../project/assets.js';
 import type { OpenProject } from '../project/open-project.js';
 import type { StudioApi } from './api.js';
+import { serveStudio } from './studio-pages.js';
 
 const SDK = '@boardgame-studio/game-sdk';
 const ENTRY = 'virtual:bgs/game';
@@ -24,8 +25,8 @@ export function createGamePlugin(project: OpenProject, api: StudioApi): Plugin {
     const { moduleGraph, hot } = server.environments.client;
     const { problem } = project;
     if (problem !== null) {
+      // The Studio shows it, and the game continues with the last good manifest.
       server.config.logger.error(problem);
-      hot.send({ type: 'error', err: { message: problem, stack: '' } });
       return;
     }
     const entry = moduleGraph.getModuleById(`\0${ENTRY}`);
@@ -61,16 +62,22 @@ export function createGamePlugin(project: OpenProject, api: StudioApi): Plugin {
         `/${file.split('/').map(encodeURIComponent).join('/')}`,
       ]);
       const { manifest } = project;
-      const { rules, presentation } = manifest;
+      const { rules, presentation, agents } = manifest;
       return [
         `import { startGamePage } from ${JSON.stringify(`/@fs/${PAGES}/game/game-page.js`)};`,
         `import * as rules from ${JSON.stringify(`/${rules}`)};`,
         presentation === undefined
           ? 'const presentation = null;'
           : `import * as presentation from ${JSON.stringify(`/${presentation}`)};`,
+        agents === undefined
+          ? 'const agents = null;'
+          : `import * as agents from ${JSON.stringify(`/${agents}`)};`,
         `const manifest = ${JSON.stringify(manifest)};`,
         `const assets = ${JSON.stringify(Object.fromEntries(assets))};`,
-        `void startGamePage({ manifest, rules, presentation, assets }, document.querySelector('#stage'));`,
+        `startGamePage({ manifest, rules, presentation, agents, assets }, {
+          stage: document.querySelector('#stage'),
+          studioOrigin: 'http://localhost:' + location.port,
+        });`,
       ].join('\n');
     },
 
@@ -83,11 +90,8 @@ export function createGamePlugin(project: OpenProject, api: StudioApi): Plugin {
       });
       const answer = async (request: IncomingMessage, response: ServerResponse) => {
         if (await api.handle(request, response)) return true;
+        if (await serveStudio(request, response)) return true;
         const { pathname } = new URL(request.url ?? '/', 'http://localhost');
-        if (pathname === '/') {
-          response.writeHead(302, { location: GAME_PAGE_URL }).end();
-          return true;
-        }
         if (pathname !== GAME_PAGE_URL) return false;
         const html = await server.transformIndexHtml(pathname, createHtml(project.manifest.name));
         response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(html);

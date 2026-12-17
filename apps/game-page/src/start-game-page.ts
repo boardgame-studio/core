@@ -1,45 +1,96 @@
-import { randomAgent } from '@boardgame-studio/game-sdk';
-import { PixiRenderer } from '@boardgame-studio/renderer-pixi';
-import { LocalRuntime } from '@boardgame-studio/runtime-local';
-import { getAdapter, getGame, type GameModules } from './game-modules.js';
+import { PlatformError, z } from '@boardgame-studio/game-sdk';
+import type { GameInfo, MatchSettings } from '@boardgame-studio/studio-protocol';
+import { getAgents } from './agents.js';
+import { getAdapter, getGame, type AnyGame, type GameModules } from './game-modules.js';
 import { listAdapter } from './list-adapter.js';
+import { openMatchTable, type MatchTable } from './match-table.js';
+import { StudioLink } from './studio-link.js';
 
-/** Plays a match with one person, and with computer players in all other seats. */
-export async function startGamePage(modules: GameModules, stage: HTMLElement): Promise<void> {
+/** Loads the game, and then does what the Studio says. */
+export function startGamePage(
+  modules: GameModules,
+  { stage, studioOrigin }: { readonly stage: HTMLElement; readonly studioOrigin: string },
+): void {
+  const link = new StudioLink(studioOrigin);
+  const fail = (error: unknown) => {
+    console.error(error);
+    const isError = error instanceof Error;
+    link.send({
+      type: 'failed',
+      message: isError ? error.message : String(error),
+      stack: isError ? (error.stack ?? null) : null,
+    });
+  };
   try {
-    const { manifest, assets } = modules;
     const game = getGame(modules);
-    const players = Array.from({ length: game.players.min }, (_item, seat) => `Player ${seat + 1}`);
-    const renderer = new PixiRenderer({ label: manifest.name, assets });
-    await renderer.mount(stage);
-    const getSize = () => ({ width: stage.clientWidth, height: stage.clientHeight });
-    const runtime = new LocalRuntime({
+    const agents = getAgents(game, modules);
+    const options = {
+      stage,
+      label: modules.manifest.name,
       game,
       adapter: getAdapter(modules) ?? listAdapter,
-      renderer,
-      setup: { players, seed: crypto.randomUUID() },
-      screen: getSize(),
-      agents: game.getAvailableActions
-        ? Object.fromEntries(players.slice(1).map((id) => [id, randomAgent]))
-        : {},
-      onError: (error) => {
-        showError(stage, error);
-      },
+      agents,
+      assets: modules.assets,
+      onError: fail,
+    };
+    let table: MatchTable | null = null;
+    const leave = async () => {
+      const old = table;
+      table = null;
+      await old?.close();
+    };
+    const start = async (settings: MatchSettings, commit: string | null) => {
+      await leave();
+      try {
+        table = await openMatchTable(
+          {
+            ...options,
+            onChange: (match) => {
+              link.send({ type: 'match', match });
+            },
+          },
+          settings,
+          commit,
+        );
+      } catch (error) {
+        // Wrong settings are not a bug of the game.
+        if (!(error instanceof PlatformError) || error.code === 'GAME_CODE_FAILED') throw error;
+        link.send({ type: 'refused', message: error.message });
+        link.send({ type: 'match', match: null });
+      }
+    };
+
+    /** Opening and closing take time, so each message waits for the one before. */
+    let work = Promise.resolve();
+    link.onMessage((message) => {
+      work = work
+        .then(async () => {
+          if (message.type === 'start') {
+            await start(message.settings, message.commit);
+            return;
+          }
+          await leave();
+          link.send({ type: 'match', match: null });
+        })
+        .catch(fail);
     });
-    runtime.start();
-    new ResizeObserver(() => {
-      runtime.resize(getSize());
-    }).observe(stage);
+    link.send({ type: 'ready', game: describeGame(game, [...agents.keys()]) });
   } catch (error) {
-    showError(stage, error);
+    fail(error);
   }
 }
 
-function showError(stage: HTMLElement, error: unknown): void {
-  console.error(error);
-  const message = document.createElement('pre');
-  message.setAttribute('role', 'alert');
-  message.style.cssText = 'margin: 0; padding: 16px; white-space: pre-wrap; color: #ba2525';
-  message.textContent = error instanceof Error ? error.message : String(error);
-  stage.replaceChildren(message);
+function describeGame(game: AnyGame, agents: string[]): GameInfo {
+  const { id, version, players, optionsSchema } = game;
+  return { id, version, players, optionsSchema: toJsonSchema(optionsSchema), agents };
+}
+
+function toJsonSchema(schema: z.ZodType): GameInfo['optionsSchema'] {
+  try {
+    // A function in the schema cannot be sent to another page, so only plain JSON stays.
+    const json = JSON.stringify(z.toJSONSchema(schema, { io: 'input' }));
+    return JSON.parse(json) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
 }

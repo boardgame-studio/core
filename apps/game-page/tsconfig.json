@@ -11,10 +11,23 @@
   },
   "include": ["src"],
   "references": [
-    { "path": "../../packages/game-sdk" },
-    { "path": "../../packages/presentation-contract" },
-    { "path": "../../packages/presentation-sdk" },
-    { "path": "../../packages/renderer-pixi" },
-    { "path": "../../packages/runtime-local" }
+    {
+      "path": "../../packages/game-sdk"
+    },
+    {
+      "path": "../../packages/presentation-contract"
+    },
+    {
+      "path": "../../packages/presentation-sdk"
+    },
+    {
+      "path": "../../packages/renderer-pixi"
+    },
+    {
+      "path": "../../packages/runtime-local"
+    },
+    {
+      "path": "../../packages/studio-protocol"
+    }
   ]
 }

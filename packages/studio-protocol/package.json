@@ -17,6 +17,7 @@
     "!dist/.tsbuildinfo"
   ],
   "dependencies": {
-    "@boardgame-studio/game-sdk": "workspace:*"
+    "@boardgame-studio/game-sdk": "workspace:*",
+    "@boardgame-studio/state-engine": "workspace:*"
   }
 }

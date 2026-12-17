@@ -16,6 +16,7 @@ export interface GameModules {
   readonly manifest: GameManifest;
   readonly rules: Readonly<Record<string, unknown>>;
   readonly presentation: Readonly<Record<string, unknown>> | null;
+  readonly agents: Readonly<Record<string, unknown>> | null;
   /** The address of each asset by its ID. */
   readonly assets: Readonly<Record<string, string>>;
 }

@@ -41,7 +41,7 @@ export async function startDevServer(
     optimizeDeps: {
       // Found early, so that the page does not load twice at the first start.
       include: ['@boardgame-studio/game-sdk'],
-      entries: [manifest.rules, manifest.presentation ?? []].flat(),
+      entries: [manifest.rules, manifest.presentation ?? [], manifest.agents ?? []].flat(),
     },
   });
   await server.listen();

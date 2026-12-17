@@ -1,0 +1,113 @@
+import { z } from '@boardgame-studio/game-sdk';
+import type { SavedMatch } from '@boardgame-studio/state-engine';
+
+/**
+ * The messages between the Studio and the page that runs the game. See ADR 6.
+ *
+ * Increase the version when one side can no longer understand the other one.
+ */
+export const MESSAGE_VERSION = 1;
+
+const seatSchema = z.object({
+  name: z.string().trim().min(1).max(40),
+  /** The computer player in this seat, or `null` for a person. */
+  agent: z.string().nullable(),
+});
+export type Seat = z.infer<typeof seatSchema>;
+
+/** Everything that decides how a match starts. The same settings always give the same start. */
+export const matchSettingsSchema = z.object({
+  seats: z.array(seatSchema).min(1).max(100),
+  options: z.unknown(),
+  seed: z.string().min(1).max(200),
+});
+export type MatchSettings = z.infer<typeof matchSettingsSchema>;
+
+const toGameSchema = z.discriminatedUnion('type', [
+  /** Starts a match, and ends the one before. The answer is `match` or `refused`. */
+  z.object({
+    type: z.literal('start'),
+    settings: matchSettingsSchema,
+    /** The git commit of the game, when it is known exactly. */
+    commit: z.string().nullable(),
+  }),
+  z.object({ type: z.literal('leave') }),
+]);
+export type ToGame = z.infer<typeof toGameSchema>;
+
+const gameInfoSchema = z.object({
+  id: z.string(),
+  version: z.int(),
+  players: z.object({ min: z.int(), max: z.int() }),
+  /** The options as JSON Schema, or `null` when the schema has no equivalent. */
+  optionsSchema: z.record(z.string(), z.unknown()).nullable(),
+  /** The names of the computer players. */
+  agents: z.array(z.string()),
+});
+export type GameInfo = z.infer<typeof gameInfoSchema>;
+
+const matchReportSchema = z.object({
+  /** The complete match with all secrets. */
+  saved: z.custom<SavedMatch>((value) => typeof value === 'object' && value !== null),
+  activePlayers: z.array(z.string()),
+  result: z
+    .object({ winners: z.array(z.string()) })
+    .loose()
+    .nullable(),
+  /** The player whose picture is on the screen. */
+  viewer: z.string(),
+});
+export type MatchReport = z.infer<typeof matchReportSchema>;
+
+const fromGameSchema = z.discriminatedUnion('type', [
+  /** The page has loaded the game, and waits for a match. */
+  z.object({ type: z.literal('ready'), game: gameInfoSchema }),
+  /** The match after each change, or `null` without a match. */
+  z.object({ type: z.literal('match'), match: matchReportSchema.nullable() }),
+  /** The Studio asked for something that is not possible. Nothing has changed. */
+  z.object({ type: z.literal('refused'), message: z.string() }),
+  /** The code of the game has a bug. The match has stopped. */
+  z.object({ type: z.literal('failed'), message: z.string(), stack: z.string().nullable() }),
+]);
+export type FromGame = z.infer<typeof fromGameSchema>;
+
+const envelopeSchema = z.object({
+  source: z.literal('boardgame-studio'),
+  version: z.int(),
+  message: z.unknown(),
+});
+
+/** Adds what the other side needs to recognize a message. */
+export function wrapMessage(message: ToGame | FromGame): z.infer<typeof envelopeSchema> {
+  return { source: 'boardgame-studio', version: MESSAGE_VERSION, message };
+}
+
+export type Unwrapped<Message> =
+  | { readonly ok: true; readonly message: Message }
+  | { readonly ok: false; readonly problem: string }
+  /** The data comes from something else, such as a browser extension. */
+  | null;
+
+export function readMessageToGame(data: unknown): Unwrapped<ToGame> {
+  return unwrap(data, toGameSchema);
+}
+
+export function readMessageFromGame(data: unknown): Unwrapped<FromGame> {
+  return unwrap(data, fromGameSchema);
+}
+
+function unwrap<Message>(data: unknown, schema: z.ZodType<Message>): Unwrapped<Message> {
+  const envelope = envelopeSchema.safeParse(data);
+  if (!envelope.success) return null;
+  const { version, message } = envelope.data;
+  if (version !== MESSAGE_VERSION) {
+    return {
+      ok: false,
+      problem: `The Studio and the game use different versions of their messages: ${version} and ${MESSAGE_VERSION}. Install the same version of all @boardgame-studio packages.`,
+    };
+  }
+  const parsed = schema.safeParse(message);
+  return parsed.success
+    ? { ok: true, message: parsed.data }
+    : { ok: false, problem: `A message is not valid:\n${z.prettifyError(parsed.error)}` };
+}
