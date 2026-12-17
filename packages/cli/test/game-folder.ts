@@ -42,6 +42,42 @@ export function copyGame(
   }
 }
 
+/**
+ * Creates a plugin that is not published, in its own folder, and links it into a game, like
+ * `pnpm add ../my-cards`. Returns its folder.
+ *
+ * It has its own copy of the SDK, which stops the page when something loads it.
+ */
+export function linkPlugin(
+  game: string,
+  packageName: string,
+  files: Readonly<Record<string, string | object>>,
+): string {
+  const folder = createFolder();
+  const all = {
+    'package.json': { name: packageName, version: '1.2.0', type: 'module' },
+    'plugin.json': {
+      manifestVersion: 1,
+      id: packageName,
+      name: 'My plugin',
+      description: 'A plugin for a test.',
+      platform: '^0.0.0',
+    },
+    'node_modules/@boardgame-studio/game-sdk/package.json': { type: 'module', main: 'index.js' },
+    'node_modules/@boardgame-studio/game-sdk/index.js':
+      "throw new Error('This is a second copy of the SDK.');",
+    ...files,
+  };
+  for (const [name, content] of Object.entries(all)) {
+    const file = path.join(folder, name);
+    mkdirSync(path.dirname(file), { recursive: true });
+    if (typeof content === 'string') writeFileSync(file, content);
+    else writeJson(file, content);
+  }
+  symlinkSync(folder, path.join(game, 'node_modules', packageName), 'junction');
+  return folder;
+}
+
 export function writeJson(file: string, content: unknown): void {
   writeFileSync(file, JSON.stringify(content, null, 2));
 }

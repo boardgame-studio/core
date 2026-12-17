@@ -2,9 +2,11 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { normalizePath, type Plugin, type ViteDevServer } from 'vite';
-import { listAssets } from '../project/assets.js';
+import { listAssets, type AssetFile } from '../project/assets.js';
 import { getCodeVersion } from '../project/code-version.js';
 import type { OpenProject } from '../project/open-project.js';
+import { MANIFEST } from '../project/read-project.js';
+import { PLUGIN_MANIFEST } from '../project/plugins.js';
 import { getRealPath } from '../project/real-path.js';
 import type { StudioApi } from './api.js';
 import { serveStudio } from './studio-pages.js';
@@ -43,10 +45,28 @@ export function createGamePlugin(project: OpenProject, api: StudioApi): Plugin {
 
   /** Handles the files that Vite does not know, because no module imports them. */
   const handleChange = (file: string) => {
-    const name = normalizePath(path.relative(folder, file));
-    const { assets } = project.manifest;
-    if (name === 'game.json' || (assets !== undefined && name.startsWith(`${assets}/`))) {
+    const { manifest, plugins } = project;
+    const isPartOf = (place: string, manifestName: string, assets: string | undefined) => {
+      const name = normalizePath(path.relative(place, file));
+      return name === manifestName || (assets !== undefined && name.startsWith(`${assets}/`));
+    };
+    if (
+      isPartOf(folder, MANIFEST, manifest.assets) ||
+      plugins.some((plugin) => isPartOf(plugin.folder, PLUGIN_MANIFEST, plugin.manifest.assets))
+    ) {
       project.refresh();
+    }
+  };
+
+  /** A plugin can be anywhere on the computer, and Vite gives access only to known folders. */
+  const openPlugins = (server: ViteDevServer) => {
+    for (const plugin of project.plugins) {
+      const { allow } = server.config.server.fs;
+      if (!allow.includes(plugin.folder)) allow.push(plugin.folder);
+      const { assets } = plugin.manifest;
+      server.watcher.add(
+        [PLUGIN_MANIFEST, assets ?? []].flat().map((name) => path.join(plugin.folder, name)),
+      );
     }
   };
 
@@ -67,7 +87,7 @@ export function createGamePlugin(project: OpenProject, api: StudioApi): Plugin {
       if (id !== `\0${GAME}`) return null;
       const assets = Object.entries(listAssets(project)).map(([asset, file]) => [
         asset,
-        `/${file.split('/').map(encodeURIComponent).join('/')}`,
+        getAssetUrl(file),
       ]);
       const { manifest } = project;
       const { rules, presentation, agents } = manifest;
@@ -88,7 +108,9 @@ export function createGamePlugin(project: OpenProject, api: StudioApi): Plugin {
       for (const event of ['add', 'change', 'unlink'] as const) {
         server.watcher.on(event, handleChange);
       }
+      openPlugins(server);
       project.onChange(() => {
+        openPlugins(server);
         reload(server);
       });
       // Any change can make the code differ from its commit.
@@ -117,6 +139,16 @@ export function createGamePlugin(project: OpenProject, api: StudioApi): Plugin {
       });
     },
   };
+}
+
+function getAssetUrl({ plugin, path: file }: AssetFile): string {
+  const place = plugin
+    ? `/@fs/${normalizePath(plugin.folder).replace(/^\//, '')}/${file}`
+    : `/${file}`;
+  return place
+    .split('/')
+    .map((part) => encodeURIComponent(part).replaceAll('%40', '@').replaceAll('%3A', ':'))
+    .join('/');
 }
 
 const START_CODE = `

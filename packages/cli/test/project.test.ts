@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { listAssets } from '../src/project/assets.js';
 import { readProject } from '../src/project/read-project.js';
-import { copyGame, createFolder, writeJson } from './game-folder.js';
+import { copyGame, createFolder, linkPlugin, writeJson } from './game-folder.js';
 
 /** Changes one JSON file of a game. */
 function change(file: string, changes: object): void {
@@ -69,6 +69,52 @@ describe('readProject', () => {
   });
 });
 
+describe('the plugins of a game', () => {
+  const use = (folder: string, ...plugins: string[]) => {
+    change(path.join(folder, 'game.json'), { plugins });
+  };
+
+  it('can be in another folder, and add assets', () => {
+    const folder = createGame('oware');
+    const plugin = linkPlugin(folder, 'my-cards', { 'assets/back.svg': '<svg/>' });
+    change(path.join(plugin, 'plugin.json'), { assets: 'assets' });
+    // A plugin that the game does not list has no effect.
+    expect(readProject(folder).plugins).toEqual([]);
+    use(folder, 'my-cards');
+    const project = readProject(folder);
+    expect(project.plugins).toMatchObject([
+      { packageName: 'my-cards', folder: plugin, version: '1.2.0', manifest: { id: 'my-cards' } },
+    ]);
+    expect(listAssets(project)).toMatchObject({ 'my-cards:back': { path: 'assets/back.svg' } });
+  });
+
+  it('must be installed, and have a manifest', () => {
+    const folder = createGame('oware');
+    use(folder, 'my-cards');
+    expect(() => readProject(folder)).toThrow(/"my-cards" is not installed[^]*pnpm add my-cards/);
+    use(folder, '@boardgame-studio/game-sdk');
+    expect(() => readProject(folder)).toThrow('has no plugin.json, so it is no plugin');
+  });
+
+  it('must fit to the platform and to each other', () => {
+    const folder = createGame('oware');
+    const plugin = linkPlugin(folder, 'my-cards', {});
+    linkPlugin(folder, 'other-cards', {});
+    use(folder, 'my-cards', 'other-cards');
+    expect(readProject(folder).plugins).toHaveLength(2);
+    change(path.join(plugin, 'plugin.json'), { id: 'other-cards' });
+    expect(() => readProject(folder)).toThrow(
+      'The plugins "my-cards" and "other-cards" have the same ID "other-cards".',
+    );
+    change(path.join(plugin, 'plugin.json'), { assets: 'images' });
+    expect(() => readProject(folder)).toThrow('"assets" is "images", but there is no such folder.');
+    change(path.join(plugin, 'plugin.json'), { platform: '^3.0.0' });
+    expect(() => readProject(folder)).toThrow('"my-cards" needs version ^3.0.0 of the platform');
+    change(path.join(plugin, 'plugin.json'), { id: 'My cards' });
+    expect(() => readProject(folder)).toThrow(/plugin\.json has problems:[^]*at id/);
+  });
+});
+
 describe('listAssets', () => {
   it('finds files in all folders', () => {
     const folder = createGame();
@@ -76,8 +122,8 @@ describe('listAssets', () => {
     writeFileSync(path.join(folder, 'assets/sounds/card drop.mp3'), '');
     writeFileSync(path.join(folder, 'assets/.DS_Store'), '');
     expect(listAssets(readProject(folder))).toEqual({
-      'card-back': 'assets/card-back.svg',
-      'sounds/card drop': 'assets/sounds/card drop.mp3',
+      'card-back': { plugin: null, path: 'assets/card-back.svg' },
+      'sounds/card drop': { plugin: null, path: 'assets/sounds/card drop.mp3' },
     });
     writeFileSync(path.join(folder, 'assets/card-back.png'), '');
     expect(() => listAssets(readProject(folder))).toThrow('have the same asset ID');

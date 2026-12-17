@@ -11,7 +11,7 @@ import {
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Problem } from '../problem.js';
-import { PLATFORM_VERSION } from '../project/read-project.js';
+import { PLATFORM_VERSION } from '../project/platform-version.js';
 
 const TEMPLATE = fileURLToPath(new URL('../../template', import.meta.url));
 
