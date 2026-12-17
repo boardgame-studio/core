@@ -70,6 +70,19 @@ export class Camera {
     });
   }
 
+  /** Moves the board when a point is outside of the free part of the screen. */
+  reveal(point: Point): void {
+    const { width, height, middle } = this.#getFreePart();
+    const isVisible =
+      Math.abs(point.x - middle.x) < width / 2 && Math.abs(point.y - middle.y) < height / 2;
+    if (!isVisible) this.panBy(middle.x - point.x, middle.y - point.y);
+  }
+
+  /** The middle of the free part of the screen. */
+  get middle(): Point {
+    return this.#getFreePart().middle;
+  }
+
   toWorld(point: Point): Point {
     const { x, y, scale } = this.view;
     return { x: (point.x - x) / scale, y: (point.y - y) / scale };

@@ -8,6 +8,7 @@ import {
   type PresentationEffect,
   type Size,
 } from '@boardgame-studio/presentation-contract';
+import { AccessibilityOverlay } from './accessibility/overlay.js';
 import { AssetStore } from './assets/asset-store.js';
 import { Camera } from './camera/camera.js';
 import { Canvas } from './canvas.js';
@@ -20,6 +21,8 @@ import { toScene } from './scene/compare.js';
 import { SceneTree } from './scene/scene-tree.js';
 
 export interface PixiRendererOptions {
+  /** The name of the game for screen readers. The default is "Game". */
+  readonly label?: string;
   /** A CSS font family for all text without its own font. The default is the font of the system. */
   readonly fontFamily?: string;
   /** The address of each image and font by its asset ID. Files of another kind are ignored. */
@@ -42,18 +45,22 @@ export class PixiRenderer implements GameRenderer<HTMLElement> {
   #starting: Promise<Canvas> | null = null;
   #destroying: Promise<void> | null = null;
   #canvas: Canvas | null = null;
+  /** Contains the canvas and the elements above it. */
+  readonly #box = document.createElement('div');
   readonly #context: DrawContext;
   readonly #tree: SceneTree;
   readonly #camera = new Camera();
   readonly #lifted = new LiftLayer();
   readonly #nodeInput: NodeInput;
   readonly #effects: EffectPlayer;
+  readonly #overlay: AccessibilityOverlay;
   #pointerInput: PointerInput | null = null;
   #model: GamePresentationModel | null = null;
   /** The last reported size, until then the size of the target. */
   #size: Size | null = null;
 
   constructor({
+    label = 'Game',
     fontFamily = 'system-ui, sans-serif',
     assets = {},
     animationSpeed = 1,
@@ -95,6 +102,28 @@ export class PixiRenderer implements GameRenderer<HTMLElement> {
         reducedMotion ?? matchMedia('(prefers-reduced-motion: reduce)').matches,
     });
     this.#effects.speed = animationSpeed;
+    this.#overlay = new AccessibilityOverlay({
+      label,
+      getBounds: (id) => this.#tree.getBounds(id),
+      emit: (intent) => {
+        this.#emit(intent);
+      },
+      showTargets: (ids) => {
+        this.#nodeInput.showKeyboardTargets(ids ?? []);
+        this.#canvas?.redraw();
+      },
+      reveal: (point) => {
+        this.#moveCamera(() => {
+          this.#camera.reveal(point);
+        });
+      },
+      zoom: (key) => {
+        this.#moveCamera(() => {
+          if (key === '0') this.#camera.fit();
+          else this.#camera.zoomBy(key === '+' ? 1.25 : 0.8, this.#camera.middle);
+        });
+      },
+    });
   }
 
   /** Changes the speed of animations, also of the running one. */
@@ -160,6 +189,8 @@ export class PixiRenderer implements GameRenderer<HTMLElement> {
     // PixiJS starts asynchronously. A canvas that arrives late must not stay.
     const canvas = await this.#starting?.catch(() => null);
     canvas?.destroy();
+    this.#overlay.destroy();
+    this.#box.remove();
   }
 
   async #mount(target: HTMLElement): Promise<void> {
@@ -170,8 +201,11 @@ export class PixiRenderer implements GameRenderer<HTMLElement> {
     this.#canvas = canvas;
     // The size can change while PixiJS starts.
     if (this.#size && this.#size !== size) canvas.resize(this.#size);
+    this.#box.style.cssText = 'position: relative; width: max-content';
     canvas.stage.addChild(this.#tree.world, this.#tree.screen, this.#lifted.container);
-    target.append(canvas.element);
+    canvas.element.setAttribute('aria-hidden', 'true');
+    this.#box.append(canvas.element, this.#overlay.element);
+    target.append(this.#box);
     this.#pointerInput = this.#createPointerInput(canvas);
   }
 
@@ -236,6 +270,7 @@ export class PixiRenderer implements GameRenderer<HTMLElement> {
     this.#moveCamera(() => {
       this.#camera.update(model.world.camera ?? null, canvas.size);
     });
+    this.#overlay.update(model);
   }
 
   #moveCamera(move: () => void): void {
@@ -244,6 +279,7 @@ export class PixiRenderer implements GameRenderer<HTMLElement> {
     this.#tree.world.position.set(x, y);
     this.#tree.world.scale.set(scale);
     this.#tree.setWorldTextResolution(getTextResolution(scale));
+    this.#overlay.place();
     this.#canvas?.redraw();
   }
 

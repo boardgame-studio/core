@@ -1,4 +1,4 @@
-import type { Rectangle, SceneNode, Size } from '@boardgame-studio/presentation-contract';
+import type { Point, Rectangle, SceneNode, Size } from '@boardgame-studio/presentation-contract';
 import { Container, Graphics, Text } from 'pixi.js';
 import { drawNode } from '../draw/draw-node.js';
 import type { DrawContext } from '../draw/style.js';
@@ -77,6 +77,26 @@ export class NodeView {
   /** The width of a card without its scale, or `null` for another node. */
   get cardWidth(): number | null {
     return this.#cardWidth;
+  }
+
+  /** Points around the node, as seen from its own position. */
+  getCorners(): Point[] {
+    const outline = this.#outline;
+    if (outline?.type === 'polygon') return [...outline.points];
+    const box = !outline
+      ? this.children.getLocalBounds()
+      : outline.type === 'circle'
+        ? {
+            x: -outline.radius,
+            y: -outline.radius,
+            width: 2 * outline.radius,
+            height: 2 * outline.radius,
+          }
+        : { x: outline.x, y: outline.y, ...outline.size };
+    if (box.width <= 0 || box.height <= 0) return [];
+    return [0, 1].flatMap((right) =>
+      [0, 1].map((down) => ({ x: box.x + right * box.width, y: box.y + down * box.height })),
+    );
   }
 
   /** Draws attention to the node. `strength` is between 0 and 1. */
