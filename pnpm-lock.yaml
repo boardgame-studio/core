@@ -123,6 +123,28 @@ importers:
         specifier: workspace:*
         version: link:../game-examples/tic-tac-toe
 
+  packages/runtime-local:
+    dependencies:
+      '@boardgame-studio/game-sdk':
+        specifier: workspace:*
+        version: link:../game-sdk
+      '@boardgame-studio/presentation-contract':
+        specifier: workspace:*
+        version: link:../presentation-contract
+      '@boardgame-studio/presentation-sdk':
+        specifier: workspace:*
+        version: link:../presentation-sdk
+      '@boardgame-studio/state-engine':
+        specifier: workspace:*
+        version: link:../state-engine
+    devDependencies:
+      '@boardgame-studio/example-hearts':
+        specifier: workspace:*
+        version: link:../game-examples/hearts
+      '@boardgame-studio/example-tic-tac-toe':
+        specifier: workspace:*
+        version: link:../game-examples/tic-tac-toe
+
   packages/state-engine:
     dependencies:
       '@boardgame-studio/game-sdk':
