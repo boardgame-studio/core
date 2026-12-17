@@ -129,6 +129,6 @@ async function watchReplay({ page }) {
   await page.getByRole('tab', { name: 'Saves' }).click();
   await page.getByRole('button', { name: 'Replay Two rolls' }).click();
   await page.getByText('Revision 0 of 2').waitFor();
-  await page.getByRole('button', { name: 'Play' }).click();
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
   await page.getByText('Revision 2 of 2').waitFor();
 }
