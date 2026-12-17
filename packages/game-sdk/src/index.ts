@@ -1,4 +1,5 @@
 export { z } from 'zod';
+export { randomAgent, type PlayerAgent, type PlayerChoice } from './agent.js';
 export {
   createPlayingCards,
   dealCards,

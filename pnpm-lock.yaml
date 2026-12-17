@@ -77,6 +77,9 @@ importers:
       '@boardgame-studio/game-sdk':
         specifier: workspace:*
         version: link:../game-sdk
+      '@boardgame-studio/runtime-headless':
+        specifier: workspace:*
+        version: link:../runtime-headless
       '@boardgame-studio/state-engine':
         specifier: workspace:*
         version: link:../state-engine

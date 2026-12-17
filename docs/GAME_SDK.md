@@ -227,6 +227,8 @@ function setupWithTarget({ options }: SetupContext<z.infer<typeof optionsSchema>
 }
 ```
 
+A computer player implements `PlayerAgent`: it receives the view, the available actions, and its own random numbers, and returns a command. `randomAgent` picks any listed command.
+
 ## Time limits
 
 Rules never read a clock. A game with a time limit declares it, and the runtime measures the time.
@@ -326,3 +328,5 @@ createTestMatch(game)
 - A failed check names the revision, the last command, and the seed.
 
 Cover at least setup, legal moves, illegal moves, the end of the game, and what each player can see. The [Tic-tac-toe tests](../packages/game-examples/tic-tac-toe/test/rules.test.ts) are an example.
+
+`playMatch` from `@boardgame-studio/runtime-headless` plays a complete match with computer players. `expectReplay` plays a saved match again and checks that it still ends in the same way.

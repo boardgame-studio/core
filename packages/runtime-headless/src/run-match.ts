@@ -4,27 +4,26 @@ import {
   type GameCommand,
   type GameDefinition,
   type GameEvent,
+  type PlayerAgent,
+  type PlayerChoice,
   type PlayerId,
-  type Random,
   type SeededRandom,
 } from '@boardgame-studio/game-sdk';
 import { createSession, type GameSession, type MatchSetup } from '@boardgame-studio/state-engine';
 
-/** What a computer player knows when it chooses. It contains no secrets of other players. */
-export interface Choice<View, Command> {
-  readonly playerId: PlayerId;
-  readonly view: View;
-  /** The legal commands, or an empty list when the game does not list them. */
-  readonly actions: readonly Command[];
-  /** Random numbers for this player. They have no effect on the randomness of the game. */
-  readonly random: Random;
-}
-
-export interface RunOptions<View, Command> extends MatchSetup {
-  /** Chooses the next command of an active player. */
-  readonly choose: (choice: Choice<View, Command>) => Command;
+interface Limits extends MatchSetup {
   /** Stops a match that does not end. The default is 10,000. */
   readonly maxCommands?: number;
+}
+
+export interface RunOptions<View, Command> extends Limits {
+  /** Chooses the next command of an active player. */
+  readonly choose: (choice: PlayerChoice<View, Command>) => Command;
+}
+
+export interface PlayOptions<View, Command> extends Limits {
+  /** Returns the computer player for a seat. It is called once for each player. */
+  readonly agents: (playerId: PlayerId) => PlayerAgent<View, Command>;
 }
 
 /**
@@ -44,8 +43,54 @@ export function runMatch<
   PlayerEvent extends GameEvent,
 >(
   game: GameDefinition<State, Command, Event, View, Options, PlayerEvent>,
-  { choose, maxCommands = 10_000, ...setup }: RunOptions<View, Command>,
+  { choose, ...limits }: RunOptions<View, Command>,
 ): GameSession<State, Command, Event, View, Options, PlayerEvent> {
+  const choices = playByChoices(game, limits);
+  let step = choices.next();
+  while (!step.done) step = choices.next(choose(step.value));
+  return step.value;
+}
+
+/** Plays a match to the end with computer players that may need time. See `runMatch`. */
+export async function playMatch<
+  State,
+  Command extends GameCommand,
+  Event extends GameEvent,
+  View,
+  Options,
+  PlayerEvent extends GameEvent,
+>(
+  game: GameDefinition<State, Command, Event, View, Options, PlayerEvent>,
+  { agents, ...limits }: PlayOptions<View, Command>,
+): Promise<GameSession<State, Command, Event, View, Options, PlayerEvent>> {
+  const agentOf = new Map<PlayerId, PlayerAgent<View, Command>>();
+  const choices = playByChoices(game, limits);
+  let step = choices.next();
+  while (!step.done) {
+    const { playerId } = step.value;
+    const agent = agentOf.get(playerId) ?? agents(playerId);
+    agentOf.set(playerId, agent);
+    step = choices.next(await agent.chooseCommand(step.value));
+  }
+  return step.value;
+}
+
+/** Yields each choice of a match, and continues with the command that it gets back. */
+function* playByChoices<
+  State,
+  Command extends GameCommand,
+  Event extends GameEvent,
+  View,
+  Options,
+  PlayerEvent extends GameEvent,
+>(
+  game: GameDefinition<State, Command, Event, View, Options, PlayerEvent>,
+  { maxCommands = 10_000, ...setup }: Limits,
+): Generator<
+  PlayerChoice<View, Command>,
+  GameSession<State, Command, Event, View, Options, PlayerEvent>,
+  Command
+> {
   if (!Number.isSafeInteger(maxCommands) || maxCommands < 0) {
     throw new PlatformError(
       'INVALID_ARGUMENT',
@@ -65,12 +110,12 @@ export function runMatch<
     const random = playerId === undefined ? undefined : generators.get(playerId);
     if (playerId === undefined || random === undefined) break;
 
-    const command = choose({
+    const command = yield {
       playerId,
       view: session.getPlayerView(playerId),
       actions: session.getAvailableActions(playerId),
       random,
-    });
+    };
     const outcome = session.submit(playerId, command);
     if (!outcome.ok) {
       const { code, message } = outcome.error;
