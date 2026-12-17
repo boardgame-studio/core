@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   createTurnOrder,
+  getPlayerAfter,
   isJsonValue,
   nextTurn,
   reverseTurns,
@@ -73,5 +74,25 @@ describe('turn order', () => {
 
   it('is plain JSON data', () => {
     expect(isJsonValue(nextTurn(createTurnOrder(players)))).toBe(true);
+  });
+});
+
+describe('getPlayerAfter', () => {
+  it('counts seats in both directions and continues after the last one', () => {
+    expect([1, 2, 3, 4, 5, -1, -5].map((seats) => getPlayerAfter(players, 'ceca', seats))).toEqual([
+      'dule',
+      'ana',
+      'boris',
+      'ceca',
+      'dule',
+      'boris',
+      'boris',
+    ]);
+    expect(getPlayerAfter(['ana', 'boris'], 'boris')).toBe('ana');
+  });
+
+  it('refuses an unknown player and a seat that is not an integer', () => {
+    expect(() => getPlayerAfter(players, 'ema')).toThrow(/player "ema"/);
+    expect(() => getPlayerAfter(players, 'ana', 0.5)).toThrow(/seat 0.5/);
   });
 });

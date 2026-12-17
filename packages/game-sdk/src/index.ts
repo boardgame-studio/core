@@ -57,4 +57,11 @@ export {
 } from './seeded-random.js';
 export type { GameTimer, TimeLimit } from './timer.js';
 export { accept, reject, type RuleError, type TransitionResult } from './transition.js';
-export { createTurnOrder, nextTurn, reverseTurns, startRound, type TurnOrder } from './turns.js';
+export {
+  createTurnOrder,
+  getPlayerAfter,
+  nextTurn,
+  reverseTurns,
+  startRound,
+  type TurnOrder,
+} from './turns.js';

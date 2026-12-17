@@ -110,6 +110,8 @@ function transition(
 - **Use `reject` for an illegal move.** The code is for programs and stays the same. The message is for people. Neither may reveal a secret.
 - **Throw only for a bug**, never for an illegal move.
 
+One command can have several results. In Hearts, the last card of a round finishes the trick, scores the round, and deals new cards. Return one event for each result, in order. Also keep in the view what players must still see, such as the last trick, because a player who opens the match later receives no earlier events.
+
 ## Player views
 
 `getPlayerView` returns what one player may know. Everything in the view reaches that player's browser, where they can inspect it.
@@ -302,7 +304,7 @@ All helpers are pure functions on plain data. Use only those that fit your game.
 
 | Topic     | Helpers                                                                                        |
 | --------- | ---------------------------------------------------------------------------------------------- |
-| Turns     | `createTurnOrder`, `nextTurn`, `reverseTurns`, `startRound`                                    |
+| Turns     | `createTurnOrder`, `nextTurn`, `reverseTurns`, `startRound`, `getPlayerAfter`                  |
 | Phases    | `startPhase`, `finishPhaseFor`, `isPhaseFinished`                                              |
 | Cards     | `createPlayingCards`, `suitOf`, `rankOf`, `dealCards`, `drawCards`, `removeCards`, `viewHands` |
 | Grids     | `createGrid`, `getCell`, `setCell`, `isInsideGrid`, `getLines`                                 |
