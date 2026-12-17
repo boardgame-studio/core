@@ -35,6 +35,8 @@ describe('the camera', () => {
       targetPosition: { x: 600, y: 300 },
       steps: 5,
     });
+    // Away from the board, so that nothing shows feedback.
+    await userEvent.hover(stage, { position: { x: 5, y: 715 } });
     await expect.element(stage).toMatchScreenshot('camera-moved');
 
     // A new model keeps the camera.
@@ -42,6 +44,7 @@ describe('the camera', () => {
     await expect.element(stage).toMatchScreenshot('camera-moved');
 
     renderer.showWholeBoard();
+    await userEvent.hover(stage, { position: { x: 5, y: 700 } });
     await expect.element(stage).toMatchScreenshot('tic-tac-toe-middle');
   });
 

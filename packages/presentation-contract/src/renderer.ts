@@ -23,7 +23,12 @@ export interface GameRenderer<Target = unknown> {
   /** Ends a running animation, so that the newest model is complete. */
   skipEffects(): void;
 
-  /** Returns a function that removes the listener. */
+  /**
+   * Returns a function that removes the listener.
+   *
+   * After `drag-end`, the node stays where it was dropped until the next model. Render the current
+   * model again when nothing has changed, and the node returns to its place.
+   */
   onIntent(listener: (intent: InteractionIntent) => void): () => void;
 
   resize(size: Size): void;
