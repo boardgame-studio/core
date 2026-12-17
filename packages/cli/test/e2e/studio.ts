@@ -26,7 +26,7 @@ export async function startStudio(
   return new Promise<string>((resolve, reject) => {
     const read = (data: Buffer) => {
       output += data.toString();
-      const found = /http:\/\/localhost:\d+\//.exec(output);
+      const found = /http:\/\/localhost:\d+\/\S*(?=\s)/.exec(output);
       if (found) resolve(found[0]);
     };
     child.stdout.on('data', read);

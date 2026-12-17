@@ -1,10 +1,13 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
-import type { LibraryFolder, OpenedGame, ProjectInfo } from '@boardgame-studio/studio-protocol';
+import { request as send } from 'node:http';
+import type { LibraryFolder } from '@boardgame-studio/studio-protocol';
 import { describe, expect, it, onTestFinished } from 'vitest';
 import { findGames } from '../src/project/find-games.js';
+import { toGameId } from '../src/project/game-ids.js';
 import { Library } from '../src/project/library.js';
+import { readProject } from '../src/project/read-project.js';
 import { startStudioServer } from '../src/server/studio-server.js';
 import { copyGame, createFolder } from './game-folder.js';
 
@@ -30,9 +33,24 @@ async function start(library = new Library(createFolder())) {
     const text = await response.text();
     return { status: response.status, body: (text ? JSON.parse(text) : null) as unknown };
   };
-  const open = (folder: string, headers = {}) =>
-    request('POST', `games/${encodeURIComponent(folder)}`, undefined, headers);
-  return { studio, library, request, open };
+  const { port } = new URL(studio.url);
+  /** Node cannot send its own host header with `fetch`. */
+  const get = (host: string, address: string) =>
+    new Promise<{ status: number; text: string }>((resolve, reject) => {
+      const outgoing = send(
+        { host: '127.0.0.1', port, path: address, headers: { host: `${host}:${port}` } },
+        (response) => {
+          let text = '';
+          response.on('data', (chunk: Buffer) => (text += chunk.toString()));
+          response.on('end', () => {
+            resolve({ status: response.statusCode ?? 0, text });
+          });
+        },
+      );
+      outgoing.on('error', reject);
+      outgoing.end();
+    });
+  return { studio, library, request, get };
 }
 
 describe('findGames', () => {
@@ -113,30 +131,76 @@ describe('the Studio server', () => {
     expect((await request('GET', 'library')).body).toMatchObject([{ folder: single }]);
   });
 
-  it('starts one server for each game', async () => {
-    const { studio, library, open } = await start();
-    const folder = createGames('oware', 'hearts');
-    library.add(folder);
-    const [oware, sameOware, hearts] = await Promise.all(
-      ['oware', 'oware', 'hearts'].map(async (name) => {
-        const { body } = await open(path.join(folder, name));
-        return (body as OpenedGame).url;
-      }),
-    );
-    expect(sameOware).toBe(oware);
-    expect(hearts).not.toBe(oware);
-    const project = (await (await fetch(`${hearts}api/project`)).json()) as ProjectInfo;
-    expect(project).toMatchObject({ manifest: { name: 'Hearts' }, gamesUrl: studio.url });
+  it('gives each game an id that stays the same', async () => {
+    const [first, second] = [createGames('oware'), createGames('oware', 'hearts')];
+    const library = new Library(createFolder());
+    library.add(first);
+    library.add(second);
+    const ids = async () => {
+      const { request } = await start(library);
+      const folders = (await request('GET', 'library')).body as LibraryFolder[];
+      return folders.flatMap(({ games }) => games.map(({ id, folder }) => [id, folder]));
+    };
+    const expected = [
+      ['hearts', path.join(second, 'hearts')],
+      ['oware-2', path.join(second, 'oware')],
+      ['oware', path.join(first, 'oware')],
+    ];
+    expect(await ids()).toEqual(expected);
+    expect(await ids()).toEqual(expected);
   });
 
-  it('opens only games from the list, and only for the Studio', async () => {
-    const { library, open, request } = await start();
-    const folder = createGames('oware');
-    const game = path.join(folder, 'oware');
-    expect((await open(game)).status).toBe(404);
-    library.add(folder);
+  it('forwards the API of each game, only for the Studio', async () => {
+    const { request, library, studio } = await start();
+    library.add(createGames('oware', 'hearts'));
+    const [hearts, oware] = await Promise.all(
+      ['hearts', 'oware'].map(async (id) => (await request('GET', `games/${id}/project`)).body),
+    );
+    expect(hearts).toMatchObject({ manifest: { name: 'Hearts' } });
+    expect(oware).toMatchObject({ manifest: { name: 'Oware' } });
+    expect((await request('PUT', 'games/oware/saves/one', { a: 1 })).status).toBe(204);
+    expect((await request('GET', 'games/oware/saves/one')).body).toEqual({ a: 1 });
+    expect((await request('GET', 'games/hearts/saves/one')).status).toBe(404);
+
+    expect((await request('GET', 'games/other/project')).status).toBe(404);
+    const { port } = new URL(studio.url);
+    const page = { origin: `http://hearts.localhost:${port}` };
+    expect((await request('GET', 'games/hearts/project', undefined, page)).status).toBe(403);
     const foreign = { origin: 'https://evil.example' };
-    expect((await open(game, foreign)).status).toBe(403);
-    expect((await request('POST', 'library', { folder }, foreign)).status).toBe(403);
+    expect((await request('GET', 'games/hearts/project', undefined, foreign)).status).toBe(403);
+    expect((await request('POST', 'library', { folder: '/' }, foreign)).status).toBe(403);
+  });
+
+  it('forwards the page of each game from its own name', async () => {
+    const { get, library } = await start();
+    library.add(createGames('oware', 'hearts'));
+    const hearts = await get('hearts.localhost', '/bgs/game');
+    expect(hearts.status).toBe(200);
+    expect(hearts.text).toContain('<title>Hearts');
+    expect((await get('hearts--2.localhost', '/bgs/game')).text).toContain('<title>Hearts');
+    expect((await get('oware.localhost', '/bgs/game')).text).toContain('<title>Oware');
+    expect((await get('other.localhost', '/bgs/game')).status).toBe(404);
+    expect((await get('hearts.localhost', '/api/project')).status).toBe(403);
+    // Another website can give its own name the address of this computer.
+    expect((await get('evil.example', '/bgs/game')).status).toBe(403);
+    expect((await get('evil.example', '/games')).status).toBe(403);
+    expect((await get('localhost', '/games/hearts')).text).toContain('<div id="root">');
+    expect((await get('localhost', '/games/Hearts')).status).toBe(404);
+  });
+
+  it('opens a game directly, and returns its address', async () => {
+    const { studio } = await start();
+    const folder = path.join(createGames('hearts'), 'hearts');
+    const url = await studio.openGame(readProject(folder));
+    expect(url).toBe(new URL('/games/hearts', studio.url).href);
+  });
+});
+
+describe('toGameId', () => {
+  it('makes an id from the name of the folder', () => {
+    expect(toGameId('/games/Ne ljuti se čoveče')).toBe('ne-ljuti-se-covece');
+    expect(toGameId('/games/Đak_2--x')).toBe('dak-2-x');
+    expect(toGameId('/games/---')).toBe('game');
+    expect(toGameId(`/games/${'a'.repeat(39)}-b`)).toBe('a'.repeat(39));
   });
 });

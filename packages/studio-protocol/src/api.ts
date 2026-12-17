@@ -17,14 +17,14 @@ import { z, type GameManifest } from '@boardgame-studio/game-sdk';
  * | `DELETE jobs/<id>`       | Cancels the job                                 |
  * | `GET events`             | A stream of `ServerEvent`                       |
  *
- * The requests above go to the server of one game. The server with the list of all games knows these:
+ * The requests above are for one game, below `games/<id>/`. The Studio forwards them to the server of
+ * the game, and starts it when needed. The Studio itself knows these:
  *
  * | Request                    | Answer                                                      |
  * | -------------------------- | ----------------------------------------------------------- |
  * | `GET library`              | `LibraryFolder[]`                                           |
  * | `POST library`             | Adds the folder of an `AddFolderRequest`                    |
  * | `DELETE library/<folder>`  | Removes a folder from the list. The files stay as they are  |
- * | `POST games/<folder>`      | Starts the server of a game, and answers with an `OpenedGame` |
  *
  * A failed request has an `ApiError` and a status that is not 2xx.
  */
@@ -49,8 +49,6 @@ export interface ProjectInfo {
   readonly code: CodeVersion | null;
   /** A problem with the files of the project since it was opened, or `null`. */
   readonly problem: string | null;
-  /** The address of the list with all games. */
-  readonly gamesUrl: string;
 }
 
 /** A folder that the developer has added. It is a game, or it contains games. */
@@ -62,6 +60,8 @@ export interface LibraryFolder {
 }
 
 export interface GameEntry {
+  /** Names the game in its addresses. See `getGamePage`. */
+  readonly id: string;
   /** The absolute path of the folder with `game.json`. */
   readonly folder: string;
   /** `null` when `game.json` cannot be read. */
@@ -74,13 +74,40 @@ export interface GameEntry {
 export const addFolderSchema = z.strictObject({ folder: z.string().trim().min(1) });
 export type AddFolderRequest = z.infer<typeof addFolderSchema>;
 
-export interface OpenedGame {
-  /** The address of the Studio with this game. */
-  readonly url: string;
+/** The page with the list of all games. */
+export const GAMES_PAGE = '/games';
+
+/** Lowercase letters and digits, with single hyphens between them. */
+const GAME_ID = '[a-z0-9]+(?:-[a-z0-9]+)*';
+
+/** The page of the Studio with one game. The address stays the same while the game is in the list. */
+export function getGamePage(id: string): string {
+  return `${GAMES_PAGE}/${id}`;
 }
 
-/** The page with the list of all games. The server of one game does not have it. */
-export const GAMES_PAGE = '/games';
+/** Returns the id of the game for the address of its page, or `null` for any other address. */
+export function readGamePage(pathname: string): string | null {
+  return new RegExp(`^${GAMES_PAGE}/(${GAME_ID})$`).exec(pathname)?.[1] ?? null;
+}
+
+/** The address of the API of one game, below `API_PATH`. */
+export function getGameApi(id: string): string {
+  return `${API_PATH}games/${id}/`;
+}
+
+/**
+ * The host name of the page that runs a game. It differs from the Studio, so the browser keeps them
+ * apart. A replaced page gets a number, because the browser would give the old process to the same
+ * name.
+ */
+export function getGameHost(id: string, page = 1): string {
+  return `${page === 1 ? id : `${id}--${page}`}.localhost`;
+}
+
+/** Returns the id of the game for a host name of `getGameHost`, or `null` for any other name. */
+export function readGameHost(hostname: string): string | null {
+  return new RegExp(`^(${GAME_ID})(?:--\\d+)?\\.localhost$`).exec(hostname)?.[1] ?? null;
+}
 
 export interface AssetInfo {
   readonly id: string;

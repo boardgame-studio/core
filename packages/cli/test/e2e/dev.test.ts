@@ -81,7 +81,7 @@ describe('bgs dev', () => {
     // Another website can give its own name the address of this computer.
     const { stdout } = await promisify(execFile)('curl', [
       ...['-s', '-o', '-', '-w', '%{http_code}'],
-      ...['-H', 'Host: evil.example', `${url}src/rules/index.ts`],
+      ...['-H', 'Host: evil.example', `${new URL(url).origin}/src/rules/index.ts`],
     ]);
     expect(stdout).toMatch(/403$/);
   });

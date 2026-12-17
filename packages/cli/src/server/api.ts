@@ -26,20 +26,13 @@ import { SaveStore } from './saves.js';
 /** Answers the requests of the Studio. `API_PATH` in the protocol lists them. */
 export class StudioApi {
   readonly #project: OpenProject;
-  readonly #gamesUrl: string;
   readonly #saves: SaveStore;
   readonly #jobs: JobRunner;
   readonly #streams = new Set<ServerResponse>();
   #announcement: NodeJS.Timeout | null = null;
 
-  constructor(
-    project: OpenProject,
-    /** The address of the list with all games. */
-    gamesUrl: string,
-    jobTypes: Readonly<Record<string, JobType<unknown>>> = {},
-  ) {
+  constructor(project: OpenProject, jobTypes: Readonly<Record<string, JobType<unknown>>> = {}) {
     this.#project = project;
-    this.#gamesUrl = gamesUrl;
     this.#saves = new SaveStore(project.folder);
     this.#jobs = new JobRunner(jobTypes, (job) => {
       this.#send({ type: 'job-changed', job });
@@ -136,7 +129,6 @@ export class StudioApi {
       platformVersion: PLATFORM_VERSION,
       code,
       problem,
-      gamesUrl: this.#gamesUrl,
     };
   }
 

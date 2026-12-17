@@ -1,6 +1,6 @@
 import type { LibraryFolder } from '@boardgame-studio/studio-protocol';
 import { useCallback, useEffect, useState } from 'react';
-import { api } from '../api/client.js';
+import { libraryApi as api } from '../api/client.js';
 
 export interface LibraryState {
   /** `null` while the list is loading. */
@@ -11,8 +11,6 @@ export interface LibraryState {
   /** Resolves with `false` after a problem. */
   readonly add: (folder: string) => Promise<boolean>;
   readonly remove: (folder: string) => Promise<boolean>;
-  /** Leaves this page, and shows the game. */
-  readonly open: (folder: string) => Promise<boolean>;
 }
 
 /** The list of all games, and everything that changes it. */
@@ -67,10 +65,5 @@ export function useLibrary(): LibraryState {
     error,
     add: (folder) => change(() => api.addFolder(folder)),
     remove: (folder) => change(() => api.removeFolder(folder)),
-    open: (folder) =>
-      run(async () => {
-        const { url } = await api.openGame(folder);
-        location.assign(url);
-      }),
   };
 }

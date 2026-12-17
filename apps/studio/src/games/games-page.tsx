@@ -1,11 +1,15 @@
-import type { GameEntry, LibraryFolder } from '@boardgame-studio/studio-protocol';
-import { useState, type ReactNode } from 'react';
+import { getGamePage, type GameEntry, type LibraryFolder } from '@boardgame-studio/studio-protocol';
+import { useEffect, useState, type ReactNode } from 'react';
+import { navigate } from '../navigation.js';
 import { useLibrary, type LibraryState } from './use-library.js';
 
 /** The list of all games of the developer. */
 export function GamesPage() {
   const library = useLibrary();
   const { folders, error } = library;
+  useEffect(() => {
+    document.title = 'Games - Boardgame Studio';
+  }, []);
   return (
     <main className="games">
       <h1>Games</h1>
@@ -59,7 +63,7 @@ function Folder({
 }
 
 function Game({
-  game: { folder, name, description, problem },
+  game: { id, folder, name, description, problem },
   library,
   remove,
 }: {
@@ -83,7 +87,9 @@ function Game({
           className="primary"
           aria-label={`Open ${title}`}
           disabled={problem !== null || library.isBusy}
-          onClick={() => void library.open(folder)}
+          onClick={() => {
+            navigate(getGamePage(id));
+          }}
         >
           Open
         </button>

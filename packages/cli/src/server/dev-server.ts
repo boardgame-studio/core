@@ -3,28 +3,27 @@ import { createGamePlugin, PAGES } from './game-plugin.js';
 import { OpenProject } from '../project/open-project.js';
 import type { Project } from '../project/read-project.js';
 import { StudioApi } from './api.js';
+import { GAME_SERVER_HOST } from './forward.js';
 
 export interface DevServer {
-  /** The address of the Studio. */
-  readonly url: string;
+  /** The Studio forwards to this port. Nobody else uses it. */
+  readonly port: number;
   close(): Promise<void>;
 }
 
 export interface DevServerOptions {
-  /** The next free port is used when this one is busy. */
-  readonly port: number;
-  /** The address of the list with all games. */
-  readonly gamesUrl: string;
+  /** The port of the Studio. The page of the game connects to it. */
+  readonly studioPort: number;
 }
 
-/** Starts the server of one game. Only this computer can reach it. */
+/** Starts the server of one game. Only the Studio uses it, and only this computer can reach it. */
 export async function startDevServer(
   project: Project,
-  { port, gamesUrl }: DevServerOptions,
+  { studioPort }: DevServerOptions,
 ): Promise<DevServer> {
   const { folder, manifest } = project;
   const openProject = new OpenProject(project);
-  const api = new StudioApi(openProject, gamesUrl);
+  const api = new StudioApi(openProject);
   const server: ViteDevServer = await createServer({
     // The game has no Vite config of its own, also when another tool left one in its folder.
     configFile: false,
@@ -42,10 +41,13 @@ export async function startDevServer(
       ],
     },
     server: {
-      host: '127.0.0.1',
-      port,
+      host: GAME_SERVER_HOST,
+      // Any free port.
+      port: 0,
       // The Studio shows mistakes in the code.
       hmr: { overlay: false },
+      // The page reaches this server through the Studio.
+      ws: { clientPort: studioPort },
       fs: { allow: [searchForWorkspaceRoot(folder), PAGES] },
       watch: { ignored: ['**/.bgs/**'] },
     },
@@ -57,9 +59,10 @@ export async function startDevServer(
   });
   await server.listen();
   const address = server.httpServer?.address();
-  const usedPort = typeof address === 'object' && address ? address.port : port;
+  if (typeof address !== 'object' || !address)
+    throw new Error('The server of the game has no port.');
   return {
-    url: `http://localhost:${usedPort}/`,
+    port: address.port,
     close: () => {
       // Open event streams would keep the server alive.
       api.close();

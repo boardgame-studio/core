@@ -2,43 +2,92 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { AddressInfo } from 'node:net';
 import {
   addFolderSchema,
+  API_PATH,
   GAMES_PAGE,
+  getGamePage,
+  readGameHost,
   type LibraryFolder,
-  type OpenedGame,
 } from '@boardgame-studio/studio-protocol';
 import { describeGame, findGames } from '../project/find-games.js';
+import { GameIds } from '../project/game-ids.js';
 import type { Library } from '../project/library.js';
 import { readProject, type Project } from '../project/read-project.js';
 import { startDevServer, type DevServer } from './dev-server.js';
+import { forwardRequest, forwardUpgrade } from './forward.js';
 import { answerRequest, HttpError, isApiRequest, notFound, readJson, sendJson } from './http.js';
 import { serveStudio } from './studio-pages.js';
 
 export interface StudioServer {
   /** The address of the list with all games. */
   readonly url: string;
-  /** Starts the server of a game, unless it runs already. Returns its address. */
+  /** Starts the server of a game, unless it runs already. Returns the address of its page. */
   openGame(project: Project): Promise<string>;
   /** Also stops the servers of the games. */
   close(): Promise<void>;
 }
 
-/** Starts the one Studio for all games of a developer. Only this computer can reach it. */
+/** Who a request is for, by the name that the browser used. */
+type Target = { readonly kind: 'studio' } | { readonly kind: 'game'; readonly id: string };
+
+/**
+ * Starts the one Studio for all games of a developer, on one port. Only this computer can reach it.
+ *
+ * Each game has its own server, and the Studio forwards to it: the page of the game at
+ * `<id>.localhost`, and its API below `/api/games/<id>/`.
+ */
 export async function startStudioServer(
   library: Library,
   { port }: { /** The next free port is used when this one is busy. */ readonly port: number },
 ): Promise<StudioServer> {
+  const ids = new GameIds();
   const servers = new Map<string, Promise<DevServer>>();
+  /** Games that were opened directly, also when the list could not be saved. */
+  const opened = new Set<string>();
 
-  const openGame = async (project: Project): Promise<string> => {
-    const { folder } = project;
+  /** Lists the folders with their games. The oldest folders keep their ids. */
+  const readLibrary = () => {
+    const folders = library.folders.map((folder) => ({ folder, games: findGames(folder) }));
+    ids.assign(folders.toReversed().flatMap(({ games }) => games));
+    return folders;
+  };
+
+  /** Returns the folder of a game in the list, or `null`. */
+  const findGame = (id: string): string | null => {
+    const games = new Set([...readLibrary().flatMap(({ games }) => games), ...opened]);
+    const folder = ids.folderOf(id);
+    return folder !== null && games.has(folder) ? folder : null;
+  };
+
+  const startGame = (folder: string): Promise<DevServer> => {
     let server = servers.get(folder);
     if (!server) {
-      server = startDevServer(project, { port: usedPort + 1, gamesUrl: url });
+      server = Promise.resolve().then(() =>
+        startDevServer(readProject(folder), { studioPort: usedPort }),
+      );
       servers.set(folder, server);
       // After a problem, the developer can try again.
       server.catch(() => servers.delete(folder));
     }
-    return (await server).url;
+    return server;
+  };
+
+  const openGame = async (project: Project): Promise<string> => {
+    const { folder } = project;
+    readLibrary();
+    opened.add(folder);
+    const id = ids.idOf(folder);
+    await startGame(folder);
+    return `http://localhost:${usedPort}${getGamePage(id)}`;
+  };
+
+  /** Reads the host header. Other names are refused, so that no website can give its name this computer. */
+  const readTarget = ({ headers: { host = '' } }: IncomingMessage): Target | null => {
+    const found = /^([^:]+):(\d+)$/.exec(host);
+    if (!found || Number(found[2]) !== usedPort) return null;
+    const [, name = ''] = found;
+    if (name === 'localhost') return { kind: 'studio' };
+    const id = readGameHost(name);
+    return id === null ? null : { kind: 'game', id };
   };
 
   const answerApi = async (
@@ -47,11 +96,21 @@ export async function startStudioServer(
     [resource = '', name, ...rest]: readonly string[],
   ): Promise<void> => {
     const route = `${request.method ?? ''} ${resource}`;
-    if (rest.length > 0) throw notFound();
-    if (route === 'GET library' && name === undefined) {
-      const folders: LibraryFolder[] = library.folders.map((folder) => ({
+    if (resource === 'games' && name !== undefined && rest.length > 0) {
+      const folder = findGame(name);
+      if (folder === null) throw new HttpError(404, `There is no game "${name}" in the list.`);
+      const server = await startGame(folder);
+      const url = new URL(request.url ?? '/', 'http://localhost');
+      const prefix = `${API_PATH}games/${name}/`;
+      if (!url.pathname.startsWith(prefix)) throw notFound();
+      const path = `${API_PATH}${url.pathname.slice(prefix.length)}${url.search}`;
+      await forwardRequest(request, response, server.port, path);
+    } else if (rest.length > 0) {
+      throw notFound();
+    } else if (route === 'GET library' && name === undefined) {
+      const folders: LibraryFolder[] = readLibrary().map(({ folder, games }) => ({
         folder,
-        games: findGames(folder).map(describeGame),
+        games: games.map((game) => describeGame(game, ids.idOf(game))),
       }));
       sendJson(response, 200, folders);
     } else if (route === 'POST library' && name === undefined) {
@@ -62,20 +121,49 @@ export async function startStudioServer(
     } else if (route === 'DELETE library' && name !== undefined) {
       library.remove(name);
       response.writeHead(204).end();
-    } else if (route === 'POST games' && name !== undefined) {
-      if (!library.folders.some((folder) => findGames(folder).includes(name))) {
-        throw new HttpError(404, `${name} is not in the list of games.`);
-      }
-      sendJson(response, 200, { url: await openGame(readProject(name)) } satisfies OpenedGame);
     } else throw notFound();
   };
 
-  const answer = async (request: IncomingMessage, response: ServerResponse): Promise<void> => {
+  const answerGame = async (
+    id: string,
+    request: IncomingMessage,
+    response: ServerResponse,
+  ): Promise<void> => {
+    // The API is only for the Studio.
     if (isApiRequest(request)) {
+      sendJson(response, 403, { message: 'Only the Studio can use this server.' });
+      return;
+    }
+    const folder = findGame(id);
+    if (folder === null) {
+      response
+        .writeHead(404, { 'content-type': 'text/plain; charset=utf-8' })
+        .end(`There is no game "${id}" in the list of the Studio.`);
+      return;
+    }
+    let server: DevServer;
+    try {
+      server = await startGame(folder);
+    } catch (error) {
+      response
+        .writeHead(500, { 'content-type': 'text/plain; charset=utf-8' })
+        .end(error instanceof Error ? error.message : String(error));
+      return;
+    }
+    await forwardRequest(request, response, server.port);
+  };
+
+  const answer = async (request: IncomingMessage, response: ServerResponse): Promise<void> => {
+    const target = readTarget(request);
+    if (target === null) {
+      response.writeHead(403, { 'content-type': 'text/plain' }).end('Unknown host.');
+    } else if (target.kind === 'game') {
+      await answerGame(target.id, request, response);
+    } else if (isApiRequest(request)) {
       await answerRequest(request, response, (names) => answerApi(request, response, names));
     } else if (request.url === '/') {
       response.writeHead(302, { location: GAMES_PAGE }).end();
-    } else if (!(await serveStudio(request, response, GAMES_PAGE))) {
+    } else if (!(await serveStudio(request, response))) {
       response.writeHead(404).end();
     }
   };
@@ -85,6 +173,25 @@ export async function startStudioServer(
       console.error(error);
       response.destroy();
     });
+  });
+  server.on('upgrade', (request: IncomingMessage, socket, head: Buffer) => {
+    const target = readTarget(request);
+    let folder: string | null = null;
+    try {
+      folder = target?.kind === 'game' ? findGame(target.id) : null;
+    } catch {
+      // A damaged list.
+    }
+    if (folder === null) {
+      socket.destroy();
+      return;
+    }
+    startGame(folder).then(
+      ({ port: gamePort }) => {
+        forwardUpgrade(request, socket, head, gamePort);
+      },
+      () => socket.destroy(),
+    );
   });
   const usedPort = await listen(server, port);
   const url = `http://localhost:${usedPort}${GAMES_PAGE}`;
