@@ -6,7 +6,8 @@ import { openBrowser } from './server/open-browser.js';
 import { startStudioServer } from './server/studio-server.js';
 import { createGame } from './create/create-game.js';
 import { Problem } from './problem.js';
-import { PLATFORM_VERSION, readProject } from './project/read-project.js';
+import { PLATFORM_VERSION } from './project/platform-version.js';
+import { readProject } from './project/read-project.js';
 
 const HELP = `Usage:
   bgs studio           Open the Studio with the list of all your games

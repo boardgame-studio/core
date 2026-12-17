@@ -47,6 +47,11 @@ export { findNonJson, isJsonValue, type JsonValue } from './json.js';
 export { parseManifest, type GameManifest, type ManifestResult } from './manifest.js';
 export { noOptions, type NoOptions } from './options.js';
 export { finishPhaseFor, isPhaseFinished, startPhase, type Phase } from './phases.js';
+export {
+  parsePluginManifest,
+  type PluginManifest,
+  type PluginManifestResult,
+} from './plugin-manifest.js';
 export type { PlayerId } from './player.js';
 export type { Random, WeightedChoice } from './random.js';
 export { resultFromScores, type GameResult } from './result.js';

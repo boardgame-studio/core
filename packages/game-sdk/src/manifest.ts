@@ -1,11 +1,11 @@
 import { z } from 'zod';
 
-const projectPath = z.string().regex(/^(?!.*(?:^|\/)\.\.?(?:\/|$))[^/\\:][^\\:]*$/, {
+export const projectPath = z.string().regex(/^(?!.*(?:^|\/)\.\.?(?:\/|$))[^/\\:][^\\:]*$/, {
   error: 'Expected a path inside the project, such as "src/rules/index.ts".',
 });
 
 const version = String.raw`(?:\^|~|[<>]=?|=)?\d+(?:\.(?:\d+|x)){0,2}(?:-[0-9A-Za-z.-]+)?`;
-const versionRange = z
+export const versionRange = z
   .string()
   .regex(new RegExp(String.raw`^${version}(?: (?:\|\| )?${version})*$`), {
     error: 'Expected a version range, such as "^1.2.0".',
@@ -13,6 +13,11 @@ const versionRange = z
 
 /** Features of a game that the Studio and other tools can show or use to filter games. */
 const capability = z.enum(['hidden-information', 'randomness', 'simultaneous-turns']);
+
+/** The name of an npm package, such as `@boardgame-studio/playing-cards`. */
+const packageName = z.string().regex(/^(?:@[a-z0-9~-][a-z0-9._~-]*\/)?[a-z0-9~-][a-z0-9._~-]*$/, {
+  error: 'Expected the name of an npm package, such as "@boardgame-studio/playing-cards".',
+});
 
 const manifestSchema = z.strictObject({
   $schema: z.string().optional(),
@@ -30,6 +35,13 @@ const manifestSchema = z.strictObject({
   agents: projectPath.optional(),
   /** The folder with images, sounds, and fonts. */
   assets: projectPath.optional(),
+  /** The plugins of the game. Each one is also a dependency in `package.json`. */
+  plugins: z
+    .array(packageName)
+    .refine((names) => new Set(names).size === names.length, {
+      error: 'Each plugin can be there only once.',
+    })
+    .default([]),
   capabilities: z.array(capability).default([]),
   tags: z.array(z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)).default([]),
 });

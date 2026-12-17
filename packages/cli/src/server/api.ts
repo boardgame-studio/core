@@ -10,7 +10,7 @@ import {
 import { listAssets } from '../project/assets.js';
 import { getCodeVersion } from '../project/code-version.js';
 import type { OpenProject } from '../project/open-project.js';
-import { PLATFORM_VERSION } from '../project/read-project.js';
+import { PLATFORM_VERSION } from '../project/platform-version.js';
 import {
   answerRequest,
   HttpError,
@@ -142,9 +142,9 @@ export class StudioApi {
 
   #getAssets(): Promise<AssetInfo[]> {
     return Promise.all(
-      Object.entries(listAssets(this.#project)).map(async ([id, file]) => {
-        const { size } = await stat(path.join(this.#project.folder, file));
-        return { id, path: file, size };
+      Object.entries(listAssets(this.#project)).map(async ([id, { plugin, path: file }]) => {
+        const { size } = await stat(path.join(plugin?.folder ?? this.#project.folder, file));
+        return { id, path: plugin ? `${plugin.packageName}/${file}` : file, size };
       }),
     );
   }

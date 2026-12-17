@@ -2,6 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { findAssets } from '../src/index.js';
 
 describe('findAssets', () => {
+  it('puts the ID of a plugin before its assets', () => {
+    const plugin = { id: 'playing-cards', assets: 'assets' };
+    expect(findAssets(plugin, ['assets/cards/back.svg'])).toEqual({
+      'playing-cards:cards/back': 'assets/cards/back.svg',
+    });
+  });
+
   const files = [
     'game.json',
     'assets/board.png',

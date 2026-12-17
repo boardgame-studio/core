@@ -51,7 +51,7 @@ Every node has an ID that is unique in the whole model. The same thing keeps its
 
 ### Assets
 
-An asset ID is the path of a file in the `assets` folder of the game, without the ending. For example, `assets/cards/back.svg` is `cards/back`. `findAssets` from the Game SDK lists them. An asset ID must not reveal a secret either.
+An asset ID is the path of a file in the `assets` folder of the game, without the ending. For example, `assets/cards/back.svg` is `cards/back`. `findAssets` from the Game SDK lists them. An asset of a [plugin](PLUGINS.md) also has the ID of the plugin, such as `playing-cards:card-back`. An asset ID must not reveal a secret either.
 
 A renderer shows a sign in place of a missing image, and the game continues.
 

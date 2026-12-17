@@ -19,7 +19,7 @@ describe('createGame', () => {
     const manifest = readManifest(folder);
     checkFiles(folder, manifest);
     expect(manifest).toMatchObject({ name: 'Cudna igra 2', platform: '^0.0.0' });
-    expect(Object.keys(listAssets({ folder, manifest }))).toContain('die-6');
+    expect(Object.keys(listAssets({ folder, manifest, plugins: [] }))).toContain('die-6');
     expect(JSON.parse(read(folder, 'package.json'))).toMatchObject({ name: 'cudna-igra-2' });
     expect(read(folder, 'src/rules/index.ts')).toContain("id: 'cudna-igra-2'");
     expect(read(folder, '.gitignore')).toContain('.bgs/');

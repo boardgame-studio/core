@@ -13,7 +13,7 @@ describe('parseManifest', () => {
   it('accepts a minimal manifest and fills in the defaults', () => {
     expect(parseManifest(minimal)).toEqual({
       ok: true,
-      manifest: { ...minimal, capabilities: [], tags: [] },
+      manifest: { ...minimal, plugins: [], capabilities: [], tags: [] },
     });
   });
 
@@ -24,6 +24,7 @@ describe('parseManifest', () => {
       presentation: 'src/presentation/index.ts',
       agents: 'src/agents/index.ts',
       assets: 'assets',
+      plugins: ['@boardgame-studio/playing-cards', 'my-dice'],
       capabilities: ['hidden-information', 'simultaneous-turns'],
       tags: ['cards', 'trick-taking'],
     };
@@ -48,6 +49,8 @@ describe('parseManifest', () => {
     ['rules', 'https://example.com/rules.js'],
     ['name', '  '],
     ['manifestVersion', 2],
+    ['plugins', ['../my-dice']],
+    ['plugins', ['my-dice', 'my-dice']],
     ['capabilities', ['teleportation']],
     ['tags', ['Trick Taking']],
   ])('names the field when %s is %j', (field, value) => {
