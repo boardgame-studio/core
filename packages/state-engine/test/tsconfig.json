@@ -1,9 +1,10 @@
 {
   "extends": "../../../tooling/typescript/test.json",
   "compilerOptions": {
-    "rootDir": "."
+    "rootDir": "..",
+    "resolveJsonModule": true
   },
-  "include": ["."],
+  "include": [".", "../package.json"],
   "exclude": [".tsbuild"],
   "references": [{ "path": ".." }, { "path": "../../game-sdk" }]
 }
