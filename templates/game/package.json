@@ -8,13 +8,17 @@
     "node": ">=24"
   },
   "scripts": {
+    "dev": "bgs dev",
     "typecheck": "tsc",
     "test": "vitest run"
   },
   "dependencies": {
-    "@boardgame-studio/game-sdk": "^0.0.0"
+    "@boardgame-studio/game-sdk": "^0.0.0",
+    "@boardgame-studio/presentation-contract": "^0.0.0",
+    "@boardgame-studio/presentation-sdk": "^0.0.0"
   },
   "devDependencies": {
+    "@boardgame-studio/cli": "^0.0.0",
     "@boardgame-studio/testkit": "^0.0.0",
     "typescript": "6.0.3",
     "vitest": "5.1.2"

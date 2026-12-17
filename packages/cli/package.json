@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "license": "MIT",
-  "description": "Opens a game folder in the Studio",
+  "description": "Creates a game folder, and opens it in the Studio",
   "type": "module",
   "bin": {
     "bgs": "./dist/main.js"
@@ -11,7 +11,8 @@
   "files": [
     "dist",
     "!dist/.tsbuildinfo",
-    "pages"
+    "pages",
+    "template"
   ],
   "dependencies": {
     "@boardgame-studio/game-sdk": "workspace:*",
