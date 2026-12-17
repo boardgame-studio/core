@@ -2,6 +2,7 @@
   // Every project, including tests. tsconfig.build.json lists only what ships.
   "files": [],
   "references": [
+    { "path": "apps/playground" },
     { "path": "packages/game-sdk" },
     { "path": "packages/game-sdk/test" },
     { "path": "packages/state-engine" },
@@ -16,6 +17,8 @@
     { "path": "packages/presentation-sdk/test" },
     { "path": "packages/runtime-local" },
     { "path": "packages/runtime-local/test" },
+    { "path": "packages/renderer-pixi" },
+    { "path": "packages/renderer-pixi/test" },
     { "path": "packages/game-examples/tic-tac-toe" },
     { "path": "packages/game-examples/tic-tac-toe/test" },
     { "path": "packages/game-examples/oware" },

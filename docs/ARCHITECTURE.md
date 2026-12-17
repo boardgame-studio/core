@@ -124,6 +124,7 @@ Data that crosses a trust boundary is checked at run time with Zod. This include
 ### Tests
 
 - Tests are in `test/` inside each package and use Vitest. Property tests use fast-check, and browser tests use Playwright.
+- Browser tests are in `test/browser/`. Run `pnpm exec playwright install --only-shell chromium` once before the first `pnpm test:browser`.
 - Every bug fix comes with a test that fails without the fix.
 - Tests do not depend on the clock, the network, or an unseeded random number. A failing random test prints its seed.
 - Every game has tests for setup, legal moves, illegal moves, the end of the game, and player privacy.

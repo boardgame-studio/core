@@ -32,3 +32,5 @@ jobs:
       - run: pnpm boundaries
       - run: pnpm test
       - run: pnpm test:template
+      - run: pnpm exec playwright install --only-shell chromium
+      - run: pnpm test:browser

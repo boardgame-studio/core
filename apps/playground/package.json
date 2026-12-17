@@ -1,0 +1,18 @@
+{
+  "name": "@boardgame-studio/playground",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "A page to develop the renderer with",
+  "type": "module",
+  "scripts": {
+    "dev": "vite"
+  },
+  "dependencies": {
+    "@boardgame-studio/presentation-contract": "workspace:*",
+    "@boardgame-studio/renderer-pixi": "workspace:*"
+  },
+  "devDependencies": {
+    "vite": "8.4.4"
+  }
+}

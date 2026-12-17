@@ -10,19 +10,23 @@
   },
   "scripts": {
     "build": "tsc -b tsconfig.build.json",
+    "playground": "pnpm --filter @boardgame-studio/playground dev",
     "typecheck": "tsc -b",
     "lint": "eslint . && prettier --check .",
     "format": "eslint . --fix && prettier --write .",
     "boundaries": "node tooling/boundaries/check.js",
-    "test": "vitest run",
+    "test": "vitest run --project node",
+    "test:browser": "vitest run --project browser",
     "test:template": "node tooling/scripts/test-template.js",
-    "check": "pnpm typecheck && pnpm lint && pnpm boundaries && pnpm test"
+    "check": "pnpm typecheck && pnpm lint && pnpm boundaries && pnpm test && pnpm test:browser"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@types/node": "24.19.5",
+    "@vitest/browser-playwright": "5.1.2",
     "dependency-cruiser": "18.9.1",
     "eslint": "10.17.0",
+    "playwright": "1.66.0",
     "prettier": "3.10.3",
     "typescript": "6.0.3",
     "typescript-eslint": "8.76.0",
