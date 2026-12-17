@@ -2,10 +2,12 @@ import type { Size } from '@boardgame-studio/presentation-contract';
 import { autoDetectRenderer, Container, type Renderer } from 'pixi.js';
 import { FrameScheduler } from './frame.js';
 import { watchPixelDensity } from './pixel-density.js';
+import { FrameTimes } from './stats.js';
 
 /** A canvas in an element of the page, and everything that PixiJS needs to draw on it. */
 export class Canvas {
   readonly stage = new Container();
+  readonly frameTimes = new FrameTimes();
   readonly #renderer: Renderer;
   readonly #frames: FrameScheduler;
   readonly #stopWatching: () => void;
@@ -13,7 +15,7 @@ export class Canvas {
   private constructor(renderer: Renderer) {
     this.#renderer = renderer;
     this.#frames = new FrameScheduler(() => {
-      renderer.render(this.stage);
+      this.draw();
     });
     this.#stopWatching = watchPixelDensity(() => {
       this.resize(this.size);
@@ -47,6 +49,14 @@ export class Canvas {
     return { width, height };
   }
 
+  /** The number of images and texts in the memory of the graphics card. */
+  get textureCount(): number {
+    const { texture } = this.#renderer;
+    // PixiJS has nothing in its place yet.
+    // eslint-disable-next-line @typescript-eslint/no-deprecated
+    return 'managedTextures' in texture ? texture.managedTextures.length : 0;
+  }
+
   /** Draws the stage in the next frame. */
   redraw(): void {
     this.#frames.request();
@@ -55,7 +65,9 @@ export class Canvas {
   /** Draws the stage now. Call it only once in a frame. */
   draw(): void {
     this.#frames.cancel();
-    this.#renderer.render(this.stage);
+    this.frameTimes.measure(() => {
+      this.#renderer.render(this.stage);
+    });
   }
 
   setBackground(color: string | undefined): void {

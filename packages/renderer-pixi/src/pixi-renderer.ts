@@ -19,6 +19,7 @@ import { PointerInput } from './input/pointer-input.js';
 import { LiftLayer } from './scene/lift-layer.js';
 import { toScene } from './scene/compare.js';
 import { SceneTree } from './scene/scene-tree.js';
+import type { RendererStats } from './stats.js';
 
 export interface PixiRendererOptions {
   /** The name of the game for screen readers. The default is "Game". */
@@ -58,6 +59,7 @@ export class PixiRenderer implements GameRenderer<HTMLElement> {
   #model: GamePresentationModel | null = null;
   /** The last reported size, until then the size of the target. */
   #size: Size | null = null;
+  #updateTime = 0;
 
   constructor({
     label = 'Game',
@@ -140,13 +142,16 @@ export class PixiRenderer implements GameRenderer<HTMLElement> {
   }
 
   render(model: GamePresentationModel, effect: PresentationEffect | null = null): Promise<void> {
-    this.#requireCanvas().setBackground(model.world.background);
+    const canvas = this.#requireCanvas();
+    const start = performance.now();
+    canvas.setBackground(model.world.background);
     // The new model starts from the complete picture of the old one.
     this.#effects.skip();
     const next = effect && toScene(model);
     const preparation = effect && this.#effects.prepare(effect, (id) => !next?.has(id));
     this.#model = model;
     this.#updateTree(preparation?.kept);
+    this.#updateTime = performance.now() - start;
     return preparation ? this.#effects.play(preparation) : Promise.resolve();
   }
 
@@ -172,6 +177,18 @@ export class PixiRenderer implements GameRenderer<HTMLElement> {
     this.#moveCamera(() => {
       this.#camera.fit();
     });
+  }
+
+  /** Says how much work the renderer has, for example to show it during development. */
+  getStats(): RendererStats {
+    const canvas = this.#requireCanvas();
+    return {
+      frameTime: canvas.frameTimes.average,
+      longestFrameTime: canvas.frameTimes.longest,
+      updateTime: this.#updateTime,
+      nodeCount: this.#tree.nodeCount,
+      textureCount: canvas.textureCount,
+    };
   }
 
   destroy(): Promise<void> {

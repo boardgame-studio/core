@@ -63,6 +63,10 @@ export class SceneTree {
     };
   }
 
+  get nodeCount(): number {
+    return this.#views.size;
+  }
+
   /** Returns a node and everything inside it. */
   getFamily(id: string): string[] {
     const node = this.getNode(id);
