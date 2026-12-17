@@ -1,8 +1,8 @@
 import { globSync } from 'node:fs';
 import path from 'node:path';
 import { findAssets, PlatformError } from '@boardgame-studio/game-sdk';
-import { Problem } from './problem.js';
-import type { Project } from './project.js';
+import { Problem } from '../problem.js';
+import type { Project } from './read-project.js';
 
 /** Returns the path of each asset in the game folder by its ID. */
 export function listAssets({ folder, manifest }: Project): Readonly<Record<string, string>> {

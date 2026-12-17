@@ -91,6 +91,9 @@ importers:
       '@boardgame-studio/game-sdk':
         specifier: workspace:*
         version: link:../game-sdk
+      '@boardgame-studio/studio-protocol':
+        specifier: workspace:*
+        version: link:../studio-protocol
       semver:
         specifier: 7.8.6
         version: 7.8.6
@@ -254,6 +257,12 @@ importers:
       fast-check:
         specifier: 5.0.1
         version: 5.0.1
+
+  packages/studio-protocol:
+    dependencies:
+      '@boardgame-studio/game-sdk':
+        specifier: workspace:*
+        version: link:../game-sdk
 
   packages/testkit:
     dependencies:

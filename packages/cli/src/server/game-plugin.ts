@@ -1,47 +1,44 @@
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { normalizePath, type Plugin, type ViteDevServer } from 'vite';
-import { listAssets } from './assets.js';
-import { checkFiles, readManifest, type Project } from './project.js';
+import { listAssets } from '../project/assets.js';
+import type { OpenProject } from '../project/open-project.js';
+import type { StudioApi } from './api.js';
 
 const SDK = '@boardgame-studio/game-sdk';
 const ENTRY = 'virtual:bgs/game';
 /** Vite finds virtual modules at this address. */
 const ENTRY_URL = `/@id/__x00__${ENTRY}`;
 
-/** The prebuilt pages, next to `dist/` in this package. */
-export const PAGES = normalizePath(fileURLToPath(new URL('../pages', import.meta.url)));
+/** The prebuilt pages of this package. */
+export const PAGES = normalizePath(fileURLToPath(new URL('../../pages', import.meta.url)));
 
 export const GAME_PAGE_URL = '/bgs/game';
 
 /** Serves the page that runs the game, and loads it again when a file of the game changes. */
-export function createGamePlugin({ folder, manifest: firstManifest }: Project): Plugin {
-  let manifest = firstManifest;
+export function createGamePlugin(project: OpenProject, api: StudioApi): Plugin {
+  const { folder } = project;
 
   const reload = (server: ViteDevServer) => {
-    const { moduleGraph } = server.environments.client;
+    const { moduleGraph, hot } = server.environments.client;
+    const { problem } = project;
+    if (problem !== null) {
+      server.config.logger.error(problem);
+      hot.send({ type: 'error', err: { message: problem, stack: '' } });
+      return;
+    }
     const entry = moduleGraph.getModuleById(`\0${ENTRY}`);
     if (entry) moduleGraph.invalidateModule(entry);
-    server.environments.client.hot.send({ type: 'full-reload' });
+    hot.send({ type: 'full-reload' });
   };
 
   /** Handles the files that Vite does not know, because no module imports them. */
-  const handleChange = (server: ViteDevServer, file: string) => {
+  const handleChange = (file: string) => {
     const name = normalizePath(path.relative(folder, file));
-    const isManifest = name === 'game.json';
-    if (!isManifest && !name.startsWith(`${manifest.assets ?? '\0'}/`)) return;
-    try {
-      if (isManifest) {
-        const next = readManifest(folder);
-        checkFiles(folder, next);
-        manifest = next;
-      }
-      listAssets({ folder, manifest });
-      reload(server);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      server.config.logger.error(message);
-      server.environments.client.hot.send({ type: 'error', err: { message, stack: '' } });
+    const { assets } = project.manifest;
+    if (name === 'game.json' || (assets !== undefined && name.startsWith(`${assets}/`))) {
+      project.refresh();
     }
   };
 
@@ -59,10 +56,11 @@ export function createGamePlugin({ folder, manifest: firstManifest }: Project): 
 
     load(id) {
       if (id !== `\0${ENTRY}`) return null;
-      const assets = Object.entries(listAssets({ folder, manifest })).map(([asset, file]) => [
+      const assets = Object.entries(listAssets(project)).map(([asset, file]) => [
         asset,
         `/${file.split('/').map(encodeURIComponent).join('/')}`,
       ]);
+      const { manifest } = project;
       const { rules, presentation } = manifest;
       return [
         `import { startGamePage } from ${JSON.stringify(`/@fs/${PAGES}/game/game-page.js`)};`,
@@ -78,26 +76,27 @@ export function createGamePlugin({ folder, manifest: firstManifest }: Project): 
 
     configureServer(server) {
       for (const event of ['add', 'change', 'unlink'] as const) {
-        server.watcher.on(event, (file: string) => {
-          handleChange(server, file);
-        });
+        server.watcher.on(event, handleChange);
       }
-      server.middlewares.use((request, response, next) => {
-        const url = new URL(request.url ?? '/', 'http://localhost');
-        if (url.pathname === '/') {
+      project.onChange(() => {
+        reload(server);
+      });
+      const answer = async (request: IncomingMessage, response: ServerResponse) => {
+        if (await api.handle(request, response)) return true;
+        const { pathname } = new URL(request.url ?? '/', 'http://localhost');
+        if (pathname === '/') {
           response.writeHead(302, { location: GAME_PAGE_URL }).end();
-          return;
+          return true;
         }
-        if (url.pathname !== GAME_PAGE_URL) {
-          next();
-          return;
-        }
-        server
-          .transformIndexHtml(url.pathname, createHtml(manifest.name))
-          .then((html) => {
-            response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(html);
-          })
-          .catch(next);
+        if (pathname !== GAME_PAGE_URL) return false;
+        const html = await server.transformIndexHtml(pathname, createHtml(project.manifest.name));
+        response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }).end(html);
+        return true;
+      };
+      server.middlewares.use((request, response, next) => {
+        answer(request, response).then((isDone) => {
+          if (!isDone) next();
+        }, next);
       });
     },
   };

@@ -2,7 +2,7 @@ import { existsSync, globSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { parseManifest, type GameManifest } from '@boardgame-studio/game-sdk';
 import semver from 'semver';
-import { Problem } from './problem.js';
+import { Problem } from '../problem.js';
 
 const MANIFEST = 'game.json';
 
@@ -14,7 +14,7 @@ export interface Project {
 }
 
 /** The version of this package. All platform packages have the same version. */
-export const PLATFORM_VERSION = readVersion(new URL('../package.json', import.meta.url));
+export const PLATFORM_VERSION = readVersion(new URL('../../package.json', import.meta.url));
 
 /** Reads a game folder. Throws a `Problem` that says what to do. */
 export function readProject(givenFolder: string): Project {
