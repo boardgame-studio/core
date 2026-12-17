@@ -79,6 +79,15 @@ importers:
         specifier: workspace:*
         version: link:../game-sdk
 
+  packages/presentation-sdk:
+    dependencies:
+      '@boardgame-studio/game-sdk':
+        specifier: workspace:*
+        version: link:../game-sdk
+      '@boardgame-studio/presentation-contract':
+        specifier: workspace:*
+        version: link:../presentation-contract
+
   packages/runtime-headless:
     dependencies:
       '@boardgame-studio/game-sdk':
