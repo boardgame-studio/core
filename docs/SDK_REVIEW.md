@@ -1,11 +1,15 @@
-# SDK review after three reference games
+# SDK review
+
+We reviewed the SDK after three reference games, and again after five.
+
+## After three games
 
 - Date: 2026-12-17
 - Games: Tic-tac-toe, Oware, and Hearts
 
 The presentation work depends on the SDK. This review lists what was awkward or repeated while we wrote the three games, and what we did about it.
 
-## Findings
+### Findings
 
 | #   | Finding                                                                                                                  | Games         | Decision                                                                                   |
 | --- | ------------------------------------------------------------------------------------------------------------------------ | ------------- | ------------------------------------------------------------------------------------------ |
@@ -18,7 +22,7 @@ The presentation work depends on the SDK. This review lists what was awkward or 
 | 7   | A game without secrets still writes `getPlayerEvent`                                                                     | Both others   | **Rejected.** [ADR 4](ADR/0004-player-privacy.md) wants this choice to be visible          |
 | 8   | `getAvailableActions` lists all 286 ways to choose three cards                                                           | Hearts        | **Moved to [MAL-134](https://linear.app/maleksandar/issue/MAL-134).** See below            |
 
-### One command with several results
+#### One command with several results
 
 `transition` returns one new state, although a command can cause a chain of results. The events describe the chain, but a player who opens the match later sees only the view.
 
@@ -26,14 +30,14 @@ We considered a command such as `START_NEXT_ROUND` that every player must send. 
 
 The rule is now: **keep in the view what players must still see.** Hearts keeps the last trick and the points of the last round until the next ones replace them.
 
-## What worked well
+### What worked well
 
 - Simultaneous choices needed nothing special. The passing phase of Hearts returns four active players, and `Phase` removes them one by one.
 - Oware and Hearts share one function between `transition` and `getAvailableActions`, so the two always agree. `checkGame` confirms it.
 - The privacy check found real mistakes while we wrote Hearts, and it found the leaks that we planted to test it.
 - No contract changed. All three games use the same `GameDefinition` as at the end of Phase 1.
 
-## Other kinds of games
+### Other kinds of games
 
 None of the three games has a hex board or worker placement, although we want to support both. This is our judgment and not a proof.
 
@@ -45,6 +49,41 @@ None of the three games has a hex board or worker placement, although we want to
 | **Many possible turns** | A move with several steps can have thousands of variants                                  | A choice of a place, a payment, and a reward multiplies quickly                                    |
 | Effects that wait       | Rarely needed                                                                             | Effects that ask another player for a choice need a queue in the state, which each game must write |
 
-**The main risk is the size of the list of actions.** Computer players need it, and it is built after every command. A game can split a turn into several small commands, which keeps the list short. We have not tried this in a real game.
+**The main risk is the size of the list of actions.** Computer players need it, and it is built after every command. A game can split a turn into several small commands, which keeps the list short. At that time, no game had tried it. Tablić does it now, as the next part describes.
 
 MAL-134 tests both risks with a small prototype before the first public release.
+
+## After five games
+
+- Date: 2026-12-17
+- New games: Ne ljuti se čoveče and Tablić
+
+We chose two games that people in Serbia know well, and that differ from the first three. **No contract of the platform changed for them.** The rules, the picture, the computer players, the replay, and the Studio worked with the existing model.
+
+### What the new games tested
+
+| Part of the model                                 | Game               | Result                                                                                                               |
+| ------------------------------------------------- | ------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| A die in the middle of a turn                     | Ne ljuti se čoveče | Fits. `ROLL` is a command, and the number stays in the state until the move                                          |
+| A turn that ends without a decision               | Ne ljuti se čoveče | Fits. The same command passes the turn, and the view keeps the last roll, so that everybody can see why              |
+| Players who finish before the others              | Ne ljuti se čoveče | Fits. `ranking` has the places                                                                                       |
+| A piece that moves field by field                 | Ne ljuti se čoveče | Fits. Several `move` effects in a `sequence`, each with `from` and `to`                                              |
+| Several options                                   | Ne ljuti se čoveče | Fits the rules. The form in the Studio needs work, see finding 12                                                    |
+| **A turn with several small commands**            | Tablić             | **Works.** In 36 random matches, the longest list had 22 commands. One command for a whole turn would need up to 255 |
+| Teams                                             | Tablić             | The rules need nothing new. The platform does not know the teams, see finding 10                                     |
+| A deck that is dealt in parts, over several deals | Tablić             | Fits, with the rule from the first review: keep in the view what players must still see                              |
+
+The small commands have a price. A played card cannot go back to the hand, because the others have already seen it. When this is not acceptable, the picture can collect the parts of a choice in its interaction state, as Hearts does with the three cards.
+
+### Findings
+
+| #   | Finding                                                                                                        | Games              | Decision                                                                       |
+| --- | -------------------------------------------------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------ |
+| 9   | The face and the name of a playing card are the same code in two games                                         | Hearts, Tablić     | **Planned:** [MAL-145](https://linear.app/maleksandar/issue/MAL-145)           |
+| 10  | Partners win together, but the platform says that they "share the win", as after a tie                         | Tablić             | **Open:** [MAL-146](https://linear.app/maleksandar/issue/MAL-146)              |
+| 11  | A phone on its side needs its own layout, but `getScreenSize` does not tell it apart from an upright phone     | Both new games     | **Planned:** [MAL-147](https://linear.app/maleksandar/issue/MAL-147)           |
+| 12  | The Studio shows options with their names from the code, and does not align the switches                       | Ne ljuti se čoveče | **Planned:** [MAL-148](https://linear.app/maleksandar/issue/MAL-148)           |
+| 13  | Placing any number of cards in an area, as large as possible, takes about 30 lines                             | Tablić             | **Rejected for now.** Only one game needs it                                   |
+| 14  | A card that comes back in the next deal needs the number of the deal in its ID, or it seems to be the same one | Hearts, Tablić     | **Rejected.** It is one line, and only the game knows when a card is a new one |
+
+The five games still have no hex board and no worker placement, so [MAL-134](https://linear.app/maleksandar/issue/MAL-134) stays necessary.
