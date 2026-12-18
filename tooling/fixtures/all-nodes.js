@@ -117,6 +117,7 @@ const previous = {
         y: 10,
         width: 60,
         height: 60,
+        outline: { color: '#f5f7fa', width: 3 },
       },
       {
         kind: 'text',

@@ -59,6 +59,25 @@ function send(element: HTMLElement, type: string, x: number, y: number): void {
 }
 
 describe('a click', () => {
+  it('on a usable group counts in the whole box around its children', async () => {
+    const { intents } = await mount(
+      show([
+        {
+          kind: 'group',
+          id: 'pair',
+          label: 'Pair',
+          interaction: { activate: true },
+          children: [circle('left-half', 60), circle('right-half', 200)],
+        },
+      ]),
+    );
+    // Between the two circles, where no child is.
+    await click(130, 80);
+    // Outside of the box.
+    await click(330, 80);
+    expect(intents).toEqual([{ type: 'activate', nodeId: 'pair' }]);
+  });
+
   it('activates or selects the node below it', async () => {
     const { intents } = await mount(
       show([

@@ -116,6 +116,8 @@ An `interaction` on a node says what the player can do with it:
 
 A node has `activate` or `select`, but not both, because both use a click. Each can be combined with `drag`.
 
+A `group` with an interaction is used as one thing, such as a card made of a frame, texts and icons. The whole box around its children reacts, also between them. A `sprite` and a `card` can have an `outline`, for example to show that they are marked.
+
 An open overlay can be closed, unless it has `dismissible: false`. Closing it is the `dismiss` intent, with the ID of the overlay.
 
 `disabled` shows that an action exists, but is not possible now.
