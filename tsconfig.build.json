@@ -17,6 +17,7 @@
     { "path": "packages/game-examples/ne-ljuti-se-covece" },
     { "path": "packages/game-examples/tablic" },
     { "path": "packages/game-examples/oware" },
+    { "path": "packages/game-examples/gem-rivals" },
     { "path": "packages/game-examples/hearts" }
   ]
 }

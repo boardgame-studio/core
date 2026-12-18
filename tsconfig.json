@@ -37,6 +37,8 @@
     { "path": "packages/game-examples/tablic/test" },
     { "path": "packages/game-examples/oware" },
     { "path": "packages/game-examples/oware/test" },
+    { "path": "packages/game-examples/gem-rivals" },
+    { "path": "packages/game-examples/gem-rivals/test" },
     { "path": "packages/game-examples/hearts" },
     { "path": "packages/game-examples/hearts/test" }
   ]
