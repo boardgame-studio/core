@@ -29,6 +29,8 @@
     { "path": "packages/studio-protocol/test" },
     { "path": "packages/plugins/board-graph" },
     { "path": "packages/plugins/board-graph/test" },
+    { "path": "packages/plugins/ismcts" },
+    { "path": "packages/plugins/ismcts/test" },
     { "path": "packages/plugins/playing-cards" },
     { "path": "packages/plugins/playing-cards/test" },
     { "path": "packages/game-examples/tic-tac-toe" },

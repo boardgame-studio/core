@@ -127,3 +127,26 @@ The rules part answers the questions of a game:
 The presentation part draws a board: `drawBoard` returns a group with regions, links, and places at the positions that the game gives. Places that the player may choose get a ring and `activate`. `placeOfNode` turns the ID of a clicked node back into a place.
 
 Test each board of a game with `findBoardProblems`, so that a mistake in the data never reaches a match.
+
+### ISMCTS
+
+`@boardgame-studio/ismcts` makes a strong computer player for any game that lists its actions. It searches with Information Set Monte Carlo Tree Search: for each simulation, it guesses the hidden parts of the state, plays the match to the end, and learns which of its moves win most.
+
+The game gives the rules and one function, `determinize`, which builds a complete state that fits what the player knows. A good guess uses everything that the view tells, such as cards that are already revealed:
+
+```text
+import { createSearchAgent } from '@boardgame-studio/ismcts/agents';
+
+const model = { game, determinize: (view, playerId, random) => guessState(view, playerId, random) };
+
+export const Medium = createSearchAgent(model, { iterations: 300 });
+export const Hard = createSearchAgent(model, { iterations: 1500 });
+```
+
+Each export of `src/agents` is one choice in "Who plays as" in the Studio, so levels are agents with different names, such as `Easy` for the game's own greedy player.
+
+- `iterations` is the number of simulations for each move. More is stronger and slower. Choose it so that a move takes at most about two seconds.
+- `playout` chooses the moves of the quick matches. A policy that is better than random makes the search stronger with fewer simulations.
+- `evaluate` scores a match that is not over after `maxDepth` commands.
+
+The search uses only the random numbers of the player and a fixed number of simulations, never the clock. So it makes the same choice for the same view, and tests stay the same. It pauses every few simulations, so that the page can draw while it thinks.
