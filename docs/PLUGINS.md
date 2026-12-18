@@ -85,3 +85,45 @@ my-cards/
 While the plugin is a folder on your computer, the Studio loads the game again after each change of its code, its assets, and `plugin.json`. Before you publish a plugin, compile it to JavaScript, because Node.js does not run TypeScript from `node_modules`.
 
 The code of a plugin follows the same rules as the code of a game. The part for rules must be [deterministic](ADR/0002-determinism.md), and the part for pictures returns only data.
+
+## Plugins of the platform
+
+### Playing cards
+
+`@boardgame-studio/playing-cards` has a deck of 52 cards, their names, simple faces, and an image for the back. Hearts and Tablić use it.
+
+### Board graph
+
+`@boardgame-studio/board-graph` is for boards made of places and links, such as bases joined by paths, or fronts side by side. A board is plain data:
+
+```json
+{
+  "places": ["a", "b", "c", "d"],
+  "links": [
+    ["a", "b"],
+    ["b", "c"],
+    ["c", "d"],
+    ["d", "a"]
+  ],
+  "regions": [{ "id": "middle", "border": ["a", "b", "c", "d"] }]
+}
+```
+
+A region is an area that a closed ring of places surrounds. `createLine` makes a row of places, each linked to the next.
+
+The rules part answers the questions of a game:
+
+| Function                | Answers                                                                |
+| ----------------------- | ---------------------------------------------------------------------- |
+| `findBoardProblems`     | Mistakes in a board, such as a link to a missing place or an open ring |
+| `getNeighbors`          | The places linked to a place                                           |
+| `areAdjacent`           | Whether two places are linked                                          |
+| `findReachable`         | Every place that starts reach through places that pass a test          |
+| `isConnected`           | Whether a place touches what the starts reach, such as a headquarters  |
+| `findSurroundedRegions` | The regions whose whole border passes a test                           |
+| `findPath`              | The shortest way between two places, or `null`                         |
+| `getDistance`           | The number of links on the shortest way                                |
+
+The presentation part draws a board: `drawBoard` returns a group with regions, links, and places at the positions that the game gives. Places that the player may choose get a ring and `activate`. `placeOfNode` turns the ID of a clicked node back into a place.
+
+Test each board of a game with `findBoardProblems`, so that a mistake in the data never reaches a match.
