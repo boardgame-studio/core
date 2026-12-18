@@ -42,7 +42,8 @@ export class NodeView {
   /** `place` is the place inside the parent, for a node on the screen. */
   update(node: SceneNode, place: Rectangle | null): void {
     const { opacity = 1, visible = true } = node;
-    const { rotation = 0, scale = 1 } = node.kind === 'container' ? {} : node;
+    const { rotation = 0, scale = 1 } =
+      node.kind === 'container' || node.kind === 'table' ? {} : node;
     this.root.alpha = opacity;
     this.root.visible = visible;
     this.root.angle = rotation;

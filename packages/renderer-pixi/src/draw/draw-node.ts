@@ -17,7 +17,9 @@ import { getTextStyle, type DrawContext } from './style.js';
  */
 export function drawNode(node: SceneNode, size: Size | null, context: DrawContext): Container[] {
   switch (node.kind) {
+    // `expandModel` turns tables into containers before they arrive here.
     case 'group':
+    case 'table':
       return [];
     case 'sprite':
       return [drawImage(node.asset, node.width, node.height, context)];

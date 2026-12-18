@@ -185,6 +185,75 @@ export interface ScreenPanel extends ContainerNode {
   readonly margin?: number;
 }
 
+/**
+ * A table of rows and columns, such as scores or resources. Each column is as wide as its widest
+ * cell. A table with more rows than `maxRows` shows buttons that scroll it, and its header stays.
+ */
+export interface TableNode extends Omit<NodeBase, 'rotation' | 'scale'> {
+  readonly kind: 'table';
+  readonly columns: readonly TableColumn[];
+  readonly rows: readonly TableRow[];
+  /** The rows that are visible at once. Without it, all rows are. */
+  readonly maxRows?: number;
+  /** The height of the text. The default is 14. */
+  readonly size?: number;
+  /** The color of the text. The default is a dark gray. */
+  readonly color?: Color;
+  /** The background of the table. Without it, the table has none. */
+  readonly background?: Color;
+}
+
+export interface TableColumn {
+  /** The header of the column. It may be empty. */
+  readonly title: string;
+  /** The default is `left` for the first column and `right` for the others. */
+  readonly align?: 'left' | 'center' | 'right';
+  /** The smallest width of the column. */
+  readonly minWidth?: number;
+}
+
+export interface TableRow {
+  /** One cell for each column. A missing cell is empty. */
+  readonly cells: readonly TableCell[];
+  /** Marks the row, such as the current player or the winner. */
+  readonly highlight?: boolean;
+  /** Shows the row in bold, such as a total. */
+  readonly bold?: boolean;
+}
+
+/** A text, or a small image with an optional text after it, such as the icon of a resource. */
+export type TableCell =
+  string | { readonly text?: string; readonly icon?: AssetId; readonly color?: Color };
+
 /** A node on the screen. */
-export type ScreenNode = Exclude<WorldNode, GroupNode> | ContainerNode;
+export type ScreenNode = Exclude<WorldNode, GroupNode> | ContainerNode | TableNode;
+
+/**
+ * Covers part of the screen until the player closes it: a drawer at an edge of the screen, or a
+ * dialog in the middle that dims everything behind it.
+ *
+ * The game opens it by adding it to `screen.overlays`, usually after a click that the adapter keeps
+ * in its interaction, and closes it by leaving it out. The renderer draws a title and a close
+ * button, and reports a `dismiss` intent when the player closes it. Content that does not fit gets
+ * buttons that scroll it.
+ */
+export interface OverlayNode {
+  readonly id: string;
+  readonly kind: 'overlay';
+  readonly style: 'drawer' | 'dialog';
+  /** The edge of a drawer. The default is `right`. */
+  readonly side?: 'left' | 'right' | 'bottom';
+  readonly title: string;
+  /** The content, from top to bottom. */
+  readonly children: readonly ScreenNode[];
+  /** Without a size, the overlay is as large as its content needs, but never larger than the screen. */
+  readonly width?: number;
+  readonly height?: number;
+  /** The space between children. The default is 12. */
+  readonly gap?: number;
+  /** Without a close button, the game must offer another way out. The default is `true`. */
+  readonly dismissible?: boolean;
+}
 export type SceneNode = WorldNode | ScreenNode;
+/** Any node of a model. */
+export type ModelNode = SceneNode | OverlayNode;

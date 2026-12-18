@@ -1,5 +1,5 @@
 import type { Rectangle } from './geometry.js';
-import type { Color, SceneNode, ScreenPanel, WorldNode } from './nodes.js';
+import type { Color, ModelNode, OverlayNode, SceneNode, ScreenPanel, WorldNode } from './nodes.js';
 
 /** Increases when a renderer for the previous version could not show the model. */
 export const PRESENTATION_VERSION = 1;
@@ -30,6 +30,8 @@ export interface WorldModel {
 
 export interface ScreenModel {
   readonly panels: readonly ScreenPanel[];
+  /** Drawers and dialogs above the panels. A later one covers an earlier one. */
+  readonly overlays?: readonly OverlayNode[];
 }
 
 /** What the player can look at. The player's own camera position stays in the renderer. */
@@ -52,19 +54,21 @@ export interface Insets {
 }
 
 /** Goes through all nodes of a model. A parent comes before its children. */
-export function* walkNodes({ world, screen }: GamePresentationModel): Generator<SceneNode, void> {
+export function* walkNodes({ world, screen }: GamePresentationModel): Generator<ModelNode, void> {
   yield* walk(world.children);
   yield* walk(screen.panels);
+  yield* walk(screen.overlays ?? []);
 }
 
-function* walk(nodes: readonly SceneNode[]): Generator<SceneNode, void> {
+function* walk(nodes: readonly ModelNode[]): Generator<ModelNode, void> {
   for (const node of nodes) {
     yield node;
-    if (node.kind === 'group' || node.kind === 'container') yield* walk(node.children);
+    if ('children' in node) yield* walk(node.children);
   }
 }
 
+/** Finds a node of the world or of the panels. Overlays are not nodes that a renderer draws. */
 export function findNode(model: GamePresentationModel, id: string): SceneNode | null {
-  for (const node of walkNodes(model)) if (node.id === id) return node;
+  for (const node of walkNodes(model)) if (node.id === id && node.kind !== 'overlay') return node;
   return null;
 }

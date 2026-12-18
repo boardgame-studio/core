@@ -1,18 +1,10 @@
 import type { Rectangle } from './geometry.js';
 import type { ScreenModel } from './model.js';
-import type { ButtonNode, ContainerNode, ScreenNode, ScreenPanel, TextNode } from './nodes.js';
+import type { ContainerNode, ScreenNode, ScreenPanel, TableNode } from './nodes.js';
+import { expandTable } from './table.js';
+import type { MeasureText, Size } from './measure.js';
 
-export interface Size {
-  readonly width: number;
-  readonly height: number;
-}
-
-/**
- * Returns the room that a text needs, or a button with its text.
- *
- * Only the renderer knows its fonts, so it provides this function.
- */
-export type MeasureText = (node: TextNode | ButtonNode) => Size;
+export type { MeasureText, Size } from './measure.js';
 
 /** The place of each visible node by its ID, from the top left corner of the screen. */
 export type ScreenLayout = ReadonlyMap<string, Rectangle>;
@@ -82,14 +74,23 @@ function place(
   for (const child of children) place(child.item, x + child.x, y + child.y, places);
 }
 
+/** Returns the room that a node of the screen needs, when it has at most `room`. */
+export function measureScreenNode(node: ScreenNode, room: Size, measureText: MeasureText): Size {
+  return arrange(node, room, measureText).size;
+}
+
 function arrange(node: ScreenNode, room: Size, measureText: MeasureText): Arranged {
   if (node.kind === 'container') return arrangeContainer(node, room, measureText);
+  if (node.kind === 'table') return arrange(expandTable(node, measureText), room, measureText);
   const { width, height } = getOwnSize(node, measureText);
   const scale = node.scale ?? 1;
   return { id: node.id, size: { width: width * scale, height: height * scale }, children: [] };
 }
 
-function getOwnSize(node: Exclude<ScreenNode, ContainerNode>, measureText: MeasureText): Size {
+function getOwnSize(
+  node: Exclude<ScreenNode, ContainerNode | TableNode>,
+  measureText: MeasureText,
+): Size {
   switch (node.kind) {
     case 'sprite':
     case 'card':
@@ -158,7 +159,7 @@ function arrangeFreely(nodes: readonly ScreenNode[], items: readonly Arranged[])
   const positions = nodes.map((node, index) => {
     const { width = 0, height = 0 } = items[index]?.size ?? {};
     // Containers have no center of their own, so their position is the corner.
-    const isContainer = node.kind === 'container';
+    const isContainer = node.kind === 'container' || node.kind === 'table';
     return {
       x: (node.x ?? 0) - (isContainer ? 0 : width / 2),
       y: (node.y ?? 0) - (isContainer ? 0 : height / 2),
