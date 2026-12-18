@@ -1,6 +1,30 @@
 import type { MatchReport, MatchSettings } from '@boardgame-studio/studio-protocol';
 import { getPlayerName } from './players.js';
 
+/** Each option of the match on its own line, so that long options are never cut off. */
+function OptionList({ options }: { options: unknown }) {
+  const entries =
+    typeof options === 'object' && options !== null && !Array.isArray(options)
+      ? Object.entries(options)
+      : [];
+  if (entries.length === 0) return null;
+  return (
+    <table className="options">
+      <caption>Options</caption>
+      <tbody>
+        {entries.map(([name, value]) => (
+          <tr key={name}>
+            <th scope="row">{name}</th>
+            <td>
+              <code>{typeof value === 'string' ? value : JSON.stringify(value)}</code>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 /** Says who plays, whose turn it is, and how the match ended. */
 export function MatchPanel({ settings, match }: { settings: MatchSettings; match: MatchReport }) {
   const { saved, revision, activePlayers, result } = match;
@@ -35,11 +59,8 @@ export function MatchPanel({ settings, match }: { settings: MatchSettings; match
       <dl>
         <dt>Seed</dt>
         <dd>{settings.seed}</dd>
-        <dt>Options</dt>
-        <dd>
-          <code>{JSON.stringify(saved.options)}</code>
-        </dd>
       </dl>
+      <OptionList options={saved.options} />
     </div>
   );
 }
