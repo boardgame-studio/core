@@ -18,7 +18,7 @@ Most packages named here do not exist yet. They are added when a task needs them
 |                                                                  | Spectators                           |
 |                                                                  | Running untrusted games in a sandbox |
 
-The reference games are Tic-tac-toe, Oware, Hearts, Ne ljuti se čoveče, and Tablić.
+The reference games are Tic-tac-toe, Oware, Hearts, Ne ljuti se čoveče, Tablić, and Gem Rivals.
 
 ## How a move travels
 

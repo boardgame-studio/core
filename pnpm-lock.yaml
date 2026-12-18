@@ -145,6 +145,22 @@ importers:
         specifier: 7.8.0
         version: 7.8.0
 
+  packages/game-examples/gem-rivals:
+    dependencies:
+      '@boardgame-studio/game-sdk':
+        specifier: workspace:*
+        version: link:../../game-sdk
+      '@boardgame-studio/presentation-contract':
+        specifier: workspace:*
+        version: link:../../presentation-contract
+      '@boardgame-studio/presentation-sdk':
+        specifier: workspace:*
+        version: link:../../presentation-sdk
+    devDependencies:
+      '@boardgame-studio/testkit':
+        specifier: workspace:*
+        version: link:../../testkit
+
   packages/game-examples/hearts:
     dependencies:
       '@boardgame-studio/game-sdk':

@@ -62,7 +62,14 @@ async function playToTheEnd({ runtime, stage, errors }: Awaited<ReturnType<typeo
 
 describe('the reference games', () => {
   it('are all on the page', () => {
-    expect(gameNames).toEqual(['hearts', 'ne-ljuti-se-covece', 'oware', 'tablic', 'tic-tac-toe']);
+    expect(gameNames).toEqual([
+      'gem-rivals',
+      'hearts',
+      'ne-ljuti-se-covece',
+      'oware',
+      'tablic',
+      'tic-tac-toe',
+    ]);
   });
 
   it('play Tic-tac-toe with two people', { timeout: 60_000 }, async () => {

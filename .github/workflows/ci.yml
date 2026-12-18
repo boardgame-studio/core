@@ -28,7 +28,10 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
       - run: pnpm typecheck
+      # Lint reads every TypeScript project with types, and needs more than the default 2 GB.
       - run: pnpm lint
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
       - run: pnpm boundaries
       - run: pnpm test
       - run: pnpm exec playwright install --only-shell chromium

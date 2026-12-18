@@ -87,3 +87,32 @@ The small commands have a price. A played card cannot go back to the hand, becau
 | 14  | A card that comes back in the next deal needs the number of the deal in its ID, or it seems to be the same one | Hearts, Tablić     | **Rejected.** It is one line, and only the game knows when a card is a new one           |
 
 The five games still have no hex board and no worker placement, so [MAL-134](https://linear.app/maleksandar/issue/MAL-134) stays necessary.
+
+## After six games
+
+- Date: 2026-12-18
+- New game: Gem Rivals, with the rules of Splendor Duel and art of our own
+
+Gem Rivals is the first game with a shared board of tokens, a market of cards, and three ways to win. **No contract of the platform changed for it.**
+
+### What the new game tested
+
+| Part of the model                              | Result                                                                                                                 |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Optional steps before the main action          | Fits. A `stage` in the state says what is still allowed, and each step is its own command                              |
+| Steps after the main action                    | Fits. A list of steps in the state: an ability, a royal card, returning tokens. A step that is not possible is skipped |
+| Another turn                                   | Fits. `getActivePlayers` returns the same player again                                                                 |
+| A bag of tokens in a random order              | Fits. The state keeps only how many tokens of each kind are in the bag. A refill shuffles them                         |
+| A card from a deck that only its owner sees    | Fits. The view and `getPlayerEvent` hide it, and the privacy check exchanges hidden cards of the same level            |
+| 67 different cards                             | Fits. Each card is one SVG image, drawn from the card data. A test checks that the files match the data                |
+| A computer player of the game                  | Fits. A greedy player wins 8 or more of 10 matches against a random one                                                |
+| Three layouts: whole window, upright, sideways | Works. The game tells a phone on its side apart by itself, see finding 11                                              |
+
+### Findings
+
+| #   | Finding                                                                                                                                     | Decision                                                                                            |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| 15  | `getAvailableActions` receives the view. The rules list legal commands from the state, so the game builds a small state from the view again | **Rejected.** About 40 lines in one game. It keeps the rules and the list of commands the same code |
+| 16  | A group cannot be clicked, so a card made of several nodes cannot be one button                                                             | **Planned:** [MAL-177](https://linear.app/maleksandar/issue/MAL-177)                                |
+| 17  | A sprite has no outline, so a marked token needs a ring of its own                                                                          | **Planned:** [MAL-177](https://linear.app/maleksandar/issue/MAL-177)                                |
+| 18  | Finding 11 again: the game needs its own test for a phone on its side                                                                       | **Planned:** [MAL-147](https://linear.app/maleksandar/issue/MAL-147)                                |
