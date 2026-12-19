@@ -1,0 +1,32 @@
+{
+  "name": "@boardgame-studio/board-graph",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "A plugin for boards made of places, links and regions: adjacency, connection, regions and paths",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./plugin.json": "./plugin.json",
+    "./rules": {
+      "types": "./dist/rules/index.d.ts",
+      "default": "./dist/rules/index.js"
+    },
+    "./presentation": {
+      "types": "./dist/presentation/index.d.ts",
+      "default": "./dist/presentation/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/.tsbuildinfo",
+    "plugin.json"
+  ],
+  "peerDependencies": {
+    "@boardgame-studio/presentation-contract": "workspace:*"
+  },
+  "devDependencies": {
+    "@boardgame-studio/game-sdk": "workspace:*",
+    "@boardgame-studio/presentation-contract": "workspace:*"
+  }
+}

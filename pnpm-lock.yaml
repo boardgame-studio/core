@@ -253,6 +253,15 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
 
+  packages/plugins/board-graph:
+    devDependencies:
+      '@boardgame-studio/game-sdk':
+        specifier: workspace:*
+        version: link:../../game-sdk
+      '@boardgame-studio/presentation-contract':
+        specifier: workspace:*
+        version: link:../../presentation-contract
+
   packages/plugins/playing-cards:
     devDependencies:
       '@boardgame-studio/game-sdk':

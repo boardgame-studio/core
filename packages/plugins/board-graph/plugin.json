@@ -1,0 +1,7 @@
+{
+  "manifestVersion": 1,
+  "id": "board-graph",
+  "name": "Board graph",
+  "description": "Boards made of places, links and regions, with adjacency, connection, regions and paths.",
+  "platform": "^0.0.0"
+}
