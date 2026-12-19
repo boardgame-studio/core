@@ -8,6 +8,7 @@ import { Header } from './header.js';
 import { Messages } from './messages.js';
 import { CommandPanel } from './panels/command-panel.js';
 import { EndScreen } from './panels/end-screen.js';
+import { LogPanel } from './panels/log-panel.js';
 import { MatchPanel } from './panels/match-panel.js';
 import { ReplayBar } from './panels/replay-bar.js';
 import { StatePanel } from './panels/state-panel.js';
@@ -28,6 +29,12 @@ export function App({ connection }: { connection: GameConnection }) {
   const [screen, setScreen] = useState(DEFAULT_SCREEN);
   /** The match whose end screen the developer has closed. */
   const [closedEnd, setClosedEnd] = useState<object | null>(null);
+  /**
+   * The tab that the developer chose, for a running match or for a replay. Without a choice, a
+   * replay starts with its timeline.
+   */
+  const [tab, setTab] = useState<{ readonly replay: boolean; readonly name: string } | null>(null);
+  const shownTab = tab?.replay === Boolean(replay) ? tab.name : replay ? 'timeline' : 'match';
   const name = project?.manifest.name;
   useEffect(() => {
     if (name !== undefined) document.title = `${name} - Boardgame Studio`;
@@ -53,6 +60,15 @@ export function App({ connection }: { connection: GameConnection }) {
   };
   const showRevision = (revision: number) => {
     connection.showRevision(revision);
+  };
+  /** Shows a move in a replay. A running match first becomes a replay. */
+  const openMove = (revision: number) => {
+    if (replay || !settings || !match) {
+      showRevision(revision);
+      return;
+    }
+    setTab({ replay: true, name: 'log' });
+    connection.watch(settings, match.saved, revision);
   };
 
   return (
@@ -129,11 +145,14 @@ export function App({ connection }: { connection: GameConnection }) {
             />
           )}
           <Tabs.Root
-            key={replay ? 'replay' : 'match'}
-            defaultValue={replay ? 'timeline' : 'match'}
+            value={shownTab}
+            onValueChange={(name) => {
+              setTab({ replay: Boolean(replay), name });
+            }}
             className="tabs"
           >
             <Tabs.List aria-label="Tools" className="tab-list">
+              <Tabs.Trigger value="log">Log</Tabs.Trigger>
               <Tabs.Trigger value="match">Match</Tabs.Trigger>
               {!replay && <Tabs.Trigger value="commands">Commands</Tabs.Trigger>}
               <Tabs.Trigger value="timeline">Timeline</Tabs.Trigger>
@@ -141,6 +160,9 @@ export function App({ connection }: { connection: GameConnection }) {
               <Tabs.Trigger value="view">Player view</Tabs.Trigger>
               <Tabs.Trigger value="saves">Saves</Tabs.Trigger>
             </Tabs.List>
+            <Tabs.Content value="log">
+              {match && <LogPanel settings={settings} match={match} onOpen={openMove} />}
+            </Tabs.Content>
             <Tabs.Content value="match">
               {match && <MatchPanel settings={settings} match={match} />}
             </Tabs.Content>

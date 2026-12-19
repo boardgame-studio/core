@@ -30,6 +30,7 @@ export {
   wrapMessage,
   type CommandProblem,
   type EventSight,
+  type LogEntry,
   type FromGame,
   type GameInfo,
   type MatchPosition,

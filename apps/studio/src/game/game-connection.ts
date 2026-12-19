@@ -139,8 +139,9 @@ export class GameConnection {
   }
 
   /** Opens a recorded match from its start. */
-  watch(settings: MatchSettings, saved: SavedMatch): void {
-    this.#openReplay(settings, saved, 0, null);
+  /** Opens a recorded match as a replay, at the start or at another revision. */
+  watch(settings: MatchSettings, saved: SavedMatch, revision = 0): void {
+    this.#openReplay(settings, saved, revision, null);
   }
 
   #openReplay(

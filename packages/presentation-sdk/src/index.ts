@@ -1,5 +1,7 @@
 export {
   buildModel,
+  describeEventByDefault,
+  type EventContext,
   type GamePresentationAdapter,
   type IntentOutcome,
   type PresentationInput,

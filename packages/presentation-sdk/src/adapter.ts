@@ -85,6 +85,37 @@ export interface GamePresentationAdapter<
       readonly input: PresentationInput<View, Command, Interaction>;
     },
   ): PresentationEffect | null;
+
+  /**
+   * Describes an event in one short sentence for the log of moves, such as "Ana played Escort face
+   * up in Sky", or returns `null` to leave it out of the log.
+   *
+   * It receives only the player's own version of the event, so it cannot tell a secret. Without
+   * this function, the log uses `describeEventByDefault`.
+   */
+  describeEvent?(event: Event, context: EventContext): string | null;
+}
+
+/** What `describeEvent` knows besides the event. */
+export interface EventContext {
+  /** The player who reads the log. */
+  readonly playerId: PlayerId;
+  readonly names: Readonly<Record<PlayerId, string>>;
+}
+
+/**
+ * Describes an event by its type, such as "Ana: card played" for
+ * `{ type: 'CARD_PLAYED', playerId: 'ana' }`. A player in the field `playerId` or `player` comes
+ * first.
+ */
+export function describeEventByDefault(event: GameEvent, { names }: EventContext): string {
+  const words = event.type.toLowerCase().replaceAll('_', ' ');
+  const record: Readonly<Record<string, unknown>> = { ...event };
+  const player = [record.playerId, record.player].find(
+    (value): value is string => typeof value === 'string' && value in names,
+  );
+  const text = `${words.charAt(0).toUpperCase()}${words.slice(1)}`;
+  return player === undefined ? text : `${names[player] ?? player}: ${words}`;
 }
 
 /** Builds the picture and checks it. Throws a `PlatformError` when the adapter has a mistake. */

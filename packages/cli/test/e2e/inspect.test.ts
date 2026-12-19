@@ -69,6 +69,26 @@ describe('the inspectors', () => {
     await answer.getByText('NOT_ACTIVE').waitFor();
   });
 
+  it('log the moves in words, and open the replay at a move', async () => {
+    const { page } = await openForPeople('tic-tac-toe', 2);
+    await page.getByRole('tab', { name: 'Commands' }).click();
+    for (const cell of [4, 0]) {
+      const command = `{"type":"PLACE_MARK","cell":${cell}}`;
+      await page.getByRole('button', { name: `Send ${command}` }).click();
+      await page.getByRole('status').getByText(command).waitFor();
+    }
+    await page.getByRole('tab', { name: 'Log' }).click();
+    const log = page.getByRole('list', { name: 'Log of moves' });
+    await log.getByText('Player 1: mark placed').waitFor();
+    await log.getByText('Player 2: mark placed').waitFor();
+    await log.getByRole('button', { name: 'Show move 1' }).click();
+    const bar = page.getByRole('region', { name: 'Replay' });
+    await bar.getByText('Revision 1 of 2').waitFor();
+    // The log stays open in the replay, and marks the move on the screen.
+    const current = page.getByRole('list', { name: 'Log of moves' }).locator('[aria-current]');
+    expect(await current.innerText()).toContain('Player 1: mark placed');
+  });
+
   it('list events with the players who can see them', async () => {
     const { page } = await openForPeople('hearts', 4);
     await page.getByRole('tab', { name: 'Commands' }).click();

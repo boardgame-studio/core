@@ -67,14 +67,15 @@ The Studio shows mistakes in the code, broken assets, and problems with `game.js
 
 ## Look inside
 
-| Tab         | What it shows                                                                   |
-| ----------- | ------------------------------------------------------------------------------- |
-| Match       | The players, the turn, the seed, and the options                                |
-| Commands    | The available actions of each player. Send one, or write your own as any player |
-| Timeline    | All commands and events, and who can see each event                             |
-| State       | The complete state with all secrets. Changes since the last revision are marked |
-| Player view | Exactly what the game tells one player                                          |
-| Saves       | Matches under a name. They are files in `.bgs/saves`                            |
+| Tab         | What it shows                                                                                                        |
+| ----------- | -------------------------------------------------------------------------------------------------------------------- |
+| Log         | The moves in the words of the game, as the player on the screen may read them. A click opens the replay at that move |
+| Match       | The players, the turn, the seed, and the options                                                                     |
+| Commands    | The available actions of each player. Send one, or write your own as any player                                      |
+| Timeline    | All commands and events, and who can see each event                                                                  |
+| State       | The complete state with all secrets. Changes since the last revision are marked                                      |
+| Player view | Exactly what the game tells one player                                                                               |
+| Saves       | Matches under a name. They are files in `.bgs/saves`                                                                 |
 
 ## Replays
 

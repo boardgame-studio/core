@@ -17,6 +17,7 @@ import type {
 } from '@boardgame-studio/studio-protocol';
 import type { AnyAgent } from './agents.js';
 import type { AnyAdapter, AnyGame } from './game-modules.js';
+import { MoveLog } from './move-log.js';
 import { SightFinder } from './sights.js';
 
 export interface MatchTableOptions {
@@ -88,6 +89,7 @@ export async function openMatchTable(
   const { players } = session;
   const track = createTracker(session);
   const sights = new SightFinder(game, players);
+  const log = new MoveLog(game, adapter, names);
   const getSize = () => ({ width: stage.clientWidth, height: stage.clientHeight });
   const renderer = new PixiRenderer({
     label,
@@ -113,6 +115,7 @@ export async function openMatchTable(
           ...track(),
           saved: session.save(),
           sights: sights.find(session.history),
+          log: log.write(session.history, runtime.viewer),
           actions: Object.fromEntries(
             players.map((id) => [id, [...session.getAvailableActions(id)]]),
           ),
