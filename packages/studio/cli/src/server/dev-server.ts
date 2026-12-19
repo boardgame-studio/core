@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 import { createServer, normalizePath, searchForWorkspaceRoot, type ViteDevServer } from 'vite';
 import { createGamePlugin, PAGES } from './game-plugin.js';
 import { OpenProject } from '../project/open-project.js';
@@ -53,8 +55,9 @@ export async function startDevServer(
       watch: { ignored: ['**/.bgs/**'] },
     },
     optimizeDeps: {
-      // Found early, so that the page does not load twice at the first start.
-      include: ['@boardgame-studio/sdk'],
+      // Found early, so that the page does not load twice at the first start. In a game with a core
+      // package, only the core depends on the SDK, and Vite finds it there through the rules.
+      include: canResolve(folder, '@boardgame-studio/sdk') ? ['@boardgame-studio/sdk'] : [],
       entries: [
         manifest.rules,
         manifest.clients.flatMap(({ module }) => module ?? []),
@@ -76,4 +79,12 @@ export async function startDevServer(
       return server.close();
     },
   };
+}
+
+/** Whether a package is installed for a folder, in its `node_modules` or one above. */
+function canResolve(folder: string, name: string): boolean {
+  for (let place = folder; ; place = path.dirname(place)) {
+    if (existsSync(path.join(place, 'node_modules', name, 'package.json'))) return true;
+    if (path.dirname(place) === place) return false;
+  }
 }

@@ -126,8 +126,8 @@ async function changeThePicture({ page, game }, project) {
   // The client is a package of its own in the game.
   const file = path.join(project, 'client/dom/src/board.ts');
   const code = readFileSync(file, 'utf8');
-  assert.ok(code.includes('points at risk'));
-  writeFileSync(file, code.replace('points at risk', 'points in danger'));
+  assert.ok(code.includes('points at risk`'));
+  writeFileSync(file, code.replace('points at risk`', 'points in danger`'));
   await game.getByText('points in danger').waitFor({ state: 'attached' });
   await page.getByText('Move 2:').waitFor();
 }
@@ -168,8 +168,8 @@ async function watchReplay({ page }) {
 
 async function useThePixiClient(studio) {
   const { page, game } = studio;
+  // Closing the replay leaves it, as "Leave match" leaves a match.
   await page.getByRole('button', { name: 'Close replay' }).click();
-  await page.getByRole('button', { name: 'Leave match' }).click();
   await page.getByRole('button', { name: 'Load Two rolls' }).press('Enter');
   await page.getByText('Move 3:').waitFor();
   await page.getByLabel('Renderer').selectOption('Pixi');

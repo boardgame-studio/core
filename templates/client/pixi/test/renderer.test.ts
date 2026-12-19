@@ -81,7 +81,7 @@ describe('the Pixi client', () => {
       await harness.update(updateOf(match, playerId, match.events.slice(before)));
     }
     expect(match.session.result).not.toBeNull();
-    await expect.element(page.getByRole('img', { name: /wins?\./ })).toBeInTheDocument();
+    await expect.element(page.getByRole('img', { name: /\bwins?\b/ })).toBeInTheDocument();
     expect(harness.errors).toEqual([]);
   });
 });

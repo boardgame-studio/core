@@ -78,7 +78,10 @@ describe('the HTML client', () => {
       await harness.update(updateOf(match, playerId, match.events.slice(before)));
     }
     expect(match.session.result).not.toBeNull();
-    await expect.element(page.getByText(/wins?\./)).toBeInTheDocument();
+    // The announcer may say the same words, so the test reads the status line itself.
+    await expect
+      .poll(() => document.querySelector('.pig-status')?.textContent)
+      .toMatch(/\bwins?\b/);
     expect(harness.errors).toEqual([]);
   });
 });
