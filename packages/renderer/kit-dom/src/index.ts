@@ -5,3 +5,4 @@ export { connectMoves, type MoveOptions, type Moves } from './moves.js';
 export { createPanel, type Panel, type PanelOptions } from './panel.js';
 export { addStyles, KIT_STYLES } from './styles.js';
 export { waitForTransitions } from './transitions.js';
+export { describeTurn, type TurnInput } from './turn.js';
