@@ -64,6 +64,8 @@
     { "path": "packages/game-examples/oware/core/test" },
     { "path": "packages/game-examples/oware/renderers/scene" },
     { "path": "packages/game-examples/oware/renderers/dom" },
+    { "path": "packages/game-examples/oware/renderers/pixi" },
+    { "path": "packages/game-examples/oware/renderers/pixi/test" },
     { "path": "packages/game-examples/oware/renderers/dom/test" },
     { "path": "packages/game-examples/oware/renderers/scene/test" },
     { "path": "packages/game-examples/hearts/core" },
