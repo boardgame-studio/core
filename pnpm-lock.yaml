@@ -145,6 +145,8 @@ importers:
         specifier: 8.23.0
         version: 8.23.0
 
+  packages/renderer/kit-terminal: {}
+
   packages/renderer/protocol:
     dependencies:
       '@boardgame-studio/sdk':
@@ -194,6 +196,12 @@ importers:
 
   packages/studio/cli:
     dependencies:
+      '@boardgame-studio/renderer-protocol':
+        specifier: workspace:*
+        version: link:../../renderer/protocol
+      '@boardgame-studio/runtime-local':
+        specifier: workspace:*
+        version: link:../../runtime/local
       '@boardgame-studio/sdk':
         specifier: workspace:*
         version: link:../../sdk

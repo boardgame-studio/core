@@ -1,4 +1,5 @@
 export type { BrowserHost } from './browser-host.js';
+export type { TerminalHost } from './terminal-host.js';
 export {
   hostMessageSchema,
   RENDERER_PROTOCOL_VERSION,

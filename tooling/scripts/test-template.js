@@ -28,6 +28,7 @@ const packages = [
   'sdk',
   'core-engine',
   'runtime-headless',
+  'runtime-local',
   'renderer-protocol',
   'renderer-kit-dom',
   'renderer-kit-pixi',

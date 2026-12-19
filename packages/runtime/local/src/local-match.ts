@@ -8,7 +8,7 @@ import {
 import { LocalRuntime, type LocalRuntimeOptions } from './local-runtime.js';
 
 /** A match on this device, with its renderer. */
-export interface BrowserMatch<
+export interface LocalMatch<
   State,
   Command extends GameCommand,
   Event extends GameEvent,
@@ -21,11 +21,16 @@ export interface BrowserMatch<
   stop(): Promise<void>;
 }
 
+/** Every host lets a renderer report a bug. */
+interface AnyHost {
+  readonly reportError: (error: unknown) => void;
+}
+
 /**
- * Connects a match with a renderer, and starts both. A bug in the renderer stops the match and goes
- * to `onError`, like a bug in the game.
+ * Connects a match with a renderer in a browser, and starts both. A bug in the renderer stops the
+ * match and goes to `onError`, like a bug in the game.
  */
-export async function startBrowserMatch<
+export function startBrowserMatch<
   State,
   Command extends GameCommand,
   Event extends GameEvent,
@@ -36,7 +41,27 @@ export async function startBrowserMatch<
   options: Omit<LocalRuntimeOptions<State, Command, Event, View, Options, PlayerEvent>, 'send'>,
   renderer: GameRenderer<View, Command, PlayerEvent, BrowserHost>,
   host: Omit<BrowserHost, 'reportError'>,
-): Promise<BrowserMatch<State, Command, Event, View, Options, PlayerEvent>> {
+): Promise<LocalMatch<State, Command, Event, View, Options, PlayerEvent>> {
+  return startLocalMatch(options, renderer, host);
+}
+
+/**
+ * Connects a match with a renderer for any host, such as a terminal, and starts both. A bug in the
+ * renderer stops the match and goes to `onError`, like a bug in the game.
+ */
+export async function startLocalMatch<
+  State,
+  Command extends GameCommand,
+  Event extends GameEvent,
+  View,
+  Options,
+  PlayerEvent extends GameEvent,
+  Host extends AnyHost,
+>(
+  options: Omit<LocalRuntimeOptions<State, Command, Event, View, Options, PlayerEvent>, 'send'>,
+  renderer: GameRenderer<View, Command, PlayerEvent, Host>,
+  host: Omit<Host, 'reportError'>,
+): Promise<LocalMatch<State, Command, Event, View, Options, PlayerEvent>> {
   let isStopped = false;
   const fail = (error: unknown) => {
     if (isStopped) return;
@@ -49,7 +74,7 @@ export async function startBrowserMatch<
   const runtime = new LocalRuntime({ ...options, send: link.deliver, onError: fail });
   let running: RunningRenderer;
   try {
-    running = await renderer.start({ ...host, reportError: fail }, link.session);
+    running = await renderer.start({ ...host, reportError: fail } as Host, link.session);
   } catch (error) {
     runtime.stop();
     throw error;

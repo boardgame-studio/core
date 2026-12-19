@@ -15,6 +15,8 @@
     "template"
   ],
   "dependencies": {
+    "@boardgame-studio/renderer-protocol": "workspace:*",
+    "@boardgame-studio/runtime-local": "workspace:*",
     "@boardgame-studio/sdk": "workspace:*",
     "@boardgame-studio/studio-protocol": "workspace:*",
     "semver": "7.8.6",

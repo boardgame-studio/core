@@ -52,6 +52,7 @@ export function copyGame(
     ['renderer-protocol', 'renderer/protocol'],
     ['renderer-kit-dom', 'renderer/kit-dom'],
     ['renderer-kit-pixi', 'renderer/kit-pixi'],
+    ['renderer-kit-terminal', 'renderer/kit-terminal'],
     ['plugin-playing-cards', '../plugins/playing-cards'],
     ['plugin-board-graph', '../plugins/board-graph'],
     ['plugin-ismcts', '../plugins/ismcts'],

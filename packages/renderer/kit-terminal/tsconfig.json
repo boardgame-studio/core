@@ -1,0 +1,7 @@
+{
+  "extends": "../../../tooling/typescript/core.json",
+  "compilerOptions": {
+    "rootDir": "src"
+  },
+  "include": ["src"]
+}
