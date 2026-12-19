@@ -11,12 +11,21 @@ export const layers = {
   'packages/state-engine': { platform: ['game-sdk'], npm: ['zod'] },
   'packages/runtime-headless': { platform: ['game-sdk', 'state-engine'], npm: [] },
 
+  // The messages between the core of a game and its renderers. See ADR 8.
+  'packages/renderer-protocol': { platform: ['game-sdk'], npm: [] },
+
   // Presentation: the contract stands alone, and renderers see nothing else.
   'packages/presentation-contract': { platform: [], npm: ['zod'] },
   'packages/presentation-sdk': { platform: ['game-sdk', 'presentation-contract'], npm: [] },
   'packages/renderer-pixi': { platform: ['presentation-contract'], npm: ['pixi.js'] },
   'packages/runtime-local': {
-    platform: ['game-sdk', 'state-engine', 'presentation-contract', 'presentation-sdk'],
+    platform: [
+      'game-sdk',
+      'state-engine',
+      'presentation-contract',
+      'presentation-sdk',
+      'renderer-protocol',
+    ],
     npm: [],
   },
 

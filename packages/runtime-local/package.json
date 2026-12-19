@@ -20,7 +20,8 @@
     "@boardgame-studio/game-sdk": "workspace:*",
     "@boardgame-studio/state-engine": "workspace:*",
     "@boardgame-studio/presentation-contract": "workspace:*",
-    "@boardgame-studio/presentation-sdk": "workspace:*"
+    "@boardgame-studio/presentation-sdk": "workspace:*",
+    "@boardgame-studio/renderer-protocol": "workspace:*"
   },
   "devDependencies": {
     "@boardgame-studio/example-hearts": "workspace:*",

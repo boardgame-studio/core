@@ -17,6 +17,9 @@
     },
     {
       "path": "../presentation-sdk"
+    },
+    {
+      "path": "../renderer-protocol"
     }
   ]
 }
