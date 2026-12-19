@@ -11,6 +11,8 @@
     { "path": "packages/runtime/headless" },
     { "path": "packages/runtime/headless/test" },
     { "path": "packages/core/testkit" },
+    { "path": "packages/core/test-games" },
+    { "path": "packages/core/test-games/test" },
     { "path": "packages/core/testkit/test" },
     { "path": "packages/scene/contract" },
     { "path": "packages/scene/contract/test" },

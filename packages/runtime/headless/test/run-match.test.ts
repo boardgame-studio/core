@@ -1,4 +1,4 @@
-import ticTacToe, { type Command, type View } from 'tic-tac-toe/rules';
+import ticTacToe, { type Command, type View } from '@boardgame-studio/core-test-games/marks';
 import { randomAgent, type PlayerAgent, type PlayerChoice } from '@boardgame-studio/sdk';
 import { describe, expect, it } from 'vitest';
 import { createSession, playMatch, replayMatch, runMatch } from '../src/index.js';
@@ -21,7 +21,7 @@ describe('a match that is played by hand', () => {
 });
 
 describe('runMatch', () => {
-  it('plays tic-tac-toe to the end', () => {
+  it('plays Marks to the end', () => {
     const match = runMatch(ticTacToe, { players, seed: 'run', choose: chooseFirst });
     // Always taking the first free cell gives ana the diagonal 2, 4, 6.
     expect(match.result).toEqual({ winners: ['ana'] });
@@ -79,14 +79,14 @@ describe('runMatch', () => {
       expect.objectContaining({
         code: 'COMMAND_REFUSED',
         message:
-          'The game "tic-tac-toe" refused {"type":"PLACE_MARK","cell":4} from "boris" at revision 1, with the seed "bad". CELL_OCCUPIED: This cell is already taken.',
+          'The game "marks" refused {"type":"PLACE_MARK","cell":4} from "boris" at revision 1, with the seed "bad". CELL_OCCUPIED: This cell is already taken.',
       }),
     );
   });
 });
 
 describe('playMatch', () => {
-  it('plays tic-tac-toe with random agents', async () => {
+  it('plays Marks with random agents', async () => {
     const play = () => playMatch(ticTacToe, { players, seed: 'agents', agents: () => randomAgent });
     const match = await play();
     expect(match.status).toBe('finished');

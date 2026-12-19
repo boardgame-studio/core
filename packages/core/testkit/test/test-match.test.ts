@@ -1,4 +1,4 @@
-import ticTacToe, { type Command } from 'tic-tac-toe/rules';
+import ticTacToe, { type Command } from '@boardgame-studio/core-test-games/marks';
 import { describe, expect, it } from 'vitest';
 import { createTestMatch, findMismatch, MatchAssertionError } from '../src/index.js';
 

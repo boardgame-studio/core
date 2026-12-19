@@ -5,6 +5,7 @@
     { "path": "packages/core/engine" },
     { "path": "packages/runtime/headless" },
     { "path": "packages/core/testkit" },
+    { "path": "packages/core/test-games" },
     { "path": "packages/scene/contract" },
     { "path": "packages/scene/sdk" },
     { "path": "packages/runtime/local" },

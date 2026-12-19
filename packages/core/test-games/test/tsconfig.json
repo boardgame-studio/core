@@ -1,0 +1,19 @@
+{
+  "extends": "../../../../tooling/typescript/test.json",
+  "compilerOptions": {
+    "rootDir": "."
+  },
+  "include": ["."],
+  "exclude": [".tsbuild"],
+  "references": [
+    {
+      "path": ".."
+    },
+    {
+      "path": "../../../sdk"
+    },
+    {
+      "path": "../../engine"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "@boardgame-studio/core-test-games",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Tiny games for the tests of the platform. Never published.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./marks": {
+      "types": "./dist/marks/index.d.ts",
+      "default": "./dist/marks/index.js"
+    },
+    "./swap": {
+      "types": "./dist/swap/index.d.ts",
+      "default": "./dist/swap/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/.tsbuildinfo"
+  ],
+  "dependencies": {
+    "@boardgame-studio/sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "@boardgame-studio/core-engine": "workspace:*"
+  }
+}

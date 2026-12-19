@@ -19,10 +19,7 @@
       "path": "../../../renderer/protocol"
     },
     {
-      "path": "../../../game-examples/hearts/core"
-    },
-    {
-      "path": "../../../game-examples/tic-tac-toe/core"
+      "path": "../../../core/test-games"
     }
   ]
 }
