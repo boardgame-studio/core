@@ -297,6 +297,28 @@ importers:
         specifier: workspace:*
         version: link:../../../core/testkit
 
+  packages/game-examples/ne-ljuti-se-covece/renderers/dom:
+    dependencies:
+      '@boardgame-studio/renderer-kit-dom':
+        specifier: workspace:*
+        version: link:../../../../renderer/kit-dom
+      '@boardgame-studio/renderer-protocol':
+        specifier: workspace:*
+        version: link:../../../../renderer/protocol
+      ne-ljuti-se-covece:
+        specifier: workspace:*
+        version: link:../../core
+    devDependencies:
+      '@boardgame-studio/core-testkit':
+        specifier: workspace:*
+        version: link:../../../../core/testkit
+      '@boardgame-studio/renderer-testkit':
+        specifier: workspace:*
+        version: link:../../../../renderer/testkit
+      '@boardgame-studio/sdk':
+        specifier: workspace:*
+        version: link:../../../../sdk
+
   packages/game-examples/ne-ljuti-se-covece/renderers/scene:
     dependencies:
       '@boardgame-studio/scene-contract':

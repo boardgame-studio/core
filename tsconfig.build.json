@@ -34,6 +34,7 @@
     { "path": "packages/game-examples/hearts/renderers/dom" },
     { "path": "packages/game-examples/ne-ljuti-se-covece/core" },
     { "path": "packages/game-examples/ne-ljuti-se-covece/renderers/scene" },
+    { "path": "packages/game-examples/ne-ljuti-se-covece/renderers/dom" },
     { "path": "packages/game-examples/tablic/core" },
     { "path": "packages/game-examples/tablic/renderers/scene" },
     { "path": "packages/game-examples/tablic/renderers/dom" },
