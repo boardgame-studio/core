@@ -203,8 +203,4 @@ describe('toGameId', () => {
     expect(toGameId('/games/---')).toBe('game');
     expect(toGameId(`/games/${'a'.repeat(39)}-b`)).toBe('a'.repeat(39));
   });
-
-  it('names the core package of a game after the folder above', () => {
-    expect(toGameId('/games/Pig/core')).toBe('pig');
-  });
 });

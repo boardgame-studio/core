@@ -8,8 +8,8 @@ import { chromium } from 'playwright';
 /** `project` is a folder from `bgs create` with installed packages. */
 export async function playInStudio(project) {
   const main = path.join(project, 'node_modules/@boardgame-studio/studio-cli/dist/main.js');
-  // The game is in the core package, and its renderer in a package next to it.
-  const server = spawn(process.execPath, [main, 'dev', 'core', '--no-open'], {
+  // `game.json` lies at the root of the project, with the core and the clients below it.
+  const server = spawn(process.execPath, [main, 'dev', '--no-open'], {
     cwd: project,
     env: { ...process.env, BGS_HOME: path.join(project, '.bgs') },
   });
@@ -49,6 +49,8 @@ export async function playInStudio(project) {
     console.log('- A saved match can be loaded.');
     await watchReplay(studio);
     console.log('- A saved match can be watched.');
+    await useThePixiClient(studio);
+    console.log('- The match continues with the Pixi client.');
     assert.deepEqual(failed, [], 'The browser could not load everything.');
   } catch (error) {
     if (page) console.log(`The Studio shows:\n${await page.locator('body').innerText()}`);
@@ -82,9 +84,13 @@ async function startForTwo({ page }) {
   await page.getByText('Move 1: Player 1').waitFor();
 }
 
-/** Presses a button in the game, and waits until the Studio knows the new revision. */
+/**
+ * Presses a button of the game with a key, and waits until the Studio knows the new revision. Both
+ * clients have the buttons "Roll" and "Keep …": the HTML client draws them, and the Pixi client has
+ * invisible buttons over its canvas.
+ */
 async function act({ page, game }, button, revision) {
-  await game.locator(`[data-node="${button}"]`).press('Enter');
+  await findButton(game, button).press('Enter');
   await page
     .getByText(new RegExp(`^(Move ${revision + 1}:|Over after ${revision} moves)`))
     .waitFor();
@@ -100,17 +106,25 @@ async function playToTheEnd({ page, game }) {
     }
     // The picture of the next player comes after the animation.
     const player = text.replace(/^Move \d+: /, '');
-    await game.getByText(`Your turn, ${player}`).waitFor({ state: 'attached' });
-    const keep = game.locator('[data-node="HOLD"]');
-    const canKeep = (await keep.getAttribute('aria-disabled')) !== 'true';
+    await game.getByText(`Your turn, ${player}.`).waitFor({ state: 'attached' });
+    const canKeep = await isEnabled(findButton(game, 'HOLD'));
     await act({ page, game }, canKeep ? 'HOLD' : 'ROLL', revision);
   }
   throw new Error('The match does not end.');
 }
 
+const findButton = (game, button) =>
+  game.getByRole('button', { name: button === 'ROLL' ? 'Roll' : /^Keep \d+$/ });
+
+/** The HTML client disables a button, and the Pixi client marks its invisible button. */
+const isEnabled = (button) =>
+  button.evaluate(
+    (element) => !element.disabled && element.getAttribute('aria-disabled') !== 'true',
+  );
+
 async function changeThePicture({ page, game }, project) {
-  // The renderer is another package, outside the game folder.
-  const file = path.join(project, 'renderer/src/adapter.ts');
+  // The client is a package of its own in the game.
+  const file = path.join(project, 'client/dom/src/board.ts');
   const code = readFileSync(file, 'utf8');
   assert.ok(code.includes('points at risk'));
   writeFileSync(file, code.replace('points at risk', 'points in danger'));
@@ -150,4 +164,16 @@ async function watchReplay({ page }) {
   await page.getByText('Revision 0 of 2').waitFor();
   await page.getByRole('button', { name: 'Play', exact: true }).click();
   await page.getByText('Revision 2 of 2').waitFor();
+}
+
+async function useThePixiClient(studio) {
+  const { page, game } = studio;
+  await page.getByRole('button', { name: 'Close replay' }).click();
+  await page.getByRole('button', { name: 'Leave match' }).click();
+  await page.getByRole('button', { name: 'Load Two rolls' }).press('Enter');
+  await page.getByText('Move 3:').waitFor();
+  await page.getByLabel('Renderer').selectOption('Pixi');
+  // The Pixi client says whose turn it is on its canvas, and to screen readers.
+  await game.getByRole('img', { name: /^Your turn, Player \d\.$/ }).waitFor({ state: 'attached' });
+  await act(studio, 'ROLL', 3);
 }

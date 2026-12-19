@@ -4,19 +4,14 @@
   "description": "Roll the die as often as you dare, but a 1 loses the points of your turn.",
   "platform": "^0.0.0",
   "rules": "core/src/rules/index.ts",
-  "renderers": [
+  "clients": [
     {
       "name": "HTML",
       "kind": "browser",
-      "module": "renderers/dom/src/index.ts"
+      "module": "client/dom/src/index.ts"
     }
   ],
-  "assets": "renderers/assets",
-  "capabilities": [
-    "randomness"
-  ],
-  "tags": [
-    "dice",
-    "push-your-luck"
-  ]
+  "assets": "client/assets",
+  "capabilities": ["randomness"],
+  "tags": ["dice", "push-your-luck"]
 }

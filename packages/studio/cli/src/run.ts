@@ -22,6 +22,8 @@ Options for studio and dev:
 Options for create:
   --name <text>    The name of the game. The default comes from the name of the folder
   --git            Also start a git repository
+  --client <name>  Also add a client, such as pixi. For a folder that is already a game, only add
+                   the client
 
 Other options:
   --version        Show the version
@@ -45,7 +47,7 @@ export async function run(args: readonly string[]): Promise<void> {
   } else if (command === 'dev' && rest.length === 0) {
     await open(folder ?? '.', options);
   } else if (command === 'create' && folder !== undefined && rest.length === 0) {
-    console.log(createGame(folder, { name: values.name, git: values.git }));
+    console.log(createGame(folder, { name: values.name, git: values.git, client: values.client }));
   } else {
     throw new Problem(`Unknown command: bgs ${positionals.join(' ')}\n\n${HELP}`);
   }
@@ -93,6 +95,7 @@ function parse(args: readonly string[]) {
         open: { type: 'boolean', default: true },
         name: { type: 'string' },
         git: { type: 'boolean', default: false },
+        client: { type: 'string' },
         version: { type: 'boolean', default: false },
         help: { type: 'boolean', default: false },
       },

@@ -46,7 +46,11 @@ export function createBoard(host: BrowserHost, send: (command: Command) => void)
   const die = h('div', { class: 'pig-die', role: 'img' });
   const risk = h('p', { class: 'pig-risk' });
   const players = h('ul', { class: 'pig-players', 'aria-label': 'Players' });
-  const roll = h('button', { type: 'button', class: 'primary', onclick: () => sendOnce('ROLL') }, 'Roll');
+  const roll = h(
+    'button',
+    { type: 'button', class: 'primary', onclick: () => sendOnce('ROLL') },
+    'Roll',
+  );
   const keep = h('button', { type: 'button', onclick: () => sendOnce('HOLD') });
   const announcer = createAnnouncer();
   const root = h(
@@ -77,11 +81,17 @@ export function createBoard(host: BrowserHost, send: (command: Command) => void)
     render();
   }
 
+  /** Whose turn it is, with the name, or how the match ended. */
+  function describeStatus(current: Update): string {
+    const isOwnTurn = !current.result && current.activePlayers.includes(current.playerId);
+    return isOwnTurn ? `Your turn, ${nameOf(current.playerId)}.` : describeTurn(current);
+  }
+
   function render(): void {
     const current = update;
     if (!current) return;
     const { view, actions } = current;
-    status.textContent = describeTurn(current);
+    status.textContent = describeStatus(current);
     const value = view.lastRoll ?? 6;
     die.replaceChildren(createImage(host.assets, `die-${String(value)}`, { alt: '' }));
     die.setAttribute(
@@ -98,7 +108,8 @@ export function createBoard(host: BrowserHost, send: (command: Command) => void)
         ),
       ),
     );
-    const can = (type: Command['type']) => !isWaiting && actions.some((action) => action.type === type);
+    const can = (type: Command['type']) =>
+      !isWaiting && actions.some((action) => action.type === type);
     roll.disabled = !can('ROLL');
     keep.disabled = !can('HOLD');
     keep.textContent = `Keep ${String(view.atRisk)}`;
