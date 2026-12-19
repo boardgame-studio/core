@@ -1,5 +1,6 @@
 export {
   checkRenderer,
+  checkTerminalRenderer,
   startRenderer,
   startTerminalRenderer,
   type HarnessOptions,
