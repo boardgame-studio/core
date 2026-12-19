@@ -75,7 +75,11 @@ for (const name of ['sdk', 'core-testkit', 'renderer-protocol']) {
 if (!installOnly) {
   run('pnpm', ['typecheck'], games);
   // The rules of the games must be deterministic, as the rules of the platform are.
-  run('pnpm', ['exec', 'eslint', 'games'], root, { LINT_GAMES: '1' });
+  // Lint reads every TypeScript project with types, so it needs the heap size of `pnpm lint`.
+  run('pnpm', ['exec', 'eslint', 'games'], root, {
+    LINT_GAMES: '1',
+    NODE_OPTIONS: '--max-old-space-size=6144',
+  });
   run('pnpm', ['test'], games);
   console.log('The games work with the packed platform.');
 }
