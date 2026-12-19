@@ -86,3 +86,88 @@ export function spreadCards(
   const step = Math.min(cardWidth + gap, (maxWidth - cardWidth) / Math.max(count - 1, 1));
   return Array.from({ length: count }, (_, index) => x + (index - (count - 1) / 2) * step);
 }
+
+/** Where a card is: its middle, its width, and how much it shows. */
+export interface CardPose {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly alpha: number;
+}
+
+/** The rectangle that a card in this pose covers. */
+export function getCardBounds({ x, y, width }: CardPose): {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+} {
+  const height = (width * CARD_SIZE.height) / CARD_SIZE.width;
+  return { x: x - width / 2, y: y - height / 2, width, height };
+}
+
+/**
+ * A card that shows its face and keeps its pose, so that a renderer can move it from where it is
+ * to a new place. An outline marks it, such as a card that can be played.
+ */
+export class FaceCard {
+  readonly card: PlayingCard;
+  readonly container = new Container();
+  readonly #outline = new Graphics();
+  #pose: CardPose = { x: 0, y: 0, width: CARD_SIZE.width, alpha: 1 };
+
+  constructor(card: PlayingCard) {
+    this.card = card;
+    this.container.addChild(createCardFace(card), this.#outline);
+  }
+
+  get pose(): CardPose {
+    return this.#pose;
+  }
+
+  setPose(pose: CardPose): void {
+    this.#pose = pose;
+    this.container.position.set(pose.x, pose.y);
+    this.container.scale.set(pose.width / CARD_SIZE.width);
+    this.container.alpha = pose.alpha;
+  }
+
+  setOutline(color: string | null): void {
+    this.#outline.clear();
+    if (!color) return;
+    const { width, height } = CARD_SIZE;
+    this.#outline
+      .roundRect(-width / 2 - 3, -height / 2 - 3, width + 6, height + 6, RADIUS + 2)
+      .stroke({ width: 5, color });
+  }
+
+  destroy(): void {
+    this.container.destroy({ children: true });
+  }
+}
+
+/**
+ * A back of a card with a number on it, for cards that a player does not see, such as the hand of
+ * another player or a pile of taken cards. It is hidden when the number is 0.
+ */
+export class CardStack {
+  readonly container = new Container();
+  readonly #count = new Text({
+    text: '',
+    style: { fill: '#ffffff', fontSize: 30, fontWeight: '700' },
+  });
+
+  constructor(texture: Texture | null) {
+    this.#count.anchor.set(0.5);
+    this.container.addChild(
+      createCardBack(texture),
+      new Graphics().circle(0, 0, 26).fill({ color: '#000000', alpha: 0.7 }),
+      this.#count,
+    );
+  }
+
+  setCount(count: number): void {
+    this.container.visible = count > 0;
+    this.#count.text = String(count);
+  }
+}
