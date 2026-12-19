@@ -9,5 +9,5 @@
       "path": "../../packages/scene/contract"
     }
   ],
-  "exclude": ["src/dom"]
+  "exclude": ["src/dom", "src/pixi"]
 }
