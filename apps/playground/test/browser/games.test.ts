@@ -68,6 +68,7 @@ describe('the reference games', () => {
       'ne-ljuti-se-covece',
       'oware',
       'tablic',
+      'three-fronts',
       'tic-tac-toe',
     ]);
   });
