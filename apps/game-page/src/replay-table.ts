@@ -5,6 +5,7 @@ import { buildModel } from '@boardgame-studio/presentation-sdk';
 import { replayMatch, type Replay } from '@boardgame-studio/state-engine';
 import type { MatchPosition, MatchReport, ToGame } from '@boardgame-studio/studio-protocol';
 import type { MatchTableOptions } from './match-table.js';
+import { MoveLog } from './move-log.js';
 import { SightFinder } from './sights.js';
 
 export type ReplayMessage = Extract<ToGame, { type: 'replay' }>;
@@ -44,6 +45,7 @@ export async function openReplayTable(
   // The rules could not calculate the later events, so they cannot say who sees them either.
   const history = steps.flatMap(({ entry }) => (entry ? [entry] : []));
   const sights = new SightFinder(game, players).find(history);
+  const log = new MoveLog(game, adapter, names);
   const renderer = new PixiRenderer({
     label,
     assets,
@@ -75,6 +77,7 @@ export async function openReplayTable(
       before: getPosition(revision - 1),
       saved,
       sights,
+      log: log.write(history, viewer),
       actions: {},
       activePlayers: [...activePlayers],
       result: result && { ...result, winners: [...result.winners] },

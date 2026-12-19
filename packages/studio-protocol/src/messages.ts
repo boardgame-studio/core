@@ -109,6 +109,15 @@ const eventSightSchema = z.object({
 });
 export type EventSight = z.infer<typeof eventSightSchema>;
 
+const logEntrySchema = z.object({
+  revision: z.int(),
+  /** The player who sent the command, or `null` for a timeout. */
+  player: z.string().nullable(),
+  /** One sentence for each event that the viewer sees, in the words of the game. */
+  lines: z.array(z.string()),
+});
+export type LogEntry = z.infer<typeof logEntrySchema>;
+
 const commandProblemSchema = z.object({
   code: z.string(),
   message: z.string(),
@@ -124,6 +133,8 @@ const matchReportSchema = positionSchema.extend({
   saved: savedMatchSchema,
   /** Who can see each event. The first list is for the first entry of the history, and so on. */
   sights: z.array(z.array(eventSightSchema)),
+  /** The moves as the viewer may read them, from the first to the last. */
+  log: z.array(logEntrySchema),
   activePlayers: z.array(z.string()),
   /** The commands that the game lists for each player. */
   actions: z.record(z.string(), z.array(z.unknown())),

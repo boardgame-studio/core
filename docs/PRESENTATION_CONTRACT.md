@@ -220,6 +220,7 @@ export default adapter;
 - For a choice with several steps, keep the marked things in `interaction`. [Hearts](../packages/game-examples/hearts/src/presentation/index.ts) marks three cards before it sends a command.
 - When players act at the same time, write `updateInteraction`. Without it, every change of the match resets the choice.
 - All functions are pure, and they receive only what the player may see.
+- `describeEvent(event, { playerId, names })` gives one sentence for the log of moves in the Studio, such as "Ana played Escort face up in Sky". It receives the player's own version of the event, so it cannot tell a secret. Without it, the log uses `describeEventByDefault`, which turns `{ type: 'MARK_PLACED', playerId: 'ana' }` into "Ana: mark placed".
 
 `checkPresentation(game, adapter)` from the test kit plays complete matches through the adapter. It finds illegal commands, dead ends, animations that do not fit, and secrets in the picture.
 

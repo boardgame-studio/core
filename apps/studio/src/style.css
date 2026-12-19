@@ -711,3 +711,51 @@ tr.active {
   justify-content: flex-end;
   gap: 8px;
 }
+
+.move-log {
+  max-height: 60vh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.move-log > li {
+  border-bottom: 1px solid var(--line);
+  border-left: 3px solid transparent;
+}
+
+.move-log > li[aria-current] {
+  border-left-color: var(--accent);
+}
+
+.move-log button {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 4px 6px 8px;
+  font: inherit;
+  text-align: left;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.move-log button:hover {
+  background: var(--line);
+}
+
+.move-log button > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.move-log .revision {
+  min-width: 26px;
+  color: var(--quiet);
+}
+
+.move-log .quiet {
+  color: var(--quiet);
+}
