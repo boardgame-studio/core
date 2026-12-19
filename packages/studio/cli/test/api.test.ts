@@ -117,7 +117,7 @@ describe('the project', () => {
     expect((await request('GET', 'assets')).body).toEqual([
       {
         id: 'playing-cards:card-back',
-        path: '@boardgame-studio/playing-cards/assets/card-back.svg',
+        path: '@boardgame-studio/plugin-playing-cards/assets/card-back.svg',
         size: expect.any(Number) as number,
       },
     ]);

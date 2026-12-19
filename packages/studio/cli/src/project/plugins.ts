@@ -19,6 +19,15 @@ export interface InstalledPlugin {
   readonly manifest: PluginManifest;
 }
 
+/** The subpaths that a package exports. A package without `exports` exports none. */
+function readExports(folder: string): readonly string[] {
+  const { exports } = readJsonFile(path.join(folder, 'package.json')) as {
+    readonly exports?: unknown;
+  };
+  if (typeof exports === 'string') return ['.'];
+  return exports !== null && typeof exports === 'object' ? Object.keys(exports) : [];
+}
+
 /** Finds the plugins that a game lists. Throws a `Problem` that says what to do. */
 export function readPlugins(folder: string, { plugins }: GameManifest): InstalledPlugin[] {
   const found = plugins.map((name) => readPlugin(folder, name));
@@ -53,6 +62,13 @@ function readPlugin(gameFolder: string, packageName: string): InstalledPlugin {
   if (!supportsPlatform(manifest.platform)) {
     throw new Problem(
       `The plugin "${packageName}" needs version ${manifest.platform} of the platform, but this is version ${PLATFORM_VERSION}.`,
+    );
+  }
+  const exported = readExports(folder);
+  const missing = manifest.levels.filter((level) => !exported.includes(`./${level}`));
+  if (missing.length > 0) {
+    throw new Problem(
+      `The plugin "${packageName}" lists the levels ${missing.map((level) => `"${level}"`).join(', ')} in ${PLUGIN_MANIFEST}, but its package.json does not export ${missing.map((level) => `"./${level}"`).join(', ')}.\nEach level is a subpath export of the package with the same name.`,
     );
   }
   const { assets } = manifest;

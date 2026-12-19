@@ -77,14 +77,14 @@ The small commands have a price. A played card cannot go back to the hand, becau
 
 ### Findings
 
-| #   | Finding                                                                                                        | Games              | Decision                                                                                 |
-| --- | -------------------------------------------------------------------------------------------------------------- | ------------------ | ---------------------------------------------------------------------------------------- |
-| 9   | The face and the name of a playing card are the same code in two games                                         | Hearts, Tablić     | **Done:** the plugin `@boardgame-studio/playing-cards`, see [ADR 7](ADR/0007-plugins.md) |
-| 10  | Partners win together, but the platform says that they "share the win", as after a tie                         | Tablić             | **Open:** [MAL-146](https://linear.app/maleksandar/issue/MAL-146)                        |
-| 11  | A phone on its side needs its own layout, but `getScreenSize` does not tell it apart from an upright phone     | Both new games     | **Planned:** [MAL-147](https://linear.app/maleksandar/issue/MAL-147)                     |
-| 12  | The Studio shows options with their names from the code, and does not align the switches                       | Ne ljuti se čoveče | **Planned:** [MAL-148](https://linear.app/maleksandar/issue/MAL-148)                     |
-| 13  | Placing any number of cards in an area, as large as possible, takes about 30 lines                             | Tablić             | **Rejected for now.** Only one game needs it                                             |
-| 14  | A card that comes back in the next deal needs the number of the deal in its ID, or it seems to be the same one | Hearts, Tablić     | **Rejected.** It is one line, and only the game knows when a card is a new one           |
+| #   | Finding                                                                                                        | Games              | Decision                                                                                        |
+| --- | -------------------------------------------------------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------------------------- |
+| 9   | The face and the name of a playing card are the same code in two games                                         | Hearts, Tablić     | **Done:** the plugin `@boardgame-studio/plugin-playing-cards`, see [ADR 7](ADR/0007-plugins.md) |
+| 10  | Partners win together, but the platform says that they "share the win", as after a tie                         | Tablić             | **Open:** [MAL-146](https://linear.app/maleksandar/issue/MAL-146)                               |
+| 11  | A phone on its side needs its own layout, but `getScreenSize` does not tell it apart from an upright phone     | Both new games     | **Planned:** [MAL-147](https://linear.app/maleksandar/issue/MAL-147)                            |
+| 12  | The Studio shows options with their names from the code, and does not align the switches                       | Ne ljuti se čoveče | **Planned:** [MAL-148](https://linear.app/maleksandar/issue/MAL-148)                            |
+| 13  | Placing any number of cards in an area, as large as possible, takes about 30 lines                             | Tablić             | **Rejected for now.** Only one game needs it                                                    |
+| 14  | A card that comes back in the next deal needs the number of the deal in its ID, or it seems to be the same one | Hearts, Tablić     | **Rejected.** It is one line, and only the game knows when a card is a new one                  |
 
 The five games still have no hex board and no worker placement, so [MAL-134](https://linear.app/maleksandar/issue/MAL-134) stays necessary.
 
@@ -122,7 +122,7 @@ Gem Rivals is the first game with a shared board of tokens, a market of cards, a
 - Date: 2026-12-19
 - New game: Three Fronts, with the rules of Air, Land & Sea and its expansion, and names and art of our own
 
-Three Fronts is the first game with a match of several battles, abilities that chain and interrupt, and cards that change face. It needed a new plugin for computer players that search ([ISMCTS](../packages/plugins/ismcts)), but **no contract of the platform changed for the rules.** The presentation contract gained dialogs, drawers and tables, and the Studio gained a log of moves and the guides of a game.
+Three Fronts is the first game with a match of several battles, abilities that chain and interrupt, and cards that change face. It needed a new plugin for computer players that search ([ISMCTS](../plugins/ismcts)), but **no contract of the platform changed for the rules.** The presentation contract gained dialogs, drawers and tables, and the Studio gained a log of moves and the guides of a game.
 
 ### What the new game tested
 

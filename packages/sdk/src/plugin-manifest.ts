@@ -1,6 +1,14 @@
 import { z } from 'zod';
 import { projectPath, versionRange } from './manifest.js';
 
+/**
+ * The levels that the platform knows. `core` holds the mechanics and the agents, and the others hold
+ * the parts for one technology of pictures. A plugin can also name a level of its own.
+ */
+export const PLUGIN_LEVELS = ['core', 'scene', 'dom', 'pixi'] as const;
+
+const levelName = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+
 const pluginManifestSchema = z.strictObject({
   $schema: z.string().optional(),
   /** The version of the manifest format. */
@@ -11,6 +19,14 @@ const pluginManifestSchema = z.strictObject({
   description: z.string().trim().min(1),
   /** The platform versions that the plugin supports. */
   platform: versionRange,
+  /**
+   * The levels of the plugin. Each one is a subpath export of the package with the same name, such
+   * as `./core`. The core of a game may import only `core`, and a renderer also its own technology.
+   */
+  levels: z
+    .array(levelName)
+    .min(1)
+    .refine((levels) => new Set(levels).size === levels.length, 'Each level appears only once.'),
   /** The folder with images, sounds, and fonts. */
   assets: projectPath.optional(),
 });

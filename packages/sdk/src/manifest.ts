@@ -14,9 +14,9 @@ export const versionRange = z
 /** Features of a game that the Studio and other tools can show or use to filter games. */
 const capability = z.enum(['hidden-information', 'randomness', 'simultaneous-turns']);
 
-/** The name of an npm package, such as `@boardgame-studio/playing-cards`. */
+/** The name of an npm package, such as `@boardgame-studio/plugin-playing-cards`. */
 const packageName = z.string().regex(/^(?:@[a-z0-9~-][a-z0-9._~-]*\/)?[a-z0-9~-][a-z0-9._~-]*$/, {
-  error: 'Expected the name of an npm package, such as "@boardgame-studio/playing-cards".',
+  error: 'Expected the name of an npm package, such as "@boardgame-studio/plugin-playing-cards".',
 });
 
 /** Where a renderer runs. The Studio runs `browser` renderers. */

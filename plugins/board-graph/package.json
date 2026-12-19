@@ -1,5 +1,5 @@
 {
-  "name": "@boardgame-studio/board-graph",
+  "name": "@boardgame-studio/plugin-board-graph",
   "version": "0.0.0",
   "private": true,
   "license": "MIT",
@@ -8,13 +8,13 @@
   "sideEffects": false,
   "exports": {
     "./plugin.json": "./plugin.json",
-    "./rules": {
-      "types": "./dist/rules/index.d.ts",
-      "default": "./dist/rules/index.js"
+    "./core": {
+      "types": "./dist/core/index.d.ts",
+      "default": "./dist/core/index.js"
     },
-    "./presentation": {
-      "types": "./dist/presentation/index.d.ts",
-      "default": "./dist/presentation/index.js"
+    "./scene": {
+      "types": "./dist/scene/index.d.ts",
+      "default": "./dist/scene/index.js"
     }
   },
   "files": [
@@ -28,5 +28,10 @@
   "devDependencies": {
     "@boardgame-studio/sdk": "workspace:*",
     "@boardgame-studio/scene-contract": "workspace:*"
+  },
+  "peerDependenciesMeta": {
+    "@boardgame-studio/scene-contract": {
+      "optional": true
+    }
   }
 }

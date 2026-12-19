@@ -204,9 +204,9 @@ importers:
 
   packages/game-examples/hearts:
     dependencies:
-      '@boardgame-studio/playing-cards':
+      '@boardgame-studio/plugin-playing-cards':
         specifier: workspace:*
-        version: link:../../plugins/playing-cards
+        version: link:../../../plugins/playing-cards
       '@boardgame-studio/scene-contract':
         specifier: workspace:*
         version: link:../../scene/contract
@@ -255,9 +255,9 @@ importers:
 
   packages/game-examples/tablic:
     dependencies:
-      '@boardgame-studio/playing-cards':
+      '@boardgame-studio/plugin-playing-cards':
         specifier: workspace:*
-        version: link:../../plugins/playing-cards
+        version: link:../../../plugins/playing-cards
       '@boardgame-studio/scene-contract':
         specifier: workspace:*
         version: link:../../scene/contract
@@ -274,9 +274,9 @@ importers:
 
   packages/game-examples/three-fronts:
     dependencies:
-      '@boardgame-studio/ismcts':
+      '@boardgame-studio/plugin-ismcts':
         specifier: workspace:*
-        version: link:../../plugins/ismcts
+        version: link:../../../plugins/ismcts
       '@boardgame-studio/scene-contract':
         specifier: workspace:*
         version: link:../../scene/contract
@@ -306,30 +306,6 @@ importers:
       '@boardgame-studio/core-testkit':
         specifier: workspace:*
         version: link:../../core/testkit
-
-  packages/plugins/board-graph:
-    devDependencies:
-      '@boardgame-studio/scene-contract':
-        specifier: workspace:*
-        version: link:../../scene/contract
-      '@boardgame-studio/sdk':
-        specifier: workspace:*
-        version: link:../../sdk
-
-  packages/plugins/ismcts:
-    devDependencies:
-      '@boardgame-studio/sdk':
-        specifier: workspace:*
-        version: link:../../sdk
-
-  packages/plugins/playing-cards:
-    devDependencies:
-      '@boardgame-studio/scene-contract':
-        specifier: workspace:*
-        version: link:../../scene/contract
-      '@boardgame-studio/sdk':
-        specifier: workspace:*
-        version: link:../../sdk
 
   packages/renderer/kit-dom: {}
 
@@ -489,6 +465,30 @@ importers:
       '@boardgame-studio/sdk':
         specifier: workspace:*
         version: link:../../sdk
+
+  plugins/board-graph:
+    devDependencies:
+      '@boardgame-studio/scene-contract':
+        specifier: workspace:*
+        version: link:../../packages/scene/contract
+      '@boardgame-studio/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
+
+  plugins/ismcts:
+    devDependencies:
+      '@boardgame-studio/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
+
+  plugins/playing-cards:
+    devDependencies:
+      '@boardgame-studio/scene-contract':
+        specifier: workspace:*
+        version: link:../../packages/scene/contract
+      '@boardgame-studio/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
 
 packages:
 

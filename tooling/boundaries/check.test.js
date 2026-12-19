@@ -9,6 +9,10 @@ import { layers } from './layers.js';
 let root;
 beforeEach(() => {
   root = realpathSync(mkdtempSync(path.join(tmpdir(), 'boundaries-')));
+  write({
+    'plugins/playing-cards/package.json': JSON.stringify({ name: `${scope}/plugin-playing-cards` }),
+    'plugins/playing-cards/plugin.json': JSON.stringify({ levels: ['core', 'scene'] }),
+  });
 });
 afterEach(() => {
   rmSync(root, { recursive: true });
@@ -30,7 +34,7 @@ async function rulesBrokenBy(file, imported) {
 
 const scope = '@boardgame-studio';
 const game = 'packages/game-examples/hearts/src';
-const plugin = 'packages/plugins/playing-cards/src';
+const plugin = 'plugins/playing-cards/src';
 
 describe('package boundaries', () => {
   it.each([
@@ -40,9 +44,10 @@ describe('package boundaries', () => {
     ['packages/scene/pixi/src/a.ts', 'pixi.js'],
     [`${game}/rules/a.ts`, `${scope}/sdk`],
     [`${game}/presentation/a.ts`, `${scope}/scene-sdk`],
-    [`${game}/rules/a.ts`, `${scope}/playing-cards/rules`],
-    [`${game}/presentation/a.ts`, `${scope}/playing-cards/presentation`],
-    [`${plugin}/presentation/a.ts`, `${scope}/scene-contract`],
+    [`${game}/rules/a.ts`, `${scope}/plugin-playing-cards/core`],
+    [`${game}/presentation/a.ts`, `${scope}/plugin-playing-cards/scene`],
+    [`${plugin}/scene/a.ts`, `${scope}/scene-contract`],
+    [`${plugin}/core/a.ts`, `${scope}/sdk`],
     ['apps/studio/src/a.ts', 'react'],
   ])('%s may import %s', async (file, imported) => {
     expect(await rulesBrokenBy(file, imported)).toEqual([]);
@@ -63,7 +68,10 @@ describe('package boundaries', () => {
     [`${game}/rules/a.ts`, `${scope}/scene-contract`, 'game:rules'],
     [`${game}/presentation/a.ts`, `${scope}/scene-pixi`, 'game:presentation'],
     [`${game}/rules/a.ts`, `${scope}/playing-cards/presentation`, 'game:rules'],
-    [`${plugin}/rules/a.ts`, `${scope}/scene-contract`, 'plugin:rules'],
+    [`${game}/rules/a.ts`, `${scope}/plugin-playing-cards/scene`, 'game:rules'],
+    [`${plugin}/core/a.ts`, `${scope}/scene-contract`, 'plugin:core'],
+    [`${plugin}/core/a.ts`, `${scope}/plugin-playing-cards/scene`, 'plugin:core'],
+    ['packages/sdk/src/a.ts', '../../../plugins/playing-cards/src/core/index.ts', 'layer:sdk'],
   ])('%s must not import %s', async (file, imported, rule) => {
     expect(await rulesBrokenBy(file, imported)).toEqual([rule]);
   });
@@ -116,6 +124,42 @@ describe('package boundaries', () => {
     expect(await findViolations(root)).toEqual([
       expect.stringContaining('unregistered-package: packages/new-package'),
     ]);
+  });
+
+  it('finds a plugin of anyone by its plugin.json, and checks its levels', async () => {
+    const dice = 'plugins/dice/src';
+    write({
+      'plugins/dice/package.json': JSON.stringify({ name: '@someone/dice' }),
+      'plugins/dice/plugin.json': JSON.stringify({ levels: ['core', 'dom'] }),
+      [`${dice}/core/index.ts`]: 'export const sides = 6;\n',
+      [`${dice}/dom/index.ts`]:
+        "import '../core/index.ts';\nimport '@boardgame-studio/renderer-kit-dom';\n",
+    });
+    expect(await findViolations(root)).toEqual([]);
+    expect(await rulesBrokenBy(`${dice}/dom/b.ts`, `${scope}/scene-contract`)).toEqual([
+      'plugin:dom',
+    ]);
+    expect(await rulesBrokenBy(`${dice}/core/b.ts`, '../dom/index.ts')).toContain('plugin:core');
+    expect(await rulesBrokenBy(`${dice}/scene/a.ts`, '../core/index.ts')).toContain(
+      'plugin-folder',
+    );
+  });
+
+  it('keeps a game core away from the pictures of a plugin', async () => {
+    write({
+      'plugins/dice/package.json': JSON.stringify({ name: '@someone/dice' }),
+      'plugins/dice/plugin.json': JSON.stringify({ levels: ['core', 'dom'] }),
+      'plugins/dice/src/core/index.ts': 'export {};\n',
+      'plugins/dice/src/dom/index.ts': 'export {};\n',
+    });
+    expect(
+      await rulesBrokenBy(`${game}/rules/a.ts`, '../../../../../plugins/dice/src/core/index.ts'),
+    ).toEqual([]);
+    expect(
+      await rulesBrokenBy(`${game}/rules/b.ts`, '../../../../../plugins/dice/src/dom/index.ts'),
+    ).toEqual(['game:rules']);
+    rmSync(path.join(root, `${game}/rules/b.ts`));
+    expect(await rulesBrokenBy(`${game}/rules/c.ts`, '@someone/dice/dom')).toEqual(['game:rules']);
   });
 
   it('finds a package by its name, in any folder of the workspace', async () => {

@@ -3,8 +3,8 @@ import path from 'node:path';
 import { findAssets, parsePluginManifest } from '@boardgame-studio/sdk';
 import { describe, expect, it } from 'vitest';
 import manifest from '../plugin.json' with { type: 'json' };
-import { CARD_BACK, fanOfBacks, getCardFace, getCardName } from '../src/presentation/index.js';
-import { createPlayingCards, rankOf, suitOf } from '../src/rules/index.js';
+import { CARD_BACK, fanOfBacks, getCardFace, getCardName } from '../src/scene/index.js';
+import { createPlayingCards, rankOf, suitOf } from '../src/core/index.js';
 
 describe('playing cards', () => {
   it('are 52 different cards with a suit and a rank', () => {

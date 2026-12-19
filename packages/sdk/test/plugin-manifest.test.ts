@@ -7,6 +7,7 @@ const minimal = {
   name: 'Playing cards',
   description: 'A deck of 52 cards.',
   platform: '^0.1.0',
+  levels: ['core'],
 };
 
 describe('parsePluginManifest', () => {
@@ -22,6 +23,9 @@ describe('parsePluginManifest', () => {
     ['platform', 'latest'],
     ['assets', '../images'],
     ['manifestVersion', 2],
+    ['levels', []],
+    ['levels', ['core', 'core']],
+    ['levels', ['Scene']],
   ])('names the field when %s is %j', (field, value) => {
     const result = parsePluginManifest({ ...minimal, [field]: value });
     expect(result.ok ? '' : result.message).toContain(`at ${field}`);

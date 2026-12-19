@@ -41,9 +41,9 @@ export function copyGame(
     ['sdk', 'sdk'],
     ['scene-contract', 'scene/contract'],
     ['scene-sdk', 'scene/sdk'],
-    ['playing-cards', 'plugins/playing-cards'],
-    ['board-graph', 'plugins/board-graph'],
-    ['ismcts', 'plugins/ismcts'],
+    ['plugin-playing-cards', '../plugins/playing-cards'],
+    ['plugin-board-graph', '../plugins/board-graph'],
+    ['plugin-ismcts', '../plugins/ismcts'],
   ];
   for (const [name, folder] of linked) {
     const link = path.join(scope, name);
@@ -64,13 +64,19 @@ export function linkPlugin(
 ): string {
   const folder = createFolder();
   const all = {
-    'package.json': { name: packageName, version: '1.2.0', type: 'module' },
+    'package.json': {
+      name: packageName,
+      version: '1.2.0',
+      type: 'module',
+      exports: { './core': './src/core.js' },
+    },
     'plugin.json': {
       manifestVersion: 1,
       id: packageName,
       name: 'My plugin',
       description: 'A plugin for a test.',
       platform: '^0.0.0',
+      levels: ['core'],
     },
     'node_modules/@boardgame-studio/sdk/package.json': { type: 'module', main: 'index.js' },
     'node_modules/@boardgame-studio/sdk/index.js':

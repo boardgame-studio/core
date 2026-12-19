@@ -2,7 +2,7 @@ import { parsePluginManifest } from '@boardgame-studio/sdk';
 import { findModelProblems, type WorldNode } from '@boardgame-studio/scene-contract';
 import { describe, expect, it } from 'vitest';
 import manifest from '../plugin.json' with { type: 'json' };
-import { drawBoard, placeNodeId, placeOfNode } from '../src/presentation/index.js';
+import { drawBoard, placeNodeId, placeOfNode } from '../src/scene/index.js';
 import {
   areAdjacent,
   createLine,
@@ -14,7 +14,7 @@ import {
   getNeighbors,
   isConnected,
   type BoardGraph,
-} from '../src/rules/index.js';
+} from '../src/core/index.js';
 
 /**
  * a - b - c
