@@ -49,6 +49,8 @@
     { "path": "packages/game-examples/oware/test" },
     { "path": "packages/game-examples/gem-rivals" },
     { "path": "packages/game-examples/gem-rivals/test" },
+    { "path": "packages/game-examples/gem-rivals/renderers/dom" },
+    { "path": "packages/game-examples/gem-rivals/renderers/dom/test" },
     { "path": "packages/game-examples/hearts" },
     { "path": "packages/game-examples/hearts/test" },
     { "path": "packages/game-examples/three-fronts" },

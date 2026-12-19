@@ -133,7 +133,8 @@ interface Session {
 }
 
 describe('mounting again and again', () => {
-  it('leaves no memory and no listeners', { timeout: 60_000 }, async ({ annotate }) => {
+  // It counts memory, not time. Next to other test files, starting WebGL can take seconds.
+  it('leaves no memory and no listeners', { timeout: 240_000 }, async ({ annotate }) => {
     const { screen, previous, model, effect } = getFixture('hearts-trick');
     const session = cdp() as unknown as Session;
     await session.send('Performance.enable');

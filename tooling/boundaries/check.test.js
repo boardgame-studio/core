@@ -125,7 +125,8 @@ describe('package boundaries', () => {
   it('allows no circular dependency between packages', () => {
     const visit = (name, trail) => {
       expect(trail, `${[...trail, name].join(' -> ')} is circular`).not.toContain(name);
-      for (const next of layers[`packages/${name}`].platform) visit(next, [...trail, name]);
+      // A renderer of an example game also names the folders of its game, which are not layers.
+      for (const next of layers[`packages/${name}`]?.platform ?? []) visit(next, [...trail, name]);
     };
     for (const folder of Object.keys(layers)) visit(folder.replace('packages/', ''), []);
   });

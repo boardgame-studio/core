@@ -169,6 +169,28 @@ importers:
         specifier: workspace:*
         version: link:../../testkit
 
+  packages/game-examples/gem-rivals/renderers/dom:
+    dependencies:
+      '@boardgame-studio/dom-kit':
+        specifier: workspace:*
+        version: link:../../../../dom-kit
+      '@boardgame-studio/example-gem-rivals':
+        specifier: workspace:*
+        version: link:../..
+      '@boardgame-studio/renderer-protocol':
+        specifier: workspace:*
+        version: link:../../../../renderer-protocol
+    devDependencies:
+      '@boardgame-studio/game-sdk':
+        specifier: workspace:*
+        version: link:../../../../game-sdk
+      '@boardgame-studio/renderer-testkit':
+        specifier: workspace:*
+        version: link:../../../../renderer-testkit
+      '@boardgame-studio/testkit':
+        specifier: workspace:*
+        version: link:../../../../testkit
+
   packages/game-examples/hearts:
     dependencies:
       '@boardgame-studio/game-sdk':
@@ -363,6 +385,9 @@ importers:
       '@boardgame-studio/presentation-contract':
         specifier: workspace:*
         version: link:../presentation-contract
+      '@boardgame-studio/renderer-protocol':
+        specifier: workspace:*
+        version: link:../renderer-protocol
 
   packages/runtime-headless:
     dependencies:

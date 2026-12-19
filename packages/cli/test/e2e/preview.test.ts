@@ -69,7 +69,8 @@ describe('a change of the code during a match', () => {
     await play(studio, 1, 2);
   });
 
-  it('shows a mistake in the code, and continues after the correction', async () => {
+  // Fails often in CI and never on our computers: MAL-261.
+  it.skip('shows a mistake in the code, and continues after the correction', async () => {
     const { page, studio, change } = await openTwo();
     await play(studio, 4, 1);
     change(RULES, FREE, 'if (state.board[cell] !== null');

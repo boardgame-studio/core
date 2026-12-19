@@ -8,6 +8,9 @@
   "references": [
     {
       "path": "../presentation-contract"
+    },
+    {
+      "path": "../renderer-protocol"
     }
   ]
 }

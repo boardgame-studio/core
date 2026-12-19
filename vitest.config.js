@@ -5,6 +5,7 @@ import { sourceAlias } from './tooling/vite/source-alias.js';
 
 const e2eTests = 'packages/*/test/e2e/**/*.test.ts';
 const browserTests = '{apps,packages}/*/test/browser/**/*.test.ts';
+const rendererTests = 'packages/game-examples/*/renderers/*/test/**/*.test.ts';
 
 export default defineConfig({
   resolve: { alias: sourceAlias },
@@ -29,10 +30,12 @@ export default defineConfig({
       {
         extends: true,
         // Found early, so that the page does not reload during the first run.
-        optimizeDeps: { entries: ['packages/*/src/**/*.ts'] },
+        optimizeDeps: {
+          entries: ['packages/*/src/**/*.ts', 'packages/game-examples/*/renderers/*/src/**/*.ts'],
+        },
         test: {
           name: 'browser',
-          include: [browserTests],
+          include: [browserTests, rendererTests],
           browser: {
             enabled: true,
             headless: true,

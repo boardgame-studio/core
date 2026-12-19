@@ -57,7 +57,21 @@ export const layers = {
     ],
     npm: [],
   },
-  'packages/renderer-testkit': { platform: ['presentation-contract'], npm: [] },
+  // A renderer of an example game, in its own package: the types of the core, and the DOM kit.
+  'packages/game-examples/gem-rivals/renderers/dom': {
+    platform: [
+      'dom-kit',
+      'renderer-protocol',
+      'game-examples/gem-rivals/src/rules',
+      'game-examples/gem-rivals/dist/rules',
+      'example-gem-rivals',
+    ],
+    npm: [],
+  },
+  'packages/renderer-testkit': {
+    platform: ['presentation-contract', 'renderer-protocol'],
+    npm: [],
+  },
 };
 
 /**
