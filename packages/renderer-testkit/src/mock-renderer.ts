@@ -4,6 +4,7 @@ import {
   type GamePresentationModel,
   type GameRenderer,
   type InteractionIntent,
+  type OverlayNode,
   type PresentationEffect,
   type SceneNode,
   type Size,
@@ -40,7 +41,10 @@ export class MockRenderer implements GameRenderer<HTMLElement> {
     this.skipEffects();
     this.#model = model;
     this.#dragged = null;
-    this.#root.replaceChildren(...createAll([...model.screen.panels, ...model.world.children]));
+    this.#root.replaceChildren(
+      ...createAll([...model.screen.panels, ...model.world.children]),
+      ...(model.screen.overlays ?? []).map(createOverlay),
+    );
     if (!effect) return Promise.resolve();
 
     const { effects, duration } = scheduleEffects(effect);
@@ -107,6 +111,11 @@ export class MockRenderer implements GameRenderer<HTMLElement> {
       }
       return;
     }
+    const closed = path.find(({ dataset }) => dataset.dismiss !== undefined)?.dataset.dismiss;
+    if (closed !== undefined) {
+      this.#emit({ type: 'dismiss', nodeId: closed });
+      return;
+    }
     for (const nodeId of ids) {
       if (this.#emit({ type: 'activate', nodeId }) || this.#emit({ type: 'select', nodeId }))
         return;
@@ -122,6 +131,19 @@ export class MockRenderer implements GameRenderer<HTMLElement> {
   }
 }
 
+/** A drawer or a dialog: its title, a close button, and its content. */
+function createOverlay(overlay: OverlayNode): HTMLElement {
+  const element = document.createElement('section');
+  element.dataset.node = overlay.id;
+  element.dataset.kind = overlay.kind;
+  element.style.cssText = 'border: 2px solid; margin: 2px; padding: 2px';
+  const close = document.createElement('button');
+  close.dataset.dismiss = overlay.id;
+  close.textContent = 'Close';
+  element.append(overlay.title, close, ...createAll(overlay.children));
+  return element;
+}
+
 function createAll(nodes: readonly SceneNode[]): HTMLElement[] {
   return nodes.filter(({ visible }) => visible !== false).map(createElement);
 }
@@ -132,6 +154,15 @@ function createElement(node: SceneNode): HTMLElement {
   element.dataset.kind = node.kind;
   element.style.cssText = 'border: 1px solid; margin: 2px; padding: 2px';
   element.append('text' in node ? node.text : (node.label ?? ''));
+  if (node.kind === 'table') {
+    for (const row of [{ cells: node.columns.map(({ title }) => title) }, ...node.rows]) {
+      const line = document.createElement('div');
+      line.textContent = row.cells
+        .map((cell) => (typeof cell === 'string' ? cell : (cell.text ?? '')))
+        .join(' | ');
+      element.append(line);
+    }
+  }
   if (node.interaction) element.style.fontWeight = node.interaction.disabled ? 'normal' : 'bold';
   if (node.interaction?.select?.selected) element.style.borderStyle = 'double';
   if ('children' in node) element.append(...createAll(node.children));

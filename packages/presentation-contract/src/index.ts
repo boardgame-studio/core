@@ -8,13 +8,20 @@ export {
   type PresentationEffect,
   type ScheduledEffect,
 } from './effects.js';
+export { expandModel, findOverlayPart, type ScrollPositions } from './expand.js';
 export type { PresentationFixture } from './fixture.js';
 export type { Point, Rectangle } from './geometry.js';
-export { isIntentOffered, listOfferedIntents, type InteractionIntent } from './intent.js';
+export {
+  getOpenDialog,
+  isIntentOffered,
+  listOfferedIntents,
+  type InteractionIntent,
+} from './intent.js';
 export type { InteractionBinding } from './interaction.js';
 export {
   getScreenSize,
   layoutScreen,
+  measureScreenNode,
   type MeasureText,
   type ScreenLayout,
   type Size,
@@ -37,12 +44,18 @@ export type {
   Color,
   ContainerNode,
   GroupNode,
+  ModelNode,
+  OverlayNode,
   SceneNode,
   ScreenNode,
   ScreenPanel,
   ShapeNode,
   SpriteNode,
   Stroke,
+  TableCell,
+  TableColumn,
+  TableNode,
+  TableRow,
   TextNode,
   WorldNode,
 } from './nodes.js';

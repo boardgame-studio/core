@@ -216,6 +216,27 @@ const previous = {
       },
       {
         kind: 'container',
+        id: 'scores',
+        layout: 'column',
+        anchor: 'left',
+        margin: 12,
+        children: [
+          {
+            kind: 'table',
+            id: 'score-table',
+            label: 'Scores',
+            background: '#fdfaf5',
+            columns: [{ title: 'Player' }, { title: 'Coins' }, { title: 'Points' }],
+            rows: [
+              { cells: ['Ana', { icon: 'token', text: '3' }, '12'], highlight: true },
+              { cells: ['Boris', { icon: 'token', text: '5' }, '9'] },
+              { cells: ['Total', '8', '21'], bold: true },
+            ],
+          },
+        ],
+      },
+      {
+        kind: 'container',
         id: 'badge',
         layout: 'absolute',
         anchor: 'right',

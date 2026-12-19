@@ -36,6 +36,7 @@ A model describes the picture **after** all animations. A renderer that gets onl
 | `button`    | A control with a text. The renderer decides how it looks         | both   |
 | `card`      | A card with two sides. `face: null` means that it is face down   | both   |
 | `container` | A row, a column, or an `absolute` area that arranges other nodes | screen |
+| `table`     | Rows and columns of text and small icons, such as scores         | screen |
 
 - In the world, `x` and `y` are the center of a node, measured from its parent.
 - Rotation is in degrees, clockwise.
@@ -71,6 +72,38 @@ A panel is a container with an `anchor`, such as `bottom`. Containers arrange th
 
 `getScreenSize` tells `compact` and `wide` screens apart.
 
+### Tables
+
+A `table` has `columns` with a `title`, and `rows` with one cell for each column. A cell is a text, or `{ icon, text, color }`. Each column is as wide as its widest cell. The first column is aligned to the left and the others to the right, unless a column says otherwise.
+
+- `highlight` marks a row, such as the current player or the winner.
+- `bold` shows a total.
+- With `maxRows`, the table shows that many rows at once, with buttons that scroll it. The header stays in place.
+
+### Drawers and dialogs
+
+`screen.overlays` holds what covers the rest of the screen until the player closes it:
+
+- A `drawer` slides in from an edge, `right` by default. It is as high as the screen, and the board stays usable.
+- A `dialog` sits in the middle and dims everything behind it. Nothing behind it can be used.
+
+An overlay has a `title` and `children`, which are ordinary nodes of the screen, from top to bottom. The renderer adds the title, a close button and, when the content does not fit, buttons that scroll it.
+
+The game decides when an overlay is open. Usually a button sets a flag in the adapter's interaction, the next model contains the overlay, and the `dismiss` intent clears the flag again:
+
+```text
+buildScene(input) {
+  const overlays = input.interaction.showResults ? [resultsDrawer(input.view)] : [];
+  return { world, screen: { panels, overlays } };
+}
+mapIntent(intent, input) {
+  if (intent.type === 'dismiss') return { interaction: { ...input.interaction, showResults: false } };
+  // ...
+}
+```
+
+`dismissible: false` hides the close button. Then the game must offer another way out.
+
 ## Intents
 
 An `interaction` on a node says what the player can do with it:
@@ -82,6 +115,8 @@ An `interaction` on a node says what the player can do with it:
 | `drag`      | The node can be moved to one of its `targets` | `drag-end` |
 
 A node has `activate` or `select`, but not both, because both use a click. Each can be combined with `drag`.
+
+An open overlay can be closed, unless it has `dismissible: false`. Closing it is the `dismiss` intent, with the ID of the overlay.
 
 `disabled` shows that an action exists, but is not possible now.
 
@@ -192,6 +227,7 @@ A renderer implements `GameRenderer`. It imports only the contract, never a game
 
 - `render` shows any model, also without the ones before it.
 - Report only intents that the shown model offers. `isIntentOffered` checks this.
+- `expandModel` turns tables and overlays into containers, texts and buttons, so that a renderer draws only the basic nodes. Its parts have IDs with `~`, which games cannot use. `findOverlayPart` says what such a part does: a close button reports `dismiss`, and the scroll buttons change the scroll position that the renderer keeps.
 - `layoutScreen` places everything on the screen. You provide a function that measures text.
 - `scheduleEffects` turns an effect into a flat list with start times.
 - After `destroy`, nothing stays behind.

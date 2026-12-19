@@ -1,6 +1,10 @@
 import {
+  expandModel,
+  findNode,
+  findOverlayPart,
   isIntentOffered,
   layoutScreen,
+  walkNodes,
   type AssetId,
   type GamePresentationModel,
   type GameRenderer,
@@ -57,6 +61,8 @@ export class PixiRenderer implements GameRenderer<HTMLElement> {
   readonly #overlay: AccessibilityOverlay;
   #pointerInput: PointerInput | null = null;
   #model: GamePresentationModel | null = null;
+  /** The first visible row of each table, and the first visible child of each overlay. */
+  readonly #scroll = new Map<string, number>();
   /** The last reported size, until then the size of the target. */
   #size: Size | null = null;
   #updateTime = 0;
@@ -147,7 +153,7 @@ export class PixiRenderer implements GameRenderer<HTMLElement> {
     canvas.setBackground(model.world.background);
     // The new model starts from the complete picture of the old one.
     this.#effects.skip();
-    const next = effect && toScene(model);
+    const next = effect && toScene(this.#expand(model, canvas.size));
     const preparation = effect && this.#effects.prepare(effect, (id) => !next?.has(id));
     this.#model = model;
     this.#updateTree(preparation?.kept);
@@ -270,14 +276,39 @@ export class PixiRenderer implements GameRenderer<HTMLElement> {
 
   /** The model can change between an action and its intent, for example during a drag. */
   #emit(intent: InteractionIntent): void {
+    const part = intent.type === 'activate' ? findOverlayPart(intent.nodeId) : null;
+    if (part?.action === 'dismiss') {
+      this.#emit({ type: 'dismiss', nodeId: part.owner });
+      return;
+    }
+    if (part) {
+      this.#scrollBy(part.owner, part.action === 'up' ? -1 : 1);
+      return;
+    }
     if (!this.#model || !isIntentOffered(this.#model, intent)) return;
     for (const listener of [...this.#listeners]) listener(intent);
   }
 
+  /** Scrolls a table by most of its rows, or an overlay by one child. */
+  #scrollBy(id: string, direction: -1 | 1): void {
+    const node = this.#model && findNode(this.#model, id);
+    const step = node?.kind === 'table' ? Math.max(1, (node.maxRows ?? 1) - 1) : 1;
+    this.#scroll.set(id, Math.max(0, (this.#scroll.get(id) ?? 0) + direction * step));
+    this.#updateTree();
+    this.#canvas?.redraw();
+  }
+
+  #expand(model: GamePresentationModel, size: Size): GamePresentationModel {
+    return expandModel(model, size, (node) => measureText(node, this.#context), this.#scroll);
+  }
+
   #updateTree(kept?: ReadonlySet<string>): void {
-    const model = this.#model;
+    const raw = this.#model;
     const canvas = this.#canvas;
-    if (!model || !canvas) return;
+    if (!raw || !canvas) return;
+    const ids = new Set(Array.from(walkNodes(raw), ({ id }) => id));
+    for (const id of this.#scroll.keys()) if (!ids.has(id)) this.#scroll.delete(id);
+    const model = this.#expand(raw, canvas.size);
     const places = layoutScreen(model.screen, canvas.size, (node) =>
       measureText(node, this.#context),
     );

@@ -23,6 +23,8 @@ export function getOutline(node: SceneNode, size: Size | null): Outline | null {
       return null;
     case 'container':
       return size && { type: 'box', x: 0, y: 0, size, radius: node.background?.radius ?? 0 };
+    case 'table':
+      return size && { type: 'box', x: 0, y: 0, size, radius: 0 };
     case 'shape':
       if (node.form.type === 'circle') return { type: 'circle', radius: node.form.radius };
       if (node.form.type === 'polygon') return { type: 'polygon', points: node.form.points };

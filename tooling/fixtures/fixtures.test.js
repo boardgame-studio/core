@@ -39,7 +39,7 @@ describe('presentation fixtures', () => {
   it('contain every kind of node and effect', () => {
     const nodes = new Set([...walkNodes(allNodes.model)].map(({ kind }) => kind));
     expect([...nodes].sort()).toEqual(
-      ['button', 'card', 'container', 'group', 'shape', 'sprite', 'text'].sort(),
+      ['button', 'card', 'container', 'group', 'shape', 'sprite', 'table', 'text'].sort(),
     );
     const effects = JSON.stringify(allNodes.effect);
     for (const kind of ['move', 'fade', 'flip', 'highlight', 'wait', 'sequence', 'parallel']) {
