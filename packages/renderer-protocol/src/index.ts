@@ -1,3 +1,4 @@
+export type { BrowserHost } from './browser-host.js';
 export {
   hostMessageSchema,
   RENDERER_PROTOCOL_VERSION,

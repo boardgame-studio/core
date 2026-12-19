@@ -21,7 +21,10 @@
       "path": "../../packages/presentation-sdk"
     },
     {
-      "path": "../../packages/renderer-pixi"
+      "path": "../../packages/renderer-protocol"
+    },
+    {
+      "path": "../../packages/scene-renderer"
     },
     {
       "path": "../../packages/runtime-local"

@@ -54,6 +54,6 @@ gameSelect.addEventListener('change', saveChoice);
 peopleSelect.addEventListener('change', saveChoice);
 find('#new-match', HTMLButtonElement).addEventListener('click', restart);
 find('#fit', HTMLButtonElement).addEventListener('click', () => {
-  table?.renderer.showWholeBoard();
+  table?.showWholeBoard();
 });
 restart();

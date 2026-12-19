@@ -126,16 +126,16 @@ Three Fronts is the first game with a match of several battles, abilities that c
 
 ### What the new game tested
 
-| Part of the model                         | Result                                                                                                                                                    |
-| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A match of several battles                | Fits. A battle ends inside one command: the rules score it, turn the fronts, swap the roles and deal again. The view keeps a history of battles           |
-| Abilities that chain and interrupt        | Fits, with work. A stack of tasks in the state. A step waits for a choice, and a task such as "end the turn" runs when it reaches the top, see finding 20 |
-| A step for the other player within a turn | Fits. `getActivePlayers` names the player of the top step. The other player gives a card in Exchange, then the turn goes on                               |
-| Cards that change face                    | Fits. A card on the table has `faceUp`. `getPlayerEvent` hides the card of a face-down play, and the animation flips the sprite                           |
-| Hidden cards that become public           | Fits. The state lists cards that a player has seen, such as a card given in Exchange. The privacy check exchanges only the cards that are still unknown   |
-| A computer player that searches           | Fits. The game gives the plugin a way to deal the unknown cards and a score for a state. Medium won 21 of 24 matches against the greedy player            |
-| A log of moves                            | Fits. `describeEvent` writes one sentence for each event, from the player's own version of it. Events now name the front, because the fronts move         |
-| Rules and a player aid                    | Fits. Two Markdown files with a picture of each card, listed in `game.json`                                                                               |
+| Part of the model                         | Result                                                                                                                                                         |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A match of several battles                | Fits. A battle ends inside one command: the rules score it, turn the fronts, swap the roles and deal again. The view keeps a history of battles                |
+| Abilities that chain and interrupt        | Fits, with work. A stack of tasks in the state. A step waits for a choice, and a task such as "end the turn" runs when it reaches the top, see finding 20      |
+| A step for the other player within a turn | Fits. `getActivePlayers` names the player of the top step. The other player gives a card in Exchange, then the turn goes on                                    |
+| Cards that change face                    | Fits. A card on the table has `faceUp`. `getPlayerEvent` hides the card of a face-down play, and the animation flips the sprite                                |
+| Hidden cards that become public           | Fits. The state lists cards that a player has seen, such as a card given in Exchange. The privacy check exchanges only the cards that are still unknown        |
+| A computer player that searches           | Fits. The game gives the plugin a way to deal the unknown cards and a score for a state. Medium won 21 of 24 matches against the greedy player                 |
+| A log of moves                            | Fits. `describeEvent` in the rules writes one sentence for each event, from the player's own version of it. Events now name the front, because the fronts move |
+| Rules and a player aid                    | Fits. Two Markdown files with a picture of each card, listed in `game.json`                                                                                    |
 
 ### Findings
 

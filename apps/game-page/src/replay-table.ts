@@ -1,7 +1,5 @@
-import { PixiRenderer } from '@boardgame-studio/renderer-pixi';
 import type { GameCommand, GameEvent } from '@boardgame-studio/game-sdk';
-import type { GamePresentationModel } from '@boardgame-studio/presentation-contract';
-import { buildModel } from '@boardgame-studio/presentation-sdk';
+import { createSession } from '@boardgame-studio/renderer-protocol';
 import { replayMatch, type Replay } from '@boardgame-studio/state-engine';
 import type { MatchPosition, MatchReport, ToGame } from '@boardgame-studio/studio-protocol';
 import type { MatchTableOptions } from './match-table.js';
@@ -32,7 +30,17 @@ export function prepareReplay(
 }
 
 export async function openReplayTable(
-  { stage, label, game, adapter, assets, onChange, onNotice, onError }: MatchTableOptions,
+  {
+    stage,
+    label,
+    game,
+    renderer,
+    describeEvent,
+    assets,
+    onChange,
+    onNotice,
+    onError,
+  }: MatchTableOptions,
   {
     message: { settings, saved, revision: startRevision, viewer: startViewer },
     replay,
@@ -45,19 +53,14 @@ export async function openReplayTable(
   // The rules could not calculate the later events, so they cannot say who sees them either.
   const history = steps.flatMap(({ entry }) => (entry ? [entry] : []));
   const sights = new SightFinder(game, players).find(history);
-  const log = new MoveLog(game, adapter, names);
-  const renderer = new PixiRenderer({
-    label,
-    assets,
-    onError: (error) => {
-      onNotice(error.message);
-    },
-  });
+  const log = new MoveLog(game, describeEvent, names);
 
   let viewer = '';
   let revision = 0;
-  let model: GamePresentationModel | null = null;
+  let speed = 1;
   let isOpen = true;
+  /** Ends the wait for the update that is on its way to the renderer. */
+  let finishShowing: (() => void) | null = null;
 
   const getPosition = (at: number): MatchPosition | null => {
     const step = steps[at];
@@ -88,85 +91,92 @@ export async function openReplayTable(
     } satisfies MatchReport);
   };
 
-  const render = async (events: readonly GameEvent[]) => {
-    const step = steps[revision];
-    if (!step) return;
-    const input = {
-      playerId: viewer,
-      view: game.getPlayerView(step.state, viewer),
-      actions: [],
-      interaction: adapter.initialInteraction,
-      pendingCommand: null,
-      activePlayers: step.activePlayers,
-      result: step.result,
-      names,
-      screen: { width: stage.clientWidth, height: stage.clientHeight },
-    };
-    const previous = model;
-    const next = buildModel(adapter, input, revision);
-    model = next;
-    const visible = events.flatMap((event) => game.getPlayerEvent(event, viewer) ?? []);
-    const effect =
-      previous && visible.length > 0
-        ? (adapter.mapEvents?.(visible, { previous, next, input }) ?? null)
-        : null;
-    await renderer.render(next, effect);
-  };
-
   const isClosed = () => !isOpen;
   /** A bug in the game must not stop the Studio. */
+  const fail = (error: unknown) => {
+    // Closing the table also ends a running animation.
+    if (!isClosed()) onError(error);
+  };
   const attempt = async (work: () => void | Promise<void>) => {
     if (isClosed()) return;
     try {
       await work();
     } catch (error) {
-      // Closing the table also ends a running animation.
-      if (!isClosed()) onError(error);
+      fail(error);
     }
+  };
+
+  // Nobody plays a replay, so the renderer only reports what it has shown.
+  const link = createSession<unknown, GameCommand, GameEvent>((message) => {
+    if (message.type === 'shown' && message.revision === revision) {
+      finishShowing?.();
+      finishShowing = null;
+    }
+  });
+
+  /** Sends the current revision to the renderer, and waits until it is shown. */
+  const show = (events: readonly GameEvent[]): Promise<void> => {
+    const step = steps[revision];
+    if (!step) return Promise.resolve();
+    // A newer revision ends the wait for an older one.
+    finishShowing?.();
+    const shown = new Promise<void>((resolve) => {
+      finishShowing = resolve;
+    });
+    link.deliver({
+      type: 'update',
+      playerId: viewer,
+      revision,
+      view: game.getPlayerView(step.state, viewer),
+      actions: [],
+      events: events.flatMap((event) => game.getPlayerEvent(event, viewer) ?? []),
+      activePlayers: step.activePlayers,
+      result: step.result,
+      names,
+      deadline: null,
+    });
+    return shown;
   };
 
   const setViewer = (next: string | null) => {
     void attempt(async () => {
       viewer = next !== null && players.includes(next) ? next : (players[0] ?? '');
-      const shown = render([]);
+      const shown = show([]);
       report();
       await shown;
     });
   };
 
-  const observer = new ResizeObserver(() => {
-    void attempt(() => {
-      renderer.resize({ width: stage.clientWidth, height: stage.clientHeight });
-      return render([]);
-    });
-  });
-
-  try {
-    await renderer.mount(stage);
-  } catch (error) {
-    await renderer.destroy();
-    throw error;
-  }
+  const running = await renderer.start(
+    {
+      element: stage,
+      label,
+      assets,
+      getAnimationSpeed: () => speed,
+      reportNotice: onNotice,
+      reportError: fail,
+    },
+    link.session,
+  );
   revision = Math.min(startRevision, lastRevision);
   setViewer(startViewer);
-  observer.observe(stage);
   return {
-    show: (next, speed) =>
+    show: (next, nextSpeed) =>
       attempt(async () => {
         const target = Math.min(Math.max(next, 0), lastRevision);
         // Only a single step forward has an animation.
         const entry = target === revision + 1 ? steps[target]?.entry : null;
         revision = target;
-        renderer.setAnimationSpeed(speed);
-        const shown = render(entry && entry.kind !== 'undo' ? entry.events : []);
+        speed = nextSpeed;
+        const shown = show(entry && entry.kind !== 'undo' ? entry.events : []);
         report();
         await shown;
       }),
     setViewer,
     async close() {
       isOpen = false;
-      observer.disconnect();
-      await renderer.destroy();
+      finishShowing?.();
+      await running.stop();
     },
   };
 }

@@ -13,7 +13,8 @@
     "@boardgame-studio/presentation-contract": "workspace:*",
     "@boardgame-studio/presentation-sdk": "workspace:*",
     "@boardgame-studio/renderer-pixi": "workspace:*",
-    "@boardgame-studio/runtime-local": "workspace:*"
+    "@boardgame-studio/runtime-local": "workspace:*",
+    "@boardgame-studio/scene-renderer": "workspace:*"
   },
   "devDependencies": {
     "vite": "8.4.4"

@@ -1,8 +1,13 @@
 import { PlatformError, z } from '@boardgame-studio/game-sdk';
 import type { GameInfo, ToGame } from '@boardgame-studio/studio-protocol';
 import { getAgents } from './agents.js';
-import { getAdapter, getGame, type AnyGame, type GameModules } from './game-modules.js';
-import { listAdapter } from './list-adapter.js';
+import {
+  getDescribeEvent,
+  getGame,
+  getRenderer,
+  type AnyGame,
+  type GameModules,
+} from './game-modules.js';
 import {
   openMatchTable,
   prepareMatch,
@@ -114,7 +119,8 @@ export async function openGamePage(options: GamePageOptions): Promise<void> {
       label: modules.manifest.name,
       commit,
       game,
-      adapter: getAdapter(modules) ?? listAdapter,
+      renderer: getRenderer(modules),
+      describeEvent: getDescribeEvent(modules),
       agents,
       assets: modules.assets,
       onChange: (match) => {
