@@ -81,6 +81,8 @@
     { "path": "packages/game-examples/ne-ljuti-se-covece/core/test" },
     { "path": "packages/game-examples/ne-ljuti-se-covece/renderers/scene" },
     { "path": "packages/game-examples/ne-ljuti-se-covece/renderers/dom" },
+    { "path": "packages/game-examples/ne-ljuti-se-covece/renderers/pixi" },
+    { "path": "packages/game-examples/ne-ljuti-se-covece/renderers/pixi/test" },
     { "path": "packages/game-examples/ne-ljuti-se-covece/renderers/dom/test" },
     { "path": "packages/game-examples/ne-ljuti-se-covece/renderers/scene/test" },
     { "path": "packages/game-examples/tablic/core" },

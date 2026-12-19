@@ -249,3 +249,30 @@ describe('createAccessLayer', () => {
     expect(document.activeElement).toBe(layer.element);
   });
 });
+
+describe('createAccessLayer, when a thing changes', () => {
+  it('turns a button into an image and back, between other things', () => {
+    const element = mount();
+    const layer = createAccessLayer({ label: 'Board', onActivate: () => undefined });
+    element.append(layer.element);
+    onTestFinished(layer.stop);
+    const bounds = { x: 0, y: 0, width: 40, height: 40 };
+    const show = (isUsable: boolean) => {
+      layer.update([
+        { id: 'status', label: 'Status', bounds },
+        { id: 'die', label: isUsable ? 'Roll the die' : 'The die shows 4', bounds, isUsable },
+        { id: 'piece', label: 'Piece', bounds, isUsable: true },
+      ]);
+    };
+    show(true);
+    show(false);
+    expect([...layer.element.children].map((child) => child.getAttribute('aria-label'))).toEqual([
+      'Status',
+      'The die shows 4',
+      'Piece',
+    ]);
+    show(true);
+    expect(layer.element.children[1]?.tagName).toBe('BUTTON');
+    expect(layer.element.children).toHaveLength(3);
+  });
+});

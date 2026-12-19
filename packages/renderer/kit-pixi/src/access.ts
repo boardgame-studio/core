@@ -85,6 +85,8 @@ export function createAccessLayer({ label, onActivate }: AccessLayerOptions): Ac
         const isUsable = item.isUsable ?? false;
         let node = elements.get(item.id);
         if (node && (node.tagName === 'BUTTON') !== isUsable) {
+          // The next place must stay in the layer, so it moves on before the old element leaves.
+          if (node === position) position = position.nextSibling;
           node.remove();
           node = undefined;
         }
