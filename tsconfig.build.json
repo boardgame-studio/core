@@ -20,6 +20,7 @@
     { "path": "packages/game-examples/tablic" },
     { "path": "packages/game-examples/oware" },
     { "path": "packages/game-examples/gem-rivals" },
-    { "path": "packages/game-examples/hearts" }
+    { "path": "packages/game-examples/hearts" },
+    { "path": "packages/game-examples/three-fronts" }
   ]
 }
