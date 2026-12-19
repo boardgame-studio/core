@@ -4,6 +4,7 @@ import { useProject } from './api/use-project.js';
 import type { GameConnection } from './game/game-connection.js';
 import { GameFrame } from './game/game-frame.js';
 import { DEFAULT_SCREEN, SCREENS } from './game/screens.js';
+import { GuideButtons, GuideDrawer } from './guides/guide-drawer.js';
 import { Header } from './header.js';
 import { Messages } from './messages.js';
 import { CommandPanel } from './panels/command-panel.js';
@@ -29,6 +30,8 @@ export function App({ connection }: { connection: GameConnection }) {
   const [screen, setScreen] = useState(DEFAULT_SCREEN);
   /** The match whose end screen the developer has closed. */
   const [closedEnd, setClosedEnd] = useState<object | null>(null);
+  /** The guide of the game that is open, by its place in `game.json`. */
+  const [guide, setGuide] = useState<number | null>(null);
   /**
    * The tab that the developer chose, for a running match or for a replay. Without a choice, a
    * replay starts with its timeline.
@@ -75,9 +78,19 @@ export function App({ connection }: { connection: GameConnection }) {
 
   return (
     <div className="studio">
-      <Header project={project} game={game} />
+      <Header project={project} game={game}>
+        <GuideButtons guides={project.manifest.guides} open={guide} onOpen={setGuide} />
+      </Header>
       <Messages state={state} projectProblem={project.problem ?? error} connection={connection} />
       <main className="stage">
+        {guide !== null && guide < project.manifest.guides.length && (
+          <GuideDrawer
+            index={guide}
+            onClose={() => {
+              setGuide(null);
+            }}
+          />
+        )}
         <GameFrame
           url={url}
           name={project.manifest.name}

@@ -89,6 +89,24 @@ describe('the inspectors', () => {
     expect(await current.innerText()).toContain('Player 1: mark placed');
   });
 
+  it('open the rules of the game in a drawer, with its pictures', async () => {
+    const { page } = await openForPeople('three-fronts', 2);
+    await page.getByRole('button', { name: 'Player aid' }).click();
+    const drawer = page.getByRole('complementary', { name: 'Player aid' });
+    const escort = drawer.getByRole('img', { name: 'Escort' });
+    await escort.waitFor();
+    await expect
+      .poll(() => escort.evaluate((image: HTMLImageElement) => image.naturalWidth))
+      .toBeGreaterThan(0);
+    await page.getByRole('button', { name: 'Rules' }).click();
+    await page
+      .getByRole('complementary', { name: 'Rules' })
+      .getByRole('heading', { name: 'Withdrawing' })
+      .waitFor();
+    await page.getByRole('button', { name: 'Close the guide' }).click();
+    expect(await page.getByRole('complementary', { name: 'Rules' }).count()).toBe(0);
+  });
+
   it('list events with the players who can see them', async () => {
     const { page } = await openForPeople('hearts', 4);
     await page.getByRole('tab', { name: 'Commands' }).click();

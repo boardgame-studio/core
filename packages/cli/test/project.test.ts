@@ -50,6 +50,12 @@ describe('readProject', () => {
     );
   });
 
+  it('names guides that are missing', () => {
+    const folder = createGame();
+    change(path.join(folder, 'game.json'), { guides: [{ title: 'Rules', file: 'docs/rules.md' }] });
+    expect(() => readProject(folder)).toThrow('The guide "docs/rules.md" does not exist.');
+  });
+
   it('refuses another version of the platform', () => {
     const folder = createGame();
     change(path.join(folder, 'game.json'), { platform: '^2.0.0' });

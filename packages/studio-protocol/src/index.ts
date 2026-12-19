@@ -12,6 +12,7 @@ export {
   type AddFolderRequest,
   type ApiError,
   type AssetInfo,
+  type GuideText,
   type CodeVersion,
   type GameEntry,
   type Job,

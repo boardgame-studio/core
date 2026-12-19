@@ -327,6 +327,24 @@ All helpers are pure functions on plain data. Use only those that fit your game.
 
 A deck of playing cards is in the plugin `@boardgame-studio/playing-cards`. The [plugin guide](PLUGINS.md) explains how to use it.
 
+## Rules for the players
+
+The players need the rules and often a short player aid. Write them in Markdown in the game folder, and list them under `guides` in `game.json`:
+
+```json
+"guides": [
+  { "title": "Rules", "file": "docs/rules.md" },
+  { "title": "Player aid", "file": "docs/aid.md" }
+]
+```
+
+- The Studio shows a button for each guide. It opens the guide in a drawer next to the table. On a phone, the drawer covers the table and has a close button.
+- Headings, paragraphs, lists, tables, bold, italic, code, and links to websites work. HTML stays text.
+- An image shows an asset by its ID: `![Escort](cards/sky-1)` shows `assets/cards/sky-1.svg`. Images of plugins have their prefix, such as `playing-cards:card-back`.
+- The Studio refuses a game whose guide file is missing.
+
+[Three Fronts](../packages/game-examples/three-fronts/docs) has both: the rules, and a player aid with a picture of every card.
+
 ## Testing
 
 `@boardgame-studio/testkit` plays a match in a few lines. It works with every test runner.

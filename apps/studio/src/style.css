@@ -759,3 +759,90 @@ tr.active {
 .move-log .quiet {
   color: var(--quiet);
 }
+
+.guide-buttons {
+  display: flex;
+  gap: 6px;
+}
+
+.guide-buttons button[aria-pressed='true'] {
+  color: var(--surface);
+  background: var(--accent);
+}
+
+/* Next to the table on a wide screen. On a narrow one, it covers the table. */
+.guide-drawer {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  width: min(440px, 100%);
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  box-shadow: 4px 0 16px rgb(0 0 0 / 15%);
+}
+
+.guide-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.guide-head h2 {
+  font-size: 18px;
+}
+
+.guide-head .close {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 24px;
+}
+
+.guide-text {
+  padding: 4px 16px 16px;
+  overflow-y: auto;
+  line-height: 1.45;
+}
+
+.guide-text h2,
+.guide-text h3,
+.guide-text h4 {
+  margin: 16px 0 6px;
+}
+
+.guide-text table {
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.guide-text th,
+.guide-text td {
+  padding: 3px 6px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+
+.guide-text img {
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+.guide-text td img {
+  width: 56px;
+  max-height: none;
+}
+
+/* On a phone, the guide covers the whole window. */
+@media (max-width: 700px) {
+  .guide-drawer {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    width: 100%;
+    border-right: 0;
+  }
+}

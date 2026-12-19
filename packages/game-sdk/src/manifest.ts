@@ -42,6 +42,20 @@ const manifestSchema = z.strictObject({
       error: 'Each plugin can be there only once.',
     })
     .default([]),
+  /**
+   * Texts for the players, such as the rules and a player aid, in Markdown. The Studio opens them
+   * in a drawer next to the table.
+   */
+  guides: z
+    .array(
+      z.strictObject({
+        title: z.string().trim().min(1),
+        file: projectPath.regex(/\.md$/, {
+          error: 'Expected a Markdown file, such as "docs/rules.md".',
+        }),
+      }),
+    )
+    .default([]),
   capabilities: z.array(capability).default([]),
   tags: z.array(z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)).default([]),
 });
