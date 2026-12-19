@@ -262,6 +262,12 @@ importers:
         specifier: workspace:*
         version: link:../../presentation-contract
 
+  packages/plugins/ismcts:
+    devDependencies:
+      '@boardgame-studio/game-sdk':
+        specifier: workspace:*
+        version: link:../../game-sdk
+
   packages/plugins/playing-cards:
     devDependencies:
       '@boardgame-studio/game-sdk':

@@ -1,0 +1,27 @@
+{
+  "name": "@boardgame-studio/ismcts",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "A plugin that makes a strong computer player for any game that lists its actions, with Information Set Monte Carlo Tree Search",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./plugin.json": "./plugin.json",
+    "./agents": {
+      "types": "./dist/agents/index.d.ts",
+      "default": "./dist/agents/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/.tsbuildinfo",
+    "plugin.json"
+  ],
+  "peerDependencies": {
+    "@boardgame-studio/game-sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "@boardgame-studio/game-sdk": "workspace:*"
+  }
+}
