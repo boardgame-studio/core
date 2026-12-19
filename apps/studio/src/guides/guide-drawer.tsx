@@ -43,7 +43,11 @@ export function GuideDrawer({ index, onClose }: { index: number; onClose: () => 
     let isCurrent = true;
     api.readGuide(index).then(
       ({ title, text }) => {
-        if (isCurrent) setGuide({ index, title, blocks: parseMarkdown(text) });
+        // The head of the drawer names the guide, so a first heading of level 1 is not repeated.
+        const blocks = parseMarkdown(text);
+        const [first] = blocks;
+        if (first?.kind === 'heading' && first.level === 1) blocks.shift();
+        if (isCurrent) setGuide({ index, title, blocks });
       },
       (error: unknown) => {
         if (isCurrent) setProblem(error instanceof Error ? error.message : String(error));
