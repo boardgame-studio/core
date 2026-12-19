@@ -1,6 +1,6 @@
 # 3. The renderer knows only the Presentation Contract
 
-- Status: Accepted
+- Status: Replaced by [ADR 8](0008-renderer-owns-experience.md)
 - Date: 2026-12-17
 
 ## Context
