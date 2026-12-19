@@ -18,12 +18,6 @@
       "path": "../../presentation-contract"
     },
     {
-      "path": "../../runtime-local"
-    },
-    {
-      "path": "../../game-examples/tic-tac-toe"
-    },
-    {
       "path": "../../renderer-testkit"
     }
   ]

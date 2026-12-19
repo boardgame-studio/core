@@ -1,7 +1,4 @@
-import adapter from '@boardgame-studio/example-tic-tac-toe/presentation';
-import game from '@boardgame-studio/example-tic-tac-toe/rules';
 import type { InteractionIntent } from '@boardgame-studio/presentation-contract';
-import { LocalRuntime } from '@boardgame-studio/runtime-local';
 import { describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { getFixture, mountRenderer } from './stage.js';
@@ -20,44 +17,6 @@ async function mount(name: string) {
 }
 
 describe('the keyboard', () => {
-  it('plays a whole match of tic-tac-toe', async () => {
-    const screen = { width: 1280, height: 720 };
-    const { renderer } = await mountRenderer(screen, { animationSpeed: 100 });
-    const runtime = new LocalRuntime({
-      game,
-      adapter,
-      renderer,
-      screen,
-      setup: { players: ['ana', 'boris'], seed: 'keyboard' },
-      names: { ana: 'Ana', boris: 'Boris' },
-      hidesBetweenPlayers: false,
-      onError: (error) => {
-        throw error;
-      },
-    });
-    runtime.start();
-    await userEvent.tab();
-    expect(focused()).toBe('Row 1, column 1, empty');
-    await userEvent.keyboard('{ArrowDown}');
-    // After each move, the focus goes to a free cell close to the last one.
-    for (let move = 1; !runtime.session.result; move++) {
-      expect(focused()).toMatch(/empty$/);
-      await userEvent.keyboard('{Enter}');
-      expect(runtime.session.revision).toBe(move);
-      // The first pictures take long without a graphics card.
-      await expect
-        .poll(
-          () =>
-            runtime.session.result !== null || runtime.session.activePlayers[0] === runtime.viewer,
-          { timeout: 10_000 },
-        )
-        .toBe(true);
-    }
-    expect(runtime.session.state.board[3]).toBe('ana');
-    await expect.element(page.getByText(/wins|share|Nobody/)).toBeInTheDocument();
-    runtime.stop();
-  });
-
   it('shows the focus, and moves it with the arrow keys', async () => {
     await mount('tic-tac-toe-middle');
     await userEvent.tab();

@@ -1,8 +1,12 @@
-import type { GameCommand, GameEvent } from '@boardgame-studio/game-sdk';
-import { describeEventByDefault } from '@boardgame-studio/presentation-sdk';
+import {
+  describeEventByDefault,
+  type DescribeEvent,
+  type GameCommand,
+  type GameEvent,
+} from '@boardgame-studio/game-sdk';
 import type { HistoryEntry } from '@boardgame-studio/state-engine';
 import type { LogEntry } from '@boardgame-studio/studio-protocol';
-import type { AnyAdapter, AnyGame } from './game-modules.js';
+import type { AnyGame } from './game-modules.js';
 
 type Entry = HistoryEntry<GameCommand, GameEvent>;
 
@@ -13,13 +17,18 @@ type Entry = HistoryEntry<GameCommand, GameEvent>;
  */
 export class MoveLog {
   readonly #game: AnyGame;
-  readonly #adapter: AnyAdapter | null;
+  readonly #words: DescribeEvent;
   readonly #names: Readonly<Record<string, string>>;
   readonly #known = new WeakMap<Entry, Map<string, readonly string[]>>();
 
-  constructor(game: AnyGame, adapter: AnyAdapter | null, names: Readonly<Record<string, string>>) {
+  /** `describe` gives the words of the game. Without it, the log uses the default words. */
+  constructor(
+    game: AnyGame,
+    describe: DescribeEvent | null,
+    names: Readonly<Record<string, string>>,
+  ) {
     this.#game = game;
-    this.#adapter = adapter;
+    this.#words = describe ?? describeEventByDefault;
     this.#names = names;
   }
 
@@ -49,9 +58,7 @@ export class MoveLog {
     const lines = entry.events.flatMap((event) => {
       const seen = this.#game.getPlayerEvent(event, viewer);
       if (seen === null) return [];
-      const line = this.#adapter?.describeEvent
-        ? this.#adapter.describeEvent(seen, context)
-        : describeEventByDefault(seen, context);
+      const line = this.#words(seen, context);
       return line === null ? [] : [line];
     });
     byViewer.set(viewer, lines);

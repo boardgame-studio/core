@@ -39,7 +39,9 @@ async function playToTheEnd({ runtime, stage, errors }: Awaited<ReturnType<typeo
   let random = 1;
   while (!session.result) {
     if (errors.length > 0) throw errors[0];
-    const buttons = [...stage.querySelectorAll<HTMLElement>('button:not([aria-disabled])')];
+    const buttons = [...stage.querySelectorAll<HTMLElement>('button:not([aria-disabled])')].filter(
+      (button) => button.closest('[hidden]') === null,
+    );
     // In the pass of Hearts, a marked card would be unmarked again.
     const usable = buttons.filter((button) => button.getAttribute('aria-pressed') !== 'true');
     const isOurTurn = session.activePlayers.includes(runtime.viewer) || runtime.nextViewer !== null;
@@ -50,8 +52,14 @@ async function playToTheEnd({ runtime, stage, errors }: Awaited<ReturnType<typeo
       await new Promise((resolve) => setTimeout(resolve, 5));
       continue;
     }
-    const { x, y, width, height } = button.getBoundingClientRect();
     if (++clicks > 1000) throw new Error('The match does not end.');
+    // The cover between two people is a button of the page, and not of the picture.
+    if (button.dataset.node === undefined) {
+      clicks--;
+      await userEvent.click(button);
+      continue;
+    }
+    const { x, y, width, height } = button.getBoundingClientRect();
     // A card of the hand covers the right side of the card before it.
     await userEvent.click(page.elementLocator(canvas), {
       position: { x: x + Math.min(width / 2, 12), y: y + height / 2 },

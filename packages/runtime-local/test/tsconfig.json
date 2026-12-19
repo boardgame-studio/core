@@ -16,10 +16,7 @@
       "path": "../../state-engine"
     },
     {
-      "path": "../../presentation-contract"
-    },
-    {
-      "path": "../../presentation-sdk"
+      "path": "../../renderer-protocol"
     },
     {
       "path": "../../game-examples/hearts"

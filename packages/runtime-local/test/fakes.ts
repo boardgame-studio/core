@@ -1,61 +1,53 @@
-import {
-  findNode,
-  type GamePresentationModel,
-  type InteractionIntent,
-  type PresentationEffect,
-} from '@boardgame-studio/presentation-contract';
+import type {
+  CommandRefused,
+  HostMessage,
+  RendererMessage,
+  RendererUpdate,
+} from '@boardgame-studio/renderer-protocol';
 
-/** Keeps the pictures instead of drawing them. */
+/**
+ * Plays the part of a renderer: it keeps the messages of the runtime, and reports each update as
+ * shown at once.
+ */
 export class FakeRenderer {
-  readonly pictures: {
-    readonly model: GamePresentationModel;
-    readonly effect: PresentationEffect | null;
-  }[] = [];
-  readonly sizes: unknown[] = [];
-  listener: ((intent: InteractionIntent) => void) | null = null;
-  /** With `true`, an animation ends only with `finish`. */
+  readonly updates: RendererUpdate[] = [];
+  readonly refusals: CommandRefused[] = [];
+  /** With `true`, an update is shown only with `finish`. */
   isSlow = false;
-  #finish: (() => void)[] = [];
+  #receive: ((message: RendererMessage) => void) | null = null;
+  #unshown: number[] = [];
 
-  render(model: GamePresentationModel, effect: PresentationEffect | null = null): Promise<void> {
-    this.finish();
-    this.pictures.push({ model, effect });
-    if (!this.isSlow || !effect) return Promise.resolve();
-    return new Promise((resolve) => this.#finish.push(resolve));
+  /** Give it to the runtime as `send`. */
+  readonly send = (message: HostMessage): void => {
+    if (message.type === 'refused') {
+      this.refusals.push(message);
+      return;
+    }
+    this.updates.push(message);
+    if (this.isSlow) this.#unshown.push(message.revision);
+    else this.#receive?.({ type: 'shown', revision: message.revision });
+  };
+
+  /** Connects the messages of the renderer to the runtime. */
+  connect(receive: (message: RendererMessage) => void): void {
+    this.#receive = receive;
   }
 
   finish(): void {
-    for (const resolve of this.#finish.splice(0)) resolve();
+    for (const revision of this.#unshown.splice(0)) {
+      this.#receive?.({ type: 'shown', revision });
+    }
   }
 
-  onIntent(listener: (intent: InteractionIntent) => void): () => void {
-    this.listener = listener;
-    return () => {
-      this.listener = null;
-    };
+  get update(): RendererUpdate {
+    const update = this.updates.at(-1);
+    if (!update) throw new Error('There is no update yet.');
+    return update;
   }
 
-  resize(size: unknown): void {
-    this.sizes.push(size);
-  }
-
-  get model(): GamePresentationModel {
-    const picture = this.pictures.at(-1);
-    if (!picture) throw new Error('There is no picture yet.');
-    return picture.model;
-  }
-
-  textOf(id: string): string | null {
-    const node = findNode(this.model, id);
-    return node && 'text' in node ? node.text : null;
-  }
-
-  activate(nodeId: string): void {
-    this.listener?.({ type: 'activate', nodeId });
-  }
-
-  select(nodeId: string): void {
-    this.listener?.({ type: 'select', nodeId });
+  /** Sends a command for the revision of the last update. */
+  play(command: unknown): void {
+    this.#receive?.({ type: 'command', revision: this.update.revision, command });
   }
 }
 

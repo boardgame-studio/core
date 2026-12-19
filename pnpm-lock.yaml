@@ -56,12 +56,15 @@ importers:
       '@boardgame-studio/presentation-sdk':
         specifier: workspace:*
         version: link:../../packages/presentation-sdk
-      '@boardgame-studio/renderer-pixi':
+      '@boardgame-studio/renderer-protocol':
         specifier: workspace:*
-        version: link:../../packages/renderer-pixi
+        version: link:../../packages/renderer-protocol
       '@boardgame-studio/runtime-local':
         specifier: workspace:*
         version: link:../../packages/runtime-local
+      '@boardgame-studio/scene-renderer':
+        specifier: workspace:*
+        version: link:../../packages/scene-renderer
       '@boardgame-studio/state-engine':
         specifier: workspace:*
         version: link:../../packages/state-engine
@@ -90,6 +93,9 @@ importers:
       '@boardgame-studio/runtime-local':
         specifier: workspace:*
         version: link:../../packages/runtime-local
+      '@boardgame-studio/scene-renderer':
+        specifier: workspace:*
+        version: link:../../packages/scene-renderer
     devDependencies:
       vite:
         specifier: 8.4.4
@@ -374,12 +380,6 @@ importers:
       '@boardgame-studio/game-sdk':
         specifier: workspace:*
         version: link:../game-sdk
-      '@boardgame-studio/presentation-contract':
-        specifier: workspace:*
-        version: link:../presentation-contract
-      '@boardgame-studio/presentation-sdk':
-        specifier: workspace:*
-        version: link:../presentation-sdk
       '@boardgame-studio/renderer-protocol':
         specifier: workspace:*
         version: link:../renderer-protocol
@@ -393,6 +393,34 @@ importers:
       '@boardgame-studio/example-tic-tac-toe':
         specifier: workspace:*
         version: link:../game-examples/tic-tac-toe
+
+  packages/scene-renderer:
+    dependencies:
+      '@boardgame-studio/game-sdk':
+        specifier: workspace:*
+        version: link:../game-sdk
+      '@boardgame-studio/presentation-contract':
+        specifier: workspace:*
+        version: link:../presentation-contract
+      '@boardgame-studio/presentation-sdk':
+        specifier: workspace:*
+        version: link:../presentation-sdk
+      '@boardgame-studio/renderer-pixi':
+        specifier: workspace:*
+        version: link:../renderer-pixi
+      '@boardgame-studio/renderer-protocol':
+        specifier: workspace:*
+        version: link:../renderer-protocol
+    devDependencies:
+      '@boardgame-studio/example-hearts':
+        specifier: workspace:*
+        version: link:../game-examples/hearts
+      '@boardgame-studio/example-tic-tac-toe':
+        specifier: workspace:*
+        version: link:../game-examples/tic-tac-toe
+      '@boardgame-studio/runtime-local':
+        specifier: workspace:*
+        version: link:../runtime-local
 
   packages/state-engine:
     dependencies:

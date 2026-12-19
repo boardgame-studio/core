@@ -1,6 +1,10 @@
-import { PlatformError, type GameCommand, type GameEvent } from '@boardgame-studio/game-sdk';
-import { PixiRenderer } from '@boardgame-studio/renderer-pixi';
-import { LocalRuntime } from '@boardgame-studio/runtime-local';
+import {
+  PlatformError,
+  type DescribeEvent,
+  type GameCommand,
+  type GameEvent,
+} from '@boardgame-studio/game-sdk';
+import { startBrowserMatch } from '@boardgame-studio/runtime-local';
 import {
   createSession,
   rebuildSession,
@@ -16,7 +20,7 @@ import type {
   ToGame,
 } from '@boardgame-studio/studio-protocol';
 import type { AnyAgent } from './agents.js';
-import type { AnyAdapter, AnyGame } from './game-modules.js';
+import type { AnyGame, AnyRenderer } from './game-modules.js';
 import { MoveLog } from './move-log.js';
 import { SightFinder } from './sights.js';
 
@@ -26,7 +30,9 @@ export interface MatchTableOptions {
   readonly label: string;
   readonly commit: string | null;
   readonly game: AnyGame;
-  readonly adapter: AnyAdapter;
+  readonly renderer: AnyRenderer;
+  /** The words of the game for the log of moves, or `null` for the default words. */
+  readonly describeEvent: DescribeEvent | null;
   readonly agents: ReadonlyMap<string, AnyAgent>;
   readonly assets: Readonly<Record<string, string>>;
   readonly onChange: (report: MatchReport) => void;
@@ -82,89 +88,87 @@ export function prepareMatch(
 
 /** Shows a match, and lets it run. */
 export async function openMatchTable(
-  { stage, label, game, adapter, assets, onChange, onNotice, onError }: MatchTableOptions,
+  {
+    stage,
+    label,
+    game,
+    renderer,
+    describeEvent,
+    assets,
+    onChange,
+    onNotice,
+    onError,
+  }: MatchTableOptions,
   { session, names, agents }: PreparedMatch,
   { viewer, isPaused }: Pick<StartMessage, 'viewer' | 'isPaused'>,
 ): Promise<MatchTable> {
   const { players } = session;
   const track = createTracker(session);
   const sights = new SightFinder(game, players);
-  const log = new MoveLog(game, adapter, names);
-  const getSize = () => ({ width: stage.clientWidth, height: stage.clientHeight });
-  const renderer = new PixiRenderer({
-    label,
-    assets,
-    onError: (error) => {
-      onNotice(error.message);
-    },
-  });
-  try {
-    const runtime = new LocalRuntime({
+  const log = new MoveLog(game, describeEvent, names);
+  let report: () => void = () => undefined;
+  const match = await startBrowserMatch(
+    {
       game,
-      adapter,
-      renderer,
       setup: session,
-      screen: getSize(),
       names,
       agents,
       // One developer plays all seats, so nothing must be hidden from them.
       hidesBetweenPlayers: false,
       onChange: () => {
-        const { activePlayers, result } = session;
-        onChange({
-          ...track(),
-          saved: session.save(),
-          sights: sights.find(session.history),
-          log: log.write(session.history, runtime.viewer),
-          actions: Object.fromEntries(
-            players.map((id) => [id, [...session.getAvailableActions(id)]]),
-          ),
-          activePlayers: [...activePlayers],
-          result: result && { ...result, winners: [...result.winners] },
-          viewer: runtime.viewer,
-          undoableSteps: session.undoableSteps,
-          isPaused: runtime.isPaused,
-          replay: null,
-        });
+        report();
       },
       onError,
+    },
+    renderer,
+    {
+      element: stage,
+      label,
+      assets,
+      getAnimationSpeed: () => 1,
+      reportNotice: onNotice,
+    },
+  );
+  const { runtime } = match;
+  report = () => {
+    const { activePlayers, result } = session;
+    onChange({
+      ...track(),
+      saved: session.save(),
+      sights: sights.find(session.history),
+      log: log.write(session.history, runtime.viewer),
+      actions: Object.fromEntries(players.map((id) => [id, [...session.getAvailableActions(id)]])),
+      activePlayers: [...activePlayers],
+      result: result && { ...result, winners: [...result.winners] },
+      viewer: runtime.viewer,
+      undoableSteps: session.undoableSteps,
+      isPaused: runtime.isPaused,
+      replay: null,
     });
-    runtime.setViewer(viewer);
-    runtime.setPaused(isPaused);
-    await renderer.mount(stage);
-    runtime.start();
-    const observer = new ResizeObserver(() => {
-      runtime.resize(getSize());
-    });
-    observer.observe(stage);
-    return {
-      setViewer: (next) => {
-        runtime.setViewer(next);
-      },
-      submit(player, command) {
-        const result = runtime.submit(player, command);
-        if (result?.ok) return null;
-        return result?.error ?? { code: 'STOPPED', message: 'The match has stopped.' };
-      },
-      undo() {
-        if (session.undoableSteps === 0) return;
-        // Without a pause, a computer player would make its move again immediately.
-        runtime.setPaused(true);
-        runtime.undo();
-      },
-      setPaused(next) {
-        runtime.setPaused(next);
-      },
-      async close() {
-        observer.disconnect();
-        runtime.stop();
-        await renderer.destroy();
-      },
-    };
-  } catch (error) {
-    await renderer.destroy();
-    throw error;
-  }
+  };
+  runtime.setViewer(viewer);
+  runtime.setPaused(isPaused);
+  report();
+  return {
+    setViewer: (next) => {
+      runtime.setViewer(next);
+    },
+    submit(player, command) {
+      const result = runtime.submit(player, command);
+      if (result?.ok) return null;
+      return result?.error ?? { code: 'STOPPED', message: 'The match has stopped.' };
+    },
+    undo() {
+      if (session.undoableSteps === 0) return;
+      // Without a pause, a computer player would make its move again immediately.
+      runtime.setPaused(true);
+      runtime.undo();
+    },
+    setPaused(next) {
+      runtime.setPaused(next);
+    },
+    close: () => match.stop(),
+  };
 }
 
 /** Returns a function that describes the current position and the one before. */
