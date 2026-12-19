@@ -27,23 +27,25 @@ describe('the end of a match', () => {
 
     const end = page.getByRole('dialog', { name: 'Player 1 wins' });
     await end.waitFor();
+    // The dialog lies over the frame of the game. As with the start form (see `startMatch`), Chrome
+    // can give a click to the frame while it has not painted the dialog, but a key reaches the button.
     expect(await end.getByText('Match over after 5 moves').count()).toBe(1);
     expect(await end.getByRole('row', { name: /Player 1.*Winner/ }).count()).toBe(1);
     await game.getByText('X  Player 1 (winner)').waitFor({ state: 'attached' });
 
-    await end.getByRole('button', { name: 'Show the board' }).click();
+    await end.getByRole('button', { name: 'Show the board' }).press('Enter');
     await end.waitFor({ state: 'detached' });
     await page.getByRole('tab', { name: 'Timeline' }).waitFor();
 
     await page.getByRole('button', { name: 'Leave match' }).click();
     await playToTheEnd(studio);
-    await end.getByRole('button', { name: 'Watch the replay' }).click();
+    await end.getByRole('button', { name: 'Watch the replay' }).press('Enter');
     await page.getByRole('region', { name: 'Replay' }).waitFor();
     await end.waitFor({ state: 'detached' });
 
     await page.getByRole('button', { name: 'Close replay' }).click();
     await playToTheEnd(studio);
-    await end.getByRole('button', { name: 'New match' }).click();
+    await end.getByRole('button', { name: 'New match' }).press('Enter');
     await page.getByRole('button', { name: 'Start match' }).waitFor();
   });
 });
