@@ -20,8 +20,11 @@ function mount<Element extends HTMLElement>(element: Element): Element {
   return element;
 }
 
-/** Two gems and two places, where the ruby cannot go to the bag. */
-function createBoard() {
+/**
+ * Two gems and two places, where the ruby cannot go to the bag. `afterMove` runs after each move,
+ * as a renderer that draws the board again.
+ */
+function createBoard(afterMove: (root: HTMLElement) => void = () => undefined) {
   const root = mount(
     h(
       'div',
@@ -36,7 +39,10 @@ function createBoard() {
   const moves: string[] = [];
   const picks: (string | null)[] = [];
   const controller = connectMoves(root, {
-    onMove: (thing, place) => moves.push(`${thing} to ${place}`),
+    onMove: (thing, place) => {
+      moves.push(`${thing} to ${place}`);
+      afterMove(root);
+    },
     canMove: (thing, place) => !(thing === 'ruby' && place === 'bag'),
     onPick: (thing) => picks.push(thing),
   });
@@ -98,6 +104,19 @@ describe('connectMoves', () => {
     // A drop outside of a place moves nothing.
     await userEvent.dragAndDrop(find('[data-thing="ruby"]'), find('[data-place="bag"]'));
     expect(moves).toEqual(['pearl to hand']);
+  });
+
+  it('takes the next tap after a drag whose element the renderer replaced', async () => {
+    const { moves, controller, find } = createBoard((root) => {
+      // The renderer draws the moved thing again, so the browser sends no click for the drag.
+      for (const element of root.querySelectorAll('[data-thing]')) {
+        element.replaceWith(element.cloneNode(true));
+      }
+    });
+    await userEvent.dragAndDrop(find('[data-thing="pearl"]'), find('[data-place="hand"]'));
+    expect(moves).toEqual(['pearl to hand']);
+    await userEvent.click(find('[data-thing="ruby"]'));
+    expect(controller.picked).toBe('ruby');
   });
 
   it('keeps the marks after the renderer replaces the elements', async () => {
