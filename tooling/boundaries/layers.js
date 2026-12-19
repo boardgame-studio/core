@@ -21,6 +21,8 @@ export const layers = {
   'scene-pixi': { platform: ['scene-contract'], npm: ['pixi.js'] },
   // Small parts for renderers in HTML. It needs nothing of the platform.
   'renderer-kit-dom': { platform: [], npm: [] },
+  // Small parts for renderers that draw with Pixi. It needs nothing of the platform either.
+  'renderer-kit-pixi': { platform: [], npm: ['pixi.js'] },
   // The scene toolkit: an adapter and Pixi as a renderer of the protocol.
   'scene-renderer': {
     platform: ['sdk', 'scene-contract', 'scene-sdk', 'scene-pixi', 'renderer-protocol'],
@@ -91,7 +93,7 @@ export const gamePackages = {
     levels: ['core', 'dom'],
   },
   'renderers/pixi': {
-    platform: ['renderer-protocol'],
+    platform: ['renderer-kit-pixi', 'renderer-protocol'],
     npm: ['pixi.js'],
     game: ['core', 'renderers/shared'],
     levels: ['core', 'pixi'],
@@ -107,5 +109,9 @@ export const pluginLevels = {
   core: { platform: ['sdk'], npm: [], levels: [] },
   scene: { platform: ['sdk', 'scene-contract', 'scene-sdk'], npm: [], levels: ['core'] },
   dom: { platform: ['renderer-kit-dom', 'renderer-protocol'], npm: [], levels: ['core'] },
-  pixi: { platform: ['renderer-protocol'], npm: ['pixi.js'], levels: ['core'] },
+  pixi: {
+    platform: ['renderer-kit-pixi', 'renderer-protocol'],
+    npm: ['pixi.js'],
+    levels: ['core'],
+  },
 };
