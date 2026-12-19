@@ -104,7 +104,7 @@ try {
   const tools = path.join(workDir, 'tools');
   mkdirSync(tools);
   const packageManager = 'pnpm@11.0.9';
-  const dependencies = { [`${SCOPE}/cli`]: '^0.0.0' };
+  const dependencies = { [`${SCOPE}/studio-cli`]: '^0.0.0' };
   writeFileSync(
     path.join(tools, 'package.json'),
     JSON.stringify({ private: true, packageManager, dependencies }),
