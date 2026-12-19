@@ -239,6 +239,12 @@ importers:
       '@boardgame-studio/ismcts':
         specifier: workspace:*
         version: link:../../plugins/ismcts
+      '@boardgame-studio/presentation-contract':
+        specifier: workspace:*
+        version: link:../../presentation-contract
+      '@boardgame-studio/presentation-sdk':
+        specifier: workspace:*
+        version: link:../../presentation-sdk
     devDependencies:
       '@boardgame-studio/testkit':
         specifier: workspace:*
