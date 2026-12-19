@@ -46,7 +46,7 @@ my-cards/
 
 `plugin.json` says what the plugin adds:
 
-```json
+```json my-cards/plugin.json
 {
   "manifestVersion": 1,
   "id": "my-cards",
@@ -73,11 +73,11 @@ A plugin is split into levels, so that the core of a game never loads a picture:
 | `dom`  | Parts for clients in HTML                              | `core`, `renderer-kit-dom` |
 | `pixi` | Parts for clients written with Pixi                    | `core`, `pixi.js`          |
 
-The core of a game may import only `core`. A client may also import the level of its own technology. The boundaries of this repository check that, for our plugins and for those of others, by the levels in `plugin.json`. `bgs dev` checks that `package.json` exports each level.
+The core of a game may import only `core`. A client may also import the level of its own technology. Each package of a game declares what it imports, so pnpm keeps the core of a game away from the libraries for pictures. The boundaries of this repository also check the levels of our own plugins. `bgs dev` checks that `package.json` exports each level.
 
 `package.json` has one entry for each level. `@boardgame-studio/sdk` is a peer dependency, because the game already has it. The libraries for pictures are optional peer dependencies, so a game that uses only `core` does not install them:
 
-```json
+```json my-cards/package.json
 {
   "name": "my-cards",
   "version": "1.0.0",
@@ -97,6 +97,35 @@ The core of a game may import only `core`. A client may also import the level of
   }
 }
 ```
+
+Each level is an ordinary module. The `core` level knows nothing of pictures:
+
+```ts my-cards/src/core/index.ts
+import type { Random } from '@boardgame-studio/sdk';
+
+export const SUITS = ['sun', 'moon', 'star'] as const;
+export type Card = `${(typeof SUITS)[number]}-${1 | 2 | 3}`;
+
+/** All nine cards, shuffled with the random numbers of the match. */
+export function createDeck(random: Random): Card[] {
+  const cards = SUITS.flatMap((suit) => [1, 2, 3].map((value) => `${suit}-${value}` as Card));
+  return random.shuffle(cards);
+}
+```
+
+The `dom` level draws a card for a client in HTML, with the DOM kit:
+
+```ts my-cards/src/dom/index.ts
+import { h } from '@boardgame-studio/renderer-kit-dom';
+import type { Card } from '../core/index.js';
+
+/** A card as an element, which a client places where it wants. */
+export function createCard(card: Card): HTMLElement {
+  return h('span', { class: 'my-card', 'data-card': card }, card.replace('-', ' '));
+}
+```
+
+A test of this repository installs the plugin of this page in a game and checks it, so the example stays correct.
 
 While the plugin is a folder on your computer, the Studio loads the game again after each change of its code, its assets, and `plugin.json`. Before you publish a plugin, compile it to JavaScript, because Node.js does not run TypeScript from `node_modules`.
 

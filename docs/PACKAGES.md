@@ -1,0 +1,42 @@
+# Packages
+
+Every package of the platform has the scope `@boardgame-studio` and a name of the form `<group>-<name>`. The group is also its folder: `packages/renderer/kit-dom` is `renderer-kit-dom`. [ADR 9](ADR/0009-repository-layout.md) explains the rule.
+
+## For game developers
+
+| Package                 | Folder                           | What it is for                                                                     |
+| ----------------------- | -------------------------------- | ---------------------------------------------------------------------------------- |
+| `sdk`                   | `packages/sdk`                   | Everything the rules of a game need: `defineGame`, schemas, randomness, agents     |
+| `core-testkit`          | `packages/core/testkit`          | Tests of rules: test matches, generated matches, privacy, replays, player updates  |
+| `renderer-protocol`     | `packages/renderer/protocol`     | The messages between the core and a client, `defineRenderer`, and the hosts        |
+| `renderer-kit-dom`      | `packages/renderer/kit-dom`      | Optional parts for clients in HTML: elements, panels, drag and drop, announcements |
+| `renderer-kit-pixi`     | `packages/renderer/kit-pixi`     | Optional parts for clients drawn with Pixi: the stage, a camera, tweens, input     |
+| `renderer-kit-terminal` | `packages/renderer/kit-terminal` | Optional parts for clients in a terminal: numbered answers, questions, tables      |
+| `renderer-testkit`      | `packages/renderer/testkit`      | Tests of clients without the rules: send updates, read commands and output         |
+| `studio-cli`            | `packages/studio/cli`            | The `bgs` command: `create`, `dev`, `studio` and `play`                            |
+
+## Inside the platform
+
+| Package            | Folder                      | What it is for                                                               |
+| ------------------ | --------------------------- | ---------------------------------------------------------------------------- |
+| `core-engine`      | `packages/core/engine`      | Runs the rules: sessions, history, undo, time limits, saved matches, replays |
+| `core-test-games`  | `packages/core/test-games`  | Tiny games for the tests of the platform. Never published                    |
+| `runtime-headless` | `packages/runtime/headless` | Plays whole matches without a client, for tests and computer players         |
+| `runtime-local`    | `packages/runtime/local`    | A match on one device with a client: the game page and `bgs play` use it     |
+| `studio-protocol`  | `packages/studio/protocol`  | The messages and the API between the Studio, the game page and the CLI       |
+| `game-page`        | `apps/game-page`            | The page in which the Studio runs a game. The CLI contains its build         |
+| `studio`           | `apps/studio`               | The tools around a running game. The CLI contains its build                  |
+
+## Plugins
+
+A plugin is one package with a subpath export for each of its levels: `core`, `dom` and `pixi`. [PLUGINS.md](PLUGINS.md) explains how to use and write one.
+
+| Package                | Folder                  | What it is for                                                      |
+| ---------------------- | ----------------------- | ------------------------------------------------------------------- |
+| `plugin-playing-cards` | `plugins/playing-cards` | A deck of 52 playing cards, with their faces and names              |
+| `plugin-board-graph`   | `plugins/board-graph`   | Boards made of places, links and regions: adjacency, paths, regions |
+| `plugin-ismcts`        | `plugins/ismcts`        | A strong computer player for any game that lists its actions        |
+
+## Games
+
+The example games live in `games/`, a workspace of its own that installs the packages above as packed files. Each game has a `core` package with the rules, and its clients in `client/`, such as `client/dom` or `client/terminal`. Their packages have the name of the game, such as `three-fronts` and `three-fronts-dom`, without the scope. The [README of the games](../games/README.md) explains how to work with them.

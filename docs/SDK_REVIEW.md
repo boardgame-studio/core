@@ -1,5 +1,7 @@
 # SDK review
 
+> This review was written before [ADR 10](ADR/0010-no-scene-toolkit.md). The presentation contract and the scene toolkit that it mentions no longer exist.
+
 We reviewed the SDK after three reference games, and again after five.
 
 ## After three games
