@@ -48,7 +48,7 @@ export function readParts(
 ): Pick<Project, 'coreFolder' | 'plugins' | 'renderers'> {
   const coreFolder = findPackageFolder(folder, manifest.rules);
   // A plugin can also be installed only for a renderer, for the level of its technology.
-  const rendererFolders = manifest.renderers.flatMap(({ module }) =>
+  const rendererFolders = manifest.clients.flatMap(({ module }) =>
     module === undefined ? [] : [findPackageFolder(folder, module)],
   );
   return {
@@ -87,7 +87,7 @@ export function checkFiles(folder: string, manifest: GameManifest): void {
           `  "${name}" is "${file}", but there is no such ${name === 'assets' ? 'folder' : 'file'}.`,
         ];
   });
-  for (const { name, module } of manifest.renderers) {
+  for (const { name, module } of manifest.clients) {
     if (
       module !== undefined &&
       !statSync(path.join(folder, module), { throwIfNoEntry: false })?.isFile()

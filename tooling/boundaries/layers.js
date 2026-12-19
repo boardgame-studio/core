@@ -79,23 +79,23 @@ export const gameLayers = {
  */
 export const gamePackages = {
   core: { platform: ['sdk'], npm: [], game: [], levels: ['core'] },
-  'renderers/shared': { platform: ['sdk'], npm: [], game: ['core'], levels: ['core'] },
-  'renderers/scene': {
+  'client/shared': { platform: ['sdk'], npm: [], game: ['core'], levels: ['core'] },
+  'client/scene': {
     platform: ['sdk', 'scene-contract', 'scene-sdk'],
     npm: [],
-    game: ['core', 'renderers/shared'],
+    game: ['core', 'client/shared'],
     levels: ['core', 'scene'],
   },
-  'renderers/dom': {
+  'client/dom': {
     platform: ['renderer-kit-dom', 'renderer-protocol'],
     npm: [],
-    game: ['core', 'renderers/shared'],
+    game: ['core', 'client/shared'],
     levels: ['core', 'dom'],
   },
-  'renderers/pixi': {
+  'client/pixi': {
     platform: ['renderer-kit-pixi', 'renderer-protocol'],
     npm: ['pixi.js'],
-    game: ['core', 'renderers/shared'],
+    game: ['core', 'client/shared'],
     levels: ['core', 'pixi'],
   },
 };

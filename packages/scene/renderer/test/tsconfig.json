@@ -28,10 +28,10 @@
     {
       "path": "../../../game-examples/hearts/core"
     },
-    { "path": "../../../game-examples/hearts/renderers/scene" },
+    { "path": "../../../game-examples/hearts/client/scene" },
     {
       "path": "../../../game-examples/tic-tac-toe/core"
     },
-    { "path": "../../../game-examples/tic-tac-toe/renderers/scene" }
+    { "path": "../../../game-examples/tic-tac-toe/client/scene" }
   ]
 }

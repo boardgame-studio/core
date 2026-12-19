@@ -217,7 +217,7 @@ export default adapter;
 ```
 
 - Use `actions` to decide what is interactive. Then the adapter needs no rules of its own.
-- For a choice with several steps, keep the marked things in `interaction`. [Hearts](../packages/game-examples/hearts/renderers/scene/src/index.ts) marks three cards before it sends a command.
+- For a choice with several steps, keep the marked things in `interaction`. [Hearts](../packages/game-examples/hearts/client/scene/src/index.ts) marks three cards before it sends a command.
 - When players act at the same time, write `updateInteraction`. Without it, every change of the match resets the choice.
 - All functions are pure, and they receive only what the player may see.
 

@@ -39,7 +39,7 @@ Code that the renderers of several games repeat moves out of the games:
 | -------------------------------------------------------------------------------- | ------------------------------------------------ |
 | Nothing about a mechanic: images, panels, drag and drop, tweens, a camera, focus | A kit: `renderer-kit-dom` or `renderer-kit-pixi` |
 | A mechanic of a plugin: how playing cards or a board of spaces look and move     | A level of that plugin: `/dom` or `/pixi`        |
-| One game only, but several renderers of it                                       | `renderers/shared` in the game                   |
+| One game only, but several renderers of it                                       | `client/shared` in the game                      |
 | One renderer only                                                                | That renderer                                    |
 
 Code moves when two places already repeat it. Nobody writes a helper for a need that may come.

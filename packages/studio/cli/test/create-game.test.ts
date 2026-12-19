@@ -22,7 +22,7 @@ describe('createGame', () => {
     expect(manifest).toMatchObject({
       name: 'Cudna igra 2',
       platform: '^0.0.0',
-      renderers: [{ name: 'Table', kind: 'browser', package: 'cudna-igra-2-renderer' }],
+      clients: [{ name: 'Table', kind: 'browser', package: 'cudna-igra-2-renderer' }],
     });
     expect(Object.keys(listAssets({ folder: core, manifest, plugins: [] }))).toContain('die-6');
     // Two packages: the core, and a renderer that needs only its types.

@@ -174,17 +174,7 @@ importers:
         specifier: workspace:*
         version: link:../test-games
 
-  packages/game-examples/gem-rivals/core:
-    dependencies:
-      '@boardgame-studio/sdk':
-        specifier: workspace:*
-        version: link:../../../sdk
-    devDependencies:
-      '@boardgame-studio/core-testkit':
-        specifier: workspace:*
-        version: link:../../../core/testkit
-
-  packages/game-examples/gem-rivals/renderers/dom:
+  packages/game-examples/gem-rivals/client/dom:
     dependencies:
       '@boardgame-studio/renderer-kit-dom':
         specifier: workspace:*
@@ -209,7 +199,7 @@ importers:
         specifier: workspace:*
         version: link:../../../../sdk
 
-  packages/game-examples/gem-rivals/renderers/pixi:
+  packages/game-examples/gem-rivals/client/pixi:
     dependencies:
       '@boardgame-studio/renderer-kit-pixi':
         specifier: workspace:*
@@ -237,7 +227,7 @@ importers:
         specifier: workspace:*
         version: link:../../../../sdk
 
-  packages/game-examples/gem-rivals/renderers/scene:
+  packages/game-examples/gem-rivals/client/scene:
     dependencies:
       '@boardgame-studio/scene-contract':
         specifier: workspace:*
@@ -259,11 +249,96 @@ importers:
         specifier: workspace:*
         version: link:../../../../core/testkit
 
-  packages/game-examples/gem-rivals/renderers/shared:
+  packages/game-examples/gem-rivals/client/shared:
     dependencies:
       gem-rivals:
         specifier: workspace:*
         version: link:../../core
+
+  packages/game-examples/gem-rivals/core:
+    dependencies:
+      '@boardgame-studio/sdk':
+        specifier: workspace:*
+        version: link:../../../sdk
+    devDependencies:
+      '@boardgame-studio/core-testkit':
+        specifier: workspace:*
+        version: link:../../../core/testkit
+
+  packages/game-examples/hearts/client/dom:
+    dependencies:
+      '@boardgame-studio/plugin-playing-cards':
+        specifier: workspace:*
+        version: link:../../../../../plugins/playing-cards
+      '@boardgame-studio/renderer-kit-dom':
+        specifier: workspace:*
+        version: link:../../../../renderer/kit-dom
+      '@boardgame-studio/renderer-protocol':
+        specifier: workspace:*
+        version: link:../../../../renderer/protocol
+      hearts:
+        specifier: workspace:*
+        version: link:../../core
+    devDependencies:
+      '@boardgame-studio/core-testkit':
+        specifier: workspace:*
+        version: link:../../../../core/testkit
+      '@boardgame-studio/renderer-testkit':
+        specifier: workspace:*
+        version: link:../../../../renderer/testkit
+      '@boardgame-studio/sdk':
+        specifier: workspace:*
+        version: link:../../../../sdk
+
+  packages/game-examples/hearts/client/pixi:
+    dependencies:
+      '@boardgame-studio/plugin-playing-cards':
+        specifier: workspace:*
+        version: link:../../../../../plugins/playing-cards
+      '@boardgame-studio/renderer-kit-pixi':
+        specifier: workspace:*
+        version: link:../../../../renderer/kit-pixi
+      '@boardgame-studio/renderer-protocol':
+        specifier: workspace:*
+        version: link:../../../../renderer/protocol
+      hearts:
+        specifier: workspace:*
+        version: link:../../core
+      pixi.js:
+        specifier: 8.23.0
+        version: 8.23.0
+    devDependencies:
+      '@boardgame-studio/core-testkit':
+        specifier: workspace:*
+        version: link:../../../../core/testkit
+      '@boardgame-studio/renderer-testkit':
+        specifier: workspace:*
+        version: link:../../../../renderer/testkit
+      '@boardgame-studio/sdk':
+        specifier: workspace:*
+        version: link:../../../../sdk
+
+  packages/game-examples/hearts/client/scene:
+    dependencies:
+      '@boardgame-studio/plugin-playing-cards':
+        specifier: workspace:*
+        version: link:../../../../../plugins/playing-cards
+      '@boardgame-studio/scene-contract':
+        specifier: workspace:*
+        version: link:../../../../scene/contract
+      '@boardgame-studio/scene-sdk':
+        specifier: workspace:*
+        version: link:../../../../scene/sdk
+      '@boardgame-studio/sdk':
+        specifier: workspace:*
+        version: link:../../../../sdk
+      hearts:
+        specifier: workspace:*
+        version: link:../../core
+    devDependencies:
+      '@boardgame-studio/core-testkit':
+        specifier: workspace:*
+        version: link:../../../../core/testkit
 
   packages/game-examples/hearts/core:
     dependencies:
@@ -278,18 +353,15 @@ importers:
         specifier: workspace:*
         version: link:../../../core/testkit
 
-  packages/game-examples/hearts/renderers/dom:
+  packages/game-examples/ne-ljuti-se-covece/client/dom:
     dependencies:
-      '@boardgame-studio/plugin-playing-cards':
-        specifier: workspace:*
-        version: link:../../../../../plugins/playing-cards
       '@boardgame-studio/renderer-kit-dom':
         specifier: workspace:*
         version: link:../../../../renderer/kit-dom
       '@boardgame-studio/renderer-protocol':
         specifier: workspace:*
         version: link:../../../../renderer/protocol
-      hearts:
+      ne-ljuti-se-covece:
         specifier: workspace:*
         version: link:../../core
     devDependencies:
@@ -303,18 +375,15 @@ importers:
         specifier: workspace:*
         version: link:../../../../sdk
 
-  packages/game-examples/hearts/renderers/pixi:
+  packages/game-examples/ne-ljuti-se-covece/client/pixi:
     dependencies:
-      '@boardgame-studio/plugin-playing-cards':
-        specifier: workspace:*
-        version: link:../../../../../plugins/playing-cards
       '@boardgame-studio/renderer-kit-pixi':
         specifier: workspace:*
         version: link:../../../../renderer/kit-pixi
       '@boardgame-studio/renderer-protocol':
         specifier: workspace:*
         version: link:../../../../renderer/protocol
-      hearts:
+      ne-ljuti-se-covece:
         specifier: workspace:*
         version: link:../../core
       pixi.js:
@@ -331,11 +400,8 @@ importers:
         specifier: workspace:*
         version: link:../../../../sdk
 
-  packages/game-examples/hearts/renderers/scene:
+  packages/game-examples/ne-ljuti-se-covece/client/scene:
     dependencies:
-      '@boardgame-studio/plugin-playing-cards':
-        specifier: workspace:*
-        version: link:../../../../../plugins/playing-cards
       '@boardgame-studio/scene-contract':
         specifier: workspace:*
         version: link:../../../../scene/contract
@@ -345,7 +411,7 @@ importers:
       '@boardgame-studio/sdk':
         specifier: workspace:*
         version: link:../../../../sdk
-      hearts:
+      ne-ljuti-se-covece:
         specifier: workspace:*
         version: link:../../core
     devDependencies:
@@ -363,7 +429,7 @@ importers:
         specifier: workspace:*
         version: link:../../../core/testkit
 
-  packages/game-examples/ne-ljuti-se-covece/renderers/dom:
+  packages/game-examples/oware/client/dom:
     dependencies:
       '@boardgame-studio/renderer-kit-dom':
         specifier: workspace:*
@@ -371,7 +437,7 @@ importers:
       '@boardgame-studio/renderer-protocol':
         specifier: workspace:*
         version: link:../../../../renderer/protocol
-      ne-ljuti-se-covece:
+      oware:
         specifier: workspace:*
         version: link:../../core
     devDependencies:
@@ -385,7 +451,7 @@ importers:
         specifier: workspace:*
         version: link:../../../../sdk
 
-  packages/game-examples/ne-ljuti-se-covece/renderers/pixi:
+  packages/game-examples/oware/client/pixi:
     dependencies:
       '@boardgame-studio/renderer-kit-pixi':
         specifier: workspace:*
@@ -393,7 +459,7 @@ importers:
       '@boardgame-studio/renderer-protocol':
         specifier: workspace:*
         version: link:../../../../renderer/protocol
-      ne-ljuti-se-covece:
+      oware:
         specifier: workspace:*
         version: link:../../core
       pixi.js:
@@ -410,7 +476,7 @@ importers:
         specifier: workspace:*
         version: link:../../../../sdk
 
-  packages/game-examples/ne-ljuti-se-covece/renderers/scene:
+  packages/game-examples/oware/client/scene:
     dependencies:
       '@boardgame-studio/scene-contract':
         specifier: workspace:*
@@ -421,7 +487,7 @@ importers:
       '@boardgame-studio/sdk':
         specifier: workspace:*
         version: link:../../../../sdk
-      ne-ljuti-se-covece:
+      oware:
         specifier: workspace:*
         version: link:../../core
     devDependencies:
@@ -439,15 +505,18 @@ importers:
         specifier: workspace:*
         version: link:../../../core/testkit
 
-  packages/game-examples/oware/renderers/dom:
+  packages/game-examples/tablic/client/dom:
     dependencies:
+      '@boardgame-studio/plugin-playing-cards':
+        specifier: workspace:*
+        version: link:../../../../../plugins/playing-cards
       '@boardgame-studio/renderer-kit-dom':
         specifier: workspace:*
         version: link:../../../../renderer/kit-dom
       '@boardgame-studio/renderer-protocol':
         specifier: workspace:*
         version: link:../../../../renderer/protocol
-      oware:
+      tablic:
         specifier: workspace:*
         version: link:../../core
     devDependencies:
@@ -461,20 +530,23 @@ importers:
         specifier: workspace:*
         version: link:../../../../sdk
 
-  packages/game-examples/oware/renderers/pixi:
+  packages/game-examples/tablic/client/pixi:
     dependencies:
+      '@boardgame-studio/plugin-playing-cards':
+        specifier: workspace:*
+        version: link:../../../../../plugins/playing-cards
       '@boardgame-studio/renderer-kit-pixi':
         specifier: workspace:*
         version: link:../../../../renderer/kit-pixi
       '@boardgame-studio/renderer-protocol':
         specifier: workspace:*
         version: link:../../../../renderer/protocol
-      oware:
-        specifier: workspace:*
-        version: link:../../core
       pixi.js:
         specifier: 8.23.0
         version: 8.23.0
+      tablic:
+        specifier: workspace:*
+        version: link:../../core
     devDependencies:
       '@boardgame-studio/core-testkit':
         specifier: workspace:*
@@ -486,8 +558,11 @@ importers:
         specifier: workspace:*
         version: link:../../../../sdk
 
-  packages/game-examples/oware/renderers/scene:
+  packages/game-examples/tablic/client/scene:
     dependencies:
+      '@boardgame-studio/plugin-playing-cards':
+        specifier: workspace:*
+        version: link:../../../../../plugins/playing-cards
       '@boardgame-studio/scene-contract':
         specifier: workspace:*
         version: link:../../../../scene/contract
@@ -497,7 +572,7 @@ importers:
       '@boardgame-studio/sdk':
         specifier: workspace:*
         version: link:../../../../sdk
-      oware:
+      tablic:
         specifier: workspace:*
         version: link:../../core
     devDependencies:
@@ -518,95 +593,7 @@ importers:
         specifier: workspace:*
         version: link:../../../core/testkit
 
-  packages/game-examples/tablic/renderers/dom:
-    dependencies:
-      '@boardgame-studio/plugin-playing-cards':
-        specifier: workspace:*
-        version: link:../../../../../plugins/playing-cards
-      '@boardgame-studio/renderer-kit-dom':
-        specifier: workspace:*
-        version: link:../../../../renderer/kit-dom
-      '@boardgame-studio/renderer-protocol':
-        specifier: workspace:*
-        version: link:../../../../renderer/protocol
-      tablic:
-        specifier: workspace:*
-        version: link:../../core
-    devDependencies:
-      '@boardgame-studio/core-testkit':
-        specifier: workspace:*
-        version: link:../../../../core/testkit
-      '@boardgame-studio/renderer-testkit':
-        specifier: workspace:*
-        version: link:../../../../renderer/testkit
-      '@boardgame-studio/sdk':
-        specifier: workspace:*
-        version: link:../../../../sdk
-
-  packages/game-examples/tablic/renderers/pixi:
-    dependencies:
-      '@boardgame-studio/plugin-playing-cards':
-        specifier: workspace:*
-        version: link:../../../../../plugins/playing-cards
-      '@boardgame-studio/renderer-kit-pixi':
-        specifier: workspace:*
-        version: link:../../../../renderer/kit-pixi
-      '@boardgame-studio/renderer-protocol':
-        specifier: workspace:*
-        version: link:../../../../renderer/protocol
-      pixi.js:
-        specifier: 8.23.0
-        version: 8.23.0
-      tablic:
-        specifier: workspace:*
-        version: link:../../core
-    devDependencies:
-      '@boardgame-studio/core-testkit':
-        specifier: workspace:*
-        version: link:../../../../core/testkit
-      '@boardgame-studio/renderer-testkit':
-        specifier: workspace:*
-        version: link:../../../../renderer/testkit
-      '@boardgame-studio/sdk':
-        specifier: workspace:*
-        version: link:../../../../sdk
-
-  packages/game-examples/tablic/renderers/scene:
-    dependencies:
-      '@boardgame-studio/plugin-playing-cards':
-        specifier: workspace:*
-        version: link:../../../../../plugins/playing-cards
-      '@boardgame-studio/scene-contract':
-        specifier: workspace:*
-        version: link:../../../../scene/contract
-      '@boardgame-studio/scene-sdk':
-        specifier: workspace:*
-        version: link:../../../../scene/sdk
-      '@boardgame-studio/sdk':
-        specifier: workspace:*
-        version: link:../../../../sdk
-      tablic:
-        specifier: workspace:*
-        version: link:../../core
-    devDependencies:
-      '@boardgame-studio/core-testkit':
-        specifier: workspace:*
-        version: link:../../../../core/testkit
-
-  packages/game-examples/three-fronts/core:
-    dependencies:
-      '@boardgame-studio/plugin-ismcts':
-        specifier: workspace:*
-        version: link:../../../../plugins/ismcts
-      '@boardgame-studio/sdk':
-        specifier: workspace:*
-        version: link:../../../sdk
-    devDependencies:
-      '@boardgame-studio/core-testkit':
-        specifier: workspace:*
-        version: link:../../../core/testkit
-
-  packages/game-examples/three-fronts/renderers/dom:
+  packages/game-examples/three-fronts/client/dom:
     dependencies:
       '@boardgame-studio/renderer-kit-dom':
         specifier: workspace:*
@@ -628,7 +615,7 @@ importers:
         specifier: workspace:*
         version: link:../../../../sdk
 
-  packages/game-examples/three-fronts/renderers/pixi:
+  packages/game-examples/three-fronts/client/pixi:
     dependencies:
       '@boardgame-studio/renderer-kit-pixi':
         specifier: workspace:*
@@ -653,7 +640,7 @@ importers:
         specifier: workspace:*
         version: link:../../../../sdk
 
-  packages/game-examples/three-fronts/renderers/scene:
+  packages/game-examples/three-fronts/client/scene:
     dependencies:
       '@boardgame-studio/plugin-ismcts':
         specifier: workspace:*
@@ -675,8 +662,11 @@ importers:
         specifier: workspace:*
         version: link:../../../../core/testkit
 
-  packages/game-examples/tic-tac-toe/core:
+  packages/game-examples/three-fronts/core:
     dependencies:
+      '@boardgame-studio/plugin-ismcts':
+        specifier: workspace:*
+        version: link:../../../../plugins/ismcts
       '@boardgame-studio/sdk':
         specifier: workspace:*
         version: link:../../../sdk
@@ -685,7 +675,7 @@ importers:
         specifier: workspace:*
         version: link:../../../core/testkit
 
-  packages/game-examples/tic-tac-toe/renderers/dom:
+  packages/game-examples/tic-tac-toe/client/dom:
     dependencies:
       '@boardgame-studio/renderer-kit-dom':
         specifier: workspace:*
@@ -707,7 +697,7 @@ importers:
         specifier: workspace:*
         version: link:../../../../sdk
 
-  packages/game-examples/tic-tac-toe/renderers/pixi:
+  packages/game-examples/tic-tac-toe/client/pixi:
     dependencies:
       '@boardgame-studio/renderer-kit-pixi':
         specifier: workspace:*
@@ -732,7 +722,7 @@ importers:
         specifier: workspace:*
         version: link:../../../../sdk
 
-  packages/game-examples/tic-tac-toe/renderers/scene:
+  packages/game-examples/tic-tac-toe/client/scene:
     dependencies:
       '@boardgame-studio/scene-contract':
         specifier: workspace:*
@@ -750,6 +740,16 @@ importers:
       '@boardgame-studio/core-testkit':
         specifier: workspace:*
         version: link:../../../../core/testkit
+
+  packages/game-examples/tic-tac-toe/core:
+    dependencies:
+      '@boardgame-studio/sdk':
+        specifier: workspace:*
+        version: link:../../../sdk
+    devDependencies:
+      '@boardgame-studio/core-testkit':
+        specifier: workspace:*
+        version: link:../../../core/testkit
 
   packages/renderer/kit-dom: {}
 
@@ -864,13 +864,13 @@ importers:
         version: link:../../game-examples/hearts/core
       hearts-scene:
         specifier: workspace:*
-        version: link:../../game-examples/hearts/renderers/scene
+        version: link:../../game-examples/hearts/client/scene
       tic-tac-toe:
         specifier: workspace:*
         version: link:../../game-examples/tic-tac-toe/core
       tic-tac-toe-scene:
         specifier: workspace:*
-        version: link:../../game-examples/tic-tac-toe/renderers/scene
+        version: link:../../game-examples/tic-tac-toe/client/scene
 
   packages/scene/sdk:
     dependencies:

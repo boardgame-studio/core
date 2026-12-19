@@ -33,7 +33,7 @@ The game has two packages. The **core** has the rules, and knows nothing about t
 | `renderer/src/index.ts`   | The renderer. The scene toolkit turns the adapter into a renderer |
 | `renderer/test/`          | Tests that play complete matches through the picture              |
 
-A game can have several renderers. Each one is a package, listed in `renderers` in `core/game.json`, and the first one is the default.
+A game can have several renderers. Each one is a package, listed in `clients` in `core/game.json`, and the first one is the default.
 
 The Studio saves matches in `core/.bgs/`. Git ignores this folder.
 

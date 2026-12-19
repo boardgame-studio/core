@@ -166,24 +166,22 @@ describe('package boundaries', () => {
     const gem = 'packages/game-examples/gem-rivals';
     write({
       [`${gem}/core/src/rules/index.ts`]: 'export const size = 1;\n',
-      [`${gem}/renderers/shared/src/index.ts`]: "import '../../../core/src/rules/index.ts';\n",
+      [`${gem}/client/shared/src/index.ts`]: "import '../../../core/src/rules/index.ts';\n",
     });
     expect(await findViolations(root)).toEqual([]);
     const broken = (file, imported) => rulesBrokenBy(`${gem}/${file}`, imported);
-    expect(await broken('renderers/dom/src/a.ts', `${scope}/renderer-kit-dom`)).toEqual([]);
-    expect(await broken('renderers/dom/src/b.ts', '../../shared/src/index.ts')).toEqual([]);
-    expect(await broken('renderers/scene/src/a.ts', `${scope}/plugin-playing-cards/scene`)).toEqual(
+    expect(await broken('client/dom/src/a.ts', `${scope}/renderer-kit-dom`)).toEqual([]);
+    expect(await broken('client/dom/src/b.ts', '../../shared/src/index.ts')).toEqual([]);
+    expect(await broken('client/scene/src/a.ts', `${scope}/plugin-playing-cards/scene`)).toEqual(
       [],
     );
-    expect(await broken('core/src/rules/b.ts', '../../../renderers/shared/src/index.ts')).toContain(
+    expect(await broken('core/src/rules/b.ts', '../../../client/shared/src/index.ts')).toContain(
       'game:core',
     );
-    expect(await broken('renderers/shared/src/b.ts', `${scope}/renderer-kit-dom`)).toContain(
-      'game:renderers/shared',
+    expect(await broken('client/shared/src/b.ts', `${scope}/renderer-kit-dom`)).toContain(
+      'game:client/shared',
     );
-    expect(await broken('renderers/dom/src/c.ts', `${scope}/scene-sdk`)).toContain(
-      'game:renderers/dom',
-    );
+    expect(await broken('client/dom/src/c.ts', `${scope}/scene-sdk`)).toContain('game:client/dom');
   });
 
   it('finds a package by its name, in any folder of the workspace', async () => {

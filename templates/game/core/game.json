@@ -4,7 +4,7 @@
   "description": "Roll the die as often as you dare, but a 1 loses the points of your turn.",
   "platform": "^0.0.0",
   "rules": "src/rules/index.ts",
-  "renderers": [
+  "clients": [
     {
       "name": "Table",
       "kind": "browser",

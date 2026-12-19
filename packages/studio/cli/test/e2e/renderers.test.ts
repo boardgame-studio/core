@@ -42,8 +42,8 @@ describe('the renderers of a game', () => {
       'index.js': TEXT_RENDERER,
     });
     changeJson(path.join(folder, 'game.json'), {
-      renderers: [
-        { name: 'Table', kind: 'browser', module: 'renderers/scene/src/index.ts' },
+      clients: [
+        { name: 'Table', kind: 'browser', module: 'client/scene/src/index.ts' },
         { name: 'Text', kind: 'browser', package: 'three-fronts-text' },
       ],
     });

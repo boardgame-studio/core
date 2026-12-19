@@ -57,7 +57,7 @@ export async function startDevServer(
       include: ['@boardgame-studio/sdk'],
       entries: [
         manifest.rules,
-        manifest.renderers.flatMap(({ module }) => module ?? []),
+        manifest.clients.flatMap(({ module }) => module ?? []),
         // A renderer package can be outside the game folder.
         project.renderers.flatMap(({ entry }) => (entry === null ? [] : normalizePath(entry))),
         manifest.agents ?? [],
