@@ -36,6 +36,7 @@
     { "path": "packages/game-examples/ne-ljuti-se-covece/renderers/scene" },
     { "path": "packages/game-examples/tablic/core" },
     { "path": "packages/game-examples/tablic/renderers/scene" },
+    { "path": "packages/game-examples/tablic/renderers/dom" },
     { "path": "packages/game-examples/three-fronts/core" },
     { "path": "packages/game-examples/three-fronts/renderers/scene" }
   ]
