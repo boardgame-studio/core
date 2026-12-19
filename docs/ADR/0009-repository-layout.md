@@ -104,6 +104,8 @@ games/gem-rivals/
 
 `games/` has its own `pnpm-workspace.yaml` and lock file. It installs the platform and the plugins as packed packages, as the template test already does. The monorepo has no alias and no path to the games, and the Studio opens them like any other folder.
 
+> Amended on 2026-12-20 (MAL-251): `games/` keeps no lock file in git. The lock file holds a checksum of each packed package, so it would change with every change of the platform. The games pin the exact versions of their other dependencies in their `package.json` files, and `pnpm test:games` packs the platform, installs the games and checks them.
+
 So the examples use only what an outside developer can use. Moving them to their own repository later changes only where the packages come from.
 
 ## Consequences

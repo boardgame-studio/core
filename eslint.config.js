@@ -13,6 +13,9 @@ export default defineConfig(
     'packages/studio/cli/pages/',
     'packages/studio/cli/template/',
     'templates/',
+    // The games find the types of the platform only in their own install, so `pnpm test:games`
+    // lints them after it has installed them.
+    ...(process.env.LINT_GAMES ? [] : ['games/']),
   ]),
   js.configs.recommended,
   {

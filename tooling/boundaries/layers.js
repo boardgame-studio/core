@@ -46,38 +46,6 @@ export const layers = {
 };
 
 /**
- * The folders of an example game, and what each may import: platform packages, its own other
- * folders, and the levels of plugins. The rules of a game stay independent of pictures.
- */
-export const gameLayers = {
-  rules: { platform: ['sdk'], folders: [], levels: ['core'] },
-  agents: { platform: ['sdk'], folders: ['rules'], levels: ['core'] },
-};
-
-/**
- * The packages of a game in the layout of ADR 9, by their folder in the game: its core, the shared
- * parts of its renderers, and a renderer for each technology. Each may import platform packages,
- * npm packages, other packages of the same game, and levels of plugins. The core knows no
- * renderer, and the shared parts know no technology of pictures.
- */
-export const gamePackages = {
-  core: { platform: ['sdk'], npm: [], game: [], levels: ['core'] },
-  'client/shared': { platform: ['sdk'], npm: [], game: ['core'], levels: ['core'] },
-  'client/dom': {
-    platform: ['renderer-kit-dom', 'renderer-protocol'],
-    npm: [],
-    game: ['core', 'client/shared'],
-    levels: ['core', 'dom'],
-  },
-  'client/pixi': {
-    platform: ['renderer-kit-pixi', 'renderer-protocol'],
-    npm: ['pixi.js'],
-    game: ['core', 'client/shared'],
-    levels: ['core', 'pixi'],
-  },
-};
-
-/**
  * The levels of a plugin, as its plugin.json lists them, and what each may import: platform
  * packages, npm packages, and other levels of the same plugin or of other plugins. A level that is
  * not here may import only `core`.

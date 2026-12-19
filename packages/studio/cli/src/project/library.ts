@@ -34,10 +34,12 @@ export class Library {
 
   /** Adds a game, or a folder with several games. Throws a `Problem` when there are none. */
   add(givenFolder: string): void {
-    const folder = getRealPath(expandHome(givenFolder));
-    if (!path.isAbsolute(folder)) {
+    // Checked before the folder is resolved, which would complete a path that exists here.
+    const expanded = expandHome(givenFolder);
+    if (!path.isAbsolute(expanded)) {
       throw new Problem(`"${givenFolder}" is not a complete path. Start with / or ~.`);
     }
+    const folder = getRealPath(expanded);
     if (!existsSync(folder)) throw new Problem(`The folder ${folder} does not exist.`);
     if (findGames(folder).length === 0) {
       throw new Problem(`There is no game.json in ${folder}, and none up to three folders below.`);
