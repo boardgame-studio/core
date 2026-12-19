@@ -6,7 +6,7 @@ packages:
   - packages/renderer/*
   - packages/scene/*
   - packages/studio/*
-  - packages/plugins/*
+  - plugins/*
   - packages/game-examples/*
   - packages/game-examples/*/renderers/*
 

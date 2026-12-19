@@ -1,8 +1,7 @@
-import { gameLayers, layers } from './layers.js';
+import { gameLayers, layers, pluginLevels } from './layers.js';
 
 const SCOPE = '@boardgame-studio';
 const GAMES = '^packages/game-examples';
-const PLUGINS = '^packages/plugins';
 
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 const anyOf = (items) => `(?:${items.map(escape).join('|')})`;
@@ -11,52 +10,15 @@ const anyOf = (items) => `(?:${items.map(escape).join('|')})`;
 const npm = (names) =>
   names.flatMap((name) => [`^${escape(name)}(?:/|$)`, `node_modules/${escape(name)}(?:/|$)`]);
 
-/** Matches some folders of every plugin, by its source, its build, or the name of its entry. */
-const plugins = (folders) => [
-  `${PLUGINS}/[^/]+/(?:src|dist)/${anyOf(folders)}/`,
-  `^(?:node_modules/)?${SCOPE}/[^/]+/${anyOf(folders)}$`,
-];
-
-/** Rules that do not depend on where the packages are. */
-const fixedRules = [
-  {
-    name: 'game-folder',
-    comment: `Code in a game or a plugin belongs in one of: ${Object.keys(gameLayers).join(', ')}.`,
-    severity: 'error',
-    from: {
-      path: `^packages/(?:game-examples|plugins)/[^/]+/src/`,
-      pathNot: `^packages/(?:game-examples|plugins)/[^/]+/src/${anyOf(Object.keys(gameLayers))}/`,
-    },
-    to: {},
-  },
-  {
-    name: 'app-imports-game',
-    comment: 'Applications load games at run time and must not know a specific game.',
-    severity: 'error',
-    from: { path: '^apps/[^/]+/src/' },
-    to: { path: `${GAMES}/` },
-  },
-  {
-    name: 'platform-imports-plugin',
-    comment: 'The platform works without any plugin.',
-    severity: 'error',
-    from: { path: '^(?:apps|packages)/.*/src/', pathNot: `${GAMES}/|${PLUGINS}/` },
-    to: { path: `${PLUGINS}/` },
-  },
-  {
-    name: 'no-circular',
-    comment: 'Circular imports hide unclear responsibilities.',
-    severity: 'error',
-    from: {},
-    to: { circular: true },
-  },
-];
-
 /**
- * The rules for a workspace. `folders` gives the folder of each package, by its name without the
- * scope. A package that is not there is expected in `packages/<name>`.
+ * The rules for a workspace.
+ *
+ * - `folders` gives the folder of each package, by its name without the scope. A package that is
+ *   not there is expected in `packages/<name>`.
+ * - `plugins` lists the plugins of the workspace, with their folders and the levels that their
+ *   plugin.json names. The names of the folders do not matter.
  */
-export function createForbidden(folders = new Map()) {
+export function createForbidden(folders = new Map(), plugins = []) {
   const folderOf = (name) => folders.get(name) ?? `packages/${name}`;
 
   /** Matches a platform package by its folder, or by its name when it is not installed. */
@@ -65,6 +27,16 @@ export function createForbidden(folders = new Map()) {
       (name) =>
         `^(?:${escape(folderOf(name))}|node_modules/${SCOPE}/${escape(name)}|${SCOPE}/${escape(name)})(?:/|$)`,
     );
+
+  /**
+   * Matches some levels of every plugin: by its source or its build in the workspace, and by the
+   * subpath of any package that is not installed.
+   */
+  const pluginLevelPaths = (levels) => [
+    ...plugins.map(({ folder }) => `^${escape(folder)}/(?:src|dist)/${anyOf(levels)}/`),
+    `^(?:node_modules/)?@[^/]+/[^/]+/${anyOf(levels)}$`,
+    `^(?:node_modules/)?[^/@][^/]*/${anyOf(levels)}$`,
+  ];
 
   const layerRules = Object.entries(layers).map(
     ([name, { platform: allowed, npm: external, node = false }]) => ({
@@ -79,25 +51,84 @@ export function createForbidden(folders = new Map()) {
     }),
   );
 
-  const createFolderRules = (kind, place) =>
-    Object.entries(gameLayers).map(([folder, { platform: allowed, folders: others }]) => ({
-      name: `${kind}:${folder}`,
-      comment: `The src/${folder} of a ${kind} may import only: ${[...allowed, ...others].join(', ')}, and the same folders of plugins.`,
+  const gameRules = Object.entries(gameLayers).map(
+    ([folder, { platform: allowed, folders: others, levels }]) => ({
+      name: `game:${folder}`,
+      comment: `The src/${folder} of a game may import only: ${[...allowed, ...others].join(', ')}, and the plugin levels ${levels.join(', ')}.`,
       severity: 'error',
-      from: { path: `${place}/([^/]+)/src/${folder}/` },
+      from: { path: `${GAMES}/([^/]+)/src/${folder}/` },
       to: {
         pathNot: [
-          `${place}/$1/src/${anyOf([folder, ...others])}/`,
-          ...plugins([folder, ...others]),
+          `${GAMES}/$1/src/${anyOf([folder, ...others])}/`,
+          ...pluginLevelPaths(levels),
           ...platform(allowed),
         ],
       },
-    }));
+    }),
+  );
 
-  return [
-    ...layerRules,
-    ...createFolderRules('game', GAMES),
-    ...createFolderRules('plugin', PLUGINS),
-    ...fixedRules,
+  const pluginRules = plugins.flatMap(({ folder, levels }) =>
+    levels.map((level) => {
+      const known = pluginLevels[level] ?? { platform: [], npm: [], levels: ['core'] };
+      const reach = [level, ...known.levels];
+      return {
+        name: `plugin:${level}`,
+        comment: `The level ${level} of a plugin may import only: ${[...known.platform, ...known.npm].join(', ') || 'nothing of the platform'}, and the plugin levels ${reach.join(', ')}.`,
+        severity: 'error',
+        from: { path: `^${escape(folder)}/src/${escape(level)}/` },
+        to: {
+          pathNot: [...pluginLevelPaths(reach), ...platform(known.platform), ...npm(known.npm)],
+        },
+      };
+    }),
+  );
+
+  const pluginFolderRules = plugins.map(({ folder, levels }) => ({
+    name: 'plugin-folder',
+    comment: `The code of a plugin belongs in one of the levels of its plugin.json: ${levels.join(', ')}.`,
+    severity: 'error',
+    from: { path: `^${escape(folder)}/src/`, pathNot: `^${escape(folder)}/src/${anyOf(levels)}/` },
+    to: {},
+  }));
+
+  const pluginFolders = plugins.map(({ folder }) => escape(folder));
+  const fixedRules = [
+    {
+      name: 'game-folder',
+      comment: `Code in a game belongs in one of: ${Object.keys(gameLayers).join(', ')}.`,
+      severity: 'error',
+      from: {
+        path: `${GAMES}/[^/]+/src/`,
+        pathNot: `${GAMES}/[^/]+/src/${anyOf(Object.keys(gameLayers))}/`,
+      },
+      to: {},
+    },
+    {
+      name: 'app-imports-game',
+      comment: 'Applications load games at run time and must not know a specific game.',
+      severity: 'error',
+      from: { path: '^apps/[^/]+/src/' },
+      to: { path: `${GAMES}/` },
+    },
+    ...(pluginFolders.length === 0
+      ? []
+      : [
+          {
+            name: 'platform-imports-plugin',
+            comment: 'The platform works without any plugin.',
+            severity: 'error',
+            from: { path: '^(?:apps|packages)/.*/src/', pathNot: `${GAMES}/` },
+            to: { path: `^(?:${pluginFolders.join('|')})/` },
+          },
+        ]),
+    {
+      name: 'no-circular',
+      comment: 'Circular imports hide unclear responsibilities.',
+      severity: 'error',
+      from: {},
+      to: { circular: true },
+    },
   ];
+
+  return [...layerRules, ...gameRules, ...pluginRules, ...pluginFolderRules, ...fixedRules];
 }

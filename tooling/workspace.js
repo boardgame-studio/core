@@ -2,7 +2,7 @@ import { existsSync, globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 /** The globs when a folder has no pnpm-workspace.yaml, as in the tests of the tools. */
-const DEFAULT_GLOBS = ['apps/*', 'packages/*', 'packages/*/*'];
+const DEFAULT_GLOBS = ['apps/*', 'packages/*', 'packages/*/*', 'plugins/*'];
 
 /** Reads the `packages` globs of pnpm-workspace.yaml. Only the simple list form is supported. */
 function readGlobs(root) {

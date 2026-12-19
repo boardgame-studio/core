@@ -325,7 +325,7 @@ All helpers are pure functions on plain data. Use only those that fit your game.
 | Resources | `addResources`, `removeResources`                                             |
 | Scores    | `createScores`, `addScore`, `resultFromScores`                                |
 
-A deck of playing cards is in the plugin `@boardgame-studio/playing-cards`. The [plugin guide](PLUGINS.md) explains how to use it.
+A deck of playing cards is in the plugin `@boardgame-studio/plugin-playing-cards`. The [plugin guide](PLUGINS.md) explains how to use it.
 
 ## Rules for the players
 

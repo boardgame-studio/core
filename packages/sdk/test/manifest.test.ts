@@ -35,7 +35,7 @@ describe('parseManifest', () => {
       ],
       agents: 'src/agents/index.ts',
       assets: 'assets',
-      plugins: ['@boardgame-studio/playing-cards', 'my-dice'],
+      plugins: ['@boardgame-studio/plugin-playing-cards', 'my-dice'],
       guides: [{ title: 'Rules', file: 'docs/rules.md' }],
       capabilities: ['hidden-information', 'simultaneous-turns'],
       tags: ['cards', 'trick-taking'],

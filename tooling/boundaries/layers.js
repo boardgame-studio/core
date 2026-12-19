@@ -58,14 +58,27 @@ export const layers = {
 };
 
 /**
- * Games and plugins import the platform by folder, so that rules stay independent of pictures. They
- * can import the same folders of a plugin as of their own.
+ * The folders of an example game, and what each may import: platform packages, its own other
+ * folders, and the levels of plugins. The rules of a game stay independent of pictures.
  */
 export const gameLayers = {
-  rules: { platform: ['sdk'], folders: [] },
+  rules: { platform: ['sdk'], folders: [], levels: ['core'] },
   presentation: {
     platform: ['sdk', 'scene-contract', 'scene-sdk'],
     folders: ['rules'],
+    levels: ['core', 'scene'],
   },
-  agents: { platform: ['sdk'], folders: ['rules'] },
+  agents: { platform: ['sdk'], folders: ['rules'], levels: ['core'] },
+};
+
+/**
+ * The levels of a plugin, as its plugin.json lists them, and what each may import: platform
+ * packages, npm packages, and other levels of the same plugin or of other plugins. A level that is
+ * not here may import only `core`.
+ */
+export const pluginLevels = {
+  core: { platform: ['sdk'], npm: [], levels: [] },
+  scene: { platform: ['sdk', 'scene-contract', 'scene-sdk'], npm: [], levels: ['core'] },
+  dom: { platform: ['renderer-kit-dom', 'renderer-protocol'], npm: [], levels: ['core'] },
+  pixi: { platform: ['renderer-protocol'], npm: ['pixi.js'], levels: ['core'] },
 };

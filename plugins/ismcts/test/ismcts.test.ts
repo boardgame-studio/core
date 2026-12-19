@@ -18,7 +18,7 @@ import {
 } from '@boardgame-studio/sdk';
 import { describe, expect, it } from 'vitest';
 import manifest from '../plugin.json' with { type: 'json' };
-import { createSearchAgent, searchCommand, type SearchModel } from '../src/agents/index.js';
+import { createSearchAgent, searchCommand, type SearchModel } from '../src/core/index.js';
 
 /** Players take 1 to 3 sticks in turn. Whoever takes the last stick wins. */
 interface NimState {

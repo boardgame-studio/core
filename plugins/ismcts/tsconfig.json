@@ -1,12 +1,12 @@
 {
-  "extends": "../../../tooling/typescript/core.json",
+  "extends": "../../tooling/typescript/core.json",
   "compilerOptions": {
     "rootDir": "src"
   },
   "include": ["src"],
   "references": [
     {
-      "path": "../../sdk"
+      "path": "../../packages/sdk"
     }
   ]
 }

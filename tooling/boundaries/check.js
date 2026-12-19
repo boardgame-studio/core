@@ -1,4 +1,4 @@
-import { existsSync, globSync } from 'node:fs';
+import { existsSync, globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { cruise } from 'dependency-cruiser';
 import { listPackages, shortName } from '../workspace.js';
@@ -7,7 +7,7 @@ import { createForbidden } from './rules.js';
 
 /** Returns one readable message for each forbidden import below the given folder. */
 export async function findViolations(baseDir) {
-  const sources = globSync('{apps,packages}/**/src', {
+  const sources = globSync('{apps,packages,plugins}/**/src', {
     cwd: baseDir,
     exclude: (name) => /(^|[\\/])(node_modules|dist)$/.test(name),
   });
@@ -22,7 +22,7 @@ export async function findViolations(baseDir) {
 function findUnregisteredPackages(baseDir, packages) {
   return packages
     .filter(({ folder }) => folder.startsWith('packages/'))
-    .filter(({ folder }) => !/^packages\/(?:game-examples|plugins)\//.test(folder))
+    .filter(({ folder }) => !folder.startsWith('packages/game-examples/'))
     .filter(({ name }) => !(shortName(name) in layers))
     .filter(({ folder }) => existsSync(path.join(baseDir, folder, 'src')))
     .map(
@@ -31,10 +31,21 @@ function findUnregisteredPackages(baseDir, packages) {
     );
 }
 
+/** A plugin is a package with a plugin.json, whatever its name and its folder. */
+function findPlugins(baseDir, packages) {
+  return packages.flatMap(({ folder }) => {
+    const file = path.join(baseDir, folder, 'plugin.json');
+    if (!existsSync(file)) return [];
+    const { levels } = JSON.parse(readFileSync(file, 'utf8'));
+    return [{ folder, levels: Array.isArray(levels) ? levels : [] }];
+  });
+}
+
 async function findForbiddenImports(baseDir, sources, packages) {
   if (sources.length === 0) return [];
   const forbidden = createForbidden(
     new Map(packages.map(({ name, folder }) => [shortName(name), folder])),
+    findPlugins(baseDir, packages),
   );
   const { output } = await cruise(
     sources,

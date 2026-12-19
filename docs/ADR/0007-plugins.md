@@ -33,7 +33,7 @@ It is an npm package with a `plugin.json` next to its `package.json`. It does no
 ### Only a game lists plugins
 
 ```json
-"plugins": ["@boardgame-studio/playing-cards"]
+"plugins": ["@boardgame-studio/plugin-playing-cards"]
 ```
 
 The package is also a dependency in the `package.json` of the game. The Studio has no plugins of its own. Everybody who opens a game therefore gets the same plugins, and a replay needs no knowledge about the computer that made it.
@@ -42,12 +42,12 @@ The package is also a dependency in the `package.json` of the game. The Studio h
 
 | Addition                                    | How a game uses it                                                      | Task    |
 | ------------------------------------------- | ----------------------------------------------------------------------- | ------- |
-| Logic of elements, such as a deck           | A normal import, such as `@boardgame-studio/playing-cards/rules`        | MAL-153 |
-| A look made of the elements of the platform | A normal import, such as `@boardgame-studio/playing-cards/presentation` | MAL-153 |
+| Logic of elements, such as a deck           | A normal import, such as `@boardgame-studio/plugin-playing-cards/core`  | MAL-153 |
+| A look made of the elements of the platform | A normal import, such as `@boardgame-studio/plugin-playing-cards/scene` | MAL-153 |
 | Images and other assets                     | An asset ID with the ID of the plugin: `playing-cards:card-back`        | MAL-153 |
 | New kinds of elements                       | A node kind with the ID of the plugin, such as `hex-tiles:tile`         | MAL-157 |
 
-A plugin with rules and pictures has separate entries for them. Rules must not depend on pictures, in a plugin as in a game.
+A plugin with rules and pictures has separate entries for them. Rules must not depend on pictures, in a plugin as in a game. [ADR 9](0009-repository-layout.md) names these entries levels: `/core`, and one level for each technology of pictures.
 
 ### A renderer knows which plugins it can draw
 

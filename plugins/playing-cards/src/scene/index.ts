@@ -1,5 +1,5 @@
 import type { CardFace, CardNode } from '@boardgame-studio/scene-contract';
-import { rankOf, suitOf, type PlayingCard, type Rank, type Suit } from '../rules/index.js';
+import { rankOf, suitOf, type PlayingCard, type Rank, type Suit } from '../core/index.js';
 
 const BLACK = '#1f2933';
 const RED = '#c0392b';

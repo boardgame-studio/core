@@ -1,5 +1,5 @@
 import type { Color, InteractionBinding, Point, WorldNode } from '@boardgame-studio/scene-contract';
-import type { BoardGraph } from '../rules/index.js';
+import type { BoardGraph } from '../core/index.js';
 
 export interface BoardStyle {
   /** The radius of a place. The default is 24. */

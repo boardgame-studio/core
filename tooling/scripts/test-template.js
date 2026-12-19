@@ -22,7 +22,7 @@ import { playInStudio } from './play-in-studio.js';
 
 const SCOPE = '@boardgame-studio';
 /** The game uses the packed file of this plugin, so the plugin does not have to be published. */
-const PLUGIN = 'playing-cards';
+const PLUGIN = 'plugin-playing-cards';
 /** The packages that the template uses, together with the packages that they need. */
 const packages = [
   'sdk',
@@ -76,7 +76,7 @@ function usePlugin(folder) {
   edit(
     'core/src/rules/index.ts',
     (code) =>
-      `import { createPlayingCards } from '${SCOPE}/${PLUGIN}/rules';\n${code}\nif (createPlayingCards().length !== 52) throw new Error('The plugin does not work.');\n`,
+      `import { createPlayingCards } from '${SCOPE}/${PLUGIN}/core';\n${code}\nif (createPlayingCards().length !== 52) throw new Error('The plugin does not work.');\n`,
   );
 }
 

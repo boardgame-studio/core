@@ -119,6 +119,14 @@ describe('the plugins of a game', () => {
     expect(() => readProject(folder)).toThrow('"my-cards" needs version ^3.0.0 of the platform');
     change(path.join(plugin, 'plugin.json'), { id: 'My cards' });
     expect(() => readProject(folder)).toThrow(/plugin\.json has problems:[^]*at id/);
+    change(path.join(plugin, 'plugin.json'), {
+      id: 'my-cards',
+      platform: '^0.0.0',
+      levels: ['core', 'dom'],
+    });
+    expect(() => readProject(folder)).toThrow(
+      'lists the levels "dom" in plugin.json, but its package.json does not export "./dom"',
+    );
   });
 });
 

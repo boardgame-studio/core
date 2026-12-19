@@ -20,7 +20,7 @@ export interface LoadedGame {
 }
 
 const FOLDER = '../../../packages/game-examples/';
-const PLUGINS = '../../../packages/plugins/';
+const PLUGINS = '../../../plugins/';
 
 const manifests = import.meta.glob<unknown>('../../../packages/game-examples/*/game.json', {
   eager: true,
@@ -34,15 +34,14 @@ const adapters = import.meta.glob<LoadedGame['adapter']>(
   '../../../packages/game-examples/*/src/presentation/index.ts',
   { import: 'default' },
 );
-const plugins = import.meta.glob<unknown>('../../../packages/plugins/*/plugin.json', {
+const plugins = import.meta.glob<unknown>('../../../plugins/*/plugin.json', {
   eager: true,
   import: 'default',
 });
-const files = import.meta.glob<string>('../../../packages/{game-examples,plugins}/*/assets/**/*', {
-  eager: true,
-  query: '?url',
-  import: 'default',
-});
+const files = import.meta.glob<string>(
+  ['../../../packages/game-examples/*/assets/**/*', '../../../plugins/*/assets/**/*'],
+  { eager: true, query: '?url', import: 'default' },
+);
 
 /** The folder of each reference game. */
 export const gameNames: readonly string[] = Object.keys(manifests).map(
@@ -74,9 +73,9 @@ export async function loadGame(name: string): Promise<LoadedGame> {
   return { manifest, rules: game, adapter, assets };
 }
 
-/** The plugins of the reference games are in this repository, in a folder with their short name. */
+/** The plugins of the reference games are in this repository, in a folder without `plugin-`. */
 function getPluginAssets(packageName: string): Record<string, string> {
-  const folder = `${PLUGINS}${packageName.split('/').at(-1) ?? ''}/`;
+  const folder = `${PLUGINS}${(packageName.split('/').at(-1) ?? '').replace(/^plugin-/, '')}/`;
   const parsed = parsePluginManifest(plugins[`${folder}plugin.json`]);
   if (!parsed.ok) throw new Error(`The manifest of "${packageName}" is not valid.`);
   return getAssets(folder, parsed.manifest);

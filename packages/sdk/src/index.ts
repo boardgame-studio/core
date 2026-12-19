@@ -47,6 +47,7 @@ export { noOptions, type NoOptions } from './options.js';
 export { finishPhaseFor, isPhaseFinished, startPhase, type Phase } from './phases.js';
 export {
   parsePluginManifest,
+  PLUGIN_LEVELS,
   type PluginManifest,
   type PluginManifestResult,
 } from './plugin-manifest.js';
