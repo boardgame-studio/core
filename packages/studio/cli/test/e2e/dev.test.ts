@@ -18,10 +18,18 @@ describe('bgs dev', () => {
     await game.getByText(/^Choose three cards/).waitFor({ state: 'attached' });
     expect(await page.title()).toBe('Hearts - Boardgame Studio');
 
-    edit(path.join(folder, 'src/presentation/index.ts'), 'Choose three cards', 'Pick three cards');
+    edit(
+      path.join(folder, 'renderers/scene/src/index.ts'),
+      'Choose three cards',
+      'Pick three cards',
+    );
     await game.getByText(/^Pick three cards/).waitFor({ state: 'attached' });
 
-    edit(path.join(folder, 'src/rules/index.ts'), 'const PASS_SIZE = 3', 'const PASS_SIZE = 2');
+    edit(
+      path.join(folder, 'core/src/rules/index.ts'),
+      'const PASS_SIZE = 3',
+      'const PASS_SIZE = 2',
+    );
     await game
       .getByText('Pass 0 of 2')
       .or(game.getByRole('button', { name: /of 2/ }))
@@ -49,7 +57,7 @@ describe('bgs dev', () => {
     await startMatch(studio);
     await game.getByText('A six brings a piece into the game').waitFor({ state: 'attached' });
     const asset = page.waitForRequest(/die-1\.svg/);
-    edit(path.join(folder, 'assets/die-1.svg'), '<svg', '<!-- new --><svg');
+    edit(path.join(folder, 'renderers/assets/die-1.svg'), '<svg', '<!-- new --><svg');
     await asset;
   });
 
@@ -113,7 +121,7 @@ describe('bgs dev', () => {
     // Another website can give its own name the address of this computer.
     const { stdout } = await promisify(execFile)('curl', [
       ...['-s', '-o', '-', '-w', '%{http_code}'],
-      ...['-H', 'Host: evil.example', `${new URL(url).origin}/src/rules/index.ts`],
+      ...['-H', 'Host: evil.example', `${new URL(url).origin}/core/src/rules/index.ts`],
     ]);
     expect(stdout).toMatch(/403$/);
   });

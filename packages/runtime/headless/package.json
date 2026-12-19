@@ -21,6 +21,6 @@
     "@boardgame-studio/core-engine": "workspace:*"
   },
   "devDependencies": {
-    "@boardgame-studio/example-tic-tac-toe": "workspace:*"
+    "tic-tac-toe": "workspace:*"
   }
 }

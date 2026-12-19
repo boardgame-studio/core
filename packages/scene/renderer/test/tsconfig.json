@@ -26,10 +26,12 @@
       "path": "../../../runtime/local"
     },
     {
-      "path": "../../../game-examples/hearts"
+      "path": "../../../game-examples/hearts/core"
     },
+    { "path": "../../../game-examples/hearts/renderers/scene" },
     {
-      "path": "../../../game-examples/tic-tac-toe"
-    }
+      "path": "../../../game-examples/tic-tac-toe/core"
+    },
+    { "path": "../../../game-examples/tic-tac-toe/renderers/scene" }
   ]
 }

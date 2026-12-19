@@ -16,7 +16,7 @@
       "path": "../../engine"
     },
     {
-      "path": "../../../game-examples/tic-tac-toe"
+      "path": "../../../game-examples/tic-tac-toe/core"
     },
     {
       "path": "../../../runtime/headless"

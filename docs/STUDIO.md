@@ -24,12 +24,12 @@ The folder is a pnpm workspace with two packages:
 ```json
 "renderers": [
   { "name": "Table", "kind": "browser", "package": "pig-renderer" },
-  { "name": "Classic", "kind": "browser", "module": "src/presentation/index.ts" }
+  { "name": "Classic", "kind": "browser", "module": "renderers/classic/src/index.ts" }
 ]
 ```
 
 - `package` is an npm package, and a dependency of the game, as a plugin is. It can live in another folder or repository, for example with `pnpm add ../pig-renderer`.
-- `module` is a file of the game folder.
+- `module` is a file of the game folder. It can be in a package of its own inside the game, as in the layout of [ADR 9](ADR/0009-repository-layout.md): the Studio finds the dependencies of each file from its nearest `package.json`, and the SDK and the plugins from the package of the rules.
 - `kind` is `browser` or `terminal`. The Studio runs `browser` renderers.
 
 The default export is a renderer from `defineRenderer`, or a presentation adapter, which the Studio draws with the scene toolkit. A game without renderers shows a list of its commands. [ADR 8](ADR/0008-renderer-owns-experience.md) explains the boundary between the core and a renderer.

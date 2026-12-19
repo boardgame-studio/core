@@ -1,5 +1,5 @@
-import hearts from '@boardgame-studio/example-hearts/rules';
-import game, { type Command, type MarkPlaced } from '@boardgame-studio/example-tic-tac-toe/rules';
+import hearts from 'hearts/rules';
+import game, { type Command, type MarkPlaced } from 'tic-tac-toe/rules';
 import { accept, randomAgent } from '@boardgame-studio/sdk';
 import { hostMessageSchema, type RendererMessage } from '@boardgame-studio/renderer-protocol';
 import { describe, expect, it, vi } from 'vitest';

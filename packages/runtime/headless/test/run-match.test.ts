@@ -1,4 +1,4 @@
-import ticTacToe, { type Command, type View } from '@boardgame-studio/example-tic-tac-toe/rules';
+import ticTacToe, { type Command, type View } from 'tic-tac-toe/rules';
 import { randomAgent, type PlayerAgent, type PlayerChoice } from '@boardgame-studio/sdk';
 import { describe, expect, it } from 'vitest';
 import { createSession, playMatch, replayMatch, runMatch } from '../src/index.js';

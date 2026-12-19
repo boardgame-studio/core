@@ -1,4 +1,4 @@
-import ticTacToe from '@boardgame-studio/example-tic-tac-toe/rules';
+import ticTacToe from 'tic-tac-toe/rules';
 import { randomAgent, reject } from '@boardgame-studio/sdk';
 import { playMatch } from '@boardgame-studio/runtime-headless';
 import { describe, expect, it } from 'vitest';

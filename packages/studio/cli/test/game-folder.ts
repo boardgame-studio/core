@@ -38,7 +38,8 @@ export function copyGame(
     if (existsSync(from)) {
       cpSync(from, path.join(folder, part), {
         recursive: true,
-        filter: (file) => !/[\\/](?:node_modules|dist)$/.test(file),
+        // The configurations of TypeScript point into this repository.
+        filter: (file) => !/[\\/](?:node_modules|dist|tsconfig\.json)$/.test(file),
       });
     }
   }

@@ -1,5 +1,5 @@
-import adapter from '@boardgame-studio/example-tic-tac-toe/presentation';
-import game from '@boardgame-studio/example-tic-tac-toe/rules';
+import adapter from 'tic-tac-toe-scene';
+import game from 'tic-tac-toe/rules';
 import { startBrowserMatch } from '@boardgame-studio/runtime-local';
 import { describe, expect, it, onTestFinished } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
