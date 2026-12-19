@@ -59,8 +59,10 @@ try {
   rmSync(packed, { recursive: true, force: true });
 }
 
-// Without the old lock file, pnpm reads the new packed files, also when their version is the same.
+// The packed files keep their names and versions, so pnpm would keep the old install of them.
+// Without the lock file and the installed packages, it reads them again. The rest comes from its store.
 rmSync(path.join(games, 'pnpm-lock.yaml'), { force: true });
+rmSync(path.join(games, 'node_modules'), { recursive: true, force: true });
 run('pnpm', ['install', '--no-frozen-lockfile'], games);
 // The games must use the packed packages, never the source of the platform.
 for (const name of ['sdk', 'core-testkit', 'renderer-protocol']) {
