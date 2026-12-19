@@ -1,0 +1,22 @@
+{
+  "name": "@boardgame-studio/sdk",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Contracts and helpers for defining a board game",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/.tsbuildinfo"
+  ],
+  "dependencies": {
+    "zod": "4.6.7"
+  }
+}

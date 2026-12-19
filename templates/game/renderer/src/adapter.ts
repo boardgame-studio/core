@@ -1,10 +1,10 @@
-import type { ScreenNode } from '@boardgame-studio/presentation-contract';
+import type { ScreenNode } from '@boardgame-studio/scene-contract';
 import {
   describeStatus,
   markWinner,
   type GamePresentationAdapter,
   type PresentationInput,
-} from '@boardgame-studio/presentation-sdk';
+} from '@boardgame-studio/scene-sdk';
 // The renderer needs only the types of the core.
 import type { Command, Event, State } from 'my-game/rules';
 

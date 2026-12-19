@@ -1,4 +1,4 @@
-import { getValidRevisions } from '@boardgame-studio/state-engine';
+import { getValidRevisions } from '@boardgame-studio/core-engine';
 import type { MatchReport } from '@boardgame-studio/studio-protocol';
 
 export interface TimelineEvent {

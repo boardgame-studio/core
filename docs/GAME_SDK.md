@@ -1,6 +1,6 @@
 # Game SDK
 
-This guide explains how to write the rules of a game with `@boardgame-studio/game-sdk`. It builds Tic-tac-toe step by step. The complete version is in [`packages/game-examples/tic-tac-toe`](../packages/game-examples/tic-tac-toe/src/rules/index.ts).
+This guide explains how to write the rules of a game with `@boardgame-studio/sdk`. It builds Tic-tac-toe step by step. The complete version is in [`packages/game-examples/tic-tac-toe`](../packages/game-examples/tic-tac-toe/src/rules/index.ts).
 
 To start your own game, copy the [template](../templates/game/README.md).
 
@@ -34,7 +34,7 @@ import {
   type PlayerId,
   type SetupContext,
   type TransitionResult,
-} from '@boardgame-studio/game-sdk';
+} from '@boardgame-studio/sdk';
 
 interface State {
   readonly players: readonly PlayerId[];
@@ -347,10 +347,10 @@ The players need the rules and often a short player aid. Write them in Markdown 
 
 ## Testing
 
-`@boardgame-studio/testkit` plays a match in a few lines. It works with every test runner.
+`@boardgame-studio/core-testkit` plays a match in a few lines. It works with every test runner.
 
 ```js
-import { createTestMatch } from '@boardgame-studio/testkit';
+import { createTestMatch } from '@boardgame-studio/core-testkit';
 
 createTestMatch(game)
   .play({ type: 'PLACE_MARK', cell: 0 }, { type: 'PLACE_MARK', cell: 4 })

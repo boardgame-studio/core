@@ -28,6 +28,6 @@ const root = path.resolve(import.meta.dirname, '../..');
 
 /** The code that must be deterministic: the engine, and the rules of games and plugins. */
 export const deterministicFiles = [
-  ...['game-sdk', 'state-engine'].map((name) => `${folderOf(root, name)}/src/**/*.ts`),
+  ...['sdk', 'core-engine'].map((name) => `${folderOf(root, name)}/src/**/*.ts`),
   'packages/{game-examples,plugins}/*/src/rules/**/*.ts',
 ];

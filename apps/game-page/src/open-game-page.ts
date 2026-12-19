@@ -1,4 +1,4 @@
-import { PlatformError, z } from '@boardgame-studio/game-sdk';
+import { PlatformError, z } from '@boardgame-studio/sdk';
 import type { GameInfo, ToGame } from '@boardgame-studio/studio-protocol';
 import { getAgents } from './agents.js';
 import {

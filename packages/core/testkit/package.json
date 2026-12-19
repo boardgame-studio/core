@@ -1,0 +1,29 @@
+{
+  "name": "@boardgame-studio/core-testkit",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Helpers for testing the rules of a game",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/.tsbuildinfo"
+  ],
+  "dependencies": {
+    "@boardgame-studio/sdk": "workspace:*",
+    "@boardgame-studio/core-engine": "workspace:*",
+    "@boardgame-studio/runtime-headless": "workspace:*",
+    "@boardgame-studio/scene-contract": "workspace:*",
+    "@boardgame-studio/scene-sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "@boardgame-studio/example-tic-tac-toe": "workspace:*"
+  }
+}

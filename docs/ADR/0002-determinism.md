@@ -13,7 +13,7 @@ Replays, undo, simulations, and bug reports all depend on one promise: the same 
 
 Game state, commands, events, options, and player views contain only `null`, booleans, finite numbers, strings, arrays, and plain objects.
 
-`undefined`, `NaN`, `-0`, dates, maps, sets, and class instances are not allowed, because JSON drops or changes them. `isJsonValue` in `game-sdk` checks this rule.
+`undefined`, `NaN`, `-0`, dates, maps, sets, and class instances are not allowed, because JSON drops or changes them. `isJsonValue` in `sdk` checks this rule.
 
 ### Transitions are pure
 

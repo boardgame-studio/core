@@ -23,10 +23,10 @@
     "plugin.json"
   ],
   "peerDependencies": {
-    "@boardgame-studio/presentation-contract": "workspace:*"
+    "@boardgame-studio/scene-contract": "workspace:*"
   },
   "devDependencies": {
-    "@boardgame-studio/game-sdk": "workspace:*",
-    "@boardgame-studio/presentation-contract": "workspace:*"
+    "@boardgame-studio/sdk": "workspace:*",
+    "@boardgame-studio/scene-contract": "workspace:*"
   }
 }

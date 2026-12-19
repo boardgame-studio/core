@@ -1,4 +1,4 @@
-import type { GameManifest } from '@boardgame-studio/game-sdk';
+import type { GameManifest } from '@boardgame-studio/sdk';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useGameApi } from '../api/client.js';
 import { parseMarkdown, type Block, type Inline } from './markdown.js';

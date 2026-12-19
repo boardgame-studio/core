@@ -87,17 +87,17 @@ A choice in progress, such as three marked cards, is called interaction state. T
 
 ## Packages
 
-An arrow means "may import". The diagram leaves out direct imports of `game-sdk` by the runtimes.
+An arrow means "may import". The diagram leaves out direct imports of `sdk` by the runtimes.
 
 ```mermaid
 flowchart BT
-    SDK[game-sdk]
-    CONTRACT[presentation-contract]
-    ENGINE[state-engine] --> SDK
+    SDK[sdk]
+    CONTRACT[scene-contract]
+    ENGINE[core-engine] --> SDK
     RULES[Game: rules] --> SDK
-    PSDK[presentation-sdk] --> SDK
+    PSDK[scene-sdk] --> SDK
     PSDK --> CONTRACT
-    PIXI[renderer-pixi] --> CONTRACT
+    PIXI[scene-pixi] --> CONTRACT
     RKIT[renderer-testkit] --> CONTRACT
     ADAPTER[Game: presentation] --> RULES
     ADAPTER --> PSDK
@@ -111,7 +111,7 @@ flowchart BT
     GAMEPAGE[Game page] --> LOCAL
     GAMEPAGE --> PIXI
     STUDIO[apps/studio] -. messages .-> GAMEPAGE
-    CLI[cli] -->|contains the build of| GAMEPAGE
+    CLI[studio-cli] -->|contains the build of| GAMEPAGE
     CLI -->|contains the build of| STUDIO
     CLI --> SDK
 ```

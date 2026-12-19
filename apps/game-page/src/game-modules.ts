@@ -5,8 +5,8 @@ import {
   type GameDefinition,
   type GameEvent,
   type GameManifest,
-} from '@boardgame-studio/game-sdk';
-import type { GamePresentationAdapter } from '@boardgame-studio/presentation-sdk';
+} from '@boardgame-studio/sdk';
+import type { GamePresentationAdapter } from '@boardgame-studio/scene-sdk';
 import {
   RENDERER_PROTOCOL_VERSION,
   type BrowserHost,

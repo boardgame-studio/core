@@ -3,6 +3,6 @@ dist/
 coverage/
 pnpm-lock.yaml
 board-game-platform-development-plan.md
-packages/presentation-contract/fixtures/
-packages/cli/pages/
-packages/cli/template/
+packages/scene/contract/fixtures/
+packages/studio/cli/pages/
+packages/studio/cli/template/

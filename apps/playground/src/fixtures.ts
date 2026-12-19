@@ -1,9 +1,9 @@
-import type { GameRenderer, PresentationFixture } from '@boardgame-studio/presentation-contract';
-import { PixiRenderer } from '@boardgame-studio/renderer-pixi';
+import type { GameRenderer, PresentationFixture } from '@boardgame-studio/scene-contract';
+import { PixiRenderer } from '@boardgame-studio/scene-pixi';
 import { find } from './page.js';
 
 const files = import.meta.glob<PresentationFixture>(
-  '../../../packages/presentation-contract/fixtures/*.json',
+  '../../../packages/scene/contract/fixtures/*.json',
   { eager: true, import: 'default' },
 );
 const fixtures = new Map(
@@ -18,7 +18,7 @@ select.append(...[...fixtures.keys()].map((name) => new Option(name)));
 select.value = decodeURIComponent(location.hash.slice(1)) || 'all-nodes';
 
 const assetFiles = import.meta.glob<string>(
-  '../../../packages/presentation-contract/fixtures/assets/**/*',
+  '../../../packages/scene/contract/fixtures/assets/**/*',
   { eager: true, query: '?url', import: 'default' },
 );
 const assets = Object.fromEntries(

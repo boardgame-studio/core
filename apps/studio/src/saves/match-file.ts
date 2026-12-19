@@ -1,4 +1,4 @@
-import type { SavedMatch } from '@boardgame-studio/state-engine';
+import type { SavedMatch } from '@boardgame-studio/core-engine';
 import {
   matchSettingsSchema,
   type GameInfo,

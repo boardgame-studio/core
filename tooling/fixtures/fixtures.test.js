@@ -1,17 +1,13 @@
 import { readdirSync } from 'node:fs';
 import path from 'node:path';
-import {
-  findEffectProblems,
-  findModelProblems,
-  walkNodes,
-} from '@boardgame-studio/presentation-contract';
+import { findEffectProblems, findModelProblems, walkNodes } from '@boardgame-studio/scene-contract';
 import { describe, expect, it } from 'vitest';
 import { folderOf } from '../workspace.js';
 import { allNodes } from './all-nodes.js';
 import { createGameFixtures } from './games.js';
 
 const root = path.resolve(import.meta.dirname, '../..');
-const folder = path.join(root, folderOf(root, 'presentation-contract'), 'fixtures');
+const folder = path.join(root, folderOf(root, 'scene-contract'), 'fixtures');
 const fixtures = { 'all-nodes': allNodes, ...createGameFixtures() };
 
 /** After a change that you want, run `pnpm test fixtures -u` and review the new files. */

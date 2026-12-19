@@ -1,4 +1,4 @@
-import { checkPresentation } from '@boardgame-studio/testkit';
+import { checkPresentation } from '@boardgame-studio/core-testkit';
 import { describe, it } from 'vitest';
 import game from 'my-game/rules';
 import adapter from '../src/adapter.js';

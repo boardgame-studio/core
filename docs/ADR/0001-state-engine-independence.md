@@ -15,15 +15,15 @@ The development plan places the `GameDefinition` types in the SDK. Its diagram a
 
 ```mermaid
 flowchart LR
-    GAME[Game rules] --> SDK[game-sdk]
-    ENGINE[state-engine] --> SDK
+    GAME[Game rules] --> SDK[sdk]
+    ENGINE[core-engine] --> SDK
     RUNTIME[Runtimes] --> ENGINE
     RUNTIME --> SDK
 ```
 
-- `game-sdk` contains the contract types, the random number API, and optional helpers. It depends on no other platform package.
-- `state-engine` runs any `GameDefinition`. It never imports a specific game.
-- Game rules import only `game-sdk`. They never import the engine or a runtime.
+- `sdk` contains the contract types, the random number API, and optional helpers. It depends on no other platform package.
+- `core-engine` runs any `GameDefinition`. It never imports a specific game.
+- Game rules import only `sdk`. They never import the engine or a runtime.
 - Both packages run anywhere JavaScript runs. They use no DOM, Node.js, React, or renderer APIs.
 - Runtimes depend on the engine. The engine never depends on a runtime.
 

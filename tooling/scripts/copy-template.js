@@ -3,7 +3,7 @@ import { cpSync, renameSync, rmSync } from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '../..');
-const target = path.join(root, 'packages/cli/template');
+const target = path.join(root, 'packages/studio/cli/template');
 const ignored = new Set(['node_modules', 'dist', '.bgs']);
 
 rmSync(target, { recursive: true, force: true });

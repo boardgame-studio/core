@@ -1,0 +1,247 @@
+import { z } from '@boardgame-studio/sdk';
+import type { SavedMatch } from '@boardgame-studio/core-engine';
+
+/**
+ * The messages between the Studio and the page that runs the game. See ADR 6.
+ *
+ * Increase the version when one side can no longer understand the other one.
+ */
+export const MESSAGE_VERSION = 1;
+
+const seatSchema = z.object({
+  name: z.string().trim().min(1).max(40),
+  /** The computer player in this seat, or `null` for a person. */
+  agent: z.string().nullable(),
+});
+export type Seat = z.infer<typeof seatSchema>;
+
+/** Everything that decides how a match starts. The same settings always give the same start. */
+export const matchSettingsSchema = z.object({
+  seats: z.array(seatSchema).min(1).max(100),
+  options: z.unknown(),
+  seed: z.string().min(1).max(200),
+});
+export type MatchSettings = z.infer<typeof matchSettingsSchema>;
+
+/** Complete matches are checked by the engine, which knows their format. */
+const savedMatchSchema = z.custom<SavedMatch>(
+  (value) => typeof value === 'object' && value !== null,
+);
+
+/**
+ * The player whose picture stays on the screen. With `null`, the picture follows the turns. In a
+ * replay, it is the first player then.
+ */
+const viewerSchema = z.string().nullable();
+
+/**
+ * The name of the renderer from `game.json`, or `null` for the default. It does not change the
+ * match, so saved matches do not keep it.
+ */
+const rendererSchema = z.string().min(1).max(100).nullable();
+
+const toGameSchema = z.discriminatedUnion('type', [
+  /** Starts a match, and ends the one before. The answer is `started` or `refused`. */
+  z.object({
+    type: z.literal('start'),
+    settings: matchSettingsSchema,
+    /** The match to continue, or `null` for a new one. */
+    from: z
+      .object({
+        saved: savedMatchSchema,
+        /**
+         * `load` continues exactly with the saved state, and refuses another version of the rules.
+         * `repeat` plays all commands again, as far as the rules still accept them.
+         */
+        how: z.enum(['load', 'repeat']),
+      })
+      .nullable(),
+    viewer: viewerSchema,
+    isPaused: z.boolean(),
+    renderer: rendererSchema,
+  }),
+  /** Opens a recorded match to watch it. The answer is `started` or `refused`. */
+  z.object({
+    type: z.literal('replay'),
+    settings: matchSettingsSchema,
+    saved: savedMatchSchema,
+    revision: z.int().min(0),
+    viewer: viewerSchema,
+    renderer: rendererSchema,
+  }),
+  /** Shows a revision of the recorded match. The answer is `shown`, after the animation. */
+  z.object({ type: z.literal('show'), revision: z.int().min(0), speed: z.number().positive() }),
+  z.object({ type: z.literal('leave') }),
+  z.object({ type: z.literal('view'), viewer: viewerSchema }),
+  /** Takes back the last command or timeout. */
+  z.object({ type: z.literal('undo') }),
+  /** Stops the computer players and the time limits. People can still play. */
+  z.object({ type: z.literal('pause'), isPaused: z.boolean() }),
+  /** Sends a command as any player. The answer is `answer` with the same ID. */
+  z.object({
+    type: z.literal('command'),
+    id: z.int(),
+    player: z.string(),
+    command: z.unknown(),
+  }),
+  /** The answer is `pong`. Without it, the game is busy or stuck. */
+  z.object({ type: z.literal('ping') }),
+]);
+export type ToGame = z.infer<typeof toGameSchema>;
+
+const gameInfoSchema = z.object({
+  id: z.string(),
+  version: z.int(),
+  players: z.object({ min: z.int(), max: z.int() }),
+  /** The options as JSON Schema, or `null` when the schema has no equivalent. */
+  optionsSchema: z.record(z.string(), z.unknown()).nullable(),
+  /** The names of the computer players. */
+  agents: z.array(z.string()),
+  /** The renderers from `game.json`. The first one that runs in a browser is the default. */
+  renderers: z.array(z.object({ name: z.string(), kind: z.enum(['browser', 'terminal']) })),
+});
+export type GameInfo = z.infer<typeof gameInfoSchema>;
+
+const positionSchema = z.object({
+  revision: z.int(),
+  /** The complete state with all secrets. */
+  state: z.unknown(),
+  /** What each player can see. */
+  views: z.record(z.string(), z.unknown()),
+});
+export type MatchPosition = z.infer<typeof positionSchema>;
+
+const eventSightSchema = z.object({
+  /** The players who see the whole event. */
+  all: z.array(z.string()),
+  /** The players who see a changed event, such as one without the value of a card. */
+  partly: z.array(z.string()),
+});
+export type EventSight = z.infer<typeof eventSightSchema>;
+
+const logEntrySchema = z.object({
+  revision: z.int(),
+  /** The player who sent the command, or `null` for a timeout. */
+  player: z.string().nullable(),
+  /** One sentence for each event that the viewer sees, in the words of the game. */
+  lines: z.array(z.string()),
+});
+export type LogEntry = z.infer<typeof logEntrySchema>;
+
+const commandProblemSchema = z.object({
+  code: z.string(),
+  message: z.string(),
+  details: z.unknown().optional(),
+});
+/** Why a command was refused. */
+export type CommandProblem = z.infer<typeof commandProblemSchema>;
+
+const matchReportSchema = positionSchema.extend({
+  /** The position before, or `null` at the start of the match. */
+  before: positionSchema.nullable(),
+  /** The complete match with all secrets. */
+  saved: savedMatchSchema,
+  /** Who can see each event. The first list is for the first entry of the history, and so on. */
+  sights: z.array(z.array(eventSightSchema)),
+  /** The moves as the viewer may read them, from the first to the last. */
+  log: z.array(logEntrySchema),
+  activePlayers: z.array(z.string()),
+  /** The commands that the game lists for each player. */
+  actions: z.record(z.string(), z.array(z.unknown())),
+  result: z
+    .object({
+      winners: z.array(z.string()),
+      ranking: z.array(z.array(z.string()).readonly()).readonly().optional(),
+      scores: z.record(z.string(), z.number()).readonly().optional(),
+    })
+    .loose()
+    .nullable(),
+  /** The player whose picture is on the screen. */
+  viewer: z.string(),
+  undoableSteps: z.int(),
+  isPaused: z.boolean(),
+  /** Only for a recorded match. */
+  replay: z
+    .object({
+      /** Why the replay can differ, such as another version of the rules. */
+      warnings: z.array(z.string()),
+      /** The first place where the rules give another match now, or `null`. */
+      difference: z
+        .object({
+          revision: z.int(),
+          path: z.string(),
+          expected: z.unknown(),
+          actual: z.unknown(),
+        })
+        .nullable(),
+      /** It is lower than in the recording when a command does not work any more. */
+      lastRevision: z.int(),
+    })
+    .nullable(),
+});
+export type MatchReport = z.infer<typeof matchReportSchema>;
+
+const fromGameSchema = z.discriminatedUnion('type', [
+  /** The page has loaded the game, and waits for a match. */
+  z.object({ type: z.literal('ready'), game: gameInfoSchema }),
+  /** The match from the last `start` follows. Nothing is left from the match before. */
+  z.object({ type: z.literal('started') }),
+  /** The match after each change, or `null` without a match. */
+  z.object({ type: z.literal('match'), match: matchReportSchema.nullable() }),
+  /** The match cannot start. An earlier match continues, if there is one. */
+  z.object({ type: z.literal('refused'), message: z.string(), hasMatch: z.boolean() }),
+  /** Something that the developer should know. The match continues. */
+  z.object({ type: z.literal('notice'), message: z.string() }),
+  z.object({ type: z.literal('pong') }),
+  z.object({ type: z.literal('shown'), revision: z.int() }),
+  z.object({
+    type: z.literal('answer'),
+    id: z.int(),
+    /** `null` when the command was accepted. */
+    problem: commandProblemSchema.nullable(),
+  }),
+  /** The code of the game has a bug, or cannot be loaded. The match has stopped. */
+  z.object({ type: z.literal('failed'), message: z.string(), stack: z.string().nullable() }),
+]);
+export type FromGame = z.infer<typeof fromGameSchema>;
+
+const envelopeSchema = z.object({
+  source: z.literal('boardgame-studio'),
+  version: z.int(),
+  message: z.unknown(),
+});
+
+/** Adds what the other side needs to recognize a message. */
+export function wrapMessage(message: ToGame | FromGame): z.infer<typeof envelopeSchema> {
+  return { source: 'boardgame-studio', version: MESSAGE_VERSION, message };
+}
+
+export type Unwrapped<Message> =
+  | { readonly ok: true; readonly message: Message }
+  | { readonly ok: false; readonly problem: string }
+  /** The data comes from something else, such as a browser extension. */
+  | null;
+
+export function readMessageToGame(data: unknown): Unwrapped<ToGame> {
+  return unwrap(data, toGameSchema);
+}
+
+export function readMessageFromGame(data: unknown): Unwrapped<FromGame> {
+  return unwrap(data, fromGameSchema);
+}
+
+function unwrap<Message>(data: unknown, schema: z.ZodType<Message>): Unwrapped<Message> {
+  const envelope = envelopeSchema.safeParse(data);
+  if (!envelope.success) return null;
+  const { version, message } = envelope.data;
+  if (version !== MESSAGE_VERSION) {
+    return {
+      ok: false,
+      problem: `The Studio and the game use different versions of their messages: ${version} and ${MESSAGE_VERSION}. Install the same version of all @boardgame-studio packages.`,
+    };
+  }
+  const parsed = schema.safeParse(message);
+  return parsed.success
+    ? { ok: true, message: parsed.data }
+    : { ok: false, problem: `A message is not valid:\n${z.prettifyError(parsed.error)}` };
+}

@@ -7,8 +7,8 @@ import {
   type GameEvent,
   type GameManifest,
   type PluginManifest,
-} from '@boardgame-studio/game-sdk';
-import type { GamePresentationAdapter } from '@boardgame-studio/presentation-sdk';
+} from '@boardgame-studio/sdk';
+import type { GamePresentationAdapter } from '@boardgame-studio/scene-sdk';
 
 /** The page knows no game, so it knows nothing about their types either. */
 export interface LoadedGame {

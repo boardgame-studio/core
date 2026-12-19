@@ -2,7 +2,7 @@ import { existsSync, globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 /** The globs when a folder has no pnpm-workspace.yaml, as in the tests of the tools. */
-const DEFAULT_GLOBS = ['apps/*', 'packages/*'];
+const DEFAULT_GLOBS = ['apps/*', 'packages/*', 'packages/*/*'];
 
 /** Reads the `packages` globs of pnpm-workspace.yaml. Only the simple list form is supported. */
 function readGlobs(root) {
@@ -20,8 +20,8 @@ function readGlobs(root) {
 
 /**
  * Lists the packages of the workspace in `root`: the name from `package.json`, and the folder
- * relative to `root`, with `/`. A folder with `src` but without `package.json` gets the name of its
- * folder, so that a new package is found before it has one.
+ * relative to `root`, with `/`. A folder with `src` but without `package.json` gets the name that
+ * ADR 9 gives its folder, so that a new package is found before it has one.
  */
 export function listPackages(root) {
   const folders = readGlobs(root).flatMap((glob) =>
@@ -36,7 +36,11 @@ export function listPackages(root) {
         return name ? [{ name, folder, exports: exports ?? null }] : [];
       }
       if (!existsSync(path.join(root, folder, 'src'))) return [];
-      return [{ name: `@boardgame-studio/${path.posix.basename(folder)}`, folder, exports: null }];
+      // The rule of ADR 9: packages/<group>/<name> is <group>-<name>.
+      const short = folder.startsWith('packages/')
+        ? folder.slice('packages/'.length).replaceAll('/', '-')
+        : path.posix.basename(folder);
+      return [{ name: `@boardgame-studio/${short}`, folder, exports: null }];
     })
     .sort((a, b) => a.folder.localeCompare(b.folder));
 }

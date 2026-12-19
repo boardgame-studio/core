@@ -3,5 +3,5 @@
   "compilerOptions": { "rootDir": "..", "resolveJsonModule": true },
   "include": [".", "../plugin.json"],
   "exclude": [".tsbuild"],
-  "references": [{ "path": ".." }, { "path": "../../../game-sdk" }]
+  "references": [{ "path": ".." }, { "path": "../../../sdk" }]
 }

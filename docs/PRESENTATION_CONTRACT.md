@@ -13,8 +13,8 @@ command ◄── adapter ◄── intent ◄──┘
 
 Two packages belong to this:
 
-- `@boardgame-studio/presentation-contract` describes models, intents, and effects. It knows nothing about games.
-- `@boardgame-studio/presentation-sdk` describes adapters, and contains helpers for them.
+- `@boardgame-studio/scene-contract` describes models, intents, and effects. It knows nothing about games.
+- `@boardgame-studio/scene-sdk` describes adapters, and contains helpers for them.
 
 ## The model
 
@@ -135,8 +135,8 @@ An effect can name nodes of both models. For example, a captured piece is only i
 This adapter is for a game in which players take coins from a pile.
 
 ```ts
-import type { PlayerId } from '@boardgame-studio/game-sdk';
-import { describeStatus, type GamePresentationAdapter } from '@boardgame-studio/presentation-sdk';
+import type { PlayerId } from '@boardgame-studio/sdk';
+import { describeStatus, type GamePresentationAdapter } from '@boardgame-studio/scene-sdk';
 
 interface View {
   readonly coins: number;
@@ -240,6 +240,6 @@ A renderer implements `GameRenderer`. It imports only the contract, never a game
 
 `conformanceChecks` from `@boardgame-studio/renderer-testkit` are the checks that every renderer must pass. They need a browser, but no special test framework. You tell them how a player clicks and drags in your renderer. `MockRenderer` in the same package is the smallest complete example: it shows nested boxes instead of a picture.
 
-The [fixtures](../packages/presentation-contract/fixtures) are examples to test with. `all-nodes.json` contains every node, interaction, and effect. The others come from the reference games.
+The [fixtures](../packages/scene/contract/fixtures) are examples to test with. `all-nodes.json` contains every node, interaction, and effect. The others come from the reference games.
 
 To update the fixtures after a change of the contract or of a game, run `pnpm test fixtures -u`, and review the difference.

@@ -12,12 +12,12 @@
   },
   "dependencies": {
     "my-game": "workspace:*",
-    "@boardgame-studio/presentation-contract": "^0.0.0",
-    "@boardgame-studio/presentation-sdk": "^0.0.0",
+    "@boardgame-studio/scene-contract": "^0.0.0",
+    "@boardgame-studio/scene-sdk": "^0.0.0",
     "@boardgame-studio/scene-renderer": "^0.0.0"
   },
   "devDependencies": {
-    "@boardgame-studio/testkit": "^0.0.0",
+    "@boardgame-studio/core-testkit": "^0.0.0",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
   }

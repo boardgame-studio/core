@@ -1,0 +1,121 @@
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { onTestFinished } from 'vitest';
+
+const repository = path.resolve(import.meta.dirname, '../../../..');
+
+/** Creates a folder outside the repository. It disappears after the test. */
+export function createFolder(): string {
+  const folder = realpathSync(mkdtempSync(path.join(tmpdir(), 'bgs-')));
+  onTestFinished(() => {
+    rmSync(folder, { recursive: true, force: true });
+  });
+  return folder;
+}
+
+/** Copies a reference game. Its dependencies can be in a folder above, as in a monorepo. */
+export function copyGame(
+  name: string,
+  folder: string,
+  { modules = folder }: { readonly modules?: string } = {},
+): void {
+  const source = path.join(repository, 'packages/game-examples', name);
+  for (const part of ['game.json', 'package.json', 'src', 'assets', 'docs']) {
+    const from = path.join(source, part);
+    if (existsSync(from)) cpSync(from, path.join(folder, part), { recursive: true });
+  }
+  const scope = path.join(modules, 'node_modules/@boardgame-studio');
+  mkdirSync(scope, { recursive: true });
+  const linked: [name: string, folder: string][] = [
+    ['sdk', 'sdk'],
+    ['scene-contract', 'scene/contract'],
+    ['scene-sdk', 'scene/sdk'],
+    ['playing-cards', 'plugins/playing-cards'],
+    ['board-graph', 'plugins/board-graph'],
+    ['ismcts', 'plugins/ismcts'],
+  ];
+  for (const [name, folder] of linked) {
+    const link = path.join(scope, name);
+    if (!existsSync(link)) symlinkSync(path.join(repository, 'packages', folder), link, 'junction');
+  }
+}
+
+/**
+ * Creates a plugin that is not published, in its own folder, and links it into a game, like
+ * `pnpm add ../my-cards`. Returns its folder.
+ *
+ * It has its own copy of the SDK, which stops the page when something loads it.
+ */
+export function linkPlugin(
+  game: string,
+  packageName: string,
+  files: Readonly<Record<string, string | object>>,
+): string {
+  const folder = createFolder();
+  const all = {
+    'package.json': { name: packageName, version: '1.2.0', type: 'module' },
+    'plugin.json': {
+      manifestVersion: 1,
+      id: packageName,
+      name: 'My plugin',
+      description: 'A plugin for a test.',
+      platform: '^0.0.0',
+    },
+    'node_modules/@boardgame-studio/sdk/package.json': { type: 'module', main: 'index.js' },
+    'node_modules/@boardgame-studio/sdk/index.js':
+      "throw new Error('This is a second copy of the SDK.');",
+    ...files,
+  };
+  for (const [name, content] of Object.entries(all)) {
+    const file = path.join(folder, name);
+    mkdirSync(path.dirname(file), { recursive: true });
+    if (typeof content === 'string') writeFileSync(file, content);
+    else writeJson(file, content);
+  }
+  symlinkSync(folder, path.join(game, 'node_modules', packageName), 'junction');
+  return folder;
+}
+
+/**
+ * Creates a package in its own folder, and links it into a game, like `pnpm add ../my-renderer`.
+ * Returns its folder.
+ */
+export function linkPackage(
+  game: string,
+  packageName: string,
+  files: Readonly<Record<string, string | object>>,
+): string {
+  const folder = createFolder();
+  const all = { 'package.json': { name: packageName, version: '1.0.0', type: 'module' }, ...files };
+  for (const [name, content] of Object.entries(all)) {
+    const file = path.join(folder, name);
+    mkdirSync(path.dirname(file), { recursive: true });
+    if (typeof content === 'string') writeFileSync(file, content);
+    else writeJson(file, content);
+  }
+  const link = path.join(game, 'node_modules', packageName);
+  mkdirSync(path.dirname(link), { recursive: true });
+  symlinkSync(folder, link, 'junction');
+  return folder;
+}
+
+/** Changes one JSON file of a game. */
+export function changeJson(file: string, changes: object): void {
+  const content = JSON.parse(readFileSync(file, 'utf8')) as object;
+  writeJson(file, { ...content, ...changes });
+}
+
+export function writeJson(file: string, content: unknown): void {
+  writeFileSync(file, JSON.stringify(content, null, 2));
+}

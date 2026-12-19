@@ -19,9 +19,9 @@
     "plugin.json"
   ],
   "peerDependencies": {
-    "@boardgame-studio/game-sdk": "workspace:*"
+    "@boardgame-studio/sdk": "workspace:*"
   },
   "devDependencies": {
-    "@boardgame-studio/game-sdk": "workspace:*"
+    "@boardgame-studio/sdk": "workspace:*"
   }
 }

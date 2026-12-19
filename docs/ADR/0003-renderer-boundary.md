@@ -13,7 +13,7 @@ The plan's adapter builds a model from the player view alone. That leaves no pla
 
 ### The renderer receives a model and returns intents
 
-The renderer depends only on `presentation-contract`. It never sees game state, player views, game commands, or game types.
+The renderer depends only on `scene-contract`. It never sees game state, player views, game commands, or game types.
 
 Example: a player clicks a card. The renderer reports "node `card-7` was activated". It does not know that this is a card, or that clicking it plays it.
 

@@ -1,6 +1,6 @@
-import type { GameCommand, GameEvent } from '@boardgame-studio/game-sdk';
+import type { GameCommand, GameEvent } from '@boardgame-studio/sdk';
 import { createSession } from '@boardgame-studio/renderer-protocol';
-import { replayMatch, type Replay } from '@boardgame-studio/state-engine';
+import { replayMatch, type Replay } from '@boardgame-studio/core-engine';
 import type { MatchPosition, MatchReport, ToGame } from '@boardgame-studio/studio-protocol';
 import type { MatchTableOptions } from './match-table.js';
 import { MoveLog } from './move-log.js';

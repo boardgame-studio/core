@@ -3,8 +3,8 @@ import {
   type DescribeEvent,
   type GameCommand,
   type GameEvent,
-} from '@boardgame-studio/game-sdk';
-import type { HistoryEntry } from '@boardgame-studio/state-engine';
+} from '@boardgame-studio/sdk';
+import type { HistoryEntry } from '@boardgame-studio/core-engine';
 import type { LogEntry } from '@boardgame-studio/studio-protocol';
 import type { AnyGame } from './game-modules.js';
 
