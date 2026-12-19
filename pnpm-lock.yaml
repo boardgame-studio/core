@@ -231,6 +231,19 @@ importers:
         specifier: workspace:*
         version: link:../../testkit
 
+  packages/game-examples/three-fronts:
+    dependencies:
+      '@boardgame-studio/game-sdk':
+        specifier: workspace:*
+        version: link:../../game-sdk
+      '@boardgame-studio/ismcts':
+        specifier: workspace:*
+        version: link:../../plugins/ismcts
+    devDependencies:
+      '@boardgame-studio/testkit':
+        specifier: workspace:*
+        version: link:../../testkit
+
   packages/game-examples/tic-tac-toe:
     dependencies:
       '@boardgame-studio/game-sdk':
