@@ -344,6 +344,12 @@ importers:
         specifier: 5.3.1
         version: 5.3.1
 
+  packages/renderer-protocol:
+    dependencies:
+      '@boardgame-studio/game-sdk':
+        specifier: workspace:*
+        version: link:../game-sdk
+
   packages/renderer-testkit:
     dependencies:
       '@boardgame-studio/presentation-contract':
@@ -374,6 +380,9 @@ importers:
       '@boardgame-studio/presentation-sdk':
         specifier: workspace:*
         version: link:../presentation-sdk
+      '@boardgame-studio/renderer-protocol':
+        specifier: workspace:*
+        version: link:../renderer-protocol
       '@boardgame-studio/state-engine':
         specifier: workspace:*
         version: link:../state-engine

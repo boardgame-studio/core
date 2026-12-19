@@ -15,6 +15,7 @@ import {
   type InteractionIntent,
   type Size,
 } from '@boardgame-studio/presentation-contract';
+import type { RendererUpdate } from '@boardgame-studio/renderer-protocol';
 import {
   buildModel,
   type GamePresentationAdapter,
@@ -161,6 +162,29 @@ export class LocalRuntime<
   }
 
   /** Shows the first picture. Call it once. */
+  /**
+   * What one player may know now, as an update of the renderer protocol (ADR 8). `events` are the
+   * events of the last change, and the player receives only their own version of them.
+   */
+  createUpdate(
+    playerId: PlayerId,
+    events: readonly Event[] = [],
+  ): RendererUpdate<View, Command, PlayerEvent> {
+    const session = this.#session;
+    return {
+      type: 'update',
+      playerId,
+      revision: session.revision,
+      view: session.getPlayerView(playerId),
+      actions: this.#agents.has(playerId) ? [] : session.getAvailableActions(playerId),
+      events: session.getPlayerEvents(events, playerId),
+      activePlayers: session.activePlayers,
+      result: session.result,
+      names: Object.fromEntries(session.players.map((id) => [id, this.#getName(id)])),
+      deadline: this.deadline,
+    };
+  }
+
   start(): void {
     if (this.#state !== 'new') {
       throw new PlatformError('INVALID_STATE', 'A local match can be started only once.');

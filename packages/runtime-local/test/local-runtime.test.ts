@@ -5,6 +5,7 @@ import game, { type Command, type MarkPlaced } from '@boardgame-studio/example-t
 import { accept, randomAgent } from '@boardgame-studio/game-sdk';
 import { findNode, listOfferedIntents } from '@boardgame-studio/presentation-contract';
 import { describe, expect, it, vi } from 'vitest';
+import { hostMessageSchema } from '@boardgame-studio/renderer-protocol';
 import { LocalRuntime } from '../src/index.js';
 import { FakeClock, FakeRenderer, settle } from './fakes.js';
 
@@ -147,6 +148,45 @@ describe('a match of two people', () => {
     expect(onRefused).toHaveBeenCalledOnce();
     expect(renderer.pictures).toHaveLength(before + 1);
     expect(onError).not.toHaveBeenCalled();
+  });
+});
+
+describe('updates for renderers', () => {
+  it('tell each player what that player may know', async () => {
+    const { base } = prepareHearts();
+    const runtime = new LocalRuntime({ ...base, agents: { dejan: randomAgent } });
+    runtime.start();
+    await settle();
+    const ana = runtime.createUpdate('ana');
+    const dejan = runtime.createUpdate('dejan');
+    expect(hostMessageSchema.parse(ana)).toEqual(ana);
+    expect(ana).toMatchObject({
+      type: 'update',
+      playerId: 'ana',
+      revision: 0,
+      events: [],
+      result: null,
+      names: { ana: 'Ana', dejan: 'Dejan' },
+      deadline: null,
+    });
+    expect(ana.view).toEqual(runtime.session.getPlayerView('ana'));
+    expect(ana.view).not.toEqual(dejan.view);
+    expect(ana.actions.length).toBeGreaterThan(0);
+    // A computer player does not need the commands of a person.
+    expect(dejan.actions).toEqual([]);
+  });
+
+  it('carry the events of a change, as the player may see them', () => {
+    const { base } = prepare();
+    const runtime = new LocalRuntime(base);
+    runtime.start();
+    const submitted = runtime.submit('ana', { type: 'PLACE_MARK', cell: 4 });
+    if (!submitted?.ok) throw new Error('The move was refused.');
+    const update = runtime.createUpdate('boris', submitted.events);
+    expect(update.revision).toBe(1);
+    expect(update.events).toEqual(runtime.session.getPlayerEvents(submitted.events, 'boris'));
+    expect(update.events).not.toEqual([]);
+    expect(update.activePlayers).toEqual(['boris']);
   });
 });
 
