@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { chromium, type Browser, type FrameLocator, type Page } from 'playwright';
-import { afterAll, beforeAll, onTestFinished } from 'vitest';
+import { afterAll, beforeAll, onTestFailed, onTestFinished } from 'vitest';
 import { createFolder } from '../game-folder.js';
 
 export const main = path.resolve(import.meta.dirname, '../../dist/main.js');
@@ -23,6 +23,10 @@ export async function startStudio(
     child.kill();
   });
   let output = '';
+  // What the server said helps to find the cause of a failure on CI.
+  onTestFailed(() => {
+    console.error(`The output of bgs ${command}:\n${output}`);
+  });
   return new Promise<string>((resolve, reject) => {
     const read = (data: Buffer) => {
       output += data.toString();
@@ -62,9 +66,16 @@ export function useBrowser(): (url: string) => Promise<StudioPage> {
   return async (url) => {
     // Its own context, so that no settings of another test remain.
     const context = await browser.newContext();
-    onTestFinished(() => context.close());
     context.setDefaultTimeout(15_000);
     const page = await context.newPage();
+    onTestFinished(async ({ task }) => {
+      // What the Studio showed helps to find the cause of a failure on CI.
+      if (task.result?.state === 'fail') {
+        const alerts = await page.getByRole('alert').allTextContents();
+        console.error(`The messages of the Studio:\n${alerts.join('\n---\n')}`);
+      }
+      await context.close();
+    });
     await page.goto(url);
     return { page, game: page.frameLocator('iframe') };
   };
