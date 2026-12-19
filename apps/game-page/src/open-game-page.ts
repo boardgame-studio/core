@@ -114,12 +114,11 @@ export async function openGamePage(options: GamePageOptions): Promise<void> {
     const modules = await load();
     const game = getGame(modules);
     const agents = getAgents(game, modules);
-    const tableOptions: MatchTableOptions = {
+    const baseOptions: Omit<MatchTableOptions, 'renderer'> = {
       stage,
       label: modules.manifest.name,
       commit,
       game,
-      renderer: await loadRenderer(modules),
       describeEvent: getDescribeEvent(modules),
       agents,
       assets: modules.assets,
@@ -134,7 +133,9 @@ export async function openGamePage(options: GamePageOptions): Promise<void> {
     start = async (message) => {
       let open: () => Promise<void>;
       try {
-        open = prepare(message);
+        // Each match can use another renderer of the game.
+        const renderer = await loadRenderer(modules, message.renderer);
+        open = prepare({ ...baseOptions, renderer }, message);
       } catch (error) {
         // Wrong settings are not a bug of the game, and the match before can continue.
         if (error instanceof PlatformError && error.code !== 'GAME_CODE_FAILED') {
@@ -151,7 +152,10 @@ export async function openGamePage(options: GamePageOptions): Promise<void> {
       await open();
     };
     /** Checks everything, and returns a function that shows the match. */
-    const prepare = (message: StartMessage | ReplayMessage): (() => Promise<void>) => {
+    const prepare = (
+      tableOptions: MatchTableOptions,
+      message: StartMessage | ReplayMessage,
+    ): (() => Promise<void>) => {
       if (message.type === 'replay') {
         const prepared = prepareReplay(tableOptions, message);
         return async () => {
@@ -164,7 +168,7 @@ export async function openGamePage(options: GamePageOptions): Promise<void> {
         table = await openMatchTable(tableOptions, prepared, message);
       };
     };
-    link.send({ type: 'ready', game: describeGame(game, [...agents.keys()]) });
+    link.send({ type: 'ready', game: describeGame(game, [...agents.keys()], modules) });
   } catch (error) {
     // The browser says only that a module is missing. The message of the server can come later.
     await new Promise((resolve) => setTimeout(resolve, 500));
@@ -172,9 +176,16 @@ export async function openGamePage(options: GamePageOptions): Promise<void> {
   }
 }
 
-function describeGame(game: AnyGame, agents: string[]): GameInfo {
+function describeGame(game: AnyGame, agents: string[], { renderers }: GameModules): GameInfo {
   const { id, version, players, optionsSchema } = game;
-  return { id, version, players, optionsSchema: toJsonSchema(optionsSchema), agents };
+  return {
+    id,
+    version,
+    players,
+    optionsSchema: toJsonSchema(optionsSchema),
+    agents,
+    renderers: renderers.map(({ name, kind }) => ({ name, kind })),
+  };
 }
 
 function toJsonSchema(schema: z.ZodType): GameInfo['optionsSchema'] {

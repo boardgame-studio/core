@@ -1,6 +1,7 @@
 import type { GameInfo } from '@boardgame-studio/studio-protocol';
 import { describe, expect, it } from 'vitest';
 import { createOptionForm } from '../src/setup/option-fields.js';
+import { listBrowserRenderers } from '../src/setup/renderer-select.js';
 import { resizeSeats, restoreSettings } from '../src/setup/settings.js';
 
 const game: GameInfo = {
@@ -9,6 +10,11 @@ const game: GameInfo = {
   players: { min: 2, max: 4 },
   optionsSchema: null,
   agents: ['Random'],
+  renderers: [
+    { name: 'Table', kind: 'browser' },
+    { name: 'Terminal', kind: 'terminal' },
+    { name: 'Cards', kind: 'browser' },
+  ],
 };
 
 describe('createOptionForm', () => {
@@ -114,5 +120,11 @@ describe('the settings of a match', () => {
     const seats = [{ name: 'Ana', agent: null }];
     expect(resizeSeats(game, seats, 2).map(({ name }) => name)).toEqual(['Ana', 'Player 2']);
     expect(resizeSeats(game, resizeSeats(game, seats, 2), 1)).toEqual(seats);
+  });
+});
+
+describe('listBrowserRenderers', () => {
+  it('lists the renderers that run in a browser, with the default first', () => {
+    expect(listBrowserRenderers(game)).toEqual(['Table', 'Cards']);
   });
 });

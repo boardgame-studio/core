@@ -34,6 +34,12 @@ const savedMatchSchema = z.custom<SavedMatch>(
  */
 const viewerSchema = z.string().nullable();
 
+/**
+ * The name of the renderer from `game.json`, or `null` for the default. It does not change the
+ * match, so saved matches do not keep it.
+ */
+const rendererSchema = z.string().min(1).max(100).nullable();
+
 const toGameSchema = z.discriminatedUnion('type', [
   /** Starts a match, and ends the one before. The answer is `started` or `refused`. */
   z.object({
@@ -52,6 +58,7 @@ const toGameSchema = z.discriminatedUnion('type', [
       .nullable(),
     viewer: viewerSchema,
     isPaused: z.boolean(),
+    renderer: rendererSchema,
   }),
   /** Opens a recorded match to watch it. The answer is `started` or `refused`. */
   z.object({
@@ -60,6 +67,7 @@ const toGameSchema = z.discriminatedUnion('type', [
     saved: savedMatchSchema,
     revision: z.int().min(0),
     viewer: viewerSchema,
+    renderer: rendererSchema,
   }),
   /** Shows a revision of the recorded match. The answer is `shown`, after the animation. */
   z.object({ type: z.literal('show'), revision: z.int().min(0), speed: z.number().positive() }),
@@ -89,6 +97,8 @@ const gameInfoSchema = z.object({
   optionsSchema: z.record(z.string(), z.unknown()).nullable(),
   /** The names of the computer players. */
   agents: z.array(z.string()),
+  /** The renderers from `game.json`. The first one that runs in a browser is the default. */
+  renderers: z.array(z.object({ name: z.string(), kind: z.enum(['browser', 'terminal']) })),
 });
 export type GameInfo = z.infer<typeof gameInfoSchema>;
 

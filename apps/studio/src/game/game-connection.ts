@@ -33,6 +33,8 @@ export interface GameState {
   readonly playback: Playback;
   /** Says that the page does not answer, for example because of an endless loop. */
   readonly isStuck: boolean;
+  /** The renderer that the developer has chosen, or `null` for the default of the game. */
+  readonly renderer: string | null;
 }
 
 const NO_MATCH = { match: null, refusal: null, notices: [], failure: null } as const;
@@ -78,6 +80,7 @@ export class GameConnection {
       isStuck: false,
       viewer: null,
       playback: { isPlaying: false, speed: 1 },
+      renderer: null,
       ...NO_MATCH,
     };
   }
@@ -122,7 +125,29 @@ export class GameConnection {
     const from = saved && ({ saved, how: 'load' } as const);
     this.#next = { settings, viewer: null };
     // A computer player must not move before the developer has seen the loaded position.
-    this.#send({ type: 'start', settings, from, viewer: null, isPaused: from !== null });
+    this.#send({
+      type: 'start',
+      settings,
+      from,
+      viewer: null,
+      isPaused: from !== null,
+      renderer: this.#state.renderer,
+    });
+  }
+
+  /**
+   * Chooses the renderer of the next matches, or the default with `null`. A running match or replay
+   * continues from where it is, with the new renderer.
+   */
+  setRenderer(renderer: string | null): void {
+    if (renderer === this.#state.renderer) return;
+    this.#change({ renderer });
+    const { game } = this.#state;
+    if (game) {
+      if (renderer === null) localStorage.removeItem(rendererKey(game));
+      else localStorage.setItem(rendererKey(game), renderer);
+    }
+    this.resume();
   }
 
   /** Continues the match from its last position, for example after a bug has stopped it. */
@@ -135,7 +160,14 @@ export class GameConnection {
     }
     const from = match && ({ saved: match.saved, how: 'repeat' } as const);
     this.#next = { settings, viewer };
-    this.#send({ type: 'start', settings, from, viewer, isPaused: match?.isPaused ?? false });
+    this.#send({
+      type: 'start',
+      settings,
+      from,
+      viewer,
+      isPaused: match?.isPaused ?? false,
+      renderer: this.#state.renderer,
+    });
   }
 
   /** Opens a recorded match from its start. */
@@ -152,7 +184,14 @@ export class GameConnection {
   ): void {
     this.#player.stop();
     this.#next = { settings, viewer };
-    this.#send({ type: 'replay', settings, saved, revision, viewer });
+    this.#send({
+      type: 'replay',
+      settings,
+      saved,
+      revision,
+      viewer,
+      renderer: this.#state.renderer,
+    });
   }
 
   /** Shows one revision of a recorded match. */
@@ -228,7 +267,13 @@ export class GameConnection {
     const { settings } = this.#state;
     switch (message.type) {
       case 'ready':
-        this.#change({ game: message.game, refusal: null, notices: [], failure: null });
+        this.#change({
+          game: message.game,
+          renderer: restoreRenderer(message.game),
+          refusal: null,
+          notices: [],
+          failure: null,
+        });
         // The page was loaded again during a match, because the code has changed.
         this.resume();
         return;
@@ -272,4 +317,15 @@ export class GameConnection {
     this.#state = { ...this.#state, ...changes };
     for (const listener of [...this.#listeners]) listener();
   }
+}
+
+function rendererKey({ id }: GameInfo): string {
+  return `bgs:renderer:${id}`;
+}
+
+/** The renderer that the developer chose last time, as long as the game still has it. */
+function restoreRenderer(game: GameInfo): string | null {
+  const stored = localStorage.getItem(rendererKey(game));
+  const found = game.renderers.some(({ name, kind }) => name === stored && kind === 'browser');
+  return found ? stored : null;
 }

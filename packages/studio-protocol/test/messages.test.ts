@@ -9,6 +9,7 @@ describe('messages', () => {
       from: null,
       viewer: null,
       isPaused: false,
+      renderer: 'Cards',
     };
     expect(readMessageToGame(wrapMessage(message))).toEqual({ ok: true, message });
   });

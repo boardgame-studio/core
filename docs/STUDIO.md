@@ -19,7 +19,7 @@ The folder is a pnpm workspace with two packages:
 
 ## Renderers
 
-`renderers` in `game.json` lists the renderers of the game. The first one is the default, and the Studio uses it.
+`renderers` in `game.json` lists the renderers of the game. The first one is the default. When a game has several, choose one under **Renderer** in the form for a new match, or in the tools during a match. The match continues from where it is with the other renderer, and the Studio remembers the choice for the game. The tabs of the tools talk to the core, so they work the same with every renderer.
 
 ```json
 "renderers": [
@@ -68,13 +68,14 @@ In the repository of the platform, `pnpm studio` builds everything and opens the
 
 Choose the players, the options, and the seed, and start a match. A person or a computer player can sit in each seat. The same seed and settings always give the same start.
 
-| Control | What it does                                                    |
-| ------- | --------------------------------------------------------------- |
-| Restart | Starts again with the same settings                             |
-| Undo    | Takes back one command, and pauses                              |
-| Pause   | Stops the computer players and the time limits                  |
-| Show as | Keeps the picture of one player, also when it is not their turn |
-| Screen  | Shows the game as on a phone or a tablet, upright or sideways   |
+| Control  | What it does                                                         |
+| -------- | -------------------------------------------------------------------- |
+| Restart  | Starts again with the same settings                                  |
+| Undo     | Takes back one command, and pauses                                   |
+| Pause    | Stops the computer players and the time limits                       |
+| Show as  | Keeps the picture of one player, also when it is not their turn      |
+| Screen   | Shows the game as on a phone or a tablet, upright or sideways        |
+| Renderer | Shows the match with another renderer of the game, if it has several |
 
 When the game has rules or a player aid, a button for each one is next to its name. It opens the text in a drawer next to the table. The [SDK guide](GAME_SDK.md#rules-for-the-players) explains how a game adds them.
 
