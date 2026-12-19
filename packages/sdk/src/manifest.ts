@@ -31,7 +31,7 @@ const rendererEntry = z
     /** What the Studio shows when the developer chooses a renderer. */
     name: z.string().trim().min(1),
     kind: rendererKind,
-    /** A module of the game folder. Its default export is a renderer, or a presentation adapter. */
+    /** A module of the game folder. Its default export is a renderer from `defineRenderer`. */
     module: projectPath.optional(),
     /** An npm package. It is also a dependency, as a plugin is. */
     package: packageName.optional(),

@@ -33,12 +33,11 @@ describe('readProject', () => {
     expect(readProject(path.join(repository, 'games/hearts')).manifest.name).toBe('Hearts');
   });
 
-  it('reads a game whose core and renderers are packages of their own', () => {
+  it('reads a game whose core and clients are packages of their own', () => {
     const folder = createGame('gem-rivals');
     const project = readProject(folder);
     expect(project.coreFolder).toBe(path.join(folder, 'core'));
     expect(project.renderers.map(({ name, specifier }) => [name, specifier])).toEqual([
-      ['Table', '/client/scene/src/index.ts'],
       ['HTML', '/client/dom/src/index.ts'],
       ['Pixi', '/client/pixi/src/index.ts'],
     ]);
@@ -153,13 +152,6 @@ describe('the renderers of a game', () => {
   it('can be a module of the game folder', () => {
     const folder = createGame('oware');
     expect(readProject(folder).renderers).toEqual([
-      {
-        name: 'Table',
-        kind: 'browser',
-        specifier: '/client/scene/src/index.ts',
-        folder: null,
-        entry: null,
-      },
       {
         name: 'HTML',
         kind: 'browser',

@@ -19,9 +19,7 @@
   "dependencies": {
     "@boardgame-studio/sdk": "workspace:*",
     "@boardgame-studio/core-engine": "workspace:*",
-    "@boardgame-studio/runtime-headless": "workspace:*",
-    "@boardgame-studio/scene-contract": "workspace:*",
-    "@boardgame-studio/scene-sdk": "workspace:*"
+    "@boardgame-studio/runtime-headless": "workspace:*"
   },
   "devDependencies": {
     "@boardgame-studio/core-test-games": "workspace:*"

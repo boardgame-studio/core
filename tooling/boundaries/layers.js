@@ -15,19 +15,10 @@ export const layers = {
   // The messages between the core of a game and its renderers. See ADR 8.
   'renderer-protocol': { platform: ['sdk'], npm: [] },
 
-  // Presentation: the contract stands alone, and renderers see nothing else.
-  'scene-contract': { platform: [], npm: ['zod'] },
-  'scene-sdk': { platform: ['sdk', 'scene-contract'], npm: [] },
-  'scene-pixi': { platform: ['scene-contract'], npm: ['pixi.js'] },
   // Small parts for renderers in HTML. It needs nothing of the platform.
   'renderer-kit-dom': { platform: [], npm: [] },
   // Small parts for renderers that draw with Pixi. It needs nothing of the platform either.
   'renderer-kit-pixi': { platform: [], npm: ['pixi.js'] },
-  // The scene toolkit: an adapter and Pixi as a renderer of the protocol.
-  'scene-renderer': {
-    platform: ['sdk', 'scene-contract', 'scene-sdk', 'scene-pixi', 'renderer-protocol'],
-    npm: [],
-  },
   'runtime-local': {
     platform: ['sdk', 'core-engine', 'renderer-protocol'],
     npm: [],
@@ -45,16 +36,13 @@ export const layers = {
 
   // For the tests of games and of other packages.
   'core-testkit': {
-    platform: ['sdk', 'core-engine', 'runtime-headless', 'scene-contract', 'scene-sdk'],
+    platform: ['sdk', 'core-engine', 'runtime-headless'],
     npm: [],
   },
   // Tiny games for the tests of the platform, so that they need no example game. No package may
   // import them; only tests do.
   'core-test-games': { platform: ['sdk'], npm: [] },
-  'renderer-testkit': {
-    platform: ['scene-contract', 'renderer-protocol'],
-    npm: [],
-  },
+  'renderer-testkit': { platform: ['renderer-protocol'], npm: [] },
 };
 
 /**
@@ -63,11 +51,6 @@ export const layers = {
  */
 export const gameLayers = {
   rules: { platform: ['sdk'], folders: [], levels: ['core'] },
-  presentation: {
-    platform: ['sdk', 'scene-contract', 'scene-sdk'],
-    folders: ['rules'],
-    levels: ['core', 'scene'],
-  },
   agents: { platform: ['sdk'], folders: ['rules'], levels: ['core'] },
 };
 
@@ -80,12 +63,6 @@ export const gameLayers = {
 export const gamePackages = {
   core: { platform: ['sdk'], npm: [], game: [], levels: ['core'] },
   'client/shared': { platform: ['sdk'], npm: [], game: ['core'], levels: ['core'] },
-  'client/scene': {
-    platform: ['sdk', 'scene-contract', 'scene-sdk'],
-    npm: [],
-    game: ['core', 'client/shared'],
-    levels: ['core', 'scene'],
-  },
   'client/dom': {
     platform: ['renderer-kit-dom', 'renderer-protocol'],
     npm: [],
@@ -107,7 +84,6 @@ export const gamePackages = {
  */
 export const pluginLevels = {
   core: { platform: ['sdk'], npm: [], levels: [] },
-  scene: { platform: ['sdk', 'scene-contract', 'scene-sdk'], npm: [], levels: ['core'] },
   dom: { platform: ['renderer-kit-dom', 'renderer-protocol'], npm: [], levels: ['core'] },
   pixi: {
     platform: ['renderer-kit-pixi', 'renderer-protocol'],

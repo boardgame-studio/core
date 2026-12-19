@@ -37,7 +37,7 @@ describe('one Studio for all games', () => {
     await page.getByRole('link', { name: 'All games' }).click();
     await page.getByRole('button', { name: 'Open Oware' }).click();
     await startMatch(studio);
-    await game.getByText('Your turn, Player 1').waitFor({ state: 'attached' });
+    await game.getByText('Your turn.').waitFor({ state: 'attached' });
 
     await page.getByRole('link', { name: 'All games' }).click();
     await page.getByRole('button', { name: `Remove ${others} from the list` }).click();
@@ -64,7 +64,7 @@ describe('one Studio for all games', () => {
       `http://oware.localhost:${new URL(url).port}/bgs/game`,
     );
     await startMatch(studio);
-    await game.getByText('Your turn, Player 1').waitFor({ state: 'attached' });
+    await game.getByText('Your turn.').waitFor({ state: 'attached' });
 
     // The game cannot use the API, also not for another game.
     const answer = await page

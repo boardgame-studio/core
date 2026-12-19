@@ -2,5 +2,5 @@
   "extends": "../../tooling/typescript/core.json",
   "compilerOptions": { "rootDir": "src" },
   "include": ["src"],
-  "references": [{ "path": "../../packages/scene/contract" }]
+  "references": []
 }

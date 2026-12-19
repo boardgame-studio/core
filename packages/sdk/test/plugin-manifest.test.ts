@@ -25,7 +25,7 @@ describe('parsePluginManifest', () => {
     ['manifestVersion', 2],
     ['levels', []],
     ['levels', ['core', 'core']],
-    ['levels', ['Scene']],
+    ['levels', ['Pixi']],
   ])('names the field when %s is %j', (field, value) => {
     const result = parsePluginManifest({ ...minimal, [field]: value });
     expect(result.ok ? '' : result.message).toContain(`at ${field}`);

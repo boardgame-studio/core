@@ -15,22 +15,19 @@ describe('bgs dev', () => {
     const studio = await open(await startStudio(folder));
     const { page, game } = studio;
     await startMatch(studio);
-    await game.getByText(/^Choose three cards/).waitFor({ state: 'attached' });
+    await game.getByText(/^Choose 3 more cards/).waitFor({ state: 'attached' });
     expect(await page.title()).toBe('Hearts - Boardgame Studio');
 
-    edit(path.join(folder, 'client/scene/src/index.ts'), 'Choose three cards', 'Pick three cards');
-    await game.getByText(/^Pick three cards/).waitFor({ state: 'attached' });
+    edit(path.join(folder, 'client/dom/src/table.ts'), '`Choose ${', '`Pick ${');
+    await game.getByText(/^Pick 3 more cards/).waitFor({ state: 'attached' });
 
     edit(
       path.join(folder, 'core/src/rules/index.ts'),
       'const PASS_SIZE = 3',
       'const PASS_SIZE = 2',
     );
-    await game
-      .getByText('Pass 0 of 2')
-      .or(game.getByRole('button', { name: /of 2/ }))
-      .first()
-      .waitFor({ state: 'attached' });
+    // The client takes the number of cards to pass from the rules.
+    await game.getByText(/^Pick 2 more cards/).waitFor({ state: 'attached' });
 
     // A mistake is shown, and the server continues.
     const manifest = path.join(folder, 'game.json');
@@ -50,8 +47,10 @@ describe('bgs dev', () => {
     copyGame('ne-ljuti-se-covece', folder);
     const studio = await open(await startStudio(folder));
     const { page, game } = studio;
+    // The Pixi client loads all the pictures at its start, and the HTML client only those it shows.
+    await page.getByLabel('Renderer').selectOption('Pixi');
     await startMatch(studio);
-    await game.getByText('A six brings a piece into the game').waitFor({ state: 'attached' });
+    await game.locator('[data-id="die"]').waitFor({ state: 'attached' });
     const asset = page.waitForRequest(/die-1\.svg/);
     edit(path.join(folder, 'client/assets/die-1.svg'), '<svg', '<!-- new --><svg');
     await asset;
@@ -65,10 +64,10 @@ describe('bgs dev', () => {
     const studio = await open(await startStudio(folder));
     const { game } = studio;
     await startMatch(studio);
-    await game.getByText('Your turn, Player 1').waitFor({ state: 'attached' });
+    await game.getByText('Your turn.').waitFor({ state: 'attached' });
   });
 
-  it('runs a renderer from another folder, written without an adapter', async () => {
+  it('runs a renderer from another folder, written in plain JavaScript', async () => {
     const folder = createFolder();
     copyGame('tic-tac-toe', folder);
     // A renderer of the protocol in plain JavaScript: the board as text, and a button per command.

@@ -139,13 +139,13 @@ Three Fronts is the first game with a match of several battles, abilities that c
 
 ### Findings
 
-| #   | Finding                                                                                                                                             | Decision                                                                                   |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| 19  | The presentation check finds a secret as a word. A dialog that lists every card looks like a leak, and a leak by position is not found              | **Planned:** [MAL-216](https://linear.app/maleksandar/issue/MAL-216)                       |
-| 20  | Gem Rivals and Three Fronts both write a stack of steps that skips a step without a choice. It is about 80 lines, and the hardest part to get right | **Planned:** [MAL-217](https://linear.app/maleksandar/issue/MAL-217), with a low priority  |
-| 21  | A game had no way to say in words what happened, so a log would show only the types of events                                                       | **Done:** `describeEvent`, [MAL-186](https://linear.app/maleksandar/issue/MAL-186)         |
-| 22  | The players had no rules next to the table                                                                                                          | **Done:** `guides` in `game.json`, [MAL-187](https://linear.app/maleksandar/issue/MAL-187) |
-| 23  | A new battle replaces the whole table at once, without an animation that clears it                                                                  | **Rejected for now.** The game can fade each card, and a clear table is easy to read       |
-| 24  | The hard computer player needs about 100 seconds for 12 matches, too slow for the tests                                                             | **Rejected.** It is the game's choice. Its test plays only Easy and Medium                 |
+| #   | Finding                                                                                                                                             | Decision                                                                                    |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| 19  | The presentation check finds a secret as a word. A dialog that lists every card looks like a leak, and a leak by position is not found              | **Dropped:** the check left with the scene toolkit ([ADR 10](ADR/0010-no-scene-toolkit.md)) |
+| 20  | Gem Rivals and Three Fronts both write a stack of steps that skips a step without a choice. It is about 80 lines, and the hardest part to get right | **Planned:** [MAL-217](https://linear.app/maleksandar/issue/MAL-217), with a low priority   |
+| 21  | A game had no way to say in words what happened, so a log would show only the types of events                                                       | **Done:** `describeEvent`, [MAL-186](https://linear.app/maleksandar/issue/MAL-186)          |
+| 22  | The players had no rules next to the table                                                                                                          | **Done:** `guides` in `game.json`, [MAL-187](https://linear.app/maleksandar/issue/MAL-187)  |
+| 23  | A new battle replaces the whole table at once, without an animation that clears it                                                                  | **Rejected for now.** The game can fade each card, and a clear table is easy to read        |
+| 24  | The hard computer player needs about 100 seconds for 12 matches, too slow for the tests                                                             | **Rejected.** It is the game's choice. Its test plays only Easy and Medium                  |
 
 The search player and the board graph are plugins that other games can use. Light & Shadow ([MAL-183](https://linear.app/maleksandar/issue/MAL-183)) will test the graph.

@@ -1,8 +1,6 @@
 import { parsePluginManifest } from '@boardgame-studio/sdk';
-import { findModelProblems, type WorldNode } from '@boardgame-studio/scene-contract';
 import { describe, expect, it } from 'vitest';
 import manifest from '../plugin.json' with { type: 'json' };
-import { drawBoard, placeNodeId, placeOfNode } from '../src/scene/index.js';
 import {
   areAdjacent,
   createLine,
@@ -115,53 +113,5 @@ describe('the board graph plugin', () => {
     expect(findPath(board, 'a', 'f', () => false)).toBeNull();
     expect(getDistance(board, 'a', 'a')).toBe(0);
     expect(getDistance(board, 'd', 'c')).toBe(3);
-  });
-});
-
-describe('the drawing of a board', () => {
-  const positions = {
-    a: { x: 0, y: 0 },
-    b: { x: 100, y: 0 },
-    c: { x: 200, y: 0 },
-    d: { x: 0, y: 100 },
-    e: { x: 100, y: 100 },
-    f: { x: 200, y: 100 },
-  };
-  const group = drawBoard({
-    id: 'board',
-    board,
-    positions,
-    choices: ['c'],
-    style: { regionColor: '#ddeeff' },
-    regionFill: (region) => (region === 'left' ? '#ff0000' : undefined),
-    fill: (place) => (place === 'a' ? '#123456' : undefined),
-  });
-  const children = group.kind === 'group' ? group.children : [];
-  const find = (id: string) => children.find((node) => node.id === id);
-
-  it('is a valid model', () => {
-    expect(
-      findModelProblems({
-        version: 1,
-        revision: 0,
-        world: { children: [group] },
-        screen: { panels: [] },
-      }),
-    ).toEqual([]);
-  });
-
-  it('has regions, links and places', () => {
-    expect(children).toHaveLength(2 + 7 + 6);
-    expect(find('board-region-left')).toMatchObject({ fill: '#ff0000' });
-    expect(find('board-region-right')).toMatchObject({ fill: '#ddeeff' });
-    expect(find(placeNodeId('board', 'a'))).toMatchObject({ fill: '#123456', x: 0, y: 0 });
-  });
-
-  it('offers only the chosen places', () => {
-    const usable = children.filter((node: WorldNode) => node.interaction?.activate);
-    expect(usable.map(({ id }) => id)).toEqual(['board-place-c']);
-    expect(placeOfNode(board, 'board', 'board-place-c')).toBe('c');
-    expect(placeOfNode(board, 'board', 'board-place-q')).toBeNull();
-    expect(placeOfNode(board, 'board', 'other')).toBeNull();
   });
 });

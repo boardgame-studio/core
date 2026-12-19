@@ -11,10 +11,6 @@
     "./core": {
       "types": "./dist/core/index.d.ts",
       "default": "./dist/core/index.js"
-    },
-    "./scene": {
-      "types": "./dist/scene/index.d.ts",
-      "default": "./dist/scene/index.js"
     }
   },
   "files": [
@@ -22,16 +18,7 @@
     "!dist/.tsbuildinfo",
     "plugin.json"
   ],
-  "peerDependencies": {
-    "@boardgame-studio/scene-contract": "workspace:*"
-  },
   "devDependencies": {
-    "@boardgame-studio/sdk": "workspace:*",
-    "@boardgame-studio/scene-contract": "workspace:*"
-  },
-  "peerDependenciesMeta": {
-    "@boardgame-studio/scene-contract": {
-      "optional": true
-    }
+    "@boardgame-studio/sdk": "workspace:*"
   }
 }

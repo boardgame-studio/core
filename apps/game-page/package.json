@@ -10,13 +10,11 @@
   },
   "dependencies": {
     "@boardgame-studio/sdk": "workspace:*",
-    "@boardgame-studio/scene-contract": "workspace:*",
-    "@boardgame-studio/scene-sdk": "workspace:*",
     "@boardgame-studio/renderer-protocol": "workspace:*",
     "@boardgame-studio/runtime-local": "workspace:*",
-    "@boardgame-studio/scene-renderer": "workspace:*",
     "@boardgame-studio/core-engine": "workspace:*",
-    "@boardgame-studio/studio-protocol": "workspace:*"
+    "@boardgame-studio/studio-protocol": "workspace:*",
+    "@boardgame-studio/renderer-kit-dom": "workspace:*"
   },
   "devDependencies": {
     "vite": "8.4.4"

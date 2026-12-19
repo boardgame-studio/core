@@ -19,12 +19,6 @@
       "path": "../../../runtime/headless"
     },
     {
-      "path": "../../../scene/contract"
-    },
-    {
-      "path": "../../../scene/sdk"
-    },
-    {
       "path": "../../../core/test-games"
     }
   ]

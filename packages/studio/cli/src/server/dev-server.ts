@@ -36,12 +36,7 @@ export async function startDevServer(
     plugins: [createGamePlugin(openProject, api)],
     // A plugin from another folder can have its own copies. The game page must contain only one.
     resolve: {
-      dedupe: [
-        '@boardgame-studio/sdk',
-        '@boardgame-studio/scene-contract',
-        '@boardgame-studio/scene-sdk',
-        '@boardgame-studio/renderer-protocol',
-      ],
+      dedupe: ['@boardgame-studio/sdk', '@boardgame-studio/renderer-protocol'],
     },
     server: {
       host: GAME_SERVER_HOST,

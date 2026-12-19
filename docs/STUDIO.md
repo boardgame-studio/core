@@ -27,16 +27,16 @@ The folder is a pnpm workspace in the layout of [ADR 9](ADR/0009-repository-layo
 
 ```json
 "clients": [
-  { "name": "Table", "kind": "browser", "package": "pig-renderer" },
+  { "name": "Text", "kind": "browser", "package": "pig-text" },
   { "name": "Classic", "kind": "browser", "module": "client/classic/src/index.ts" }
 ]
 ```
 
-- `package` is an npm package, and a dependency of the game, as a plugin is. It can live in another folder or repository, for example with `pnpm add ../pig-renderer`.
+- `package` is an npm package, and a dependency of the game, as a plugin is. It can live in another folder or repository, for example with `pnpm add ../pig-text`.
 - `module` is a file of the game folder. It can be in a package of its own inside the game, as in the layout of [ADR 9](ADR/0009-repository-layout.md): the Studio finds the dependencies of each file from its nearest `package.json`, and the SDK and the plugins from the package of the rules.
 - `kind` is `browser` or `terminal`. The Studio runs `browser` renderers.
 
-The default export is a renderer from `defineRenderer`, or a presentation adapter, which the Studio draws with the scene toolkit. A game without renderers shows a list of its commands. [ADR 8](ADR/0008-renderer-owns-experience.md) explains the boundary between the core and a renderer.
+The default export is a renderer from `defineRenderer`. A game without clients shows a list of its commands. [ADR 8](ADR/0008-renderer-owns-experience.md) explains the boundary between the core and a renderer.
 
 ## Open a game
 
@@ -89,7 +89,7 @@ A game can have its own computer players. The file under `agents` in `game.json`
 
 Save a file, and the Studio loads the game again. The match continues:
 
-- After a change of the adapter or an asset, it continues where it was.
+- After a change of a client or an asset, it continues where it was.
 - After a change of the rules, the Studio plays all commands again with the new rules. When the new rules refuse a command, the match continues from the position before it.
 
 The Studio shows mistakes in the code, broken assets, and problems with `game.json`. When the rules contain an endless loop, the Studio offers to load the game again. This works in Chrome and in other browsers that run each website in its own process.

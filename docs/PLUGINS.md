@@ -20,9 +20,9 @@ A plugin is a library of game elements that several games can use, such as playi
 3. Import its code, and use its assets by their ID:
 
    ```js
-   import { getCardFace } from '@boardgame-studio/plugin-playing-cards/scene';
+   import { createCard, createCardBack } from '@boardgame-studio/plugin-playing-cards/dom';
 
-   const back = { asset: 'playing-cards:card-back' };
+   hand.append(createCard('QS'), createCardBack(host.assets));
    ```
 
 `bgs dev` checks the plugins and says what is wrong, for example when one is not installed. Only the game lists plugins. The Studio has none of its own, so everybody who opens the game gets the same ones.
@@ -39,7 +39,7 @@ my-cards/
 ├── package.json
 ├── src/
 │   ├── core/index.ts
-│   └── scene/index.ts
+│   └── dom/index.ts
 └── assets/
     └── back.svg
 ```
@@ -53,7 +53,7 @@ my-cards/
   "name": "My cards",
   "description": "Cards for my games.",
   "platform": "^0.0.0",
-  "levels": ["core", "scene"],
+  "levels": ["core", "dom"],
   "assets": "assets"
 }
 ```
@@ -67,14 +67,13 @@ my-cards/
 
 A plugin is split into levels, so that the core of a game never loads a picture:
 
-| Level   | Holds                                                         | May import                            |
-| ------- | ------------------------------------------------------------- | ------------------------------------- |
-| `core`  | The mechanics and the agents. It must be deterministic        | `@boardgame-studio/sdk`               |
-| `scene` | Parts for the scene toolkit, which the "Table" renderer draws | `core`, `scene-contract`, `scene-sdk` |
-| `dom`   | Parts for HTML renderers                                      | `core`, `renderer-kit-dom`            |
-| `pixi`  | Parts for renderers written with Pixi                         | `core`, `pixi.js`                     |
+| Level  | Holds                                                  | May import                 |
+| ------ | ------------------------------------------------------ | -------------------------- |
+| `core` | The mechanics and the agents. It must be deterministic | `@boardgame-studio/sdk`    |
+| `dom`  | Parts for clients in HTML                              | `core`, `renderer-kit-dom` |
+| `pixi` | Parts for clients written with Pixi                    | `core`, `pixi.js`          |
 
-The core of a game may import only `core`. A renderer may also import the level of its own technology. The boundaries of this repository check that, for our plugins and for those of others, by the levels in `plugin.json`. `bgs dev` checks that `package.json` exports each level.
+The core of a game may import only `core`. A client may also import the level of its own technology. The boundaries of this repository check that, for our plugins and for those of others, by the levels in `plugin.json`. `bgs dev` checks that `package.json` exports each level.
 
 `package.json` has one entry for each level. `@boardgame-studio/sdk` is a peer dependency, because the game already has it. The libraries for pictures are optional peer dependencies, so a game that uses only `core` does not install them:
 
@@ -87,21 +86,21 @@ The core of a game may import only `core`. A renderer may also import the level 
     "./package.json": "./package.json",
     "./plugin.json": "./plugin.json",
     "./core": "./src/core/index.ts",
-    "./scene": "./src/scene/index.ts"
+    "./dom": "./src/dom/index.ts"
   },
   "peerDependencies": {
     "@boardgame-studio/sdk": "^0.0.0",
-    "@boardgame-studio/scene-contract": "^0.0.0"
+    "@boardgame-studio/renderer-kit-dom": "^0.0.0"
   },
   "peerDependenciesMeta": {
-    "@boardgame-studio/scene-contract": { "optional": true }
+    "@boardgame-studio/renderer-kit-dom": { "optional": true }
   }
 }
 ```
 
 While the plugin is a folder on your computer, the Studio loads the game again after each change of its code, its assets, and `plugin.json`. Before you publish a plugin, compile it to JavaScript, because Node.js does not run TypeScript from `node_modules`.
 
-The code of a plugin follows the same rules as the code of a game. The `core` level must be [deterministic](ADR/0002-determinism.md), and the `scene` level returns only data.
+The code of a plugin follows the same rules as the code of a game. The `core` level must be [deterministic](ADR/0002-determinism.md).
 
 ## Plugins of the platform
 
@@ -109,13 +108,13 @@ The code of a plugin follows the same rules as the code of a game. The `core` le
 
 `@boardgame-studio/plugin-playing-cards` has a deck of 52 cards, their names, simple faces, and an image for the back. Hearts and Tablić use it.
 
-| Level   | Has                                                                                                                                                |
-| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `core`  | The deck (`createPlayingCards`, `suitOf`, `rankOf`), the names (`getCardName`), what a face shows (`getCardMarks`), and the ID of the back image   |
-| `dom`   | `createCard` makes a face as an element or a button, `createCardBack` a back with the image, and `CARD_STYLES` their look, sized by `--card-width` |
-| `scene` | Faces, backs and a fan of backs for the scene toolkit                                                                                              |
+| Level  | Has                                                                                                                                                                             |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `core` | The deck (`createPlayingCards`, `suitOf`, `rankOf`), the names (`getCardName`), what a face shows (`getCardMarks`), and the ID of the back image                                |
+| `dom`  | `createCard` makes a face as an element or a button, `createCardBack` a back with the image, and `CARD_STYLES` their look, sized by `--card-width`                              |
+| `pixi` | `createCardFace` and `createCardBack` draw a card, `FaceCard` is a face with an outline, `CardStack` a back with a number, and `spreadCards` gives the places of cards in a row |
 
-The `dom` level is a library of helpers, as [ADR 10](ADR/0010-no-scene-toolkit.md) says. It has no hand, no table and no layout: each game decides where its cards are and how a player plays them.
+The `dom` and `pixi` levels are libraries of helpers, as [ADR 10](ADR/0010-no-scene-toolkit.md) says. They have no hand, no table and no layout: each game decides where its cards are and how a player plays them.
 
 ### Board graph
 
@@ -148,8 +147,6 @@ The `core` level answers the questions of a game:
 | `findSurroundedRegions` | The regions whose whole border passes a test                           |
 | `findPath`              | The shortest way between two places, or `null`                         |
 | `getDistance`           | The number of links on the shortest way                                |
-
-The `scene` level draws a board: `drawBoard` returns a group with regions, links, and places at the positions that the game gives. Places that the player may choose get a ring and `activate`. `placeOfNode` turns the ID of a clicked node back into a place.
 
 Test each board of a game with `findBoardProblems`, so that a mistake in the data never reaches a match.
 
