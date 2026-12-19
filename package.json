@@ -15,7 +15,7 @@
     "studio": "pnpm build && node packages/studio/cli/dist/main.js dev packages/game-examples",
     "playground": "pnpm --filter @boardgame-studio/playground dev",
     "typecheck": "tsc -b",
-    "lint": "eslint . && prettier --check .",
+    "lint": "NODE_OPTIONS=--max-old-space-size=6144 eslint . && prettier --check .",
     "format": "eslint . --fix && prettier --write .",
     "boundaries": "node tooling/boundaries/check.js",
     "test": "node tooling/scripts/copy-template.js && vitest run --project node",
