@@ -47,11 +47,23 @@ export function getGame({ manifest, rules }: GameModules): AnyGame {
 }
 
 /**
- * Loads the default renderer that runs in a browser. A presentation adapter becomes a renderer
- * through the scene toolkit, and a game without a renderer gets a list of its commands.
+ * Loads a renderer by its name, or the default one that runs in a browser for `null`. A
+ * presentation adapter becomes a renderer through the scene toolkit, and a game without a renderer
+ * gets a list of its commands.
  */
-export async function loadRenderer({ renderers }: GameModules): Promise<AnyRenderer> {
-  const chosen = renderers.find(({ kind }) => kind === 'browser');
+export async function loadRenderer(
+  { renderers }: GameModules,
+  name: string | null = null,
+): Promise<AnyRenderer> {
+  const chosen = renderers.find(
+    (renderer) => renderer.kind === 'browser' && (name === null || renderer.name === name),
+  );
+  if (name !== null && !chosen) {
+    throw new PlatformError(
+      'UNKNOWN_RENDERER',
+      `This game has no renderer "${name}" that runs in a browser.`,
+    );
+  }
   if (!chosen) {
     if (renderers.length > 0) {
       throw new PlatformError(

@@ -1,11 +1,14 @@
-import type { MatchReport, MatchSettings } from '@boardgame-studio/studio-protocol';
+import type { GameInfo, MatchReport, MatchSettings } from '@boardgame-studio/studio-protocol';
 import type { GameConnection } from './game/game-connection.js';
 import { SCREENS } from './game/screens.js';
 import { getPlayerName } from './panels/players.js';
+import { RendererSelect } from './setup/renderer-select.js';
 
 /** Controls the match and its picture. */
 export function Toolbar({
   connection,
+  game,
+  renderer,
   settings,
   match,
   viewer,
@@ -13,6 +16,9 @@ export function Toolbar({
   onScreen,
 }: {
   connection: GameConnection;
+  game: GameInfo | null;
+  /** The chosen renderer, or `null` for the default. */
+  renderer: string | null;
   settings: MatchSettings;
   match: MatchReport | null;
   /** The player whose picture stays on the screen, or `null`. */
@@ -82,6 +88,15 @@ export function Toolbar({
             ))}
           </select>
         </label>
+      )}
+      {game && (
+        <RendererSelect
+          game={game}
+          value={renderer}
+          onChange={(next) => {
+            connection.setRenderer(next);
+          }}
+        />
       )}
       <label>
         Screen{' '}

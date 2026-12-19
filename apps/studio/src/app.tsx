@@ -25,7 +25,7 @@ import { Toolbar } from './toolbar.js';
 export function App({ connection }: { connection: GameConnection }) {
   const { project, error } = useProject();
   const state = useSyncExternalStore(connection.subscribe, connection.getState);
-  const { url, game, settings, match, refusal, failure, viewer, playback } = state;
+  const { url, game, settings, match, refusal, failure, viewer, playback, renderer } = state;
   const replay = match?.replay ?? null;
   const [screen, setScreen] = useState(DEFAULT_SCREEN);
   /** The match whose end screen the developer has closed. */
@@ -120,6 +120,10 @@ export function App({ connection }: { connection: GameConnection }) {
                   key={JSON.stringify(game)}
                   game={game}
                   refusal={refusal}
+                  renderer={renderer}
+                  onRenderer={(next) => {
+                    connection.setRenderer(next);
+                  }}
                   onStart={(next) => {
                     connection.start(next);
                   }}
@@ -139,6 +143,8 @@ export function App({ connection }: { connection: GameConnection }) {
         <aside className="side" aria-label="Tools">
           <Toolbar
             connection={connection}
+            game={game}
+            renderer={renderer}
             settings={settings}
             match={match}
             viewer={viewer}

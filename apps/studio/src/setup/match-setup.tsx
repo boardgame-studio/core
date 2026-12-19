@@ -2,6 +2,7 @@ import type { GameInfo, MatchSettings, Seat } from '@boardgame-studio/studio-pro
 import { useId, useMemo, useState } from 'react';
 import { createOptionForm } from './option-fields.js';
 import { JsonOptions, OptionInput } from './option-input.js';
+import { RendererSelect } from './renderer-select.js';
 import { createSeed, resizeSeats, restoreSettings } from './settings.js';
 
 const PERSON = '';
@@ -10,11 +11,16 @@ const PERSON = '';
 export function MatchSetup({
   game,
   refusal,
+  renderer,
+  onRenderer,
   onStart,
 }: {
   game: GameInfo;
   /** Why the last start was not possible. */
   refusal: string | null;
+  /** The chosen renderer, or `null` for the default. It does not change the match. */
+  renderer: string | null;
+  onRenderer: (renderer: string | null) => void;
   onStart: (settings: MatchSettings) => void;
 }) {
   const storageKey = `bgs:settings:${game.id}`;
@@ -146,6 +152,9 @@ export function MatchSetup({
         </button>
       </div>
       <p className="hint">The same seed and settings always give the same start.</p>
+      <div className="field">
+        <RendererSelect game={game} value={renderer} onChange={onRenderer} />
+      </div>
       <button type="submit" className="primary" disabled={!isJsonValid}>
         Start match
       </button>
