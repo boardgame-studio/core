@@ -62,6 +62,8 @@
     { "path": "packages/game-examples/hearts/core" },
     { "path": "packages/game-examples/hearts/core/test" },
     { "path": "packages/game-examples/hearts/renderers/scene" },
+    { "path": "packages/game-examples/hearts/renderers/dom" },
+    { "path": "packages/game-examples/hearts/renderers/dom/test" },
     { "path": "packages/game-examples/hearts/renderers/scene/test" },
     { "path": "packages/game-examples/ne-ljuti-se-covece/core" },
     { "path": "packages/game-examples/ne-ljuti-se-covece/core/test" },
