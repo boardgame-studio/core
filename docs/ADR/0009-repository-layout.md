@@ -3,6 +3,7 @@
 - Status: Accepted
 - Date: 2026-12-19
 - Changes: [ADR 5](0005-game-projects.md), [ADR 7](0007-plugins.md)
+- Changed by: [ADR 10](0010-no-scene-toolkit.md)
 
 ## Context
 
@@ -58,6 +59,8 @@ Later packages follow the same rule, for example `renderer-kit-pixi` and `runtim
 The source alias, the boundaries, the test projects and the scripts read the list of packages from the workspace. They do not know folders, so a package can move without changing them.
 
 ### A plugin is one package with levels
+
+> [ADR 10](0010-no-scene-toolkit.md) removes the `scene` level and `renderers/scene` of the games, and says what goes into the `dom` and `pixi` levels.
 
 Each plugin is one npm package, so that anybody can publish one under any name. It is recognized by its `plugin.json`, as in [ADR 7](0007-plugins.md).
 
