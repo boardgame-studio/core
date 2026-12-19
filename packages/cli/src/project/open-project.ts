@@ -3,6 +3,9 @@ import { listAssets } from './assets.js';
 import { readPlugins, type InstalledPlugin } from './plugins.js';
 import { checkFiles, readManifest, type Project } from './read-project.js';
 
+/** How long the files must stay the same before they are read again, in milliseconds. */
+export const REFRESH_DELAY = 100;
+
 /** A project that stays open while its files change. */
 export class OpenProject implements Project {
   readonly folder: string;
@@ -10,6 +13,7 @@ export class OpenProject implements Project {
   #manifest: GameManifest;
   #plugins: readonly InstalledPlugin[];
   #problem: string | null = null;
+  #timer: NodeJS.Timeout | null = null;
 
   constructor({ folder, manifest, plugins }: Project) {
     this.folder = folder;
@@ -45,6 +49,20 @@ export class OpenProject implements Project {
       this.#problem = error instanceof Error ? error.message : String(error);
     }
     for (const listener of [...this.#listeners]) listener();
+  }
+
+  /**
+   * Reads the files again when they have not changed for a moment. An editor can empty a file
+   * before it writes it, and the watcher can report only the first of these changes.
+   */
+  refreshSoon(): void {
+    if (this.#timer) clearTimeout(this.#timer);
+    this.#timer = setTimeout(() => {
+      this.#timer = null;
+      this.refresh();
+    }, REFRESH_DELAY);
+    // A change just before the end must not keep the program running.
+    this.#timer.unref();
   }
 
   /** Returns a function that removes the listener. */

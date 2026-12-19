@@ -53,7 +53,7 @@ export function createGamePlugin(project: OpenProject, api: StudioApi): Plugin {
       isPartOf(folder, MANIFEST, manifest.assets) ||
       plugins.some((plugin) => isPartOf(plugin.folder, PLUGIN_MANIFEST, plugin.manifest.assets))
     ) {
-      project.refresh();
+      project.refreshSoon();
     }
   };
 

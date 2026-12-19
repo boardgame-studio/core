@@ -6,7 +6,7 @@ import path from 'node:path';
 import { z } from '@boardgame-studio/game-sdk';
 import type { Job, ServerEvent } from '@boardgame-studio/studio-protocol';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
-import { OpenProject } from '../src/project/open-project.js';
+import { OpenProject, REFRESH_DELAY } from '../src/project/open-project.js';
 import { readProject } from '../src/project/read-project.js';
 import { StudioApi } from '../src/server/api.js';
 import type { JobType } from '../src/server/jobs.js';
@@ -89,6 +89,27 @@ describe('the project', () => {
       manifest: { name: 'Hearts' },
       problem: expect.stringContaining('has problems') as string,
     });
+  });
+
+  it('reads a file again when it is complete, also after a change to an empty file', () => {
+    vi.useFakeTimers();
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    const folder = createFolder();
+    copyGame('tic-tac-toe', folder);
+    const project = new OpenProject(readProject(folder));
+    const changed = vi.fn();
+    project.onChange(changed);
+    const manifest = path.join(folder, 'game.json');
+    const content = readFileSync(manifest, 'utf8');
+    // An editor empties the file first, and the watcher reports only that.
+    writeFileSync(manifest, '');
+    project.refreshSoon();
+    writeFileSync(manifest, content.replace('"name": "Tic-tac-toe"', '"name": ""'));
+    vi.advanceTimersByTime(REFRESH_DELAY);
+    expect(changed).toHaveBeenCalledOnce();
+    expect(project.problem).toContain('has problems');
   });
 
   it('lists its assets, and those of its plugins', async () => {
