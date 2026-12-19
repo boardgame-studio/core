@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
+import { listPackages } from '../workspace.js';
 
 const root = path.resolve(import.meta.dirname, '../..');
 
@@ -27,7 +28,12 @@ function typeCheck(code) {
       ...options,
       composite: false,
       noEmit: true,
-      paths: { '@boardgame-studio/*': [path.join(root, 'packages/*/src/index.ts')] },
+      paths: Object.fromEntries(
+        listPackages(root).map(({ name, folder }) => [
+          name,
+          [path.join(root, folder, 'src/index.ts')],
+        ]),
+      ),
     });
     return ts
       .getPreEmitDiagnostics(program)

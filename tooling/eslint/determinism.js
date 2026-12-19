@@ -1,3 +1,5 @@
+import path from 'node:path';
+import { folderOf } from '../workspace.js';
 const reason = 'Game rules must be deterministic. See docs/ADR/0002-determinism.md.';
 const restrict = (items, advice) =>
   items.map((item) => ({ ...item, message: `${advice} ${reason}` }));
@@ -22,8 +24,10 @@ export const determinismRules = {
   ],
 };
 
-/** The code that must be deterministic. */
+const root = path.resolve(import.meta.dirname, '../..');
+
+/** The code that must be deterministic: the engine, and the rules of games and plugins. */
 export const deterministicFiles = [
-  'packages/{game-sdk,state-engine}/src/**/*.ts',
+  ...['game-sdk', 'state-engine'].map((name) => `${folderOf(root, name)}/src/**/*.ts`),
   'packages/{game-examples,plugins}/*/src/rules/**/*.ts',
 ];
