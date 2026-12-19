@@ -162,6 +162,30 @@ describe('package boundaries', () => {
     expect(await rulesBrokenBy(`${game}/rules/c.ts`, '@someone/dice/dom')).toEqual(['game:rules']);
   });
 
+  it('checks the packages of a game in the layout of ADR 9', async () => {
+    const gem = 'packages/game-examples/gem-rivals';
+    write({
+      [`${gem}/core/src/rules/index.ts`]: 'export const size = 1;\n',
+      [`${gem}/renderers/shared/src/index.ts`]: "import '../../../core/src/rules/index.ts';\n",
+    });
+    expect(await findViolations(root)).toEqual([]);
+    const broken = (file, imported) => rulesBrokenBy(`${gem}/${file}`, imported);
+    expect(await broken('renderers/dom/src/a.ts', `${scope}/renderer-kit-dom`)).toEqual([]);
+    expect(await broken('renderers/dom/src/b.ts', '../../shared/src/index.ts')).toEqual([]);
+    expect(await broken('renderers/scene/src/a.ts', `${scope}/plugin-playing-cards/scene`)).toEqual(
+      [],
+    );
+    expect(await broken('core/src/rules/b.ts', '../../../renderers/shared/src/index.ts')).toContain(
+      'game:core',
+    );
+    expect(await broken('renderers/shared/src/b.ts', `${scope}/renderer-kit-dom`)).toContain(
+      'game:renderers/shared',
+    );
+    expect(await broken('renderers/dom/src/c.ts', `${scope}/scene-sdk`)).toContain(
+      'game:renderers/dom',
+    );
+  });
+
   it('finds a package by its name, in any folder of the workspace', async () => {
     write({
       'pnpm-workspace.yaml': "packages:\n  - 'packages/*'\n  - packages/core/*\n",

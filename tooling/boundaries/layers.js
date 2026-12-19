@@ -46,11 +46,6 @@ export const layers = {
     platform: ['sdk', 'core-engine', 'runtime-headless', 'scene-contract', 'scene-sdk'],
     npm: [],
   },
-  // A renderer of an example game, in its own package: the types of the core, and the DOM kit.
-  'example-gem-rivals-dom': {
-    platform: ['renderer-kit-dom', 'renderer-protocol', 'example-gem-rivals'],
-    npm: [],
-  },
   'renderer-testkit': {
     platform: ['scene-contract', 'renderer-protocol'],
     npm: [],
@@ -69,6 +64,35 @@ export const gameLayers = {
     levels: ['core', 'scene'],
   },
   agents: { platform: ['sdk'], folders: ['rules'], levels: ['core'] },
+};
+
+/**
+ * The packages of a game in the layout of ADR 9, by their folder in the game: its core, the shared
+ * parts of its renderers, and a renderer for each technology. Each may import platform packages,
+ * npm packages, other packages of the same game, and levels of plugins. The core knows no
+ * renderer, and the shared parts know no technology of pictures.
+ */
+export const gamePackages = {
+  core: { platform: ['sdk'], npm: [], game: [], levels: ['core'] },
+  'renderers/shared': { platform: ['sdk'], npm: [], game: ['core'], levels: ['core'] },
+  'renderers/scene': {
+    platform: ['sdk', 'scene-contract', 'scene-sdk'],
+    npm: [],
+    game: ['core', 'renderers/shared'],
+    levels: ['core', 'scene'],
+  },
+  'renderers/dom': {
+    platform: ['renderer-kit-dom', 'renderer-protocol'],
+    npm: [],
+    game: ['core', 'renderers/shared'],
+    levels: ['core', 'dom'],
+  },
+  'renderers/pixi': {
+    platform: ['renderer-protocol'],
+    npm: ['pixi.js'],
+    game: ['core', 'renderers/shared'],
+    levels: ['core', 'pixi'],
+  },
 };
 
 /**

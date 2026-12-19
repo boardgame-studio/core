@@ -1,8 +1,8 @@
 import type { GameManifest } from '@boardgame-studio/sdk';
 import { listAssets } from './assets.js';
-import { readPlugins, type InstalledPlugin } from './plugins.js';
-import { readRenderers, type InstalledRenderer } from './renderers.js';
-import { checkFiles, readManifest, type Project } from './read-project.js';
+import type { InstalledPlugin } from './plugins.js';
+import type { InstalledRenderer } from './renderers.js';
+import { checkFiles, readManifest, readParts, type Project } from './read-project.js';
 
 /** How long the files must stay the same before they are read again, in milliseconds. */
 export const REFRESH_DELAY = 100;
@@ -12,13 +12,15 @@ export class OpenProject implements Project {
   readonly folder: string;
   readonly #listeners = new Set<() => void>();
   #manifest: GameManifest;
+  #coreFolder: string;
   #plugins: readonly InstalledPlugin[];
   #renderers: readonly InstalledRenderer[];
   #problem: string | null = null;
   #timer: NodeJS.Timeout | null = null;
 
-  constructor({ folder, manifest, plugins, renderers }: Project) {
+  constructor({ folder, coreFolder, manifest, plugins, renderers }: Project) {
     this.folder = folder;
+    this.#coreFolder = coreFolder;
     this.#manifest = manifest;
     this.#plugins = plugins;
     this.#renderers = renderers;
@@ -27,6 +29,10 @@ export class OpenProject implements Project {
   /** The last manifest without a problem. */
   get manifest(): GameManifest {
     return this.#manifest;
+  }
+
+  get coreFolder(): string {
+    return this.#coreFolder;
   }
 
   get plugins(): readonly InstalledPlugin[] {
@@ -47,10 +53,10 @@ export class OpenProject implements Project {
     try {
       const manifest = readManifest(this.folder);
       checkFiles(this.folder, manifest);
-      const plugins = readPlugins(this.folder, manifest);
-      const renderers = readRenderers(this.folder, manifest);
+      const { coreFolder, plugins, renderers } = readParts(this.folder, manifest);
       listAssets({ folder: this.folder, manifest, plugins });
       this.#manifest = manifest;
+      this.#coreFolder = coreFolder;
       this.#plugins = plugins;
       this.#renderers = renderers;
       this.#problem = null;

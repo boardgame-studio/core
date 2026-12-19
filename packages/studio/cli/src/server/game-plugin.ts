@@ -82,7 +82,7 @@ export function createGamePlugin(project: OpenProject, api: StudioApi): Plugin {
       if (id === START || id === GAME) return `\0${id}`;
       // The game and the page must use the same copy of the SDK.
       if (id === SDK && importer !== undefined && normalizePath(importer).startsWith(PAGES)) {
-        return this.resolve(id, path.join(folder, 'package.json'), { skipSelf: true });
+        return this.resolve(id, path.join(project.coreFolder, 'package.json'), { skipSelf: true });
       }
       return null;
     },

@@ -28,9 +28,15 @@ function readExports(folder: string): readonly string[] {
   return exports !== null && typeof exports === 'object' ? Object.keys(exports) : [];
 }
 
-/** Finds the plugins that a game lists. Throws a `Problem` that says what to do. */
-export function readPlugins(folder: string, { plugins }: GameManifest): InstalledPlugin[] {
-  const found = plugins.map((name) => readPlugin(folder, name));
+/**
+ * Finds the plugins that a game lists, in the first of the folders that has them installed. Throws
+ * a `Problem` that says what to do.
+ */
+export function readPlugins(
+  folders: readonly string[],
+  { plugins }: GameManifest,
+): InstalledPlugin[] {
+  const found = plugins.map((name) => readPlugin(folders, name));
   for (const [index, { packageName, manifest }] of found.entries()) {
     const other = found.slice(0, index).find((plugin) => plugin.manifest.id === manifest.id);
     if (other) {
@@ -42,8 +48,11 @@ export function readPlugins(folder: string, { plugins }: GameManifest): Installe
   return found;
 }
 
-function readPlugin(gameFolder: string, packageName: string): InstalledPlugin {
-  const installed = findPackage(gameFolder, packageName);
+function readPlugin(folders: readonly string[], packageName: string): InstalledPlugin {
+  const installed = folders.reduce<ReturnType<typeof findPackage>>(
+    (found, folder) => found ?? findPackage(folder, packageName),
+    null,
+  );
   if (!installed) {
     throw new Problem(
       `The plugin "${packageName}" is not installed.\nAdd it to package.json, and install the dependencies, for example with: pnpm add ${packageName}`,

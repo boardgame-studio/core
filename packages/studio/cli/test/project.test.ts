@@ -33,6 +33,20 @@ describe('readProject', () => {
     expect(readProject(path.join(repository, 'games/hearts')).manifest.name).toBe('Hearts');
   });
 
+  it('reads a game whose core and renderers are packages of their own', () => {
+    const folder = createGame('gem-rivals');
+    const project = readProject(folder);
+    expect(project.coreFolder).toBe(path.join(folder, 'core'));
+    expect(project.renderers.map(({ name, specifier }) => [name, specifier])).toEqual([
+      ['Table', '/renderers/scene/src/index.ts'],
+      ['HTML', '/renderers/dom/src/index.ts'],
+    ]);
+    // A plugin can be installed only for the renderer that uses it.
+    linkPlugin(path.join(folder, 'renderers/dom'), 'my-cards', {});
+    change(path.join(folder, 'game.json'), { plugins: ['my-cards'] });
+    expect(readProject(folder).plugins).toMatchObject([{ packageName: 'my-cards' }]);
+  });
+
   it('explains what is wrong', () => {
     const folder = createFolder();
     expect(() => readProject(path.join(folder, 'nothing'))).toThrow('does not exist');

@@ -22,9 +22,11 @@
     { "path": "packages/game-examples/ne-ljuti-se-covece" },
     { "path": "packages/game-examples/tablic" },
     { "path": "packages/game-examples/oware" },
-    { "path": "packages/game-examples/gem-rivals" },
-    { "path": "packages/game-examples/gem-rivals/renderers/dom" },
     { "path": "packages/game-examples/hearts" },
-    { "path": "packages/game-examples/three-fronts" }
+    { "path": "packages/game-examples/three-fronts" },
+    { "path": "packages/game-examples/gem-rivals/core" },
+    { "path": "packages/game-examples/gem-rivals/renderers/shared" },
+    { "path": "packages/game-examples/gem-rivals/renderers/scene" },
+    { "path": "packages/game-examples/gem-rivals/renderers/dom" }
   ]
 }
