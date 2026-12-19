@@ -141,8 +141,9 @@ export class StudioApi {
   }
 
   async #getProject(): Promise<ProjectInfo> {
-    const { folder, manifest, problem } = this.#project;
-    const code = await getCodeVersion(folder);
+    const code = await getCodeVersion(this.#project.folder);
+    // Read after Git answers: the files can change meanwhile.
+    const { manifest, problem } = this.#project;
     return {
       manifest,
       platformVersion: PLATFORM_VERSION,
