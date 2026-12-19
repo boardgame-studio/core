@@ -175,5 +175,6 @@ Data that crosses a trust boundary is checked at run time with Zod. This include
 | [ADR 6](ADR/0006-game-frame.md)                | The Studio runs the game in its own frame                      |
 | [ADR 7](ADR/0007-plugins.md)                   | A plugin is a library of game elements that a game lists       |
 | [ADR 8](ADR/0008-renderer-owns-experience.md)  | The renderer owns the player's experience                      |
+| [ADR 9](ADR/0009-repository-layout.md)         | The folders and names show who owns what                       |
 
 To change a decision, add a new record that replaces the old one. The project owner approves a record by merging its pull request.
