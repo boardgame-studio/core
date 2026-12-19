@@ -10,5 +10,5 @@ coverage/
 .claude/settings.local.json
 .vitest/
 .bgs/
-packages/cli/pages/
-packages/cli/template/
+packages/studio/cli/pages/
+packages/studio/cli/template/

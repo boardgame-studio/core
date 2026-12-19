@@ -25,17 +25,17 @@ const SCOPE = '@boardgame-studio';
 const PLUGIN = 'playing-cards';
 /** The packages that the template uses, together with the packages that they need. */
 const packages = [
-  'game-sdk',
-  'state-engine',
+  'sdk',
+  'core-engine',
   'runtime-headless',
-  'presentation-contract',
-  'presentation-sdk',
+  'scene-contract',
+  'scene-sdk',
   'renderer-protocol',
-  'renderer-pixi',
+  'scene-pixi',
   'scene-renderer',
-  'testkit',
+  'core-testkit',
   'studio-protocol',
-  'cli',
+  'studio-cli',
   PLUGIN,
 ];
 const root = path.resolve(import.meta.dirname, '../..');
@@ -69,7 +69,7 @@ function usePlugin(folder) {
     dependencies: {
       ...dependencies,
       [`${SCOPE}/${PLUGIN}`]: '^0.0.0',
-      [`${SCOPE}/presentation-contract`]: '^0.0.0',
+      [`${SCOPE}/scene-contract`]: '^0.0.0',
     },
   }));
   editJson('core/game.json', (manifest) => ({ ...manifest, plugins: [`${SCOPE}/${PLUGIN}`] }));
@@ -114,9 +114,9 @@ try {
   usePlugin(project);
   install(project);
   for (const [folder, names] of [
-    [core, ['game-sdk', 'testkit', PLUGIN]],
-    [path.join(project, 'renderer'), ['scene-renderer', 'presentation-sdk']],
-    [project, ['cli']],
+    [core, ['sdk', 'core-testkit', PLUGIN]],
+    [path.join(project, 'renderer'), ['scene-renderer', 'scene-sdk']],
+    [project, ['studio-cli']],
   ]) {
     for (const name of names) {
       const installed = realpathSync(path.join(folder, 'node_modules', SCOPE, name));

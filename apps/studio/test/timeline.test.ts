@@ -1,4 +1,4 @@
-import type { SavedMatch } from '@boardgame-studio/state-engine';
+import type { SavedMatch } from '@boardgame-studio/core-engine';
 import type { MatchReport } from '@boardgame-studio/studio-protocol';
 import { describe, expect, it } from 'vitest';
 import { createTimeline } from '../src/panels/timeline.js';

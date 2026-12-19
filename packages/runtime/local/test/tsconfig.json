@@ -1,0 +1,28 @@
+{
+  "extends": "../../../../tooling/typescript/test.json",
+  "compilerOptions": {
+    "rootDir": "."
+  },
+  "include": ["."],
+  "exclude": [".tsbuild"],
+  "references": [
+    {
+      "path": ".."
+    },
+    {
+      "path": "../../../sdk"
+    },
+    {
+      "path": "../../../core/engine"
+    },
+    {
+      "path": "../../../renderer/protocol"
+    },
+    {
+      "path": "../../../game-examples/hearts"
+    },
+    {
+      "path": "../../../game-examples/tic-tac-toe"
+    }
+  ]
+}

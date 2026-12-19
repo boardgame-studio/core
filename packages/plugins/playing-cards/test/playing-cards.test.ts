@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { findAssets, parsePluginManifest } from '@boardgame-studio/game-sdk';
+import { findAssets, parsePluginManifest } from '@boardgame-studio/sdk';
 import { describe, expect, it } from 'vitest';
 import manifest from '../plugin.json' with { type: 'json' };
 import { CARD_BACK, fanOfBacks, getCardFace, getCardName } from '../src/presentation/index.js';

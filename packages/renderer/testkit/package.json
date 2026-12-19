@@ -1,0 +1,23 @@
+{
+  "name": "@boardgame-studio/renderer-testkit",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Tools to test renderers: the checks of the protocol, and of the scene contract",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/.tsbuildinfo"
+  ],
+  "dependencies": {
+    "@boardgame-studio/scene-contract": "workspace:*",
+    "@boardgame-studio/renderer-protocol": "workspace:*"
+  }
+}

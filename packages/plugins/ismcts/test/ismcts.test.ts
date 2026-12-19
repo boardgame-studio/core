@@ -15,7 +15,7 @@ import {
   type PlayerAgent,
   type PlayerId,
   type Random,
-} from '@boardgame-studio/game-sdk';
+} from '@boardgame-studio/sdk';
 import { describe, expect, it } from 'vitest';
 import manifest from '../plugin.json' with { type: 'json' };
 import { createSearchAgent, searchCommand, type SearchModel } from '../src/agents/index.js';

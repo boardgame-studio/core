@@ -34,43 +34,43 @@ const plugin = 'packages/plugins/playing-cards/src';
 
 describe('package boundaries', () => {
   it.each([
-    ['packages/state-engine/src/a.ts', `${scope}/game-sdk`],
-    ['packages/game-sdk/src/a.ts', 'zod'],
-    ['packages/renderer-pixi/src/a.ts', `${scope}/presentation-contract`],
-    ['packages/renderer-pixi/src/a.ts', 'pixi.js'],
-    [`${game}/rules/a.ts`, `${scope}/game-sdk`],
-    [`${game}/presentation/a.ts`, `${scope}/presentation-sdk`],
+    ['packages/core/engine/src/a.ts', `${scope}/sdk`],
+    ['packages/sdk/src/a.ts', 'zod'],
+    ['packages/scene/pixi/src/a.ts', `${scope}/scene-contract`],
+    ['packages/scene/pixi/src/a.ts', 'pixi.js'],
+    [`${game}/rules/a.ts`, `${scope}/sdk`],
+    [`${game}/presentation/a.ts`, `${scope}/scene-sdk`],
     [`${game}/rules/a.ts`, `${scope}/playing-cards/rules`],
     [`${game}/presentation/a.ts`, `${scope}/playing-cards/presentation`],
-    [`${plugin}/presentation/a.ts`, `${scope}/presentation-contract`],
+    [`${plugin}/presentation/a.ts`, `${scope}/scene-contract`],
     ['apps/studio/src/a.ts', 'react'],
   ])('%s may import %s', async (file, imported) => {
     expect(await rulesBrokenBy(file, imported)).toEqual([]);
   });
 
   it.each([
-    ['packages/game-sdk/src/a.ts', `${scope}/state-engine`, 'layer:game-sdk'],
-    ['packages/game-sdk/src/a.ts', 'react', 'layer:game-sdk'],
-    ['packages/state-engine/src/a.ts', `${scope}/renderer-pixi`, 'layer:state-engine'],
-    ['packages/state-engine/src/a.ts', `${scope}/runtime-local`, 'layer:state-engine'],
-    ['packages/state-engine/src/a.ts', 'react', 'layer:state-engine'],
-    ['packages/state-engine/src/a.ts', 'pixi.js', 'layer:state-engine'],
-    ['packages/state-engine/src/a.ts', 'node:fs', 'layer:state-engine'],
-    ['packages/renderer-pixi/src/a.ts', `${scope}/state-engine`, 'layer:renderer-pixi'],
-    ['packages/renderer-pixi/src/a.ts', `${scope}/game-sdk`, 'layer:renderer-pixi'],
-    ['packages/presentation-contract/src/a.ts', `${scope}/game-sdk`, 'layer:presentation-contract'],
-    [`${game}/rules/a.ts`, `${scope}/state-engine`, 'game:rules'],
-    [`${game}/rules/a.ts`, `${scope}/presentation-contract`, 'game:rules'],
-    [`${game}/presentation/a.ts`, `${scope}/renderer-pixi`, 'game:presentation'],
+    ['packages/sdk/src/a.ts', `${scope}/core-engine`, 'layer:sdk'],
+    ['packages/sdk/src/a.ts', 'react', 'layer:sdk'],
+    ['packages/core/engine/src/a.ts', `${scope}/scene-pixi`, 'layer:core-engine'],
+    ['packages/core/engine/src/a.ts', `${scope}/runtime-local`, 'layer:core-engine'],
+    ['packages/core/engine/src/a.ts', 'react', 'layer:core-engine'],
+    ['packages/core/engine/src/a.ts', 'pixi.js', 'layer:core-engine'],
+    ['packages/core/engine/src/a.ts', 'node:fs', 'layer:core-engine'],
+    ['packages/scene/pixi/src/a.ts', `${scope}/core-engine`, 'layer:scene-pixi'],
+    ['packages/scene/pixi/src/a.ts', `${scope}/sdk`, 'layer:scene-pixi'],
+    ['packages/scene/contract/src/a.ts', `${scope}/sdk`, 'layer:scene-contract'],
+    [`${game}/rules/a.ts`, `${scope}/core-engine`, 'game:rules'],
+    [`${game}/rules/a.ts`, `${scope}/scene-contract`, 'game:rules'],
+    [`${game}/presentation/a.ts`, `${scope}/scene-pixi`, 'game:presentation'],
     [`${game}/rules/a.ts`, `${scope}/playing-cards/presentation`, 'game:rules'],
-    [`${plugin}/rules/a.ts`, `${scope}/presentation-contract`, 'plugin:rules'],
+    [`${plugin}/rules/a.ts`, `${scope}/scene-contract`, 'plugin:rules'],
   ])('%s must not import %s', async (file, imported, rule) => {
     expect(await rulesBrokenBy(file, imported)).toEqual([rule]);
   });
 
   it.each([
-    ['packages/renderer-pixi/src/a.ts', 'layer:renderer-pixi'],
-    ['packages/presentation-contract/src/a.ts', 'layer:presentation-contract'],
+    ['packages/scene/pixi/src/a.ts', 'layer:scene-pixi'],
+    ['packages/scene/contract/src/a.ts', 'layer:scene-contract'],
     ['apps/studio/src/a.ts', 'app-imports-game'],
   ])('%s must not import a game', async (file, rule) => {
     write({ [`${game}/rules/index.ts`]: 'export const game = 1;\n' });
@@ -96,15 +96,15 @@ describe('package boundaries', () => {
 
   it('checks imports that bring in only types', async () => {
     write({
-      'packages/renderer-pixi/src/a.ts': `import type { State } from '${scope}/state-engine';\nexport type A = State;\n`,
+      'packages/scene/pixi/src/a.ts': `import type { State } from '${scope}/core-engine';\nexport type A = State;\n`,
     });
     expect(await findViolations(root)).toHaveLength(1);
   });
 
   it('finds circular imports', async () => {
     write({
-      'packages/game-sdk/src/a.ts': "import './b.ts';\n",
-      'packages/game-sdk/src/b.ts': "import './a.ts';\n",
+      'packages/sdk/src/a.ts': "import './b.ts';\n",
+      'packages/sdk/src/b.ts': "import './a.ts';\n",
     });
     const violations = await findViolations(root);
     expect(violations.length).toBeGreaterThan(0);
@@ -121,15 +121,15 @@ describe('package boundaries', () => {
   it('finds a package by its name, in any folder of the workspace', async () => {
     write({
       'pnpm-workspace.yaml': "packages:\n  - 'packages/*'\n  - packages/core/*\n",
-      'packages/core/engine/package.json': JSON.stringify({ name: `${scope}/state-engine` }),
-      'packages/core/engine/src/a.ts': `import '${scope}/game-sdk';\n`,
-      'packages/game-sdk/package.json': JSON.stringify({ name: `${scope}/game-sdk` }),
-      'packages/game-sdk/src/index.ts': 'export {};\n',
+      'packages/core/engine/package.json': JSON.stringify({ name: `${scope}/core-engine` }),
+      'packages/core/engine/src/a.ts': `import '${scope}/sdk';\n`,
+      'packages/sdk/package.json': JSON.stringify({ name: `${scope}/sdk` }),
+      'packages/sdk/src/index.ts': 'export {};\n',
     });
     expect(await findViolations(root)).toEqual([]);
     write({ 'packages/core/engine/src/b.ts': "import 'react';\n" });
     expect((await findViolations(root)).map((message) => message.split(': ')[0])).toEqual([
-      'layer:state-engine',
+      'layer:core-engine',
     ]);
     write({
       'packages/core/new/package.json': JSON.stringify({ name: `${scope}/core-new` }),

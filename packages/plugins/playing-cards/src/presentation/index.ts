@@ -1,4 +1,4 @@
-import type { CardFace, CardNode } from '@boardgame-studio/presentation-contract';
+import type { CardFace, CardNode } from '@boardgame-studio/scene-contract';
 import { rankOf, suitOf, type PlayingCard, type Rank, type Suit } from '../rules/index.js';
 
 const BLACK = '#1f2933';

@@ -7,7 +7,7 @@ import { chromium } from 'playwright';
 
 /** `project` is a folder from `bgs create` with installed packages. */
 export async function playInStudio(project) {
-  const main = path.join(project, 'node_modules/@boardgame-studio/cli/dist/main.js');
+  const main = path.join(project, 'node_modules/@boardgame-studio/studio-cli/dist/main.js');
   // The game is in the core package, and its renderer in a package next to it.
   const server = spawn(process.execPath, [main, 'dev', 'core', '--no-open'], {
     cwd: project,

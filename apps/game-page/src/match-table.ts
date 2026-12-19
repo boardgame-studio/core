@@ -3,7 +3,7 @@ import {
   type DescribeEvent,
   type GameCommand,
   type GameEvent,
-} from '@boardgame-studio/game-sdk';
+} from '@boardgame-studio/sdk';
 import { startBrowserMatch } from '@boardgame-studio/runtime-local';
 import {
   createSession,
@@ -11,7 +11,7 @@ import {
   restoreSession,
   type GameSession,
   type ReplayDifference,
-} from '@boardgame-studio/state-engine';
+} from '@boardgame-studio/core-engine';
 import type {
   CommandProblem,
   MatchPosition,

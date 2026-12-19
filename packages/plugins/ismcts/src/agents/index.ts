@@ -6,7 +6,7 @@ import type {
   PlayerChoice,
   PlayerId,
   Random,
-} from '@boardgame-studio/game-sdk';
+} from '@boardgame-studio/sdk';
 
 // Browsers and Node.js both have it, but the code of a game is compiled without their types.
 declare function setTimeout(callback: () => void, delay: number): unknown;

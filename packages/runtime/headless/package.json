@@ -1,0 +1,26 @@
+{
+  "name": "@boardgame-studio/runtime-headless",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Plays complete matches without a screen, for tests and simulations",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/.tsbuildinfo"
+  ],
+  "dependencies": {
+    "@boardgame-studio/sdk": "workspace:*",
+    "@boardgame-studio/core-engine": "workspace:*"
+  },
+  "devDependencies": {
+    "@boardgame-studio/example-tic-tac-toe": "workspace:*"
+  }
+}

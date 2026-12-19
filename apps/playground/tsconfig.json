@@ -12,22 +12,22 @@
   "include": ["src", "test"],
   "references": [
     {
-      "path": "../../packages/game-sdk"
+      "path": "../../packages/sdk"
     },
     {
-      "path": "../../packages/presentation-contract"
+      "path": "../../packages/scene/contract"
     },
     {
-      "path": "../../packages/presentation-sdk"
+      "path": "../../packages/scene/sdk"
     },
     {
-      "path": "../../packages/renderer-pixi"
+      "path": "../../packages/scene/pixi"
     },
     {
-      "path": "../../packages/runtime-local"
+      "path": "../../packages/runtime/local"
     },
     {
-      "path": "../../packages/scene-renderer"
+      "path": "../../packages/scene/renderer"
     }
   ]
 }

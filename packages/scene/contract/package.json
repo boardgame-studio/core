@@ -1,0 +1,27 @@
+{
+  "name": "@boardgame-studio/scene-contract",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Describes what a player sees and does, without naming a renderer",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./fixtures/*": "./fixtures/*"
+  },
+  "files": [
+    "dist",
+    "!dist/.tsbuildinfo",
+    "fixtures"
+  ],
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@boardgame-studio/sdk": "workspace:*"
+  }
+}

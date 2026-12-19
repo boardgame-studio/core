@@ -1,5 +1,5 @@
-import { randomAgent } from '@boardgame-studio/game-sdk';
-import { PixiRenderer } from '@boardgame-studio/renderer-pixi';
+import { randomAgent } from '@boardgame-studio/sdk';
+import { PixiRenderer } from '@boardgame-studio/scene-pixi';
 import { startBrowserMatch } from '@boardgame-studio/runtime-local';
 import { createSceneRenderer } from '@boardgame-studio/scene-renderer';
 import type { LoadedGame } from './games.js';

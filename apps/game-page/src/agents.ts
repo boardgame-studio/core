@@ -1,4 +1,4 @@
-import { randomAgent, type GameCommand, type PlayerAgent } from '@boardgame-studio/game-sdk';
+import { randomAgent, type GameCommand, type PlayerAgent } from '@boardgame-studio/sdk';
 import type { AnyGame, GameModules } from './game-modules.js';
 
 export type AnyAgent = PlayerAgent<unknown, GameCommand>;

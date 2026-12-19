@@ -4,8 +4,8 @@ import owareAdapter from '@boardgame-studio/example-oware/presentation';
 import oware from '@boardgame-studio/example-oware/rules';
 import ticTacToeAdapter from '@boardgame-studio/example-tic-tac-toe/presentation';
 import ticTacToe from '@boardgame-studio/example-tic-tac-toe/rules';
-import { buildModel } from '@boardgame-studio/presentation-sdk';
-import { createTestMatch } from '@boardgame-studio/testkit';
+import { buildModel } from '@boardgame-studio/scene-sdk';
+import { createTestMatch } from '@boardgame-studio/core-testkit';
 
 const DESKTOP = { width: 1280, height: 720 };
 const PHONE = { width: 390, height: 844 };

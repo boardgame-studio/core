@@ -1,6 +1,11 @@
 packages:
   - apps/*
-  - packages/*
+  - packages/sdk
+  - packages/core/*
+  - packages/runtime/*
+  - packages/renderer/*
+  - packages/scene/*
+  - packages/studio/*
   - packages/plugins/*
   - packages/game-examples/*
   - packages/game-examples/*/renderers/*

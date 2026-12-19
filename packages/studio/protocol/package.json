@@ -1,0 +1,23 @@
+{
+  "name": "@boardgame-studio/studio-protocol",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "What the Studio, the local server, and the game page say to each other",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/.tsbuildinfo"
+  ],
+  "dependencies": {
+    "@boardgame-studio/sdk": "workspace:*",
+    "@boardgame-studio/core-engine": "workspace:*"
+  }
+}

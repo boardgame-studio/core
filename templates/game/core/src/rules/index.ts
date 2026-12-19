@@ -15,7 +15,7 @@ import {
   type SetupContext,
   type TransitionResult,
   type TurnOrder,
-} from '@boardgame-studio/game-sdk';
+} from '@boardgame-studio/sdk';
 
 const optionsSchema = z.object({
   /** The first player with this many points wins. */

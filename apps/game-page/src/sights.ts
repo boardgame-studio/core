@@ -1,5 +1,5 @@
-import type { GameCommand, GameEvent } from '@boardgame-studio/game-sdk';
-import { findDifference, type HistoryEntry } from '@boardgame-studio/state-engine';
+import type { GameCommand, GameEvent } from '@boardgame-studio/sdk';
+import { findDifference, type HistoryEntry } from '@boardgame-studio/core-engine';
 import type { EventSight } from '@boardgame-studio/studio-protocol';
 import type { AnyGame } from './game-modules.js';
 

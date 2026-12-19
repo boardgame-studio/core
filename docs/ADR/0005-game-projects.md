@@ -42,7 +42,7 @@ my-game/
 └── test/
 ```
 
-- `src/rules` imports only `game-sdk`. It never imports `src/presentation`.
+- `src/rules` imports only `sdk`. It never imports `src/presentation`.
 - `src/presentation` can import types and constants from `src/rules`.
 
 ### Manifest

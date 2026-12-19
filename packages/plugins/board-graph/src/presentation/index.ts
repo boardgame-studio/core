@@ -1,9 +1,4 @@
-import type {
-  Color,
-  InteractionBinding,
-  Point,
-  WorldNode,
-} from '@boardgame-studio/presentation-contract';
+import type { Color, InteractionBinding, Point, WorldNode } from '@boardgame-studio/scene-contract';
 import type { BoardGraph } from '../rules/index.js';
 
 export interface BoardStyle {

@@ -27,7 +27,7 @@ describe('determinism rules', () => {
 
   it.each([
     ['packages/game-examples/hearts/src/rules/index.ts', true],
-    ['packages/state-engine/src/session.ts', true],
+    ['packages/core/engine/src/session.ts', true],
     ['packages/game-examples/hearts/src/presentation/index.ts', false],
   ])('apply to %s: %s', async (file, applies) => {
     const cwd = path.resolve(import.meta.dirname, '../..');

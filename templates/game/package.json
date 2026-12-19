@@ -15,6 +15,6 @@
     "my-game-renderer": "workspace:*"
   },
   "devDependencies": {
-    "@boardgame-studio/cli": "^0.0.0"
+    "@boardgame-studio/studio-cli": "^0.0.0"
   }
 }

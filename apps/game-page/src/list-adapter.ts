@@ -1,5 +1,5 @@
-import type { GameCommand, GameEvent } from '@boardgame-studio/game-sdk';
-import { describeStatus, type GamePresentationAdapter } from '@boardgame-studio/presentation-sdk';
+import type { GameCommand, GameEvent } from '@boardgame-studio/sdk';
+import { describeStatus, type GamePresentationAdapter } from '@boardgame-studio/scene-sdk';
 
 type AnyAdapter = GamePresentationAdapter<unknown, GameCommand, GameEvent, unknown>;
 

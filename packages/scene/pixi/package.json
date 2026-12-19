@@ -1,0 +1,30 @@
+{
+  "name": "@boardgame-studio/scene-pixi",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Draws presentation models with PixiJS",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/.tsbuildinfo"
+  ],
+  "dependencies": {
+    "@boardgame-studio/scene-contract": "workspace:*",
+    "pixi.js": "8.23.0"
+  },
+  "devDependencies": {
+    "@boardgame-studio/example-tic-tac-toe": "workspace:*",
+    "@boardgame-studio/renderer-testkit": "workspace:*",
+    "@boardgame-studio/runtime-local": "workspace:*",
+    "@fontsource/dejavu-mono": "5.3.1",
+    "@fontsource/dejavu-sans": "5.3.1"
+  }
+}

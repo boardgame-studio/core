@@ -1,7 +1,7 @@
 # Performance
 
 A game must feel immediate, also on a phone and also with a large board. This document contains the
-limits and what we measured. The benchmark is `packages/renderer-pixi/test/browser/performance.test.ts`.
+limits and what we measured. The benchmark is `packages/scene/pixi/test/browser/performance.test.ts`.
 
 ## The budget
 

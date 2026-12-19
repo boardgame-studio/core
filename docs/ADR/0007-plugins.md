@@ -67,7 +67,7 @@ A plugin runs with the permissions of the developer, like the game itself ([ADR 
 ## Consequences
 
 - The platform uses its own plugins, so we notice when the system is awkward.
-- `game-sdk` stays small. It contains what every kind of game can need, and plugins contain the rest.
+- `sdk` stays small. It contains what every kind of game can need, and plugins contain the rest.
 - A new version of a plugin can change the rules of a game. A saved match must therefore contain the versions of the plugins (MAL-154).
 - The game page must contain one copy of the SDK, also when a plugin brings its own.
 

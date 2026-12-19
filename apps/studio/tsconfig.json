@@ -13,13 +13,13 @@
   "include": ["src", "test"],
   "references": [
     {
-      "path": "../../packages/game-sdk"
+      "path": "../../packages/sdk"
     },
     {
-      "path": "../../packages/studio-protocol"
+      "path": "../../packages/studio/protocol"
     },
     {
-      "path": "../../packages/state-engine"
+      "path": "../../packages/core/engine"
     }
   ]
 }

@@ -63,7 +63,7 @@ my-cards/
 | `platform` | The versions of the platform that the plugin supports                                                  |
 | `assets`   | The folder with images. `assets/back.svg` has the ID `my-cards:back`. Leave it out when there are none |
 
-`package.json` has one entry for rules and one for pictures, so that rules never load a picture. `@boardgame-studio/game-sdk` is a peer dependency, because the game already has it:
+`package.json` has one entry for rules and one for pictures, so that rules never load a picture. `@boardgame-studio/sdk` is a peer dependency, because the game already has it:
 
 ```json
 {
@@ -77,7 +77,7 @@ my-cards/
     "./presentation": "./src/presentation/index.ts"
   },
   "peerDependencies": {
-    "@boardgame-studio/game-sdk": "^0.0.0"
+    "@boardgame-studio/sdk": "^0.0.0"
   }
 }
 ```

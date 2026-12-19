@@ -1,5 +1,5 @@
-import { parsePluginManifest } from '@boardgame-studio/game-sdk';
-import { findModelProblems, type WorldNode } from '@boardgame-studio/presentation-contract';
+import { parsePluginManifest } from '@boardgame-studio/sdk';
+import { findModelProblems, type WorldNode } from '@boardgame-studio/scene-contract';
 import { describe, expect, it } from 'vitest';
 import manifest from '../plugin.json' with { type: 'json' };
 import { drawBoard, placeNodeId, placeOfNode } from '../src/presentation/index.js';
