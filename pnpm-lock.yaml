@@ -158,6 +158,13 @@ importers:
       '@boardgame-studio/renderer-protocol':
         specifier: workspace:*
         version: link:../protocol
+    devDependencies:
+      '@boardgame-studio/core-test-games':
+        specifier: workspace:*
+        version: link:../../core/test-games
+      '@boardgame-studio/core-testkit':
+        specifier: workspace:*
+        version: link:../../core/testkit
 
   packages/runtime/headless:
     dependencies:

@@ -1,0 +1,182 @@
+# Clients
+
+A client shows a match to one player, and sends that player's moves. It decides how the game looks, how the player acts, and what stays on the screen. It can be a page in the browser, a drawing with Pixi, or a program in a terminal. [ADR 8](ADR/0008-renderer-owns-experience.md) explains the boundary.
+
+A client is a renderer of the renderer protocol. It needs no rules: the core of the game checks every move, and tells the client what the player may do. So a client can be written by somebody who knows only the types of the core.
+
+## What a client gets
+
+A client never sees the state of the game. After every change, it gets an **update** for its player:
+
+| Field           | What it holds                                                             |
+| --------------- | ------------------------------------------------------------------------- |
+| `playerId`      | The player who looks                                                      |
+| `revision`      | The number of the change. A move for an older revision is refused         |
+| `view`          | What `getPlayerView` of the game returns for this player                  |
+| `actions`       | The moves that this player may send now. It is empty when they cannot act |
+| `events`        | What happened since the last update, as this player may know it           |
+| `activePlayers` | The players who may act now                                               |
+| `result`        | The result of a finished match, or `null`                                 |
+| `names`         | The name to show for each player                                          |
+| `deadline`      | When the time for the move ends, in milliseconds since 1970, or `null`    |
+
+When the core does not accept a move, the client gets a **refusal** instead, with the move and a message that it may show. The match did not change.
+
+`events` is empty in the first update, and after a jump in a replay. So the picture comes from `view` alone, and the events only animate the way there.
+
+## What a client sends
+
+A client has a **session** with the newest update and three functions:
+
+- `onMessage(listener)` calls the listener for every update and refusal. A listener that comes late gets the newest update at once.
+- `send(command)` sends a move for the newest update. Send only moves from `actions`. The core checks them anyway.
+- `reportShown(revision)` says that the picture of a revision is complete, animations included. Report every update. A computer player waits for it, so that the player sees each move, and a client that never reports slows the match down to a time limit.
+
+## The host
+
+The host is the place where the client shows the match. `start(host, session)` receives it, and returns the client when it runs. `stop()` must remove everything that the client made.
+
+A client in the **browser** gets a `BrowserHost`:
+
+- `element` is where it draws. It fills the element, and follows its size.
+- `label` is the name of the game, for screen readers.
+- `assets` has the address of each image of the game, by its ID.
+- `getAnimationSpeed()` is 1 normally, and more in a fast replay.
+- `reportNotice(message)` tells the developer something, such as an image that is missing. `reportError(error)` reports a bug, and stops the match.
+
+A client in a **terminal** gets a `TerminalHost`: `write(text)` writes text, `readLine()` waits for the next line that the player types, and `columns` is the width of the terminal. It has the same `reportNotice` and `reportError`.
+
+## A whole client for Tic-tac-toe
+
+The view of Tic-tac-toe has the players, the board of nine cells, the active player, and the winning line. A move is `{ type: 'PLACE_MARK', cell }`. This client shows nine buttons and a line of status, with no library:
+
+```ts client/dom/src/index.ts
+import type { Command, MarkPlaced, View } from 'tic-tac-toe/rules';
+import {
+  defineRenderer,
+  type BrowserHost,
+  type RendererUpdate,
+} from '@boardgame-studio/renderer-protocol';
+
+type Update = RendererUpdate<View, Command, MarkPlaced>;
+
+/** Tic-tac-toe as nine buttons and a line of status, written without a library. */
+export default defineRenderer<View, Command, MarkPlaced, BrowserHost>({
+  start(host, session) {
+    const status = document.createElement('p');
+    status.setAttribute('role', 'status');
+    const grid = document.createElement('div');
+    grid.setAttribute('role', 'group');
+    grid.setAttribute('aria-label', host.label);
+    grid.style.cssText = 'display: grid; grid-template-columns: repeat(3, 4rem); gap: 0.25rem';
+
+    const cells = Array.from({ length: 9 }, (_, cell) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.style.cssText = 'height: 4rem; font-size: 2rem';
+      button.addEventListener('click', () => {
+        // The newest update lists the commands that the player may send. The core checks them again.
+        const command = session.update?.actions.find((action) => action.cell === cell);
+        if (command) session.send(command);
+      });
+      grid.append(button);
+      return button;
+    });
+    host.element.append(status, grid);
+
+    function show({ view, actions, playerId, names, result }: Update): void {
+      const markOf = (owner: string) => (view.players.indexOf(owner) === 0 ? 'X' : 'O');
+      const nameOf = (id: string | null | undefined) => (id ? (names[id] ?? id) : '');
+      cells.forEach((button, cell) => {
+        const owner = view.board[cell];
+        button.textContent = owner ? markOf(owner) : '';
+        button.disabled = !actions.some((action) => action.cell === cell);
+        button.setAttribute(
+          'aria-label',
+          `Cell ${String(cell + 1)}: ${owner ? markOf(owner) : 'free'}`,
+        );
+      });
+      if (result) {
+        const [winner] = result.winners;
+        status.textContent =
+          winner === undefined
+            ? 'A draw.'
+            : winner === playerId
+              ? 'You win!'
+              : `${nameOf(winner)} wins.`;
+      } else if (actions.length > 0) {
+        status.textContent = `Your turn. You play ${markOf(playerId)}.`;
+      } else {
+        status.textContent = `${nameOf(view.activePlayer)} plays.`;
+      }
+    }
+
+    const remove = session.onMessage((message) => {
+      if (message.type === 'refused') {
+        status.textContent = message.refusal.message;
+        return;
+      }
+      show(message);
+      // Nothing moves, so the picture is complete at once.
+      session.reportShown(message.revision);
+    });
+
+    return Promise.resolve({
+      stop() {
+        remove();
+        status.remove();
+        grid.remove();
+        return Promise.resolve();
+      },
+    });
+  },
+});
+```
+
+List it in `game.json`, and the Studio offers it in the form for a new match:
+
+```json
+"clients": [{ "name": "Plain", "kind": "browser", "module": "client/dom/src/index.ts" }]
+```
+
+`module` is a file of the game folder. A client can also be an npm package: `{ "name": "Plain", "kind": "browser", "package": "tic-tac-toe-plain" }`, installed with `pnpm add`. A client of kind `terminal` runs with `bgs play`. [STUDIO.md](STUDIO.md) explains both.
+
+## What a good client does
+
+- **Draw from the view.** Keep no state of the game besides the newest update. A new update replaces an animation that still runs.
+- **Offer only the moves in `actions`.** The rules decide what is legal, so the client does not repeat them.
+- **Report each update as shown** when its animations end, also when it shows nothing new.
+- **Show refusals and the result.** A refusal is safe to show to the player who sent the move.
+- **Work with the keys and a screen reader.** [ACCESSIBILITY.md](ACCESSIBILITY.md) lists what a client must do.
+- **Clean up in `stop()`.** The Studio starts and stops clients, for example when the player changes the client during a match.
+
+## Libraries
+
+A client may use any library. Three optional kits have parts that clients often need, and nothing about a game:
+
+- `renderer-kit-dom`: elements, styles, images by asset ID, panels, drag and drop, announcements for screen readers, and `describeTurn`.
+- `renderer-kit-pixi`: starting Pixi in the element, the size of the screen, assets, a camera, input, a hidden list for screen readers, and tweens that end in a promise.
+- `renderer-kit-terminal`: a numbered list of answers, questions that ask again, wrapped text, tables, and `describeTurn`.
+
+Plugins can add parts for their game elements, such as playing cards, in their `dom` and `pixi` levels. A game can share code between its own clients in `client/shared`. [ADR 10](ADR/0010-no-scene-toolkit.md) explains why there is no toolkit that draws a whole game.
+
+## Tests without the rules
+
+`@boardgame-studio/renderer-testkit` starts a client without the rest of the platform. The test sends updates, and reads what the client shows and sends:
+
+```js
+const harness = await startRenderer(renderer);
+await harness.update({ playerId: 'ana', view, actions, activePlayers: ['ana'] });
+await page.getByRole('button', { name: 'Cell 5: free' }).click();
+expect(await harness.nextCommand()).toEqual({ type: 'PLACE_MARK', cell: 4 });
+```
+
+`startTerminalRenderer` does the same for a terminal client: `type(line)` types a line, and `output` holds what the client wrote. `checkRenderer` and `checkTerminalRenderer` run the checks of the protocol for a list of updates: every update is reported as shown, and the client survives a refused move and a jump back.
+
+Updates can come from a match that was saved in the Studio. `getPlayerUpdates` of `@boardgame-studio/core-testkit` turns a saved match into the updates that one player gets, revision by revision. So a client can be tested with real matches, message by message:
+
+```js
+await checkRenderer(renderer, getPlayerUpdates(game, savedMatch, 'ana'));
+```
+
+The client of this page has such tests in [the renderer testkit](../packages/renderer/testkit/test/browser/guide.test.ts), which also check that this page shows its code.

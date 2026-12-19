@@ -369,6 +369,8 @@ Cover at least setup, legal moves, illegal moves, the end of the game, and what 
 
 ### Testing a client
 
+[CLIENTS.md](CLIENTS.md) explains how to write a client. In short:
+
 `@boardgame-studio/renderer-testkit` runs a client without the rest of the platform. The test sends the updates, and reads what the client shows and sends.
 
 - `startRenderer` starts a client for the browser in an element of the page. `startTerminalRenderer` starts a client for the terminal: `type` types a line, and `output` holds what the client wrote.
