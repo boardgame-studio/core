@@ -1,5 +1,5 @@
 {
-  "name": "my-game-renderer",
+  "name": "my-game-dom",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -12,12 +12,14 @@
   },
   "dependencies": {
     "my-game": "workspace:*",
-    "@boardgame-studio/scene-contract": "^0.0.0",
-    "@boardgame-studio/scene-sdk": "^0.0.0",
-    "@boardgame-studio/scene-renderer": "^0.0.0"
+    "@boardgame-studio/renderer-protocol": "^0.0.0",
+    "@boardgame-studio/renderer-kit-dom": "^0.0.0"
   },
   "devDependencies": {
     "@boardgame-studio/core-testkit": "^0.0.0",
+    "@boardgame-studio/renderer-testkit": "^0.0.0",
+    "@vitest/browser-playwright": "5.1.2",
+    "playwright": "1.66.0",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
   }

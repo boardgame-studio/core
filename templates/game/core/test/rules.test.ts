@@ -1,7 +1,7 @@
 import { parseManifest } from '@boardgame-studio/sdk';
 import { checkGame, createTestMatch, type TestMatchOptions } from '@boardgame-studio/core-testkit';
 import { describe, expect, it } from 'vitest';
-import manifest from '../game.json' with { type: 'json' };
+import manifest from '../../game.json' with { type: 'json' };
 import game, { type Command, type State } from '../src/rules/index.js';
 
 const ROLL: Command = { type: 'ROLL' };

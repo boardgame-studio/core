@@ -4,8 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./rules": "./src/rules/index.ts",
-    "./game.json": "./game.json"
+    "./rules": "./src/rules/index.ts"
   },
   "scripts": {
     "typecheck": "tsc",
