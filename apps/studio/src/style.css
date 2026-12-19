@@ -306,22 +306,34 @@ legend {
 }
 
 .field {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: minmax(90px, max-content) minmax(0, 1fr) auto;
+  gap: 4px 8px;
   align-items: center;
 }
 
-.field label {
-  min-width: 90px;
-}
-
-.field input:not([type='checkbox']) {
-  flex: 1;
+.field > :nth-child(2) {
   min-width: 0;
 }
 
-.field.wide,
+.field > input[type='checkbox'] {
+  justify-self: start;
+}
+
+/* A description always starts under the input, whatever its length. */
+.field > .hint,
+.field > .problem {
+  grid-column: 2 / -1;
+}
+
+.field.wide {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.field.wide > * {
+  grid-column: 1 / -1;
+}
+
 .field.wide textarea {
   width: 100%;
 }

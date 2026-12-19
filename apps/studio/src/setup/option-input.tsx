@@ -15,7 +15,7 @@ export function OptionInput({
   const text = typeof value === 'string' || typeof value === 'number' ? `${value}` : '';
   return (
     <div className="field">
-      <label htmlFor={id}>{field.name}</label>
+      <label htmlFor={id}>{field.label}</label>
       {field.kind === 'number' && (
         <input
           id={id}
@@ -60,7 +60,9 @@ export function OptionInput({
         >
           {text === '' && <option value="" />}
           {field.choices.map((choice) => (
-            <option key={choice}>{choice}</option>
+            <option key={choice.value} value={choice.value}>
+              {choice.label}
+            </option>
           ))}
         </select>
       )}

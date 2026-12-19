@@ -229,6 +229,20 @@ function setupWithTarget({ options }: SetupContext<z.infer<typeof optionsSchema>
 }
 ```
 
+The Studio shows a form for options of these kinds: numbers, texts, switches, and choices from a list. `.meta({ title })` gives an option a name that people read, and `.describe()` a short explanation under it. A union of literals with titles becomes a list with readable names:
+
+```ts
+const boardOption = z
+  .union([
+    z.literal('park').meta({ title: 'City park' }),
+    z.literal('attic').meta({ title: 'Old attic' }),
+  ])
+  .default('park')
+  .meta({ title: 'Board' });
+```
+
+Other options, such as lists or objects, get an editor for JSON.
+
 A computer player implements `PlayerAgent`: it receives the view, the available actions, and its own random numbers, and returns a command. `randomAgent` picks any listed command.
 
 ## Time limits

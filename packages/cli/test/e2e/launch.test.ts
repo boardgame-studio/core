@@ -14,13 +14,13 @@ describe('the start of a match', () => {
 
     await page.getByLabel('Name of player 1').fill('Ana');
     await page.getByLabel('Who plays as player 2').selectOption('Person');
-    await page.getByLabel('target').fill('20');
+    await page.getByLabel('Points to end').fill('20');
     await page.getByLabel('Seed').fill('same');
     await startMatch(studio);
     await game.getByText(/^Choose three cards/).waitFor({ state: 'attached' });
     const tools = page.getByRole('complementary', { name: 'Tools' });
     await tools.getByRole('row', { name: 'Ana Person' }).waitFor();
-    await tools.getByText('{"target":20}').waitFor();
+    await tools.getByRole('row', { name: 'target 20' }).waitFor();
 
     /** The cards of the first player, who is always on the screen at the start. */
     const getCards = () => game.locator('[data-node] >> visible=true').allTextContents();
@@ -39,7 +39,7 @@ describe('the start of a match', () => {
     expect(await page.getByLabel('Name of player 1').inputValue()).toBe('Ana');
     await page.reload();
     expect(await page.getByLabel('Name of player 1').inputValue()).toBe('Ana');
-    expect(await page.getByLabel('target').inputValue()).toBe('20');
+    expect(await page.getByLabel('Points to end').inputValue()).toBe('20');
   });
 
   it('works with the keyboard', async () => {
@@ -60,7 +60,7 @@ describe('the start of a match', () => {
     const studio = await open(await startStudio(folder));
     const { page } = studio;
     // The form checks the limits itself, so a wrong value needs a way around it.
-    await page.getByLabel('target').fill('0');
+    await page.getByLabel('Points to end').fill('0');
     await page.locator('form').evaluate((form: HTMLFormElement) => {
       form.noValidate = true;
     });
