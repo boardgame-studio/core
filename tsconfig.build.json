@@ -19,6 +19,7 @@
     { "path": "plugins/board-graph" },
     { "path": "plugins/ismcts" },
     { "path": "plugins/playing-cards" },
+    { "path": "plugins/playing-cards/tsconfig.dom.json" },
     { "path": "packages/game-examples/gem-rivals/core" },
     { "path": "packages/game-examples/gem-rivals/renderers/shared" },
     { "path": "packages/game-examples/gem-rivals/renderers/scene" },

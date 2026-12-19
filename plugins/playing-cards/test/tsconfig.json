@@ -1,7 +1,21 @@
 {
   "extends": "../../../tooling/typescript/test.json",
-  "compilerOptions": { "rootDir": "..", "resolveJsonModule": true },
+  "compilerOptions": {
+    "rootDir": "..",
+    "resolveJsonModule": true,
+    "lib": ["ES2024", "DOM", "DOM.Iterable"]
+  },
   "include": [".", "../plugin.json"],
   "exclude": [".tsbuild"],
-  "references": [{ "path": ".." }, { "path": "../../../packages/sdk" }]
+  "references": [
+    {
+      "path": ".."
+    },
+    {
+      "path": "../../../packages/sdk"
+    },
+    {
+      "path": "../tsconfig.dom.json"
+    }
+  ]
 }

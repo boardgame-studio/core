@@ -677,6 +677,9 @@ importers:
 
   plugins/playing-cards:
     devDependencies:
+      '@boardgame-studio/renderer-kit-dom':
+        specifier: workspace:*
+        version: link:../../packages/renderer/kit-dom
       '@boardgame-studio/scene-contract':
         specifier: workspace:*
         version: link:../../packages/scene/contract

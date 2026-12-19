@@ -40,6 +40,7 @@
     { "path": "plugins/ismcts" },
     { "path": "plugins/ismcts/test" },
     { "path": "plugins/playing-cards" },
+    { "path": "plugins/playing-cards/tsconfig.dom.json" },
     { "path": "plugins/playing-cards/test" },
     { "path": "packages/game-examples/gem-rivals/core" },
     { "path": "packages/game-examples/gem-rivals/core/test" },

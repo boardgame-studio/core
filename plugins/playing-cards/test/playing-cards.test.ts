@@ -3,8 +3,15 @@ import path from 'node:path';
 import { findAssets, parsePluginManifest } from '@boardgame-studio/sdk';
 import { describe, expect, it } from 'vitest';
 import manifest from '../plugin.json' with { type: 'json' };
-import { CARD_BACK, fanOfBacks, getCardFace, getCardName } from '../src/scene/index.js';
-import { createPlayingCards, rankOf, suitOf } from '../src/core/index.js';
+import { CARD_BACK, fanOfBacks, getCardFace } from '../src/scene/index.js';
+import {
+  CARD_BACK_ASSET,
+  createPlayingCards,
+  getCardMarks,
+  getCardName,
+  rankOf,
+  suitOf,
+} from '../src/core/index.js';
 
 describe('playing cards', () => {
   it('are 52 different cards with a suit and a rank', () => {
@@ -18,6 +25,8 @@ describe('playing cards', () => {
     const names = createPlayingCards().map(getCardName);
     expect(new Set(names).size).toBe(52);
     expect(names).toEqual(expect.arrayContaining(['Queen of spades', '10 of hearts']));
+    expect(getCardMarks('TH')).toEqual({ rank: '10', symbol: '♥', isRed: true });
+    expect(getCardMarks('KC')).toEqual({ rank: 'K', symbol: '♣', isRed: false });
     expect(getCardFace('TH')).toMatchObject({ text: '10', symbol: '♥', color: '#c0392b' });
   });
 
@@ -25,7 +34,8 @@ describe('playing cards', () => {
     const result = parsePluginManifest(manifest);
     if (!result.ok) throw new Error(result.message);
     const file = 'assets/card-back.svg';
-    expect(findAssets(result.manifest, [file])).toEqual({ [CARD_BACK.asset]: file });
+    expect(findAssets(result.manifest, [file])).toEqual({ [CARD_BACK_ASSET]: file });
+    expect(CARD_BACK.asset).toBe(CARD_BACK_ASSET);
     expect(existsSync(path.join(import.meta.dirname, '..', file))).toBe(true);
   });
 
