@@ -22,6 +22,9 @@ The reference games are Tic-tac-toe, Oware, Hearts, Ne ljuti se čoveče, Tabli�
 
 ## How a move travels
 
+> [!NOTE]
+> [ADR 8](ADR/0008-renderer-owns-experience.md) changes this boundary during M3.4. The section [The new boundary](#the-new-boundary) shows where it goes. The rest of this page describes the code as it is now.
+
 ```mermaid
 flowchart LR
     RENDERER[Renderer] -- intent --> ADAPTER[Game's presentation adapter]
@@ -41,6 +44,28 @@ flowchart LR
 6. The adapter builds a new presentation model, and the renderer draws it.
 
 In a hosted match, steps 3 to 5 run on the server. In a local match, they run in the browser.
+
+## The new boundary
+
+A renderer receives what one player may know, and sends commands. It decides everything else: the look, the gestures, the layout, and the choice in progress.
+
+```mermaid
+flowchart LR
+    RENDERER[Renderer] -- command --> HOST[Host]
+    HOST -- command --> ENGINE[State Engine]
+    ENGINE -- calls --> RULES[Game core]
+    ENGINE -- state and events --> HOST
+    HOST -- "update: player view, actions, player events" --> RENDERER
+    RENDERER -- shown --> HOST
+```
+
+1. A renderer sends a command of the game, such as `{ type: 'PLAY', card: 'escort', front: 'sky' }`. How the player chose it, with a click, a drag, or a key, is the renderer's choice.
+2. The host gives the command to the engine, together with the player's identity.
+3. The engine runs the rules, which return a new state and events, or a rule error.
+4. The host sends each renderer an update with the player's view, actions, and events.
+5. The renderer shows the change, and reports when it is shown.
+
+A renderer can be a page in the browser, a 3D scene, or a program in a terminal. Each is its own package. The scene contract and the Pixi renderer stay as a toolkit that a browser renderer may use.
 
 ## Four kinds of state
 
@@ -144,10 +169,11 @@ Data that crosses a trust boundary is checked at run time with Zod. This include
 | ---------------------------------------------- | -------------------------------------------------------------- |
 | [ADR 1](ADR/0001-state-engine-independence.md) | The State Engine is independent, and the SDK owns the contract |
 | [ADR 2](ADR/0002-determinism.md)               | Games are deterministic                                        |
-| [ADR 3](ADR/0003-renderer-boundary.md)         | The renderer knows only the Presentation Contract              |
+| [ADR 3](ADR/0003-renderer-boundary.md)         | Replaced by ADR 8                                              |
 | [ADR 4](ADR/0004-player-privacy.md)            | Everything a player receives is filtered for that player       |
 | [ADR 5](ADR/0005-game-projects.md)             | A game project is a folder, and git is optional                |
 | [ADR 6](ADR/0006-game-frame.md)                | The Studio runs the game in its own frame                      |
 | [ADR 7](ADR/0007-plugins.md)                   | A plugin is a library of game elements that a game lists       |
+| [ADR 8](ADR/0008-renderer-owns-experience.md)  | The renderer owns the player's experience                      |
 
 To change a decision, add a new record that replaces the old one. The project owner approves a record by merging its pull request.
