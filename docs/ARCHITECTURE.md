@@ -165,16 +165,17 @@ Data that crosses a trust boundary is checked at run time with Zod. This include
 
 ## Decision records
 
-| Record                                         | Decision                                                       |
-| ---------------------------------------------- | -------------------------------------------------------------- |
-| [ADR 1](ADR/0001-state-engine-independence.md) | The State Engine is independent, and the SDK owns the contract |
-| [ADR 2](ADR/0002-determinism.md)               | Games are deterministic                                        |
-| [ADR 3](ADR/0003-renderer-boundary.md)         | Replaced by ADR 8                                              |
-| [ADR 4](ADR/0004-player-privacy.md)            | Everything a player receives is filtered for that player       |
-| [ADR 5](ADR/0005-game-projects.md)             | A game project is a folder, and git is optional                |
-| [ADR 6](ADR/0006-game-frame.md)                | The Studio runs the game in its own frame                      |
-| [ADR 7](ADR/0007-plugins.md)                   | A plugin is a library of game elements that a game lists       |
-| [ADR 8](ADR/0008-renderer-owns-experience.md)  | The renderer owns the player's experience                      |
-| [ADR 9](ADR/0009-repository-layout.md)         | The folders and names show who owns what                       |
+| Record                                         | Decision                                                             |
+| ---------------------------------------------- | -------------------------------------------------------------------- |
+| [ADR 1](ADR/0001-state-engine-independence.md) | The State Engine is independent, and the SDK owns the contract       |
+| [ADR 2](ADR/0002-determinism.md)               | Games are deterministic                                              |
+| [ADR 3](ADR/0003-renderer-boundary.md)         | Replaced by ADR 8                                                    |
+| [ADR 4](ADR/0004-player-privacy.md)            | Everything a player receives is filtered for that player             |
+| [ADR 5](ADR/0005-game-projects.md)             | A game project is a folder, and git is optional                      |
+| [ADR 6](ADR/0006-game-frame.md)                | The Studio runs the game in its own frame                            |
+| [ADR 7](ADR/0007-plugins.md)                   | A plugin is a library of game elements that a game lists             |
+| [ADR 8](ADR/0008-renderer-owns-experience.md)  | The renderer owns the player's experience                            |
+| [ADR 9](ADR/0009-repository-layout.md)         | The folders and names show who owns what                             |
+| [ADR 10](ADR/0010-no-scene-toolkit.md)         | Renderers are written by hand, and share code only through libraries |
 
 To change a decision, add a new record that replaces the old one. The project owner approves a record by merging its pull request.

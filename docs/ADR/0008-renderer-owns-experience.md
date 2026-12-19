@@ -3,6 +3,7 @@
 - Status: Accepted
 - Date: 2026-12-19
 - Replaces: [ADR 3](0003-renderer-boundary.md)
+- Changed by: [ADR 10](0010-no-scene-toolkit.md)
 
 ## Context
 
@@ -72,6 +73,8 @@ The same messages travel in memory, through `postMessage`, through a network, or
 The core package may export `describeEvent`: one short sentence for an event, such as "Ana played Escort face up in Sky". The Studio's log and every renderer can use it, so the words are written once. A renderer may use its own words. Without `describeEvent`, the Studio uses `describeEventByDefault`. The function receives only the player's version of an event, so it cannot tell a secret.
 
 ### The scene contract becomes a toolkit
+
+> [ADR 10](0010-no-scene-toolkit.md) retires this toolkit. Renderers are written by hand, and share code through kits and plugin levels.
 
 The presentation contract, the presentation SDK, and the Pixi renderer stay as an **optional toolkit** for browser renderers. A game that likes them builds a renderer with them. `createSceneRenderer(adapter)` turns an adapter into a renderer. The adapter keeps its choice in progress, its effects, and its scene, and all of them are inside the renderer now.
 
