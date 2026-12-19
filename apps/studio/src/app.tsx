@@ -37,6 +37,8 @@ export function App({ connection }: { connection: GameConnection }) {
    * replay starts with its timeline.
    */
   const [tab, setTab] = useState<{ readonly replay: boolean; readonly name: string } | null>(null);
+  // A new match starts with its first tab again.
+  if (!settings && tab) setTab(null);
   const shownTab = tab?.replay === Boolean(replay) ? tab.name : replay ? 'timeline' : 'match';
   const name = project?.manifest.name;
   useEffect(() => {
