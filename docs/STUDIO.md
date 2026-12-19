@@ -54,6 +54,8 @@ Choose the players, the options, and the seed, and start a match. A person or a 
 | Show as | Keeps the picture of one player, also when it is not their turn |
 | Screen  | Shows the game as on a phone or a tablet, upright or sideways   |
 
+When the game has rules or a player aid, a button for each one is next to its name. It opens the text in a drawer next to the table. The [SDK guide](GAME_SDK.md#rules-for-the-players) explains how a game adds them.
+
 A game can have its own computer players. The file under `agents` in `game.json` exports each one as a `PlayerAgent`, and the Studio shows the name of the export. A game with `getAvailableActions` also has a computer player that plays at random.
 
 ## Change the game

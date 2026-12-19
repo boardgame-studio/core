@@ -8,6 +8,8 @@ import { z, type GameManifest } from '@boardgame-studio/game-sdk';
  * | ------------------------ | ----------------------------------------------- |
  * | `GET project`            | `ProjectInfo`                                   |
  * | `GET assets`             | `AssetInfo[]`                                   |
+ * | `GET assets/<id>`        | The file of an image asset                      |
+ * | `GET guides/<index>`     | `GuideText` of a guide in `game.json`           |
  * | `GET saves`              | `SaveInfo[]`                                    |
  * | `GET saves/<name>`       | The saved JSON                                  |
  * | `PUT saves/<name>`       | Saves the JSON of the request                   |
@@ -40,6 +42,12 @@ export interface CodeVersion {
   readonly commit: string;
   /** Says that the game differs from the commit. */
   readonly hasChanges: boolean;
+}
+
+/** A text for the players, such as the rules, in Markdown. */
+export interface GuideText {
+  readonly title: string;
+  readonly text: string;
 }
 
 export interface ProjectInfo {

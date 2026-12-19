@@ -12,9 +12,19 @@ import { StudioApi } from '../src/server/api.js';
 import type { JobType } from '../src/server/jobs.js';
 import { copyGame, createFolder } from './game-folder.js';
 
-async function start({ name = 'hearts', jobs = {} } = {}) {
+async function start({
+  name = 'hearts',
+  jobs = {},
+  prepare,
+}: {
+  name?: string;
+  jobs?: Readonly<Record<string, JobType<unknown>>>;
+  /** Changes the files of the game before it opens. */
+  prepare?: (folder: string) => void;
+} = {}) {
   const folder = createFolder();
   copyGame(name, folder);
+  prepare?.(folder);
   const project = new OpenProject(readProject(folder));
   const api = new StudioApi(project, jobs);
   const server: Server = createServer((request, response) => {
@@ -90,6 +100,43 @@ describe('the project', () => {
         size: expect.any(Number) as number,
       },
     ]);
+  });
+});
+
+describe('guides', () => {
+  const prepare = (folder: string) => {
+    mkdirSync(path.join(folder, 'docs'));
+    writeFileSync(
+      path.join(folder, 'docs/rules.md'),
+      '# Rules\n\nPlay ![a card](playing-cards:card-back).',
+    );
+    const file = path.join(folder, 'game.json');
+    const manifest = JSON.parse(readFileSync(file, 'utf8')) as object;
+    writeFileSync(
+      file,
+      JSON.stringify({ ...manifest, guides: [{ title: 'Rules', file: 'docs/rules.md' }] }),
+    );
+  };
+
+  it('are read by their place in game.json', async () => {
+    const { request } = await start({ prepare });
+    expect((await request('GET', 'guides/0')).body).toEqual({
+      title: 'Rules',
+      text: '# Rules\n\nPlay ![a card](playing-cards:card-back).',
+    });
+    expect((await request('GET', 'guides/1')).status).toBe(404);
+    expect((await request('GET', 'guides/x')).status).toBe(404);
+  });
+
+  it('show the images of the assets, and nothing else', async () => {
+    const { origin } = await start({ prepare });
+    const image = await fetch(`${origin}/api/assets/playing-cards%3Acard-back`);
+    expect(image.status).toBe(200);
+    expect(image.headers.get('content-type')).toBe('image/svg+xml');
+    expect(image.headers.get('content-security-policy')).toContain('sandbox');
+    expect((await image.text()).startsWith('<svg')).toBe(true);
+    expect((await fetch(`${origin}/api/assets/game`)).status).toBe(404);
+    expect((await fetch(`${origin}/api/assets/..%2Fgame.json`)).status).toBe(404);
   });
 });
 

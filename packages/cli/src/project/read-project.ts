@@ -52,6 +52,11 @@ export function checkFiles(folder: string, manifest: GameManifest): void {
           `  "${name}" is "${file}", but there is no such ${name === 'assets' ? 'folder' : 'file'}.`,
         ];
   });
+  for (const { file } of manifest.guides) {
+    if (!statSync(path.join(folder, file), { throwIfNoEntry: false })?.isFile()) {
+      missing.push(`  The guide "${file}" does not exist.`);
+    }
+  }
   if (missing.length > 0) {
     throw new Problem(`${path.join(folder, MANIFEST)} has problems:\n${missing.join('\n')}`);
   }

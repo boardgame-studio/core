@@ -30,7 +30,7 @@ export function copyGame(
   { modules = folder }: { readonly modules?: string } = {},
 ): void {
   const source = path.join(repository, 'packages/game-examples', name);
-  for (const part of ['game.json', 'package.json', 'src', 'assets']) {
+  for (const part of ['game.json', 'package.json', 'src', 'assets', 'docs']) {
     const from = path.join(source, part);
     if (existsSync(from)) cpSync(from, path.join(folder, part), { recursive: true });
   }
@@ -41,6 +41,8 @@ export function copyGame(
     'presentation-contract',
     'presentation-sdk',
     'plugins/playing-cards',
+    'plugins/board-graph',
+    'plugins/ismcts',
   ]) {
     const link = path.join(scope, path.basename(item));
     if (!existsSync(link)) symlinkSync(path.join(repository, 'packages', item), link, 'junction');

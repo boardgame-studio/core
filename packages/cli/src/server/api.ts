@@ -1,9 +1,10 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { stat } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import {
   jobRequestSchema,
   type AssetInfo,
+  type GuideText,
   type ProjectInfo,
   type ServerEvent,
 } from '@boardgame-studio/studio-protocol';
@@ -22,6 +23,14 @@ import {
 } from './http.js';
 import { JobRunner, type JobType } from './jobs.js';
 import { SaveStore } from './saves.js';
+
+const IMAGE_TYPES: Readonly<Record<string, string>> = {
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+};
 
 /** Answers the requests of the Studio. `API_PATH` in the protocol lists them. */
 export class StudioApi {
@@ -113,6 +122,16 @@ export class StudioApi {
         await this.#saves.delete(name);
         response.writeHead(204).end();
         return;
+      case 'GET guides': {
+        const guide = this.#project.manifest.guides[Number(name)];
+        if (!/^\d+$/.test(name) || !guide) throw new HttpError(404, `There is no guide ${name}.`);
+        const text = await readFile(path.join(this.#project.folder, guide.file), 'utf8');
+        sendJson(response, 200, { title: guide.title, text } satisfies GuideText);
+        return;
+      }
+      case 'GET assets':
+        await this.#sendAsset(name, response);
+        return;
       case 'DELETE jobs':
         if (!this.#jobs.cancel(name)) throw new HttpError(404, 'There is no such job.');
         response.writeHead(204).end();
@@ -139,6 +158,25 @@ export class StudioApi {
         return { id, path: plugin ? `${plugin.packageName}/${file}` : file, size };
       }),
     );
+  }
+
+  /** Sends the file of an asset, for the images of the guides. Only listed assets can be read. */
+  async #sendAsset(id: string, response: ServerResponse): Promise<void> {
+    const asset = listAssets(this.#project)[id];
+    const type = asset && IMAGE_TYPES[path.extname(asset.path).toLowerCase()];
+    if (!asset || type === undefined) throw new HttpError(404, `There is no image "${id}".`);
+    const content = await readFile(
+      path.join(asset.plugin?.folder ?? this.#project.folder, asset.path),
+    );
+    response
+      .writeHead(200, {
+        'content-type': type,
+        'cache-control': 'no-store',
+        'x-content-type-options': 'nosniff',
+        // An SVG file can contain scripts. They must not run.
+        'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+      })
+      .end(content);
   }
 
   #openStream(response: ServerResponse): void {

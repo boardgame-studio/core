@@ -3,6 +3,7 @@ import {
   API_PATH,
   getGameApi,
   type AddFolderRequest,
+  type GuideText,
   type ApiError,
   type LibraryFolder,
   type ProjectInfo,
@@ -50,6 +51,9 @@ export function createGameApi(id: string) {
   const base = getGameApi(id).slice(API_PATH.length);
   return {
     getProject: () => request('GET', `${base}project`) as Promise<ProjectInfo>,
+    readGuide: (index: number) => request('GET', `${base}guides/${index}`) as Promise<GuideText>,
+    /** The address of the file of an image asset, for the images of the guides. */
+    getAssetUrl: (asset: string) => `${getGameApi(id)}assets/${encodeURIComponent(asset)}`,
     listSaves: () => request('GET', `${base}saves`) as Promise<SaveInfo[]>,
     readSave: (name: string) => request('GET', `${base}${getSavePath(name)}`),
     writeSave: async (name: string, content: object): Promise<void> => {
