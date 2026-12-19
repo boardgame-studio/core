@@ -43,6 +43,7 @@
     { "path": "packages/game-examples/tablic/renderers/dom" },
     { "path": "packages/game-examples/three-fronts/core" },
     { "path": "packages/game-examples/three-fronts/renderers/dom" },
+    { "path": "packages/game-examples/three-fronts/renderers/pixi" },
     { "path": "packages/game-examples/three-fronts/renderers/scene" }
   ]
 }

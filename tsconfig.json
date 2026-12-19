@@ -88,6 +88,8 @@
     { "path": "packages/game-examples/three-fronts/core/test" },
     { "path": "packages/game-examples/three-fronts/renderers/dom" },
     { "path": "packages/game-examples/three-fronts/renderers/dom/test" },
+    { "path": "packages/game-examples/three-fronts/renderers/pixi" },
+    { "path": "packages/game-examples/three-fronts/renderers/pixi/test" },
     { "path": "packages/game-examples/three-fronts/renderers/scene" },
     { "path": "packages/game-examples/three-fronts/renderers/scene/test" }
   ]

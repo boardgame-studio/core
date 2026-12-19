@@ -10,3 +10,4 @@ export type { Insets, Point, Rectangle, Size } from './geometry.js';
 export { connectPointer, type PointerHandler } from './pointer.js';
 export { startPixi, type PixiStage, type StageOptions } from './stage.js';
 export { ease, mix, prefersReducedMotion, tween, type TweenOptions } from './tween.js';
+export { describeTurn, type TurnInput } from './turn.js';
