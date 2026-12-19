@@ -49,20 +49,16 @@ describe('package boundaries', () => {
   });
 
   it.each([
-    ['packages/game-sdk/src/a.ts', `${scope}/state-engine`, 'layer:packages/game-sdk'],
-    ['packages/game-sdk/src/a.ts', 'react', 'layer:packages/game-sdk'],
-    ['packages/state-engine/src/a.ts', `${scope}/renderer-pixi`, 'layer:packages/state-engine'],
-    ['packages/state-engine/src/a.ts', `${scope}/runtime-local`, 'layer:packages/state-engine'],
-    ['packages/state-engine/src/a.ts', 'react', 'layer:packages/state-engine'],
-    ['packages/state-engine/src/a.ts', 'pixi.js', 'layer:packages/state-engine'],
-    ['packages/state-engine/src/a.ts', 'node:fs', 'layer:packages/state-engine'],
-    ['packages/renderer-pixi/src/a.ts', `${scope}/state-engine`, 'layer:packages/renderer-pixi'],
-    ['packages/renderer-pixi/src/a.ts', `${scope}/game-sdk`, 'layer:packages/renderer-pixi'],
-    [
-      'packages/presentation-contract/src/a.ts',
-      `${scope}/game-sdk`,
-      'layer:packages/presentation-contract',
-    ],
+    ['packages/game-sdk/src/a.ts', `${scope}/state-engine`, 'layer:game-sdk'],
+    ['packages/game-sdk/src/a.ts', 'react', 'layer:game-sdk'],
+    ['packages/state-engine/src/a.ts', `${scope}/renderer-pixi`, 'layer:state-engine'],
+    ['packages/state-engine/src/a.ts', `${scope}/runtime-local`, 'layer:state-engine'],
+    ['packages/state-engine/src/a.ts', 'react', 'layer:state-engine'],
+    ['packages/state-engine/src/a.ts', 'pixi.js', 'layer:state-engine'],
+    ['packages/state-engine/src/a.ts', 'node:fs', 'layer:state-engine'],
+    ['packages/renderer-pixi/src/a.ts', `${scope}/state-engine`, 'layer:renderer-pixi'],
+    ['packages/renderer-pixi/src/a.ts', `${scope}/game-sdk`, 'layer:renderer-pixi'],
+    ['packages/presentation-contract/src/a.ts', `${scope}/game-sdk`, 'layer:presentation-contract'],
     [`${game}/rules/a.ts`, `${scope}/state-engine`, 'game:rules'],
     [`${game}/rules/a.ts`, `${scope}/presentation-contract`, 'game:rules'],
     [`${game}/presentation/a.ts`, `${scope}/renderer-pixi`, 'game:presentation'],
@@ -73,8 +69,8 @@ describe('package boundaries', () => {
   });
 
   it.each([
-    ['packages/renderer-pixi/src/a.ts', 'layer:packages/renderer-pixi'],
-    ['packages/presentation-contract/src/a.ts', 'layer:packages/presentation-contract'],
+    ['packages/renderer-pixi/src/a.ts', 'layer:renderer-pixi'],
+    ['packages/presentation-contract/src/a.ts', 'layer:presentation-contract'],
     ['apps/studio/src/a.ts', 'app-imports-game'],
   ])('%s must not import a game', async (file, rule) => {
     write({ [`${game}/rules/index.ts`]: 'export const game = 1;\n' });
@@ -122,13 +118,37 @@ describe('package boundaries', () => {
     ]);
   });
 
+  it('finds a package by its name, in any folder of the workspace', async () => {
+    write({
+      'pnpm-workspace.yaml': "packages:\n  - 'packages/*'\n  - packages/core/*\n",
+      'packages/core/engine/package.json': JSON.stringify({ name: `${scope}/state-engine` }),
+      'packages/core/engine/src/a.ts': `import '${scope}/game-sdk';\n`,
+      'packages/game-sdk/package.json': JSON.stringify({ name: `${scope}/game-sdk` }),
+      'packages/game-sdk/src/index.ts': 'export {};\n',
+    });
+    expect(await findViolations(root)).toEqual([]);
+    write({ 'packages/core/engine/src/b.ts': "import 'react';\n" });
+    expect((await findViolations(root)).map((message) => message.split(': ')[0])).toEqual([
+      'layer:state-engine',
+    ]);
+    write({
+      'packages/core/new/package.json': JSON.stringify({ name: `${scope}/core-new` }),
+      'packages/core/new/src/index.ts': 'export {};\n',
+    });
+    expect(await findViolations(root)).toContainEqual(
+      expect.stringContaining(
+        'unregistered-package: packages/core/new (@boardgame-studio/core-new)',
+      ),
+    );
+  });
+
   it('allows no circular dependency between packages', () => {
     const visit = (name, trail) => {
       expect(trail, `${[...trail, name].join(' -> ')} is circular`).not.toContain(name);
-      // A renderer of an example game also names the folders of its game, which are not layers.
-      for (const next of layers[`packages/${name}`]?.platform ?? []) visit(next, [...trail, name]);
+      // A renderer of an example game also names its game, which is not a layer.
+      for (const next of layers[name]?.platform ?? []) visit(next, [...trail, name]);
     };
-    for (const folder of Object.keys(layers)) visit(folder.replace('packages/', ''), []);
+    for (const name of Object.keys(layers)) visit(name, []);
   });
 });
 

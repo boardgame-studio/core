@@ -1,27 +1,28 @@
 /**
  * Which platform packages each package may import, and which npm packages it may use. With `node`,
- * it may also use the modules of Node.js.
+ * it may also use the modules of Node.js. Packages are named without `@boardgame-studio/`, and the
+ * check finds their folders in the workspace.
  *
  * A package that is missing here fails the check, so a new package always needs a decision.
  * The reasons for these limits are in docs/ADR/.
  */
 export const layers = {
   // Core: runs anywhere, and knows nothing about rendering or hosting.
-  'packages/game-sdk': { platform: [], npm: ['zod'] },
-  'packages/state-engine': { platform: ['game-sdk'], npm: ['zod'] },
-  'packages/runtime-headless': { platform: ['game-sdk', 'state-engine'], npm: [] },
+  'game-sdk': { platform: [], npm: ['zod'] },
+  'state-engine': { platform: ['game-sdk'], npm: ['zod'] },
+  'runtime-headless': { platform: ['game-sdk', 'state-engine'], npm: [] },
 
   // The messages between the core of a game and its renderers. See ADR 8.
-  'packages/renderer-protocol': { platform: ['game-sdk'], npm: [] },
+  'renderer-protocol': { platform: ['game-sdk'], npm: [] },
 
   // Presentation: the contract stands alone, and renderers see nothing else.
-  'packages/presentation-contract': { platform: [], npm: ['zod'] },
-  'packages/presentation-sdk': { platform: ['game-sdk', 'presentation-contract'], npm: [] },
-  'packages/renderer-pixi': { platform: ['presentation-contract'], npm: ['pixi.js'] },
+  'presentation-contract': { platform: [], npm: ['zod'] },
+  'presentation-sdk': { platform: ['game-sdk', 'presentation-contract'], npm: [] },
+  'renderer-pixi': { platform: ['presentation-contract'], npm: ['pixi.js'] },
   // Small parts for renderers in HTML. It needs nothing of the platform.
-  'packages/dom-kit': { platform: [], npm: [] },
+  'dom-kit': { platform: [], npm: [] },
   // The scene toolkit: an adapter and Pixi as a renderer of the protocol.
-  'packages/scene-renderer': {
+  'scene-renderer': {
     platform: [
       'game-sdk',
       'presentation-contract',
@@ -31,23 +32,23 @@ export const layers = {
     ],
     npm: [],
   },
-  'packages/runtime-local': {
+  'runtime-local': {
     platform: ['game-sdk', 'state-engine', 'renderer-protocol'],
     npm: [],
   },
 
   // The messages between the parts of the Studio.
-  'packages/studio-protocol': { platform: ['game-sdk', 'state-engine'], npm: [] },
+  'studio-protocol': { platform: ['game-sdk', 'state-engine'], npm: [] },
 
   // Runs in Node.js, and never loads the code of a game itself.
-  'packages/cli': {
+  cli: {
     platform: ['game-sdk', 'studio-protocol'],
     npm: ['semver', 'vite'],
     node: true,
   },
 
   // For the tests of games and of other packages.
-  'packages/testkit': {
+  testkit: {
     platform: [
       'game-sdk',
       'state-engine',
@@ -58,17 +59,11 @@ export const layers = {
     npm: [],
   },
   // A renderer of an example game, in its own package: the types of the core, and the DOM kit.
-  'packages/game-examples/gem-rivals/renderers/dom': {
-    platform: [
-      'dom-kit',
-      'renderer-protocol',
-      'game-examples/gem-rivals/src/rules',
-      'game-examples/gem-rivals/dist/rules',
-      'example-gem-rivals',
-    ],
+  'example-gem-rivals-dom': {
+    platform: ['dom-kit', 'renderer-protocol', 'example-gem-rivals'],
     npm: [],
   },
-  'packages/renderer-testkit': {
+  'renderer-testkit': {
     platform: ['presentation-contract', 'renderer-protocol'],
     npm: [],
   },

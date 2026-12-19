@@ -2,10 +2,13 @@ import path from 'node:path';
 import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
 import { sourceAlias } from './tooling/vite/source-alias.js';
+import { listPackages } from './tooling/workspace.js';
 
-const e2eTests = 'packages/*/test/e2e/**/*.test.ts';
-const browserTests = '{apps,packages}/*/test/browser/**/*.test.ts';
-const rendererTests = 'packages/game-examples/*/renderers/*/test/**/*.test.ts';
+/** The folders of the packages, from the workspace, so that a package can be anywhere. */
+const folders = listPackages(import.meta.dirname).map(({ folder }) => folder);
+const inFolders = (pattern) => folders.map((folder) => `${folder}/${pattern}`);
+const e2eTests = inFolders('test/e2e/**/*.test.ts');
+const browserTests = inFolders('test/browser/**/*.test.ts');
 
 export default defineConfig({
   resolve: { alias: sourceAlias },
@@ -15,27 +18,25 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'node',
-          include: [
-            '{apps,packages}/*/test/**/*.test.ts',
-            'packages/{game-examples,plugins}/*/test/**/*.test.ts',
-            'tooling/**/*.test.js',
-          ],
-          exclude: [browserTests, e2eTests],
+          include: [...inFolders('test/**/*.test.ts'), 'tooling/**/*.test.js'],
+          exclude: [...browserTests, ...e2eTests, '**/node_modules/**'],
         },
       },
       {
         extends: true,
-        test: { name: 'e2e', include: [e2eTests], testTimeout: 60_000, hookTimeout: 60_000 },
+        test: { name: 'e2e', include: e2eTests, testTimeout: 60_000, hookTimeout: 60_000 },
       },
       {
         extends: true,
         // Found early, so that the page does not reload during the first run.
         optimizeDeps: {
-          entries: ['packages/*/src/**/*.ts', 'packages/game-examples/*/renderers/*/src/**/*.ts'],
+          entries: folders
+            .filter((folder) => folder.startsWith('packages/'))
+            .map((folder) => `${folder}/src/**/*.ts`),
         },
         test: {
           name: 'browser',
-          include: [browserTests, rendererTests],
+          include: browserTests,
           browser: {
             enabled: true,
             headless: true,

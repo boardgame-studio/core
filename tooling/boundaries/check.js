@@ -1,8 +1,9 @@
 import { existsSync, globSync } from 'node:fs';
 import path from 'node:path';
 import { cruise } from 'dependency-cruiser';
+import { listPackages, shortName } from '../workspace.js';
 import { layers } from './layers.js';
-import { forbidden } from './rules.js';
+import { createForbidden } from './rules.js';
 
 /** Returns one readable message for each forbidden import below the given folder. */
 export async function findViolations(baseDir) {
@@ -10,25 +11,31 @@ export async function findViolations(baseDir) {
     cwd: baseDir,
     exclude: (name) => /(^|[\\/])(node_modules|dist)$/.test(name),
   });
-  return [...findUnregisteredPackages(baseDir), ...(await findForbiddenImports(baseDir, sources))];
+  const packages = listPackages(baseDir);
+  return [
+    ...findUnregisteredPackages(baseDir, packages),
+    ...(await findForbiddenImports(baseDir, sources, packages)),
+  ];
 }
 
-function findUnregisteredPackages(baseDir) {
-  return globSync('packages/*', { cwd: baseDir })
-    .map((folder) => folder.split(path.sep).join('/'))
-    .filter(
-      (folder) =>
-        !['packages/game-examples', 'packages/plugins'].includes(folder) && !(folder in layers),
-    )
-    .filter((folder) => existsSync(path.join(baseDir, folder, 'src')))
+/** Every package of the platform needs a decision about what it may import. */
+function findUnregisteredPackages(baseDir, packages) {
+  return packages
+    .filter(({ folder }) => folder.startsWith('packages/'))
+    .filter(({ folder }) => !/^packages\/(?:game-examples|plugins)\//.test(folder))
+    .filter(({ name }) => !(shortName(name) in layers))
+    .filter(({ folder }) => existsSync(path.join(baseDir, folder, 'src')))
     .map(
-      (folder) =>
-        `unregistered-package: ${folder}\n  Add it to tooling/boundaries/layers.js and decide what it may import.`,
+      ({ name, folder }) =>
+        `unregistered-package: ${folder} (${name})\n  Add it to tooling/boundaries/layers.js and decide what it may import.`,
     );
 }
 
-async function findForbiddenImports(baseDir, sources) {
+async function findForbiddenImports(baseDir, sources, packages) {
   if (sources.length === 0) return [];
+  const forbidden = createForbidden(
+    new Map(packages.map(({ name, folder }) => [shortName(name), folder])),
+  );
   const { output } = await cruise(
     sources,
     {
