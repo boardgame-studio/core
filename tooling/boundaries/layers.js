@@ -46,6 +46,9 @@ export const layers = {
     platform: ['sdk', 'core-engine', 'runtime-headless', 'scene-contract', 'scene-sdk'],
     npm: [],
   },
+  // Tiny games for the tests of the platform, so that they need no example game. No package may
+  // import them; only tests do.
+  'core-test-games': { platform: ['sdk'], npm: [] },
   'renderer-testkit': {
     platform: ['scene-contract', 'renderer-protocol'],
     npm: [],

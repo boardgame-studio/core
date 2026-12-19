@@ -129,7 +129,7 @@ The exact list is in [`tooling/boundaries/layers.js`](../tooling/boundaries/laye
 
 ### Naming
 
-- Packages are named `@boardgame-studio/<folder>`, and the folder is in `packages/`. Names use lowercase words with hyphens.
+- A package in `packages/<group>/<name>` is named `@boardgame-studio/<group>-<name>`, as [ADR 9](ADR/0009-repository-layout.md) says. Names use lowercase words with hyphens.
 - A package exports its public API from `src/index.ts`. Other packages never import its internal files.
 - Commands use the imperative: `PLAY_CARD`. Events use the past tense: `CARD_PLAYED`.
 
@@ -157,6 +157,7 @@ Data that crosses a trust boundary is checked at run time with Zod. This include
 
 - Tests are in `test/` inside each package and use Vitest. Property tests use fast-check, and browser tests use Playwright.
 - Browser tests are in `test/browser/`. Run `pnpm exec playwright install --only-shell chromium` once before the first `pnpm test:browser`.
+- The tests of the platform play the tiny games of `packages/core/test-games` (Marks and Swap), never an example game, so the example games can leave the repository.
 - Every bug fix comes with a test that fails without the fix.
 - Tests do not depend on the clock, the network, or an unseeded random number. A failing random test prints its seed.
 - Every game has tests for setup, legal moves, illegal moves, the end of the game, and player privacy.

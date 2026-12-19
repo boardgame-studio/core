@@ -24,6 +24,6 @@
     "@boardgame-studio/scene-sdk": "workspace:*"
   },
   "devDependencies": {
-    "tic-tac-toe": "workspace:*"
+    "@boardgame-studio/core-test-games": "workspace:*"
   }
 }

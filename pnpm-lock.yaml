@@ -142,6 +142,16 @@ importers:
         specifier: 5.0.1
         version: 5.0.1
 
+  packages/core/test-games:
+    dependencies:
+      '@boardgame-studio/sdk':
+        specifier: workspace:*
+        version: link:../../sdk
+    devDependencies:
+      '@boardgame-studio/core-engine':
+        specifier: workspace:*
+        version: link:../engine
+
   packages/core/testkit:
     dependencies:
       '@boardgame-studio/core-engine':
@@ -160,9 +170,9 @@ importers:
         specifier: workspace:*
         version: link:../../sdk
     devDependencies:
-      tic-tac-toe:
+      '@boardgame-studio/core-test-games':
         specifier: workspace:*
-        version: link:../../game-examples/tic-tac-toe/core
+        version: link:../test-games
 
   packages/game-examples/gem-rivals/core:
     dependencies:
@@ -445,9 +455,9 @@ importers:
         specifier: workspace:*
         version: link:../../sdk
     devDependencies:
-      tic-tac-toe:
+      '@boardgame-studio/core-test-games':
         specifier: workspace:*
-        version: link:../../game-examples/tic-tac-toe/core
+        version: link:../../core/test-games
 
   packages/runtime/local:
     dependencies:
@@ -461,12 +471,9 @@ importers:
         specifier: workspace:*
         version: link:../../sdk
     devDependencies:
-      hearts:
+      '@boardgame-studio/core-test-games':
         specifier: workspace:*
-        version: link:../../game-examples/hearts/core
-      tic-tac-toe:
-        specifier: workspace:*
-        version: link:../../game-examples/tic-tac-toe/core
+        version: link:../../core/test-games
 
   packages/scene/contract:
     dependencies:

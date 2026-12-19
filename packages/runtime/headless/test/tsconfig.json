@@ -6,9 +6,17 @@
   "include": ["."],
   "exclude": [".tsbuild"],
   "references": [
-    { "path": ".." },
-    { "path": "../../../sdk" },
-    { "path": "../../../core/engine" },
-    { "path": "../../../game-examples/tic-tac-toe/core" }
+    {
+      "path": ".."
+    },
+    {
+      "path": "../../../sdk"
+    },
+    {
+      "path": "../../../core/engine"
+    },
+    {
+      "path": "../../../core/test-games"
+    }
   ]
 }

@@ -22,7 +22,6 @@
     "@boardgame-studio/renderer-protocol": "workspace:*"
   },
   "devDependencies": {
-    "hearts": "workspace:*",
-    "tic-tac-toe": "workspace:*"
+    "@boardgame-studio/core-test-games": "workspace:*"
   }
 }

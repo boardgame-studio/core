@@ -1,5 +1,5 @@
-import hearts from 'hearts/rules';
-import game, { type Command, type MarkPlaced } from 'tic-tac-toe/rules';
+import swap from '@boardgame-studio/core-test-games/swap';
+import game, { type Command, type MarkPlaced } from '@boardgame-studio/core-test-games/marks';
 import { accept, randomAgent } from '@boardgame-studio/sdk';
 import { hostMessageSchema, type RendererMessage } from '@boardgame-studio/renderer-protocol';
 import { describe, expect, it, vi } from 'vitest';
@@ -17,11 +17,11 @@ function prepare() {
   return { renderer, clock, onError, base };
 }
 
-function prepareHearts() {
+function prepareSwap() {
   const { base, ...rest } = prepare();
   const players = ['ana', 'boris', 'ceca', 'dejan'];
-  const heartsSetup = { players, seed: 'local', options: { target: 50 } };
-  return { ...rest, base: { ...base, game: hearts, setup: heartsSetup } };
+  const swapSetup = { players, seed: 'local' };
+  return { ...rest, base: { ...base, game: swap, setup: swapSetup } };
 }
 
 /** Lets the renderer answer the runtime. */
@@ -35,8 +35,8 @@ function connect<Runtime extends { receive(message: RendererMessage<never>): voi
   return runtime;
 }
 
-/** Passes the first three cards that the player on the screen can pass. */
-function passThree(renderer: FakeRenderer): void {
+/** Passes the first card that the player on the screen can pass. */
+function passOne(renderer: FakeRenderer): void {
   renderer.play(renderer.update.actions[0]);
 }
 
@@ -173,7 +173,7 @@ describe('a match of two people', () => {
 
 describe('updates', () => {
   it('tell each player what that player may know', async () => {
-    const { base, renderer } = prepareHearts();
+    const { base, renderer } = prepareSwap();
     const runtime = connect(
       renderer,
       new LocalRuntime({ ...base, agents: { dejan: randomAgent } }),
@@ -215,7 +215,7 @@ describe('updates', () => {
 
 describe('handing over the device', () => {
   it('sends nothing until the next person is ready', async () => {
-    const { renderer, base } = prepareHearts();
+    const { renderer, base } = prepareSwap();
     const agents = { ceca: randomAgent, dejan: randomAgent };
     const runtime = connect(renderer, new LocalRuntime({ ...base, agents }));
     runtime.start();
@@ -224,7 +224,7 @@ describe('handing over the device', () => {
     runtime.takeDevice();
     expect(renderer.update.playerId).toBe('ana');
 
-    passThree(renderer);
+    passOne(renderer);
     await settle();
     expect(runtime.nextViewer).toBe('boris');
     const count = renderer.updates.length;
@@ -239,7 +239,7 @@ describe('handing over the device', () => {
   });
 
   it('stays covered while computer players act', async () => {
-    const { renderer, clock, base } = prepareHearts();
+    const { renderer, clock, base } = prepareSwap();
     const agents = { ceca: randomAgent, dejan: randomAgent };
     const runtime = connect(renderer, new LocalRuntime({ ...base, agents }));
     runtime.start();
@@ -249,7 +249,7 @@ describe('handing over the device', () => {
   });
 
   it('does not happen with one person', () => {
-    const { renderer, base } = prepareHearts();
+    const { renderer, base } = prepareSwap();
     const agents = { boris: randomAgent, ceca: randomAgent, dejan: randomAgent };
     const runtime = connect(renderer, new LocalRuntime({ ...base, agents }));
     runtime.start();
@@ -294,7 +294,7 @@ describe('computer players', () => {
   });
 
   it('can play a whole match', async () => {
-    const { renderer, clock, base, onError } = prepareHearts();
+    const { renderer, clock, base, onError } = prepareSwap();
     const agents = { ana: randomAgent, boris: randomAgent, ceca: randomAgent, dejan: randomAgent };
     const runtime = connect(renderer, new LocalRuntime({ ...base, agents }));
     runtime.start();
@@ -307,7 +307,7 @@ describe('computer players', () => {
   });
 
   it('are asked again when somebody acts in between', async () => {
-    const { renderer, clock, base, onError } = prepareHearts();
+    const { renderer, clock, base, onError } = prepareSwap();
     let answer: (() => void) | null = null;
     const views: unknown[] = [];
     const slow: typeof randomAgent = {
@@ -328,7 +328,7 @@ describe('computer players', () => {
     runtime.takeDevice();
     await clock.advance(1000);
     expect(views).toHaveLength(1);
-    passThree(renderer);
+    passOne(renderer);
     await settle();
     (answer as (() => void) | null)?.();
     await clock.advance(600);
