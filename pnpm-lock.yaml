@@ -164,33 +164,30 @@ importers:
         specifier: workspace:*
         version: link:../../game-examples/tic-tac-toe
 
-  packages/game-examples/gem-rivals:
+  packages/game-examples/gem-rivals/core:
     dependencies:
-      '@boardgame-studio/scene-contract':
-        specifier: workspace:*
-        version: link:../../scene/contract
-      '@boardgame-studio/scene-sdk':
-        specifier: workspace:*
-        version: link:../../scene/sdk
       '@boardgame-studio/sdk':
         specifier: workspace:*
-        version: link:../../sdk
+        version: link:../../../sdk
     devDependencies:
       '@boardgame-studio/core-testkit':
         specifier: workspace:*
-        version: link:../../core/testkit
+        version: link:../../../core/testkit
 
   packages/game-examples/gem-rivals/renderers/dom:
     dependencies:
-      '@boardgame-studio/example-gem-rivals':
-        specifier: workspace:*
-        version: link:../..
       '@boardgame-studio/renderer-kit-dom':
         specifier: workspace:*
         version: link:../../../../renderer/kit-dom
       '@boardgame-studio/renderer-protocol':
         specifier: workspace:*
         version: link:../../../../renderer/protocol
+      gem-rivals:
+        specifier: workspace:*
+        version: link:../../core
+      gem-rivals-shared:
+        specifier: workspace:*
+        version: link:../shared
     devDependencies:
       '@boardgame-studio/core-testkit':
         specifier: workspace:*
@@ -201,6 +198,34 @@ importers:
       '@boardgame-studio/sdk':
         specifier: workspace:*
         version: link:../../../../sdk
+
+  packages/game-examples/gem-rivals/renderers/scene:
+    dependencies:
+      '@boardgame-studio/scene-contract':
+        specifier: workspace:*
+        version: link:../../../../scene/contract
+      '@boardgame-studio/scene-sdk':
+        specifier: workspace:*
+        version: link:../../../../scene/sdk
+      '@boardgame-studio/sdk':
+        specifier: workspace:*
+        version: link:../../../../sdk
+      gem-rivals:
+        specifier: workspace:*
+        version: link:../../core
+      gem-rivals-shared:
+        specifier: workspace:*
+        version: link:../shared
+    devDependencies:
+      '@boardgame-studio/core-testkit':
+        specifier: workspace:*
+        version: link:../../../../core/testkit
+
+  packages/game-examples/gem-rivals/renderers/shared:
+    dependencies:
+      gem-rivals:
+        specifier: workspace:*
+        version: link:../../core
 
   packages/game-examples/hearts:
     dependencies:

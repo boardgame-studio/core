@@ -15,6 +15,12 @@ export const MANIFEST = 'game.json';
 export interface Project {
   /** The absolute path of the folder with `game.json`. It can be anywhere, also without git. */
   readonly folder: string;
+  /**
+   * The package of the rules: the nearest folder with `package.json` above the rules file. The SDK
+   * and the plugins of the game are installed for it. It is the game folder itself, or a folder
+   * inside it, such as `core`.
+   */
+  readonly coreFolder: string;
   readonly manifest: GameManifest;
   readonly plugins: readonly InstalledPlugin[];
   readonly renderers: readonly InstalledRenderer[];
@@ -31,13 +37,35 @@ export function readProject(givenFolder: string): Project {
   }
   const manifest = readManifest(folder);
   checkFiles(folder, manifest);
-  checkVersions(folder, manifest);
+  checkVersions(findPackageFolder(folder, manifest.rules), manifest);
+  return { folder, manifest, ...readParts(folder, manifest) };
+}
+
+/** Finds the packages of a game whose manifest has no problem. Throws a `Problem`. */
+export function readParts(
+  folder: string,
+  manifest: GameManifest,
+): Pick<Project, 'coreFolder' | 'plugins' | 'renderers'> {
+  const coreFolder = findPackageFolder(folder, manifest.rules);
+  // A plugin can also be installed only for a renderer, for the level of its technology.
+  const rendererFolders = manifest.renderers.flatMap(({ module }) =>
+    module === undefined ? [] : [findPackageFolder(folder, module)],
+  );
   return {
-    folder,
-    manifest,
-    plugins: readPlugins(folder, manifest),
+    coreFolder,
+    plugins: readPlugins([...new Set([coreFolder, ...rendererFolders, folder])], manifest),
     renderers: readRenderers(folder, manifest),
   };
+}
+
+/** The nearest folder with `package.json` above a file of the game, but not above the game. */
+function findPackageFolder(folder: string, file: string): string {
+  let place = path.dirname(path.join(folder, file));
+  while (place.startsWith(folder + path.sep)) {
+    if (existsSync(path.join(place, 'package.json'))) return place;
+    place = path.dirname(place);
+  }
+  return folder;
 }
 
 export function readManifest(folder: string): GameManifest {

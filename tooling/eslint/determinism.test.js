@@ -29,6 +29,10 @@ describe('determinism rules', () => {
     ['packages/game-examples/hearts/src/rules/index.ts', true],
     ['packages/core/engine/src/session.ts', true],
     ['packages/game-examples/hearts/src/presentation/index.ts', false],
+    ['packages/game-examples/gem-rivals/core/src/rules/index.ts', true],
+    ['packages/game-examples/gem-rivals/renderers/shared/src/art.ts', false],
+    ['plugins/playing-cards/src/core/index.ts', true],
+    ['plugins/playing-cards/src/scene/index.ts', false],
   ])('apply to %s: %s', async (file, applies) => {
     const cwd = path.resolve(import.meta.dirname, '../..');
     const { rules } = await new ESLint({ cwd }).calculateConfigForFile(file);

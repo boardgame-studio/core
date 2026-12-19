@@ -8,6 +8,7 @@ packages:
   - packages/studio/*
   - plugins/*
   - packages/game-examples/*
+  - packages/game-examples/*/core
   - packages/game-examples/*/renderers/*
 
 engineStrict: true

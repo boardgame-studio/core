@@ -3,6 +3,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   realpathSync,
   rmSync,
@@ -31,9 +32,15 @@ export function copyGame(
   { modules = folder }: { readonly modules?: string } = {},
 ): void {
   const source = path.join(repository, 'packages/game-examples', name);
-  for (const part of ['game.json', 'package.json', 'src', 'assets', 'docs']) {
+  const parts = ['game.json', 'package.json', 'src', 'assets', 'docs', 'core', 'renderers'];
+  for (const part of parts) {
     const from = path.join(source, part);
-    if (existsSync(from)) cpSync(from, path.join(folder, part), { recursive: true });
+    if (existsSync(from)) {
+      cpSync(from, path.join(folder, part), {
+        recursive: true,
+        filter: (file) => !/[\\/](?:node_modules|dist)$/.test(file),
+      });
+    }
   }
   const scope = path.join(modules, 'node_modules/@boardgame-studio');
   mkdirSync(scope, { recursive: true });
@@ -41,6 +48,8 @@ export function copyGame(
     ['sdk', 'sdk'],
     ['scene-contract', 'scene/contract'],
     ['scene-sdk', 'scene/sdk'],
+    ['renderer-protocol', 'renderer/protocol'],
+    ['renderer-kit-dom', 'renderer/kit-dom'],
     ['plugin-playing-cards', '../plugins/playing-cards'],
     ['plugin-board-graph', '../plugins/board-graph'],
     ['plugin-ismcts', '../plugins/ismcts'],
@@ -49,7 +58,22 @@ export function copyGame(
     const link = path.join(scope, name);
     if (!existsSync(link)) symlinkSync(path.join(repository, 'packages', folder), link, 'junction');
   }
+  // A game in the layout of ADR 9 imports its own packages by name, such as its core.
+  for (const part of ['core', ...listFolders(path.join(folder, 'renderers'), 'renderers/')]) {
+    const file = path.join(folder, part, 'package.json');
+    if (!existsSync(file)) continue;
+    const { name } = JSON.parse(readFileSync(file, 'utf8')) as { readonly name: string };
+    const link = path.join(modules, 'node_modules', name);
+    if (!existsSync(link)) symlinkSync(path.join(folder, part), link, 'junction');
+  }
 }
+
+const listFolders = (folder: string, prefix: string) =>
+  existsSync(folder)
+    ? readdirSync(folder, { withFileTypes: true }).flatMap((entry) =>
+        entry.isDirectory() ? [prefix + entry.name] : [],
+      )
+    : [];
 
 /**
  * Creates a plugin that is not published, in its own folder, and links it into a game, like
@@ -89,7 +113,9 @@ export function linkPlugin(
     if (typeof content === 'string') writeFileSync(file, content);
     else writeJson(file, content);
   }
-  symlinkSync(folder, path.join(game, 'node_modules', packageName), 'junction');
+  const link = path.join(game, 'node_modules', packageName);
+  mkdirSync(path.dirname(link), { recursive: true });
+  symlinkSync(folder, link, 'junction');
   return folder;
 }
 

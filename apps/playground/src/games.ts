@@ -26,20 +26,23 @@ const manifests = import.meta.glob<unknown>('../../../packages/game-examples/*/g
   eager: true,
   import: 'default',
 });
-const rules = import.meta.glob<LoadedGame['rules']>(
-  '../../../packages/game-examples/*/src/rules/index.ts',
+// The manifest of each game says where its rules and renderers are, in its own layout.
+const modules = import.meta.glob<unknown>(
+  ['../../../packages/game-examples/**/src/**/index.ts', '!**/node_modules/**'],
   { import: 'default' },
 );
-const adapters = import.meta.glob<LoadedGame['adapter']>(
-  '../../../packages/game-examples/*/src/presentation/index.ts',
-  { import: 'default' },
-);
+const rules = modules as Record<string, () => Promise<LoadedGame['rules']>>;
+const adapters = modules as Record<string, () => Promise<LoadedGame['adapter']>>;
 const plugins = import.meta.glob<unknown>('../../../plugins/*/plugin.json', {
   eager: true,
   import: 'default',
 });
 const files = import.meta.glob<string>(
-  ['../../../packages/game-examples/*/assets/**/*', '../../../plugins/*/assets/**/*'],
+  [
+    '../../../packages/game-examples/**/assets/**/*',
+    '../../../plugins/*/assets/**/*',
+    '!**/node_modules/**',
+  ],
   { eager: true, query: '?url', import: 'default' },
 );
 
