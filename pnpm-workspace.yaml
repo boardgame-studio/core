@@ -3,6 +3,7 @@ packages:
   - packages/*
   - packages/plugins/*
   - packages/game-examples/*
+  - packages/game-examples/*/renderers/*
 
 engineStrict: true
 saveExact: true
