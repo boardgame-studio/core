@@ -3,7 +3,7 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { describe, expect, it } from 'vitest';
-import { copyGame, createFolder } from '../game-folder.js';
+import { changeJson as change, copyGame, createFolder, linkPackage } from '../game-folder.js';
 import { edit, main, startMatch, startStudio, useBrowser } from './studio.js';
 
 const open = useBrowser();
@@ -64,10 +64,42 @@ describe('bgs dev', () => {
     await game.getByText('Your turn, Player 1').waitFor({ state: 'attached' });
   });
 
+  it('runs a renderer from another folder, written without an adapter', async () => {
+    const folder = createFolder();
+    copyGame('tic-tac-toe', folder);
+    // A renderer of the protocol in plain JavaScript: the board as text, and a button per command.
+    linkPackage(folder, 'text-tic-tac-toe', {
+      'package.json': { name: 'text-tic-tac-toe', type: 'module', exports: { '.': './index.js' } },
+      'index.js': TEXT_RENDERER,
+    });
+    change(path.join(folder, 'game.json'), {
+      renderers: [{ name: 'Text', kind: 'browser', package: 'text-tic-tac-toe' }],
+    });
+    const studio = await open(await startStudio(folder));
+    const { page, game } = studio;
+    await startMatch(studio);
+    await game.getByText('Board .........').waitFor({ state: 'attached' });
+    // The person plays the first free cell, and the computer answers.
+    const over = game.getByText(/^Over/);
+    // The computer waits a moment before each answer.
+    for (let step = 0; step < 100 && !(await over.isVisible()); step++) {
+      const button = game.getByRole('button', { name: /^Mark/ }).first();
+      if (await button.isVisible()) await button.click();
+      else await page.waitForTimeout(200);
+    }
+    await over.waitFor();
+    // The Studio talks to the core, so its log works with any renderer.
+    await page.getByRole('tab', { name: 'Log' }).click();
+    await page
+      .getByText(/mark placed/i)
+      .first()
+      .waitFor();
+  });
+
   it('runs a game without a picture', async () => {
     const folder = createFolder();
     copyGame('tic-tac-toe', folder);
-    edit(path.join(folder, 'game.json'), '"presentation": "src/presentation/index.ts",', '');
+    change(path.join(folder, 'game.json'), { renderers: [] });
     const studio = await open(await startStudio(folder));
     const { game } = studio;
     await startMatch(studio);
@@ -95,3 +127,38 @@ describe('bgs dev', () => {
     });
   });
 });
+
+const TEXT_RENDERER = `
+export default {
+  protocol: 1,
+  async start(host, session) {
+    const root = document.createElement('div');
+    host.element.append(root);
+    const remove = session.onMessage((message) => {
+      if (message.type !== 'update') return;
+      const { view, actions, result, revision } = message;
+      const board = document.createElement('p');
+      board.textContent = 'Board ' + view.board.map((owner) => (owner === null ? '.' : 'x')).join('');
+      root.replaceChildren(board);
+      if (result) {
+        const end = document.createElement('p');
+        end.textContent = 'Over: ' + (result.winners.join(', ') || 'nobody');
+        root.append(end);
+      }
+      for (const action of actions) {
+        const button = document.createElement('button');
+        button.textContent = 'Mark ' + action.cell;
+        button.addEventListener('click', () => session.send(action));
+        root.append(button);
+      }
+      session.reportShown(revision);
+    });
+    return {
+      async stop() {
+        remove();
+        root.remove();
+      },
+    };
+  },
+};
+`;

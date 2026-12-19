@@ -16,12 +16,27 @@ describe('createGame', () => {
     const message = createGame(folder);
     expect(message).toContain('Created "Cudna igra 2"');
     expect(message).toContain('pnpm dev');
-    const manifest = readManifest(folder);
-    checkFiles(folder, manifest);
-    expect(manifest).toMatchObject({ name: 'Cudna igra 2', platform: '^0.0.0' });
-    expect(Object.keys(listAssets({ folder, manifest, plugins: [] }))).toContain('die-6');
-    expect(JSON.parse(read(folder, 'package.json'))).toMatchObject({ name: 'cudna-igra-2' });
-    expect(read(folder, 'src/rules/index.ts')).toContain("id: 'cudna-igra-2'");
+    const core = path.join(folder, 'core');
+    const manifest = readManifest(core);
+    checkFiles(core, manifest);
+    expect(manifest).toMatchObject({
+      name: 'Cudna igra 2',
+      platform: '^0.0.0',
+      renderers: [{ name: 'Table', kind: 'browser', package: 'cudna-igra-2-renderer' }],
+    });
+    expect(Object.keys(listAssets({ folder: core, manifest, plugins: [] }))).toContain('die-6');
+    // Two packages: the core, and a renderer that needs only its types.
+    expect(JSON.parse(read(folder, 'package.json'))).toMatchObject({
+      dependencies: { 'cudna-igra-2': 'workspace:*', 'cudna-igra-2-renderer': 'workspace:*' },
+    });
+    expect(JSON.parse(read(folder, 'core/package.json'))).toMatchObject({ name: 'cudna-igra-2' });
+    expect(JSON.parse(read(folder, 'renderer/package.json'))).toMatchObject({
+      name: 'cudna-igra-2-renderer',
+      dependencies: { 'cudna-igra-2': 'workspace:*' },
+    });
+    expect(read(folder, 'core/src/rules/index.ts')).toContain("id: 'cudna-igra-2'");
+    expect(read(folder, 'renderer/src/adapter.ts')).toContain("from 'cudna-igra-2/rules'");
+    expect(read(folder, 'renderer/src/adapter.ts')).not.toContain('my-game');
     expect(read(folder, '.gitignore')).toContain('.bgs/');
     expect(existsSync(path.join(folder, 'gitignore'))).toBe(false);
     expect(existsSync(path.join(folder, '.git'))).toBe(false);
@@ -30,9 +45,9 @@ describe('createGame', () => {
   it('uses any name', () => {
     const folder = path.join(createFolder(), 'game');
     createGame(folder, { name: 'Say "$&" 🎲' });
-    const parsed = parseManifest(JSON.parse(read(folder, 'game.json')));
+    const parsed = parseManifest(JSON.parse(read(folder, 'core/game.json')));
     expect(parsed).toMatchObject({ ok: true });
-    expect(readManifest(folder).name).toBe('Say "$&" 🎲');
+    expect(readManifest(path.join(folder, 'core')).name).toBe('Say "$&" 🎲');
   });
 
   it('can start a git repository, but not inside of another one', () => {
@@ -51,7 +66,7 @@ describe('createGame', () => {
     createGame(path.join(repository, 'games/one'));
     const message = createGame(path.join(repository, 'games/two'));
     expect(message).toContain('is a pnpm workspace');
-    expect(readManifest(path.join(repository, 'games/two')).name).toBe('Two');
+    expect(readManifest(path.join(repository, 'games/two/core')).name).toBe('Two');
   });
 
   it('never changes a folder with files', () => {

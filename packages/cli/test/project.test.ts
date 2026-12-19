@@ -1,15 +1,16 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { listAssets } from '../src/project/assets.js';
 import { readProject } from '../src/project/read-project.js';
-import { copyGame, createFolder, linkPlugin, writeJson } from './game-folder.js';
-
-/** Changes one JSON file of a game. */
-function change(file: string, changes: object): void {
-  const content = JSON.parse(readFileSync(file, 'utf8')) as object;
-  writeJson(file, { ...content, ...changes });
-}
+import {
+  changeJson as change,
+  copyGame,
+  createFolder,
+  linkPackage,
+  linkPlugin,
+  writeJson,
+} from './game-folder.js';
 
 function createGame(name = 'hearts'): string {
   const folder = createFolder();
@@ -118,6 +119,50 @@ describe('the plugins of a game', () => {
     expect(() => readProject(folder)).toThrow('"my-cards" needs version ^3.0.0 of the platform');
     change(path.join(plugin, 'plugin.json'), { id: 'My cards' });
     expect(() => readProject(folder)).toThrow(/plugin\.json has problems:[^]*at id/);
+  });
+});
+
+describe('the renderers of a game', () => {
+  const use = (folder: string, ...renderers: object[]) => {
+    change(path.join(folder, 'game.json'), { renderers });
+  };
+
+  it('can be a module of the game folder', () => {
+    const folder = createGame('oware');
+    expect(readProject(folder).renderers).toEqual([
+      {
+        name: 'Table',
+        kind: 'browser',
+        specifier: '/src/presentation/index.ts',
+        folder: null,
+        entry: null,
+      },
+    ]);
+    use(folder, { name: 'Table', kind: 'browser', module: 'src/table.ts' });
+    expect(() => readProject(folder)).toThrow(
+      'The renderer "Table" is in "src/table.ts", but there is no such file.',
+    );
+  });
+
+  it('can be a package in another folder', () => {
+    const folder = createGame('oware');
+    use(folder, { name: 'Cards', kind: 'browser', package: '@my/oware-cards' });
+    expect(() => readProject(folder)).toThrow(
+      /"Cards" is in the package "@my\/oware-cards", which is not installed[^]*pnpm add @my\/oware-cards/,
+    );
+    const renderer = linkPackage(folder, '@my/oware-cards', {
+      'package.json': { name: '@my/oware-cards', exports: { '.': { default: './src/index.ts' } } },
+      'src/index.ts': 'export default {};',
+    });
+    expect(readProject(folder).renderers).toEqual([
+      {
+        name: 'Cards',
+        kind: 'browser',
+        specifier: '@my/oware-cards',
+        folder: renderer,
+        entry: path.join(renderer, 'src/index.ts'),
+      },
+    ]);
   });
 });
 

@@ -37,12 +37,23 @@ export function createGame(folder: string, { name, git = false }: CreateOptions 
   mkdirSync(target, { recursive: true });
   cpSync(TEMPLATE, target, { recursive: true });
   renameSync(path.join(target, 'gitignore'), path.join(target, '.gitignore'));
-  replace(path.join(target, 'package.json'), '"name": "my-game"', `"name": "${id}"`);
-  replace(path.join(target, 'package.json'), '"^0.0.0"', `"^${PLATFORM_VERSION}"`);
-  replace(path.join(target, 'game.json'), '"name": "Pig"', `"name": ${JSON.stringify(title)}`);
-  replace(path.join(target, 'game.json'), '"^0.0.0"', `"^${PLATFORM_VERSION}"`);
-  replace(path.join(target, 'src/rules/index.ts'), "id: 'pig'", `id: '${id}'`);
-  replace(path.join(target, 'README.md'), '# My game', `# ${title}`);
+  const file = (name: string) => path.join(target, name);
+  // The core has the rules, and the renderer needs only its types.
+  for (const name of ['package.json', 'core/package.json', 'renderer/package.json']) {
+    replace(file(name), '"^0.0.0"', `"^${PLATFORM_VERSION}"`);
+  }
+  replace(file('core/package.json'), '"name": "my-game"', `"name": "${id}"`);
+  replace(file('renderer/package.json'), '"name": "my-game-renderer"', `"name": "${id}-renderer"`);
+  replace(file('package.json'), '"my-game-renderer"', `"${id}-renderer"`);
+  replace(file('package.json'), '"my-game"', `"${id}"`);
+  replace(file('renderer/package.json'), '"my-game"', `"${id}"`);
+  replace(file('core/game.json'), '"my-game-renderer"', `"${id}-renderer"`);
+  replace(file('core/game.json'), '"name": "Pig"', `"name": ${JSON.stringify(title)}`);
+  replace(file('core/game.json'), '"^0.0.0"', `"^${PLATFORM_VERSION}"`);
+  replace(file('core/src/rules/index.ts'), "id: 'pig'", `id: '${id}'`);
+  replace(file('renderer/src/adapter.ts'), "'my-game/rules'", `'${id}/rules'`);
+  replace(file('renderer/test/presentation.test.ts'), "'my-game/rules'", `'${id}/rules'`);
+  replace(file('README.md'), '# My game', `# ${title}`);
 
   const notes: string[] = [];
   if (git) {
@@ -52,7 +63,7 @@ export function createGame(folder: string, { name, git = false }: CreateOptions 
   const workspace = findWorkspace(path.dirname(target));
   if (workspace !== null) {
     notes.push(
-      `${workspace} is a pnpm workspace. Its pnpm-workspace.yaml must include the folder.`,
+      `${workspace} is a pnpm workspace. Remove pnpm-workspace.yaml from the new game, and add its folders core and renderer to the workspace.`,
     );
   }
   const place = path.relative(process.cwd(), target) || '.';

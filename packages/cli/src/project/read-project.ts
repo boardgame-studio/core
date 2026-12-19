@@ -5,6 +5,7 @@ import { Problem } from '../problem.js';
 import { findPackage } from './find-package.js';
 import { PLATFORM_VERSION, supportsPlatform } from './platform-version.js';
 import { readPlugins, type InstalledPlugin } from './plugins.js';
+import { readRenderers, type InstalledRenderer } from './renderers.js';
 import { readJsonFile } from './read-json.js';
 import { getRealPath } from './real-path.js';
 
@@ -16,6 +17,7 @@ export interface Project {
   readonly folder: string;
   readonly manifest: GameManifest;
   readonly plugins: readonly InstalledPlugin[];
+  readonly renderers: readonly InstalledRenderer[];
 }
 
 /** Reads a game folder. Throws a `Problem` that says what to do. */
@@ -30,7 +32,12 @@ export function readProject(givenFolder: string): Project {
   const manifest = readManifest(folder);
   checkFiles(folder, manifest);
   checkVersions(folder, manifest);
-  return { folder, manifest, plugins: readPlugins(folder, manifest) };
+  return {
+    folder,
+    manifest,
+    plugins: readPlugins(folder, manifest),
+    renderers: readRenderers(folder, manifest),
+  };
 }
 
 export function readManifest(folder: string): GameManifest {
@@ -41,7 +48,7 @@ export function readManifest(folder: string): GameManifest {
 }
 
 export function checkFiles(folder: string, manifest: GameManifest): void {
-  const missing = (['rules', 'presentation', 'agents', 'assets'] as const).flatMap((name) => {
+  const missing = (['rules', 'agents', 'assets'] as const).flatMap((name) => {
     const file = manifest[name];
     if (file === undefined) return [];
     const stats = statSync(path.join(folder, file), { throwIfNoEntry: false });
@@ -52,6 +59,14 @@ export function checkFiles(folder: string, manifest: GameManifest): void {
           `  "${name}" is "${file}", but there is no such ${name === 'assets' ? 'folder' : 'file'}.`,
         ];
   });
+  for (const { name, module } of manifest.renderers) {
+    if (
+      module !== undefined &&
+      !statSync(path.join(folder, module), { throwIfNoEntry: false })?.isFile()
+    ) {
+      missing.push(`  The renderer "${name}" is in "${module}", but there is no such file.`);
+    }
+  }
   for (const { file } of manifest.guides) {
     if (!statSync(path.join(folder, file), { throwIfNoEntry: false })?.isFile()) {
       missing.push(`  The guide "${file}" does not exist.`);

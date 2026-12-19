@@ -64,7 +64,8 @@ export async function loadGame(name: string): Promise<LoadedGame> {
   };
   const [game, adapter] = await Promise.all([
     load(rules, manifest.rules),
-    load(adapters, manifest.presentation),
+    // The playground shows the default renderer, from a module of the game folder.
+    load(adapters, manifest.renderers[0]?.module),
   ]);
   const assets = {
     ...getAssets(folder, manifest),

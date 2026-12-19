@@ -22,7 +22,7 @@ export function listAssets({
   folder,
   manifest,
   plugins,
-}: Project): Readonly<Record<string, AssetFile>> {
+}: Pick<Project, 'folder' | 'manifest' | 'plugins'>): Readonly<Record<string, AssetFile>> {
   const own = findFiles(folder, manifest).map(([id, file]) => [id, { plugin: null, path: file }]);
   const others = plugins.flatMap((plugin) =>
     findFiles(plugin.folder, plugin.manifest).map(([id, file]) => [id, { plugin, path: file }]),

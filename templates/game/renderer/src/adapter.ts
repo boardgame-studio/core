@@ -5,7 +5,8 @@ import {
   type GamePresentationAdapter,
   type PresentationInput,
 } from '@boardgame-studio/presentation-sdk';
-import type { Command, Event, State } from '../rules/index.js';
+// The renderer needs only the types of the core.
+import type { Command, Event, State } from 'my-game/rules';
 
 const COLORS = { background: '#3b2f4a', text: '#f5f7fa', current: '#f7c948' } as const;
 
