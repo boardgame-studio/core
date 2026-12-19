@@ -159,6 +159,13 @@ describe('the renderers of a game', () => {
         folder: null,
         entry: null,
       },
+      {
+        name: 'HTML',
+        kind: 'browser',
+        specifier: '/renderers/dom/src/index.ts',
+        folder: null,
+        entry: null,
+      },
     ]);
     use(folder, { name: 'Table', kind: 'browser', module: 'src/table.ts' });
     expect(() => readProject(folder)).toThrow(
