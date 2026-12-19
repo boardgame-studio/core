@@ -1,0 +1,17 @@
+{
+  "extends": "../../tooling/typescript/core.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "tsBuildInfoFile": "${configDir}/dist/dom/.tsbuildinfo"
+  },
+  "include": ["src/dom"],
+  "references": [
+    {
+      "path": "./tsconfig.json"
+    },
+    {
+      "path": "../../packages/renderer/kit-dom"
+    }
+  ]
+}

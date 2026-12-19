@@ -109,6 +109,14 @@ The code of a plugin follows the same rules as the code of a game. The `core` le
 
 `@boardgame-studio/plugin-playing-cards` has a deck of 52 cards, their names, simple faces, and an image for the back. Hearts and Tablić use it.
 
+| Level   | Has                                                                                                                                                |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `core`  | The deck (`createPlayingCards`, `suitOf`, `rankOf`), the names (`getCardName`), what a face shows (`getCardMarks`), and the ID of the back image   |
+| `dom`   | `createCard` makes a face as an element or a button, `createCardBack` a back with the image, and `CARD_STYLES` their look, sized by `--card-width` |
+| `scene` | Faces, backs and a fan of backs for the scene toolkit                                                                                              |
+
+The `dom` level is a library of helpers, as [ADR 10](ADR/0010-no-scene-toolkit.md) says. It has no hand, no table and no layout: each game decides where its cards are and how a player plays them.
+
 ### Board graph
 
 `@boardgame-studio/plugin-board-graph` is for boards made of places and links, such as bases joined by paths, or fronts side by side. A board is plain data:

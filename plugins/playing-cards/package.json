@@ -15,6 +15,10 @@
     "./scene": {
       "types": "./dist/scene/index.d.ts",
       "default": "./dist/scene/index.js"
+    },
+    "./dom": {
+      "types": "./dist/dom/index.d.ts",
+      "default": "./dist/dom/index.js"
     }
   },
   "files": [
@@ -24,14 +28,19 @@
     "plugin.json"
   ],
   "peerDependencies": {
-    "@boardgame-studio/scene-contract": "workspace:*"
+    "@boardgame-studio/scene-contract": "workspace:*",
+    "@boardgame-studio/renderer-kit-dom": "workspace:*"
   },
   "devDependencies": {
     "@boardgame-studio/sdk": "workspace:*",
-    "@boardgame-studio/scene-contract": "workspace:*"
+    "@boardgame-studio/scene-contract": "workspace:*",
+    "@boardgame-studio/renderer-kit-dom": "workspace:*"
   },
   "peerDependenciesMeta": {
     "@boardgame-studio/scene-contract": {
+      "optional": true
+    },
+    "@boardgame-studio/renderer-kit-dom": {
       "optional": true
     }
   }

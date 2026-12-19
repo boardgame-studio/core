@@ -36,10 +36,13 @@ describe('the workspace', () => {
 
   it('refers only to folders that exist', () => {
     for (const file of ['tsconfig.json', 'tsconfig.build.json']) {
-      for (const folder of references(file)) {
-        expect(existsSync(path.join(root, folder, 'tsconfig.json')), `${file}: ${folder}`).toBe(
-          true,
-        );
+      for (const reference of references(file)) {
+        // A reference is a folder with a tsconfig.json, or a file, such as the second project of a
+        // plugin level that needs other libraries.
+        const config = reference.endsWith('.json')
+          ? reference
+          : path.join(reference, 'tsconfig.json');
+        expect(existsSync(path.join(root, config)), `${file}: ${reference}`).toBe(true);
       }
     }
   });

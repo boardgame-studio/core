@@ -19,3 +19,37 @@ export function suitOf(card: PlayingCard): Suit {
 export function rankOf(card: PlayingCard): Rank {
   return card.charAt(0) as Rank;
 }
+
+const SUIT_NAMES: Record<Suit, string> = { C: 'clubs', D: 'diamonds', H: 'hearts', S: 'spades' };
+const SUIT_SYMBOLS: Record<Suit, string> = { C: '♣', D: '♦', H: '♥', S: '♠' };
+const RANK_NAMES: Partial<Record<Rank, string>> = {
+  T: '10',
+  J: 'Jack',
+  Q: 'Queen',
+  K: 'King',
+  A: 'Ace',
+};
+
+/** The asset ID of the image for the back of every card. */
+export const CARD_BACK_ASSET = 'playing-cards:card-back';
+
+/** Returns a name such as "Queen of spades", for a label or an announcement. */
+export function getCardName(card: PlayingCard): string {
+  const rank = rankOf(card);
+  return `${RANK_NAMES[rank] ?? rank} of ${SUIT_NAMES[suitOf(card)]}`;
+}
+
+/** What the face of a card shows: the rank as on the card (`10` for the ten), and the suit symbol. */
+export function getCardMarks(card: PlayingCard): {
+  readonly rank: string;
+  readonly symbol: string;
+  readonly isRed: boolean;
+} {
+  const suit = suitOf(card);
+  const rank = rankOf(card);
+  return {
+    rank: rank === 'T' ? '10' : rank,
+    symbol: SUIT_SYMBOLS[suit],
+    isRed: suit === 'H' || suit === 'D',
+  };
+}
