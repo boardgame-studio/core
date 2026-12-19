@@ -1,7 +1,7 @@
-import heartsAdapter from '@boardgame-studio/example-hearts/presentation';
-import hearts from '@boardgame-studio/example-hearts/rules';
-import adapter from '@boardgame-studio/example-tic-tac-toe/presentation';
-import game, { type Command } from '@boardgame-studio/example-tic-tac-toe/rules';
+import heartsAdapter from 'hearts-scene';
+import hearts from 'hearts/rules';
+import adapter from 'tic-tac-toe-scene';
+import game, { type Command } from 'tic-tac-toe/rules';
 import { randomAgent, type PlayerAgent } from '@boardgame-studio/sdk';
 import { findNode, listOfferedIntents } from '@boardgame-studio/scene-contract';
 import { RENDERER_PROTOCOL_VERSION } from '@boardgame-studio/renderer-protocol';

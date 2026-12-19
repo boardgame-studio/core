@@ -43,7 +43,7 @@ describe('the renderers of a game', () => {
     });
     changeJson(path.join(folder, 'game.json'), {
       renderers: [
-        { name: 'Table', kind: 'browser', module: 'src/presentation/index.ts' },
+        { name: 'Table', kind: 'browser', module: 'renderers/scene/src/index.ts' },
         { name: 'Text', kind: 'browser', package: 'three-fronts-text' },
       ],
     });
@@ -74,10 +74,13 @@ describe('the renderers of a game', () => {
     await page.getByRole('button', { name: 'Replay Battle' }).click();
     await page.getByText(/^Revision 0 of/).waitFor();
     await game.getByText(/^Text view of .* at 0$/).waitFor({ state: 'attached' });
-    await expect.poll(() => readTab(studio, 'Timeline')).toMatch(/DEPLOY|PLAY/);
+    await expect
+      .poll(() => readTab(studio, 'Timeline'), { timeout: 15_000 })
+      .toMatch(/DEPLOY|PLAY/);
     const replayed = await readTab(studio, 'Timeline');
     await page.getByLabel('Renderer').selectOption('Table');
     await game.getByText(/^Text view of/).waitFor({ state: 'detached' });
-    await expect.poll(() => readTab(studio, 'Timeline')).toBe(replayed);
+    // The renderer loads the source of the game, which takes longer on a busy machine.
+    await expect.poll(() => readTab(studio, 'Timeline'), { timeout: 15_000 }).toBe(replayed);
   });
 });

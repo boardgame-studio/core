@@ -24,8 +24,10 @@
     "@boardgame-studio/renderer-protocol": "workspace:*"
   },
   "devDependencies": {
-    "@boardgame-studio/example-hearts": "workspace:*",
-    "@boardgame-studio/example-tic-tac-toe": "workspace:*",
-    "@boardgame-studio/runtime-local": "workspace:*"
+    "@boardgame-studio/runtime-local": "workspace:*",
+    "hearts": "workspace:*",
+    "hearts-scene": "workspace:*",
+    "tic-tac-toe": "workspace:*",
+    "tic-tac-toe-scene": "workspace:*"
   }
 }

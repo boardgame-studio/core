@@ -1,9 +1,9 @@
-import heartsAdapter from '@boardgame-studio/example-hearts/presentation';
-import hearts from '@boardgame-studio/example-hearts/rules';
-import owareAdapter from '@boardgame-studio/example-oware/presentation';
-import oware from '@boardgame-studio/example-oware/rules';
-import ticTacToeAdapter from '@boardgame-studio/example-tic-tac-toe/presentation';
-import ticTacToe from '@boardgame-studio/example-tic-tac-toe/rules';
+import heartsAdapter from 'hearts-scene';
+import hearts from 'hearts/rules';
+import owareAdapter from 'oware-scene';
+import oware from 'oware/rules';
+import ticTacToeAdapter from 'tic-tac-toe-scene';
+import ticTacToe from 'tic-tac-toe/rules';
 import { buildModel } from '@boardgame-studio/scene-sdk';
 import { createTestMatch } from '@boardgame-studio/core-testkit';
 

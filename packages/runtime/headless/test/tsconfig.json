@@ -9,6 +9,6 @@
     { "path": ".." },
     { "path": "../../../sdk" },
     { "path": "../../../core/engine" },
-    { "path": "../../../game-examples/tic-tac-toe" }
+    { "path": "../../../game-examples/tic-tac-toe/core" }
   ]
 }

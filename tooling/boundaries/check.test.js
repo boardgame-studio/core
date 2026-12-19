@@ -96,7 +96,7 @@ describe('package boundaries', () => {
   });
 
   it('keeps games apart from each other', async () => {
-    write({ 'packages/game-examples/oware/src/rules/index.ts': 'export const size = 1;\n' });
+    write({ 'packages/game-examples/oware/core/src/rules/index.ts': 'export const size = 1;\n' });
     expect(await rulesBrokenBy(`${game}/rules/a.ts`, '../../../oware/src/rules/index.ts')).toEqual([
       'game:rules',
     ]);

@@ -155,7 +155,7 @@ describe('the renderers of a game', () => {
       {
         name: 'Table',
         kind: 'browser',
-        specifier: '/src/presentation/index.ts',
+        specifier: '/renderers/scene/src/index.ts',
         folder: null,
         entry: null,
       },
@@ -191,15 +191,15 @@ describe('the renderers of a game', () => {
 describe('listAssets', () => {
   it('finds files in all folders', () => {
     const folder = createGame('ne-ljuti-se-covece');
-    mkdirSync(path.join(folder, 'assets/sounds'));
-    writeFileSync(path.join(folder, 'assets/sounds/card drop.mp3'), '');
-    writeFileSync(path.join(folder, 'assets/.DS_Store'), '');
+    mkdirSync(path.join(folder, 'renderers/assets/sounds'));
+    writeFileSync(path.join(folder, 'renderers/assets/sounds/card drop.mp3'), '');
+    writeFileSync(path.join(folder, 'renderers/assets/.DS_Store'), '');
     expect(listAssets(readProject(folder))).toMatchObject({
-      'die-1': { plugin: null, path: 'assets/die-1.svg' },
-      'sounds/card drop': { plugin: null, path: 'assets/sounds/card drop.mp3' },
+      'die-1': { plugin: null, path: 'renderers/assets/die-1.svg' },
+      'sounds/card drop': { plugin: null, path: 'renderers/assets/sounds/card drop.mp3' },
     });
     expect(Object.keys(listAssets(readProject(folder)))).toHaveLength(7);
-    writeFileSync(path.join(folder, 'assets/die-1.png'), '');
+    writeFileSync(path.join(folder, 'renderers/assets/die-1.png'), '');
     expect(() => listAssets(readProject(folder))).toThrow('have the same asset ID');
   });
 

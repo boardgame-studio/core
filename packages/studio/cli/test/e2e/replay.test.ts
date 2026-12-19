@@ -52,7 +52,7 @@ describe('the Replay Viewer', () => {
     // The recording stays open when the rules change, and shows where they differ.
     expect(await bar.getByRole('alert').count()).toBe(0);
     edit(
-      path.join(folder, 'src/rules/index.ts'),
+      path.join(folder, 'core/src/rules/index.ts'),
       'if (state.board[cell] !== null)',
       'if (cell === 1 || state.board[cell] !== null)',
     );

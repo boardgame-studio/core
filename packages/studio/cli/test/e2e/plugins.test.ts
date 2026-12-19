@@ -42,7 +42,7 @@ describe('a plugin in another folder', () => {
 
     const image = page.waitForResponse(/my\+back\.svg/);
     edit(path.join(folder, 'game.json'), '"plugins": [', '"plugins": ["my-cards", ');
-    const adapter = path.join(folder, 'src/presentation/index.ts');
+    const adapter = path.join(folder, 'renderers/scene/src/index.ts');
     edit(adapter, 'import type', "import { BACK, getText } from 'my-cards/scene';\nimport type");
     edit(
       adapter,

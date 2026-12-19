@@ -14,7 +14,9 @@ const escape = (text) => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 export function createSourceAlias(base = root) {
   return listPackages(base)
     .filter(
-      ({ name, folder }) => name.startsWith('@boardgame-studio/') && !folder.startsWith('apps/'),
+      ({ name, folder }) =>
+        (name.startsWith('@boardgame-studio/') && !folder.startsWith('apps/')) ||
+        folder.startsWith('packages/game-examples/'),
     )
     .flatMap(({ name, folder, exports }) =>
       Object.keys(exports ?? { '.': null }).flatMap((key) => {

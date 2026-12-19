@@ -160,9 +160,9 @@ importers:
         specifier: workspace:*
         version: link:../../sdk
     devDependencies:
-      '@boardgame-studio/example-tic-tac-toe':
+      tic-tac-toe:
         specifier: workspace:*
-        version: link:../../game-examples/tic-tac-toe
+        version: link:../../game-examples/tic-tac-toe/core
 
   packages/game-examples/gem-rivals/core:
     dependencies:
@@ -227,110 +227,197 @@ importers:
         specifier: workspace:*
         version: link:../../core
 
-  packages/game-examples/hearts:
+  packages/game-examples/hearts/core:
     dependencies:
       '@boardgame-studio/plugin-playing-cards':
         specifier: workspace:*
-        version: link:../../../plugins/playing-cards
-      '@boardgame-studio/scene-contract':
-        specifier: workspace:*
-        version: link:../../scene/contract
-      '@boardgame-studio/scene-sdk':
-        specifier: workspace:*
-        version: link:../../scene/sdk
+        version: link:../../../../plugins/playing-cards
       '@boardgame-studio/sdk':
         specifier: workspace:*
-        version: link:../../sdk
+        version: link:../../../sdk
     devDependencies:
       '@boardgame-studio/core-testkit':
         specifier: workspace:*
-        version: link:../../core/testkit
+        version: link:../../../core/testkit
 
-  packages/game-examples/ne-ljuti-se-covece:
-    dependencies:
-      '@boardgame-studio/scene-contract':
-        specifier: workspace:*
-        version: link:../../scene/contract
-      '@boardgame-studio/scene-sdk':
-        specifier: workspace:*
-        version: link:../../scene/sdk
-      '@boardgame-studio/sdk':
-        specifier: workspace:*
-        version: link:../../sdk
-    devDependencies:
-      '@boardgame-studio/core-testkit':
-        specifier: workspace:*
-        version: link:../../core/testkit
-
-  packages/game-examples/oware:
-    dependencies:
-      '@boardgame-studio/scene-contract':
-        specifier: workspace:*
-        version: link:../../scene/contract
-      '@boardgame-studio/scene-sdk':
-        specifier: workspace:*
-        version: link:../../scene/sdk
-      '@boardgame-studio/sdk':
-        specifier: workspace:*
-        version: link:../../sdk
-    devDependencies:
-      '@boardgame-studio/core-testkit':
-        specifier: workspace:*
-        version: link:../../core/testkit
-
-  packages/game-examples/tablic:
+  packages/game-examples/hearts/renderers/scene:
     dependencies:
       '@boardgame-studio/plugin-playing-cards':
         specifier: workspace:*
-        version: link:../../../plugins/playing-cards
+        version: link:../../../../../plugins/playing-cards
       '@boardgame-studio/scene-contract':
         specifier: workspace:*
-        version: link:../../scene/contract
+        version: link:../../../../scene/contract
       '@boardgame-studio/scene-sdk':
         specifier: workspace:*
-        version: link:../../scene/sdk
+        version: link:../../../../scene/sdk
       '@boardgame-studio/sdk':
         specifier: workspace:*
-        version: link:../../sdk
+        version: link:../../../../sdk
+      hearts:
+        specifier: workspace:*
+        version: link:../../core
     devDependencies:
       '@boardgame-studio/core-testkit':
         specifier: workspace:*
-        version: link:../../core/testkit
+        version: link:../../../../core/testkit
 
-  packages/game-examples/three-fronts:
+  packages/game-examples/ne-ljuti-se-covece/core:
+    dependencies:
+      '@boardgame-studio/sdk':
+        specifier: workspace:*
+        version: link:../../../sdk
+    devDependencies:
+      '@boardgame-studio/core-testkit':
+        specifier: workspace:*
+        version: link:../../../core/testkit
+
+  packages/game-examples/ne-ljuti-se-covece/renderers/scene:
+    dependencies:
+      '@boardgame-studio/scene-contract':
+        specifier: workspace:*
+        version: link:../../../../scene/contract
+      '@boardgame-studio/scene-sdk':
+        specifier: workspace:*
+        version: link:../../../../scene/sdk
+      '@boardgame-studio/sdk':
+        specifier: workspace:*
+        version: link:../../../../sdk
+      ne-ljuti-se-covece:
+        specifier: workspace:*
+        version: link:../../core
+    devDependencies:
+      '@boardgame-studio/core-testkit':
+        specifier: workspace:*
+        version: link:../../../../core/testkit
+
+  packages/game-examples/oware/core:
+    dependencies:
+      '@boardgame-studio/sdk':
+        specifier: workspace:*
+        version: link:../../../sdk
+    devDependencies:
+      '@boardgame-studio/core-testkit':
+        specifier: workspace:*
+        version: link:../../../core/testkit
+
+  packages/game-examples/oware/renderers/scene:
+    dependencies:
+      '@boardgame-studio/scene-contract':
+        specifier: workspace:*
+        version: link:../../../../scene/contract
+      '@boardgame-studio/scene-sdk':
+        specifier: workspace:*
+        version: link:../../../../scene/sdk
+      '@boardgame-studio/sdk':
+        specifier: workspace:*
+        version: link:../../../../sdk
+      oware:
+        specifier: workspace:*
+        version: link:../../core
+    devDependencies:
+      '@boardgame-studio/core-testkit':
+        specifier: workspace:*
+        version: link:../../../../core/testkit
+
+  packages/game-examples/tablic/core:
+    dependencies:
+      '@boardgame-studio/plugin-playing-cards':
+        specifier: workspace:*
+        version: link:../../../../plugins/playing-cards
+      '@boardgame-studio/sdk':
+        specifier: workspace:*
+        version: link:../../../sdk
+    devDependencies:
+      '@boardgame-studio/core-testkit':
+        specifier: workspace:*
+        version: link:../../../core/testkit
+
+  packages/game-examples/tablic/renderers/scene:
+    dependencies:
+      '@boardgame-studio/plugin-playing-cards':
+        specifier: workspace:*
+        version: link:../../../../../plugins/playing-cards
+      '@boardgame-studio/scene-contract':
+        specifier: workspace:*
+        version: link:../../../../scene/contract
+      '@boardgame-studio/scene-sdk':
+        specifier: workspace:*
+        version: link:../../../../scene/sdk
+      '@boardgame-studio/sdk':
+        specifier: workspace:*
+        version: link:../../../../sdk
+      tablic:
+        specifier: workspace:*
+        version: link:../../core
+    devDependencies:
+      '@boardgame-studio/core-testkit':
+        specifier: workspace:*
+        version: link:../../../../core/testkit
+
+  packages/game-examples/three-fronts/core:
     dependencies:
       '@boardgame-studio/plugin-ismcts':
         specifier: workspace:*
-        version: link:../../../plugins/ismcts
-      '@boardgame-studio/scene-contract':
-        specifier: workspace:*
-        version: link:../../scene/contract
-      '@boardgame-studio/scene-sdk':
-        specifier: workspace:*
-        version: link:../../scene/sdk
+        version: link:../../../../plugins/ismcts
       '@boardgame-studio/sdk':
         specifier: workspace:*
-        version: link:../../sdk
+        version: link:../../../sdk
     devDependencies:
       '@boardgame-studio/core-testkit':
         specifier: workspace:*
-        version: link:../../core/testkit
+        version: link:../../../core/testkit
 
-  packages/game-examples/tic-tac-toe:
+  packages/game-examples/three-fronts/renderers/scene:
+    dependencies:
+      '@boardgame-studio/plugin-ismcts':
+        specifier: workspace:*
+        version: link:../../../../../plugins/ismcts
+      '@boardgame-studio/scene-contract':
+        specifier: workspace:*
+        version: link:../../../../scene/contract
+      '@boardgame-studio/scene-sdk':
+        specifier: workspace:*
+        version: link:../../../../scene/sdk
+      '@boardgame-studio/sdk':
+        specifier: workspace:*
+        version: link:../../../../sdk
+      three-fronts:
+        specifier: workspace:*
+        version: link:../../core
+    devDependencies:
+      '@boardgame-studio/core-testkit':
+        specifier: workspace:*
+        version: link:../../../../core/testkit
+
+  packages/game-examples/tic-tac-toe/core:
+    dependencies:
+      '@boardgame-studio/sdk':
+        specifier: workspace:*
+        version: link:../../../sdk
+    devDependencies:
+      '@boardgame-studio/core-testkit':
+        specifier: workspace:*
+        version: link:../../../core/testkit
+
+  packages/game-examples/tic-tac-toe/renderers/scene:
     dependencies:
       '@boardgame-studio/scene-contract':
         specifier: workspace:*
-        version: link:../../scene/contract
+        version: link:../../../../scene/contract
       '@boardgame-studio/scene-sdk':
         specifier: workspace:*
-        version: link:../../scene/sdk
+        version: link:../../../../scene/sdk
       '@boardgame-studio/sdk':
         specifier: workspace:*
-        version: link:../../sdk
+        version: link:../../../../sdk
+      tic-tac-toe:
+        specifier: workspace:*
+        version: link:../../core
     devDependencies:
       '@boardgame-studio/core-testkit':
         specifier: workspace:*
-        version: link:../../core/testkit
+        version: link:../../../../core/testkit
 
   packages/renderer/kit-dom: {}
 
@@ -358,9 +445,9 @@ importers:
         specifier: workspace:*
         version: link:../../sdk
     devDependencies:
-      '@boardgame-studio/example-tic-tac-toe':
+      tic-tac-toe:
         specifier: workspace:*
-        version: link:../../game-examples/tic-tac-toe
+        version: link:../../game-examples/tic-tac-toe/core
 
   packages/runtime/local:
     dependencies:
@@ -374,12 +461,12 @@ importers:
         specifier: workspace:*
         version: link:../../sdk
     devDependencies:
-      '@boardgame-studio/example-hearts':
+      hearts:
         specifier: workspace:*
-        version: link:../../game-examples/hearts
-      '@boardgame-studio/example-tic-tac-toe':
+        version: link:../../game-examples/hearts/core
+      tic-tac-toe:
         specifier: workspace:*
-        version: link:../../game-examples/tic-tac-toe
+        version: link:../../game-examples/tic-tac-toe/core
 
   packages/scene/contract:
     dependencies:
@@ -400,9 +487,6 @@ importers:
         specifier: 8.23.0
         version: 8.23.0
     devDependencies:
-      '@boardgame-studio/example-tic-tac-toe':
-        specifier: workspace:*
-        version: link:../../game-examples/tic-tac-toe
       '@boardgame-studio/renderer-testkit':
         specifier: workspace:*
         version: link:../../renderer/testkit
@@ -415,6 +499,9 @@ importers:
       '@fontsource/dejavu-sans':
         specifier: 5.3.1
         version: 5.3.1
+      tic-tac-toe:
+        specifier: workspace:*
+        version: link:../../game-examples/tic-tac-toe/core
 
   packages/scene/renderer:
     dependencies:
@@ -434,15 +521,21 @@ importers:
         specifier: workspace:*
         version: link:../../sdk
     devDependencies:
-      '@boardgame-studio/example-hearts':
-        specifier: workspace:*
-        version: link:../../game-examples/hearts
-      '@boardgame-studio/example-tic-tac-toe':
-        specifier: workspace:*
-        version: link:../../game-examples/tic-tac-toe
       '@boardgame-studio/runtime-local':
         specifier: workspace:*
         version: link:../../runtime/local
+      hearts:
+        specifier: workspace:*
+        version: link:../../game-examples/hearts/core
+      hearts-scene:
+        specifier: workspace:*
+        version: link:../../game-examples/hearts/renderers/scene
+      tic-tac-toe:
+        specifier: workspace:*
+        version: link:../../game-examples/tic-tac-toe/core
+      tic-tac-toe-scene:
+        specifier: workspace:*
+        version: link:../../game-examples/tic-tac-toe/renderers/scene
 
   packages/scene/sdk:
     dependencies:

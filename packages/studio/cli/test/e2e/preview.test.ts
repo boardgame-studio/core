@@ -6,8 +6,8 @@ import { edit, startMatch, startStudio, useBrowser, type StudioPage } from './st
 
 const open = useBrowser();
 
-const RULES = 'src/rules/index.ts';
-const ADAPTER = 'src/presentation/index.ts';
+const RULES = 'core/src/rules/index.ts';
+const ADAPTER = 'renderers/scene/src/index.ts';
 const FREE = 'if (state.board[cell] !== null)';
 
 async function openGame(name: string) {
@@ -127,8 +127,8 @@ describe('the preview', () => {
   it('names broken assets, and the game continues', async () => {
     const folder = createFolder();
     copyGame('ne-ljuti-se-covece', folder);
-    writeFileSync(path.join(folder, 'assets/die-1.svg'), 'not a picture');
-    writeFileSync(path.join(folder, 'assets/other.png'), 'not a picture');
+    writeFileSync(path.join(folder, 'renderers/assets/die-1.svg'), 'not a picture');
+    writeFileSync(path.join(folder, 'renderers/assets/other.png'), 'not a picture');
     const studio = await open(await startStudio(folder));
     await startMatch(studio);
     await studio.page.getByText('The asset "die-1" cannot be loaded.').waitFor();

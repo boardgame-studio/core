@@ -26,9 +26,9 @@ describe('determinism rules', () => {
   });
 
   it.each([
-    ['packages/game-examples/hearts/src/rules/index.ts', true],
+    ['packages/game-examples/hearts/core/src/rules/index.ts', true],
     ['packages/core/engine/src/session.ts', true],
-    ['packages/game-examples/hearts/src/presentation/index.ts', false],
+    ['packages/game-examples/hearts/renderers/scene/src/index.ts', false],
     ['packages/game-examples/gem-rivals/core/src/rules/index.ts', true],
     ['packages/game-examples/gem-rivals/renderers/shared/src/art.ts', false],
     ['plugins/playing-cards/src/core/index.ts', true],
