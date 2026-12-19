@@ -116,3 +116,36 @@ Gem Rivals is the first game with a shared board of tokens, a market of cards, a
 | 16  | A group cannot be clicked, so a card made of several nodes cannot be one button                                                             | **Planned:** [MAL-177](https://linear.app/maleksandar/issue/MAL-177)                                |
 | 17  | A sprite has no outline, so a marked token needs a ring of its own                                                                          | **Planned:** [MAL-177](https://linear.app/maleksandar/issue/MAL-177)                                |
 | 18  | Finding 11 again: the game needs its own test for a phone on its side                                                                       | **Planned:** [MAL-147](https://linear.app/maleksandar/issue/MAL-147)                                |
+
+## After seven games
+
+- Date: 2026-12-19
+- New game: Three Fronts, with the rules of Air, Land & Sea and its expansion, and names and art of our own
+
+Three Fronts is the first game with a match of several battles, abilities that chain and interrupt, and cards that change face. It needed a new plugin for computer players that search ([ISMCTS](../packages/plugins/ismcts)), but **no contract of the platform changed for the rules.** The presentation contract gained dialogs, drawers and tables, and the Studio gained a log of moves and the guides of a game.
+
+### What the new game tested
+
+| Part of the model                         | Result                                                                                                                                                    |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A match of several battles                | Fits. A battle ends inside one command: the rules score it, turn the fronts, swap the roles and deal again. The view keeps a history of battles           |
+| Abilities that chain and interrupt        | Fits, with work. A stack of tasks in the state. A step waits for a choice, and a task such as "end the turn" runs when it reaches the top, see finding 20 |
+| A step for the other player within a turn | Fits. `getActivePlayers` names the player of the top step. The other player gives a card in Exchange, then the turn goes on                               |
+| Cards that change face                    | Fits. A card on the table has `faceUp`. `getPlayerEvent` hides the card of a face-down play, and the animation flips the sprite                           |
+| Hidden cards that become public           | Fits. The state lists cards that a player has seen, such as a card given in Exchange. The privacy check exchanges only the cards that are still unknown   |
+| A computer player that searches           | Fits. The game gives the plugin a way to deal the unknown cards and a score for a state. Medium won 21 of 24 matches against the greedy player            |
+| A log of moves                            | Fits. `describeEvent` writes one sentence for each event, from the player's own version of it. Events now name the front, because the fronts move         |
+| Rules and a player aid                    | Fits. Two Markdown files with a picture of each card, listed in `game.json`                                                                               |
+
+### Findings
+
+| #   | Finding                                                                                                                                             | Decision                                                                                   |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| 19  | The presentation check finds a secret as a word. A dialog that lists every card looks like a leak, and a leak by position is not found              | **Planned:** [MAL-216](https://linear.app/maleksandar/issue/MAL-216)                       |
+| 20  | Gem Rivals and Three Fronts both write a stack of steps that skips a step without a choice. It is about 80 lines, and the hardest part to get right | **Planned:** [MAL-217](https://linear.app/maleksandar/issue/MAL-217), with a low priority  |
+| 21  | A game had no way to say in words what happened, so a log would show only the types of events                                                       | **Done:** `describeEvent`, [MAL-186](https://linear.app/maleksandar/issue/MAL-186)         |
+| 22  | The players had no rules next to the table                                                                                                          | **Done:** `guides` in `game.json`, [MAL-187](https://linear.app/maleksandar/issue/MAL-187) |
+| 23  | A new battle replaces the whole table at once, without an animation that clears it                                                                  | **Rejected for now.** The game can fade each card, and a clear table is easy to read       |
+| 24  | The hard computer player needs about 100 seconds for 12 matches, too slow for the tests                                                             | **Rejected.** It is the game's choice. Its test plays only Easy and Medium                 |
+
+The search player and the board graph are plugins that other games can use. Light & Shadow ([MAL-183](https://linear.app/maleksandar/issue/MAL-183)) will test the graph.
