@@ -1,0 +1,19 @@
+{
+  "name": "@boardgame-studio/dom-kit",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Small optional parts for renderers in HTML and CSS",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/.tsbuildinfo"
+  ]
+}

@@ -151,6 +151,8 @@ importers:
         specifier: 7.8.0
         version: 7.8.0
 
+  packages/dom-kit: {}
+
   packages/game-examples/gem-rivals:
     dependencies:
       '@boardgame-studio/game-sdk':

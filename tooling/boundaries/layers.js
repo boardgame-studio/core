@@ -18,6 +18,8 @@ export const layers = {
   'packages/presentation-contract': { platform: [], npm: ['zod'] },
   'packages/presentation-sdk': { platform: ['game-sdk', 'presentation-contract'], npm: [] },
   'packages/renderer-pixi': { platform: ['presentation-contract'], npm: ['pixi.js'] },
+  // Small parts for renderers in HTML. It needs nothing of the platform.
+  'packages/dom-kit': { platform: [], npm: [] },
   // The scene toolkit: an adapter and Pixi as a renderer of the protocol.
   'packages/scene-renderer': {
     platform: [
