@@ -52,6 +52,8 @@
     { "path": "packages/game-examples/gem-rivals/renderers/scene" },
     { "path": "packages/game-examples/gem-rivals/renderers/scene/test" },
     { "path": "packages/game-examples/gem-rivals/renderers/dom" },
+    { "path": "packages/game-examples/gem-rivals/renderers/pixi" },
+    { "path": "packages/game-examples/gem-rivals/renderers/pixi/test" },
     { "path": "packages/game-examples/gem-rivals/renderers/dom/test" },
     { "path": "packages/game-examples/tic-tac-toe/core" },
     { "path": "packages/game-examples/tic-tac-toe/core/test" },

@@ -209,6 +209,34 @@ importers:
         specifier: workspace:*
         version: link:../../../../sdk
 
+  packages/game-examples/gem-rivals/renderers/pixi:
+    dependencies:
+      '@boardgame-studio/renderer-kit-pixi':
+        specifier: workspace:*
+        version: link:../../../../renderer/kit-pixi
+      '@boardgame-studio/renderer-protocol':
+        specifier: workspace:*
+        version: link:../../../../renderer/protocol
+      gem-rivals:
+        specifier: workspace:*
+        version: link:../../core
+      gem-rivals-shared:
+        specifier: workspace:*
+        version: link:../shared
+      pixi.js:
+        specifier: 8.23.0
+        version: 8.23.0
+    devDependencies:
+      '@boardgame-studio/core-testkit':
+        specifier: workspace:*
+        version: link:../../../../core/testkit
+      '@boardgame-studio/renderer-testkit':
+        specifier: workspace:*
+        version: link:../../../../renderer/testkit
+      '@boardgame-studio/sdk':
+        specifier: workspace:*
+        version: link:../../../../sdk
+
   packages/game-examples/gem-rivals/renderers/scene:
     dependencies:
       '@boardgame-studio/scene-contract':
