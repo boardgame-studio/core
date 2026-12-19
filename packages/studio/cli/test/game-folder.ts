@@ -20,7 +20,9 @@ const repository = path.resolve(import.meta.dirname, '../../../..');
 export function createFolder(): string {
   const folder = realpathSync(mkdtempSync(path.join(tmpdir(), 'bgs-')));
   onTestFinished(() => {
-    rmSync(folder, { recursive: true, force: true });
+    // A server that has just stopped can still write a file there, which makes one try fail with
+    // ENOTEMPTY, so it tries again.
+    rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   });
   return folder;
 }
