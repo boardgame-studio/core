@@ -3,6 +3,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   realpathSync,
   rmSync,
   symlinkSync,
@@ -83,6 +84,35 @@ export function linkPlugin(
   }
   symlinkSync(folder, path.join(game, 'node_modules', packageName), 'junction');
   return folder;
+}
+
+/**
+ * Creates a package in its own folder, and links it into a game, like `pnpm add ../my-renderer`.
+ * Returns its folder.
+ */
+export function linkPackage(
+  game: string,
+  packageName: string,
+  files: Readonly<Record<string, string | object>>,
+): string {
+  const folder = createFolder();
+  const all = { 'package.json': { name: packageName, version: '1.0.0', type: 'module' }, ...files };
+  for (const [name, content] of Object.entries(all)) {
+    const file = path.join(folder, name);
+    mkdirSync(path.dirname(file), { recursive: true });
+    if (typeof content === 'string') writeFileSync(file, content);
+    else writeJson(file, content);
+  }
+  const link = path.join(game, 'node_modules', packageName);
+  mkdirSync(path.dirname(link), { recursive: true });
+  symlinkSync(folder, link, 'junction');
+  return folder;
+}
+
+/** Changes one JSON file of a game. */
+export function changeJson(file: string, changes: object): void {
+  const content = JSON.parse(readFileSync(file, 'utf8')) as object;
+  writeJson(file, { ...content, ...changes });
 }
 
 export function writeJson(file: string, content: unknown): void {

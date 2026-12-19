@@ -1,6 +1,7 @@
 import type { GameManifest } from '@boardgame-studio/game-sdk';
 import { listAssets } from './assets.js';
 import { readPlugins, type InstalledPlugin } from './plugins.js';
+import { readRenderers, type InstalledRenderer } from './renderers.js';
 import { checkFiles, readManifest, type Project } from './read-project.js';
 
 /** How long the files must stay the same before they are read again, in milliseconds. */
@@ -12,13 +13,15 @@ export class OpenProject implements Project {
   readonly #listeners = new Set<() => void>();
   #manifest: GameManifest;
   #plugins: readonly InstalledPlugin[];
+  #renderers: readonly InstalledRenderer[];
   #problem: string | null = null;
   #timer: NodeJS.Timeout | null = null;
 
-  constructor({ folder, manifest, plugins }: Project) {
+  constructor({ folder, manifest, plugins, renderers }: Project) {
     this.folder = folder;
     this.#manifest = manifest;
     this.#plugins = plugins;
+    this.#renderers = renderers;
   }
 
   /** The last manifest without a problem. */
@@ -30,7 +33,11 @@ export class OpenProject implements Project {
     return this.#plugins;
   }
 
-  /** What is wrong with the manifest, the plugins, or the assets now, or `null`. */
+  get renderers(): readonly InstalledRenderer[] {
+    return this.#renderers;
+  }
+
+  /** What is wrong with the manifest, the plugins, the renderers, or the assets now, or `null`. */
   get problem(): string | null {
     return this.#problem;
   }
@@ -41,9 +48,11 @@ export class OpenProject implements Project {
       const manifest = readManifest(this.folder);
       checkFiles(this.folder, manifest);
       const plugins = readPlugins(this.folder, manifest);
+      const renderers = readRenderers(this.folder, manifest);
       listAssets({ folder: this.folder, manifest, plugins });
       this.#manifest = manifest;
       this.#plugins = plugins;
+      this.#renderers = renderers;
       this.#problem = null;
     } catch (error) {
       this.#problem = error instanceof Error ? error.message : String(error);

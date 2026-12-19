@@ -8,7 +8,8 @@ import { chromium } from 'playwright';
 /** `project` is a folder from `bgs create` with installed packages. */
 export async function playInStudio(project) {
   const main = path.join(project, 'node_modules/@boardgame-studio/cli/dist/main.js');
-  const server = spawn(process.execPath, [main, 'dev', '--no-open'], {
+  // The game is in the core package, and its renderer in a package next to it.
+  const server = spawn(process.execPath, [main, 'dev', 'core', '--no-open'], {
     cwd: project,
     env: { ...process.env, BGS_HOME: path.join(project, '.bgs') },
   });
@@ -108,7 +109,8 @@ async function playToTheEnd({ page, game }) {
 }
 
 async function changeThePicture({ page, game }, project) {
-  const file = path.join(project, 'src/presentation/index.ts');
+  // The renderer is another package, outside the game folder.
+  const file = path.join(project, 'renderer/src/adapter.ts');
   const code = readFileSync(file, 'utf8');
   assert.ok(code.includes('points at risk'));
   writeFileSync(file, code.replace('points at risk', 'points in danger'));

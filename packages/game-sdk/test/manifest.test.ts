@@ -13,7 +13,14 @@ describe('parseManifest', () => {
   it('accepts a minimal manifest and fills in the defaults', () => {
     expect(parseManifest(minimal)).toEqual({
       ok: true,
-      manifest: { ...minimal, plugins: [], guides: [], capabilities: [], tags: [] },
+      manifest: {
+        ...minimal,
+        renderers: [],
+        plugins: [],
+        guides: [],
+        capabilities: [],
+        tags: [],
+      },
     });
   });
 
@@ -21,7 +28,11 @@ describe('parseManifest', () => {
     const complete = {
       ...minimal,
       $schema: 'https://example.com/schema.json',
-      presentation: 'src/presentation/index.ts',
+      renderers: [
+        { name: 'Table', kind: 'browser', module: 'src/presentation/index.ts' },
+        { name: 'Cards', kind: 'browser', package: '@my-game/cards' },
+        { name: 'Terminal', kind: 'terminal', package: 'my-game-terminal' },
+      ],
       agents: 'src/agents/index.ts',
       assets: 'assets',
       plugins: ['@boardgame-studio/playing-cards', 'my-dice'],
@@ -50,6 +61,17 @@ describe('parseManifest', () => {
     ['rules', 'https://example.com/rules.js'],
     ['name', '  '],
     ['manifestVersion', 2],
+    ['renderers', [{ name: 'Table', kind: 'browser' }]],
+    ['renderers', [{ name: 'Table', kind: 'browser', module: 'a.ts', package: 'a' }]],
+    ['renderers', [{ name: 'Table', kind: 'phone', module: 'a.ts' }]],
+    ['renderers', [{ name: 'Table', kind: 'browser', module: '../a.ts' }]],
+    [
+      'renderers',
+      [
+        { name: 'Table', kind: 'browser', module: 'a.ts' },
+        { name: 'Table', kind: 'browser', module: 'b.ts' },
+      ],
+    ],
     ['plugins', ['../my-dice']],
     ['plugins', ['my-dice', 'my-dice']],
     ['guides', [{ title: 'Rules', file: 'docs/rules.pdf' }]],

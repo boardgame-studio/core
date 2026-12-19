@@ -1,4 +1,4 @@
-import { createServer, searchForWorkspaceRoot, type ViteDevServer } from 'vite';
+import { createServer, normalizePath, searchForWorkspaceRoot, type ViteDevServer } from 'vite';
 import { createGamePlugin, PAGES } from './game-plugin.js';
 import { OpenProject } from '../project/open-project.js';
 import type { Project } from '../project/read-project.js';
@@ -38,6 +38,7 @@ export async function startDevServer(
         '@boardgame-studio/game-sdk',
         '@boardgame-studio/presentation-contract',
         '@boardgame-studio/presentation-sdk',
+        '@boardgame-studio/renderer-protocol',
       ],
     },
     server: {
@@ -54,7 +55,13 @@ export async function startDevServer(
     optimizeDeps: {
       // Found early, so that the page does not load twice at the first start.
       include: ['@boardgame-studio/game-sdk'],
-      entries: [manifest.rules, manifest.presentation ?? [], manifest.agents ?? []].flat(),
+      entries: [
+        manifest.rules,
+        manifest.renderers.flatMap(({ module }) => module ?? []),
+        // A renderer package can be outside the game folder.
+        project.renderers.flatMap(({ entry }) => (entry === null ? [] : normalizePath(entry))),
+        manifest.agents ?? [],
+      ].flat(),
     },
   });
   await server.listen();

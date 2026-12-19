@@ -4,7 +4,7 @@ import { getAgents } from './agents.js';
 import {
   getDescribeEvent,
   getGame,
-  getRenderer,
+  loadRenderer,
   type AnyGame,
   type GameModules,
 } from './game-modules.js';
@@ -119,7 +119,7 @@ export async function openGamePage(options: GamePageOptions): Promise<void> {
       label: modules.manifest.name,
       commit,
       game,
-      renderer: getRenderer(modules),
+      renderer: await loadRenderer(modules),
       describeEvent: getDescribeEvent(modules),
       agents,
       assets: modules.assets,

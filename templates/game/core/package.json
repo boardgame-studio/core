@@ -1,0 +1,22 @@
+{
+  "name": "my-game",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./rules": "./src/rules/index.ts",
+    "./game.json": "./game.json"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@boardgame-studio/game-sdk": "^0.0.0"
+  },
+  "devDependencies": {
+    "@boardgame-studio/testkit": "^0.0.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

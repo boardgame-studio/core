@@ -7,6 +7,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -29,6 +30,9 @@ const packages = [
   'runtime-headless',
   'presentation-contract',
   'presentation-sdk',
+  'renderer-protocol',
+  'renderer-pixi',
+  'scene-renderer',
   'testkit',
   'studio-protocol',
   'cli',
@@ -38,6 +42,8 @@ const root = path.resolve(import.meta.dirname, '../..');
 // The native version also replaces short names on Windows, such as RUNNER~1. Vite needs that.
 const workDir = realpathSync.native(mkdtempSync(path.join(tmpdir(), 'game-template-')));
 const project = path.join(workDir, 'my-game');
+/** The package with the rules and `game.json`. */
+const core = path.join(project, 'core');
 
 function run(command, args, cwd) {
   console.log(`> ${command} ${args.join(' ')}`);
@@ -57,13 +63,18 @@ function usePlugin(folder) {
   };
   const editJson = (name, change) =>
     edit(name, (text) => JSON.stringify(change(JSON.parse(text)), null, 2));
-  editJson('package.json', ({ dependencies, ...rest }) => ({
+  editJson('core/package.json', ({ dependencies, ...rest }) => ({
     ...rest,
-    dependencies: { ...dependencies, [`${SCOPE}/${PLUGIN}`]: '^0.0.0' },
+    // The plugin also has parts for pictures, so it needs the contract as a peer.
+    dependencies: {
+      ...dependencies,
+      [`${SCOPE}/${PLUGIN}`]: '^0.0.0',
+      [`${SCOPE}/presentation-contract`]: '^0.0.0',
+    },
   }));
-  editJson('game.json', (manifest) => ({ ...manifest, plugins: [`${SCOPE}/${PLUGIN}`] }));
+  editJson('core/game.json', (manifest) => ({ ...manifest, plugins: [`${SCOPE}/${PLUGIN}`] }));
   edit(
-    'src/rules/index.ts',
+    'core/src/rules/index.ts',
     (code) =>
       `import { createPlayingCards } from '${SCOPE}/${PLUGIN}/rules';\n${code}\nif (createPlayingCards().length !== 52) throw new Error('The plugin does not work.');\n`,
   );
@@ -79,11 +90,14 @@ try {
   const overrides = packages.map((name) => {
     const tarball = tarballs.find((file) => file.startsWith(`boardgame-studio-${name}-`));
     if (!tarball) throw new Error(`The package "${name}" was not packed.`);
-    return `  '${SCOPE}/${name}': 'file:../${tarball}'`;
+    // An absolute path, because the game has packages at different depths.
+    return `  '${SCOPE}/${name}': 'file:${path.join(workDir, tarball)}'`;
   });
   const install = (folder) => {
-    const content = `overrides:\n${overrides.join('\n')}\n`;
-    writeFileSync(path.join(folder, 'pnpm-workspace.yaml'), content);
+    // The game is a workspace of its own, with a core and a renderer.
+    const file = path.join(folder, 'pnpm-workspace.yaml');
+    const before = existsSync(file) ? readFileSync(file, 'utf8') : '';
+    writeFileSync(file, `${before}overrides:\n${overrides.join('\n')}\n`);
     run('pnpm', ['install', '--no-frozen-lockfile'], folder);
   };
 
@@ -99,18 +113,25 @@ try {
   run('pnpm', ['exec', 'bgs', 'create', project], tools);
   usePlugin(project);
   install(project);
-  for (const name of ['game-sdk', 'testkit', 'cli', PLUGIN]) {
-    const installed = realpathSync(path.join(project, 'node_modules', SCOPE, name));
-    if (!installed.startsWith(project)) throw new Error(`"${name}" is linked from ${installed}.`);
+  for (const [folder, names] of [
+    [core, ['game-sdk', 'testkit', PLUGIN]],
+    [path.join(project, 'renderer'), ['scene-renderer', 'presentation-sdk']],
+    [project, ['cli']],
+  ]) {
+    for (const name of names) {
+      const installed = realpathSync(path.join(folder, 'node_modules', SCOPE, name));
+      if (!installed.startsWith(project)) throw new Error(`"${name}" is linked from ${installed}.`);
+    }
   }
 
   run('pnpm', ['typecheck'], project);
   run('pnpm', ['test'], project);
   const load =
     "const { default: game } = await import('./src/rules/index.ts'); console.log(game.id);";
-  run('node', ['--input-type=module', '--eval', load], project);
+  run('node', ['--input-type=module', '--eval', load], core);
   await playInStudio(project);
   console.log('The template works outside the repository.');
 } finally {
-  rmSync(workDir, { recursive: true, force: true });
+  if (process.env.KEEP_TEMPLATE) console.log(`Kept ${workDir}`);
+  else rmSync(workDir, { recursive: true, force: true });
 }

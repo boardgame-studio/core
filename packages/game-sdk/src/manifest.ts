@@ -19,6 +19,27 @@ const packageName = z.string().regex(/^(?:@[a-z0-9~-][a-z0-9._~-]*\/)?[a-z0-9~-]
   error: 'Expected the name of an npm package, such as "@boardgame-studio/playing-cards".',
 });
 
+/** Where a renderer runs. The Studio runs `browser` renderers. */
+const rendererKind = z.enum(['browser', 'terminal']);
+
+/**
+ * A renderer of the game (ADR 8). Its code is either a module of the game folder, or the default
+ * export of an npm package, which can live in another folder or repository.
+ */
+const rendererEntry = z
+  .strictObject({
+    /** What the Studio shows when the developer chooses a renderer. */
+    name: z.string().trim().min(1),
+    kind: rendererKind,
+    /** A module of the game folder. Its default export is a renderer, or a presentation adapter. */
+    module: projectPath.optional(),
+    /** An npm package. It is also a dependency, as a plugin is. */
+    package: packageName.optional(),
+  })
+  .refine(({ module, package: name }) => (module === undefined) !== (name === undefined), {
+    error: 'A renderer needs either "module" or "package", and not both.',
+  });
+
 const manifestSchema = z.strictObject({
   $schema: z.string().optional(),
   /** The version of the manifest format. */
@@ -29,8 +50,13 @@ const manifestSchema = z.strictObject({
   platform: versionRange,
   /** The module whose default export is the game definition. */
   rules: projectPath,
-  /** The module whose default export is the presentation adapter. */
-  presentation: projectPath.optional(),
+  /** The renderers of the game. The first one is the default. Without any, the Studio lists commands. */
+  renderers: z
+    .array(rendererEntry)
+    .refine((list) => new Set(list.map(({ name }) => name)).size === list.length, {
+      error: 'Each renderer needs its own name.',
+    })
+    .default([]),
   /** The module that exports the computer players. */
   agents: projectPath.optional(),
   /** The folder with images, sounds, and fonts. */
@@ -66,6 +92,9 @@ const manifestSchema = z.strictObject({
  * The game ID, the rules version, and the player range are in the game definition.
  */
 export type GameManifest = z.infer<typeof manifestSchema>;
+
+/** One renderer in `game.json`. */
+export type RendererEntry = z.infer<typeof rendererEntry>;
 
 export type ManifestResult =
   | { readonly ok: true; readonly manifest: GameManifest }

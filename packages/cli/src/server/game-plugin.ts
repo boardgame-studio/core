@@ -57,15 +57,21 @@ export function createGamePlugin(project: OpenProject, api: StudioApi): Plugin {
     }
   };
 
-  /** A plugin can be anywhere on the computer, and Vite gives access only to known folders. */
+  /**
+   * A plugin or a renderer package can be anywhere on the computer, and Vite gives access only to
+   * known folders.
+   */
   const openPlugins = (server: ViteDevServer) => {
+    const { allow } = server.config.server.fs;
     for (const plugin of project.plugins) {
-      const { allow } = server.config.server.fs;
       if (!allow.includes(plugin.folder)) allow.push(plugin.folder);
       const { assets } = plugin.manifest;
       server.watcher.add(
         [PLUGIN_MANIFEST, assets ?? []].flat().map((name) => path.join(plugin.folder, name)),
       );
+    }
+    for (const { folder: place } of project.renderers) {
+      if (place !== null && !allow.includes(place)) allow.push(place);
     }
   };
 
@@ -88,13 +94,16 @@ export function createGamePlugin(project: OpenProject, api: StudioApi): Plugin {
         asset,
         getAssetUrl(file),
       ]);
-      const { manifest } = project;
-      const { rules, presentation, agents } = manifest;
+      const { manifest, renderers } = project;
+      const { rules, agents } = manifest;
+      // A renderer loads only when the page uses it.
+      const list = renderers.map(
+        ({ name, kind, specifier }) =>
+          `{ name: ${JSON.stringify(name)}, kind: ${JSON.stringify(kind)}, load: () => import(${JSON.stringify(specifier)}) }`,
+      );
       return [
         `export * as rules from ${JSON.stringify(`/${rules}`)};`,
-        presentation === undefined
-          ? 'export const presentation = null;'
-          : `export * as presentation from ${JSON.stringify(`/${presentation}`)};`,
+        `export const renderers = [${list.join(', ')}];`,
         agents === undefined
           ? 'export const agents = null;'
           : `export * as agents from ${JSON.stringify(`/${agents}`)};`,
