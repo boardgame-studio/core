@@ -50,7 +50,10 @@ interface NodeBase {
   readonly interaction?: InteractionBinding;
 }
 
-/** Moves, turns, scales, or hides several nodes together. */
+/**
+ * Moves, turns, scales, or hides several nodes together. A group with an `interaction` is used as
+ * one thing: the box around its children reacts, also between them.
+ */
 export interface GroupNode extends NodeBase {
   readonly kind: 'group';
   readonly children: readonly WorldNode[];
@@ -62,6 +65,8 @@ export interface SpriteNode extends NodeBase {
   readonly asset: AssetId;
   readonly width: number;
   readonly height: number;
+  /** A line around the image, for example to show that it is marked. */
+  readonly outline?: Stroke;
 }
 
 /** A drawn shape. The center of a rectangle or a circle is at the position of the node. */

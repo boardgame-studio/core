@@ -3,6 +3,7 @@ import type {
   SceneNode,
   ShapeNode,
   Size,
+  Stroke,
 } from '@boardgame-studio/presentation-contract';
 import { Graphics, Text, type Container } from 'pixi.js';
 import { drawCard } from './card.js';
@@ -22,7 +23,10 @@ export function drawNode(node: SceneNode, size: Size | null, context: DrawContex
     case 'table':
       return [];
     case 'sprite':
-      return [drawImage(node.asset, node.width, node.height, context)];
+      return [
+        drawImage(node.asset, node.width, node.height, context),
+        ...(node.outline ? [drawOutline(node.width, node.height, node.outline)] : []),
+      ];
     case 'shape':
       return [drawShape(node)];
     case 'text':
@@ -74,4 +78,11 @@ function drawButton(node: ButtonNode, size: Size | null, context: DrawContext): 
   text.scale.set(Math.min(1, (width - 8) / text.width));
   if (node.interaction?.disabled) box.alpha = text.alpha = 0.45;
   return [box, text];
+}
+
+/** A line just outside of an image, so that it does not cover the image. */
+function drawOutline(width: number, height: number, { color, width: line }: Stroke): Graphics {
+  return new Graphics()
+    .rect(-width / 2, -height / 2, width, height)
+    .stroke({ color, width: line, alignment: 0 });
 }

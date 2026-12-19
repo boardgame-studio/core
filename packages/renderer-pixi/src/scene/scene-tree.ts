@@ -169,8 +169,26 @@ export class SceneTree {
       if (!view?.root.visible || id === ignoredId) continue;
       yield* this.#findIn(view.children, point, ignoredId);
       const local = getStageTransform(view.root).applyInverse(point);
-      if (view.outline && contains(view.outline, local)) yield id;
+      if (view.outline ? contains(view.outline, local) : this.#isUsableGroup(id, view, local)) {
+        yield id;
+      }
     }
+  }
+
+  /** A group that players can use reacts in the whole box around its children. */
+  #isUsableGroup(id: string, view: NodeView, local: Point): boolean {
+    const node = this.getNode(id);
+    if (node?.kind !== 'group' || !node.interaction) return false;
+    const corners = view.getCorners();
+    if (corners.length === 0) return false;
+    const xs = corners.map(({ x }) => x);
+    const ys = corners.map(({ y }) => y);
+    return (
+      local.x >= Math.min(...xs) &&
+      local.x <= Math.max(...xs) &&
+      local.y >= Math.min(...ys) &&
+      local.y <= Math.max(...ys)
+    );
   }
 
   #findAccepted(id: string, accepts: (node: SceneNode) => boolean): SceneNode | null {

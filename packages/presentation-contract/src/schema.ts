@@ -42,6 +42,7 @@ const sprite = z.strictObject({
   asset: id,
   width: size,
   height: size,
+  outline: stroke.optional(),
 });
 const shape = z.strictObject({
   ...base,
