@@ -36,7 +36,7 @@ The folder is a pnpm workspace in the layout of [ADR 9](ADR/0009-repository-layo
 - `module` is a file of the game folder. It can be in a package of its own inside the game, as in the layout of [ADR 9](ADR/0009-repository-layout.md): the Studio finds the dependencies of each file from its nearest `package.json`, and the SDK and the plugins from the package of the rules.
 - `kind` is `browser` or `terminal`. The Studio runs `browser` renderers, and `bgs play` runs `terminal` ones.
 
-The default export is a renderer from `defineRenderer`. A game without clients shows a list of its commands. [ADR 8](ADR/0008-renderer-owns-experience.md) explains the boundary between the core and a renderer.
+The default export is a renderer from `defineRenderer`. [CLIENTS.md](CLIENTS.md) explains how to write one. A game without clients shows a list of its commands. [ADR 8](ADR/0008-renderer-owns-experience.md) explains the boundary between the core and a renderer.
 
 ## Play in the terminal
 

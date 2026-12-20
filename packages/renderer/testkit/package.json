@@ -18,5 +18,9 @@
   ],
   "dependencies": {
     "@boardgame-studio/renderer-protocol": "workspace:*"
+  },
+  "devDependencies": {
+    "@boardgame-studio/core-test-games": "workspace:*",
+    "@boardgame-studio/core-testkit": "workspace:*"
   }
 }

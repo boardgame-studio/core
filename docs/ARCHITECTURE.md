@@ -4,7 +4,7 @@ Boardgame Studio lets a developer write a board game's rules once and then run t
 
 This page is the entry point. The [decision records](#decision-records) explain the reasons behind it. When this page or a decision record disagrees with the [development plan](../board-game-platform-development-plan.md), the plan is out of date.
 
-To write a game, read the [Game SDK guide](GAME_SDK.md). To run it and to add clients, read the [Studio guide](STUDIO.md). To share parts between games, read the [plugin guide](PLUGINS.md). The [accessibility guide](ACCESSIBILITY.md) describes keyboard control and screen readers. The [SDK review](SDK_REVIEW.md) lists what the reference games taught us.
+To write a game, read the [Game SDK guide](GAME_SDK.md). To write a client that shows it, read the [client guide](CLIENTS.md). To run it and to add clients, read the [Studio guide](STUDIO.md). To share parts between games, read the [plugin guide](PLUGINS.md). The [accessibility guide](ACCESSIBILITY.md) describes keyboard control and screen readers. The [SDK review](SDK_REVIEW.md) lists what the reference games taught us.
 
 Most packages named here do not exist yet. They are added when a task needs them.
 
@@ -42,7 +42,7 @@ flowchart LR
 
 In a hosted match, steps 2 to 4 run on the server. In a local match, they run in the browser.
 
-A client can be a page in the browser, a 3D scene, or a program in a terminal. Each is its own package in the `client` folder of the game, and speaks the renderer protocol. Clients share code only through libraries: the DOM kit, the Pixi kit and the terminal kit, the levels of plugins, and the `client/shared` package of a game ([ADR 10](ADR/0010-no-scene-toolkit.md)).
+A client can be a page in the browser, a 3D scene, or a program in a terminal. Each is its own package in the `client` folder of the game, and speaks the renderer protocol. [CLIENTS.md](CLIENTS.md) explains how to write one. Clients share code only through libraries: the DOM kit, the Pixi kit and the terminal kit, the levels of plugins, and the `client/shared` package of a game ([ADR 10](ADR/0010-no-scene-toolkit.md)).
 
 ## Three kinds of state
 

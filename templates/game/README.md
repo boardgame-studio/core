@@ -39,7 +39,7 @@ The Studio saves matches in `.bgs/`. Git ignores this folder.
 
 ## Make it yours
 
-1. Change the description in `core/game.json`.
+1. Change the description in `game.json`.
 2. Change the rules and the client, and keep the tests up to date.
 3. After you share the game, increase `version` in the rules when the same moves could end differently.
 
