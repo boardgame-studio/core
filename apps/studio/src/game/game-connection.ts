@@ -68,6 +68,17 @@ export class GameConnection {
   /** Waits for the answers to commands. */
   readonly #waiting = new Map<number, (problem: CommandProblem | null) => void>();
   #lastCommand = 0;
+  /** From the settings of the local server. The game page has a default without it. */
+  #agentTimeLimit: number | null = null;
+
+  /** Applies to the next match. */
+  setAgentTimeLimit(milliseconds: number): void {
+    this.#agentTimeLimit = milliseconds;
+  }
+
+  #limits(): { agentTimeLimit?: number } {
+    return this.#agentTimeLimit === null ? {} : { agentTimeLimit: this.#agentTimeLimit };
+  }
 
   /** `port` is the port of the Studio, and `id` names the game. */
   constructor(port: string, id: string) {
@@ -137,6 +148,7 @@ export class GameConnection {
       viewer: null,
       isPaused: from !== null,
       renderer: this.#state.renderer,
+      ...this.#limits(),
     });
   }
 
@@ -172,6 +184,7 @@ export class GameConnection {
       viewer,
       isPaused: match?.isPaused ?? false,
       renderer: this.#state.renderer,
+      ...this.#limits(),
     });
   }
 

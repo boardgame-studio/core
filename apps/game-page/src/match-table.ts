@@ -101,7 +101,11 @@ export async function openMatchTable(
     onError,
   }: MatchTableOptions,
   { session, names, agents }: PreparedMatch,
-  { viewer, isPaused }: Pick<StartMessage, 'viewer' | 'isPaused'>,
+  {
+    viewer,
+    isPaused,
+    agentTimeLimit,
+  }: Pick<StartMessage, 'viewer' | 'isPaused' | 'agentTimeLimit'>,
 ): Promise<MatchTable> {
   const { players } = session;
   const track = createTracker(session);
@@ -122,6 +126,7 @@ export async function openMatchTable(
       setup: session,
       names,
       agents,
+      ...(agentTimeLimit !== undefined && { agentTimeLimit }),
       // One developer plays all seats, so nothing must be hidden from them.
       hidesBetweenPlayers: false,
       onChange: () => {

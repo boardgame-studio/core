@@ -2,20 +2,29 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { AddressInfo } from 'node:net';
 import {
   addFolderSchema,
+  AI_PROVIDERS,
+  aiRequestSchema,
+  keyRequestSchema,
+  localSettingsSchema,
   API_PATH,
   GAMES_PAGE,
   getGamePage,
   readGameHost,
   type LibraryFolder,
+  type LocalSettings,
+  type SettingsInfo,
 } from '@boardgame-studio/studio-protocol';
 import {
+  ANTHROPIC_KEY,
   describeGame,
   findGames,
   GameIds,
   type Library,
   readProject,
   type Project,
+  type SettingsStore,
 } from '@boardgame-studio/studio-project';
+import { askModel, type CreateClient } from './ai.js';
 import { startDevServer, type DevServer } from './dev-server.js';
 import { forwardRequest, forwardUpgrade } from './forward.js';
 import { answerRequest, HttpError, isApiRequest, notFound, readJson, sendJson } from './http.js';
@@ -41,8 +50,23 @@ type Target = { readonly kind: 'studio' } | { readonly kind: 'game'; readonly id
  */
 export async function startStudioServer(
   library: Library,
-  { port }: { /** The next free port is used when this one is busy. */ readonly port: number },
+  {
+    port,
+    settings,
+    createClient,
+  }: {
+    /** The next free port is used when this one is busy. */
+    readonly port: number;
+    readonly settings: SettingsStore;
+    /** Makes the client of Anthropic. Tests give a fake one. */
+    readonly createClient?: CreateClient;
+  },
 ): Promise<StudioServer> {
+  const describeSettings = (): SettingsInfo => ({
+    settings: settings.read(),
+    keys: { anthropic: settings.getKey(ANTHROPIC_KEY)?.source ?? 'none' },
+  });
+
   const ids = new GameIds();
   const servers = new Map<string, Promise<DevServer>>();
   /** Games that were opened directly, also when the list could not be saved. */
@@ -136,6 +160,29 @@ export async function startStudioServer(
     } else if (route === 'DELETE library' && name !== undefined) {
       library.remove(name);
       response.writeHead(204).end();
+    } else if (route === 'GET settings' && name === undefined) {
+      sendJson(response, 200, describeSettings());
+    } else if (route === 'PUT settings' && name === undefined) {
+      const parsed = localSettingsSchema.partial().safeParse(JSON.parse(await readJson(request)));
+      if (!parsed.success) throw new HttpError(400, readIssue(parsed.error));
+      const change = Object.fromEntries(
+        Object.entries(parsed.data).filter(([, value]) => value !== undefined),
+      ) as Partial<LocalSettings>;
+      settings.change(change);
+      sendJson(response, 200, describeSettings());
+    } else if (resource === 'keys' && (AI_PROVIDERS as readonly string[]).includes(name ?? '')) {
+      if (request.method === 'PUT') {
+        const parsed = keyRequestSchema.safeParse(JSON.parse(await readJson(request)));
+        if (!parsed.success) throw new HttpError(400, 'Give the key.');
+        settings.setKey(ANTHROPIC_KEY, parsed.data.key);
+      } else if (request.method === 'DELETE') {
+        settings.removeKey(ANTHROPIC_KEY);
+      } else throw notFound();
+      response.writeHead(204).end();
+    } else if (route === 'POST ai' && name === 'messages') {
+      const parsed = aiRequestSchema.safeParse(JSON.parse(await readJson(request)));
+      if (!parsed.success) throw new HttpError(400, readIssue(parsed.error));
+      sendJson(response, 200, await askModel(settings, parsed.data, createClient));
     } else throw notFound();
   };
 
@@ -235,4 +282,16 @@ async function listen(server: Server, port: number): Promise<number> {
     return listen(server, port + 1);
   }
   return (server.address() as AddressInfo).port;
+}
+
+/** The first problem of a request, for the developer. */
+function readIssue({
+  issues,
+}: {
+  readonly issues: readonly { readonly path: readonly PropertyKey[]; readonly message: string }[];
+}): string {
+  const [issue] = issues;
+  if (!issue) return 'The request is not valid.';
+  const place = issue.path.map(String).join('.');
+  return place === '' ? issue.message : `${place}: ${issue.message}`;
 }

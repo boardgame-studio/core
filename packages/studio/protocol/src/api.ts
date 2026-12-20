@@ -27,6 +27,14 @@ import { z, type GameManifest } from '@boardgame-studio/sdk';
  * | `GET library`              | `LibraryFolder[]`                                           |
  * | `POST library`             | Adds the folder of an `AddFolderRequest`                    |
  * | `DELETE library/<folder>`  | Removes a folder from the list. The files stay as they are  |
+ * | `GET settings`             | `SettingsInfo`                                              |
+ * | `PUT settings`             | Changes some of the `LocalSettings`, answers `SettingsInfo` |
+ * | `PUT keys/<provider>`      | Stores the key of a `KeyRequest`                            |
+ * | `DELETE keys/<provider>`   | Removes the stored key                                      |
+ * | `POST ai/messages`         | Asks the model an `AiRequest`, and answers with `AiAnswer`  |
+ *
+ * No answer contains a key. Only the local server calls a model provider, so a key never reaches a
+ * page.
  *
  * A failed request has an `ApiError` and a status that is not 2xx.
  */
@@ -84,6 +92,9 @@ export type AddFolderRequest = z.infer<typeof addFolderSchema>;
 
 /** The page with the list of all games. */
 export const GAMES_PAGE = '/games';
+
+/** The page with the settings of the local server. */
+export const SETTINGS_PAGE = '/settings';
 
 /** Lowercase letters and digits, with single hyphens between them. */
 const GAME_ID = '[a-z0-9]+(?:-[a-z0-9]+)*';
@@ -163,3 +174,51 @@ export interface Job {
 export type ServerEvent =
   /** Ask for the project and its assets again. */
   { readonly type: 'project-changed' } | { readonly type: 'job-changed'; readonly job: Job };
+
+/** The settings of the local server that the developer can change in the Studio. */
+export const localSettingsSchema = z.strictObject({
+  /** The port of the local server, when `--port` does not name one. It applies at the next start. */
+  port: z.int().min(1).max(65_535),
+  /** How long a computer player may think about one move, in milliseconds. */
+  agentTimeLimit: z.int().min(100).max(600_000),
+  /** The model that `ai/messages` asks. */
+  aiModel: z.string().trim().min(1).max(100),
+});
+export type LocalSettings = z.infer<typeof localSettingsSchema>;
+
+/** The model providers that the local server can call. Only Anthropic for now. */
+export const AI_PROVIDERS = ['anthropic'] as const;
+export type AiProvider = (typeof AI_PROVIDERS)[number];
+
+/**
+ * Where the key of a provider comes from: an environment variable of the server, the file of the
+ * Studio, or neither. Without a key, the server can still use a sign-in of the provider's own tools.
+ */
+export type KeyStatus = 'environment' | 'file' | 'none';
+
+export interface SettingsInfo {
+  readonly settings: LocalSettings;
+  readonly keys: Readonly<Record<AiProvider, KeyStatus>>;
+}
+
+export const keyRequestSchema = z.strictObject({ key: z.string().trim().min(1).max(500) });
+export type KeyRequest = z.infer<typeof keyRequestSchema>;
+
+/** One question to a model, with the conversation before it. */
+export const aiRequestSchema = z.strictObject({
+  system: z.string().max(100_000).optional(),
+  messages: z
+    .array(z.strictObject({ role: z.enum(['user', 'assistant']), content: z.string().min(1) }))
+    .min(1),
+  /** The longest answer, in tokens. The default is 16000. */
+  maxTokens: z.int().min(1).max(64_000).optional(),
+});
+export type AiRequest = z.infer<typeof aiRequestSchema>;
+
+export interface AiAnswer {
+  readonly text: string;
+  /** The model that answered. */
+  readonly model: string;
+  /** Why the answer ended, such as `end_turn`, `max_tokens` or `refusal`. */
+  readonly stopReason: string | null;
+}
