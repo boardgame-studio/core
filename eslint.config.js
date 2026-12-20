@@ -10,6 +10,8 @@ export default defineConfig(
     '**/dist/',
     '**/.tsbuild/',
     '**/coverage/',
+    // Bundles that `bgs build` writes.
+    '**/.bgs/',
     'packages/studio/cli/pages/',
     'packages/studio/cli/template/',
     'templates/',
