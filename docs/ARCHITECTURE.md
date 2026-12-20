@@ -163,5 +163,6 @@ Data that crosses a trust boundary is checked at run time with Zod. This include
 | [ADR 9](ADR/0009-repository-layout.md)         | The folders and names show who owns what                             |
 | [ADR 10](ADR/0010-no-scene-toolkit.md)         | Renderers are written by hand, and share code only through libraries |
 | [ADR 11](ADR/0011-open-core.md)                | An open core on your own computer, and a closed platform beside it   |
+| [ADR 12](ADR/0012-renderer-protocol-2.md)      | Protocol version 2: command IDs, remaining time, pending, snapshots  |
 
 To change a decision, add a new record that replaces the old one. The project owner approves a record by merging its pull request.
