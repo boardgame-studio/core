@@ -28,14 +28,35 @@ export function hashFiles(files: Readonly<Record<string, string>>): string {
   return hashBytes(JSON.stringify(sortRecord(files)));
 }
 
-/** Every file in a folder, as paths with `/`, without the manifest of the bundle. */
+/**
+ * Every file in a folder, as paths with `/`, without the manifest of the bundle. `.bgs` holds what
+ * the Studio keeps there, such as saves, as in a game folder, so it is not part of the bundle.
+ */
 export function listBundleFiles(folder: string): string[] {
-  return globSync('**/*', { cwd: folder, withFileTypes: true })
+  return globSync('**/*', {
+    cwd: folder,
+    withFileTypes: true,
+    exclude: (entry) => entry.name === LOCAL_FOLDER && entry.parentPath === folder,
+  })
     .filter((entry) => entry.isFile())
     .map((entry) => path.relative(folder, path.join(entry.parentPath, entry.name)))
     .map((file) => file.split(path.sep).join('/'))
     .filter((file) => file !== BUNDLE_MANIFEST)
     .sort();
+}
+
+const LOCAL_FOLDER = '.bgs';
+
+/** Whether a folder is a game bundle: it has the manifest of a bundle, and no `game.json`. */
+export function isBundle(folder: string): boolean {
+  const file = path.join(folder, BUNDLE_MANIFEST);
+  if (!existsSync(file) || existsSync(path.join(folder, 'game.json'))) return false;
+  try {
+    const json: unknown = JSON.parse(readFileSync(file, 'utf8'));
+    return typeof json === 'object' && json !== null && 'bundleVersion' in json;
+  } catch {
+    return false;
+  }
 }
 
 /** A game bundle on disk, checked. */

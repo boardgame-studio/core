@@ -8,6 +8,7 @@ import type { Job, ServerEvent } from '@boardgame-studio/studio-protocol';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { OpenProject, REFRESH_DELAY, readProject } from '@boardgame-studio/studio-project';
 import { StudioApi } from '../src/server/api.js';
+import { createProjectSource } from '../src/server/game-source.js';
 import type { JobType } from '../src/server/jobs.js';
 import { copyGame, createFolder } from '../../project/test/game-folder.js';
 
@@ -25,7 +26,7 @@ async function start({
   copyGame(name, folder);
   prepare?.(folder);
   const project = new OpenProject(readProject(folder));
-  const api = new StudioApi(project, jobs);
+  const api = new StudioApi(createProjectSource(project), jobs);
   const server: Server = createServer((request, response) => {
     void api.handle(request, response).then((isDone) => {
       if (!isDone) response.writeHead(418).end();
@@ -55,7 +56,13 @@ describe('the project', () => {
     const { request } = await start();
     expect(await request('GET', 'project')).toMatchObject({
       status: 200,
-      body: { manifest: { name: 'Hearts' }, platformVersion: '0.0.0', code: null, problem: null },
+      body: {
+        manifest: { name: 'Hearts' },
+        platformVersion: '0.0.0',
+        code: null,
+        bundle: null,
+        problem: null,
+      },
     });
   });
 

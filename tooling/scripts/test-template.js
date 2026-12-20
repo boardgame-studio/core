@@ -18,7 +18,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { playInStudio } from './play-in-studio.js';
+import { playBundleInStudio, playInStudio } from './play-in-studio.js';
 
 const SCOPE = '@boardgame-studio';
 /** The game uses the packed file of this plugin, so the plugin does not have to be published. */
@@ -133,6 +133,7 @@ try {
   // The bundle is what the platform will run: it must build, load and play outside the repository.
   run('pnpm', ['run', 'build'], project);
   await playInStudio(project);
+  await playBundleInStudio(project);
   console.log('The template works outside the repository.');
 } finally {
   if (process.env.KEEP_TEMPLATE) console.log(`Kept ${workDir}`);

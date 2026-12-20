@@ -2,6 +2,7 @@ export { listAssets, type AssetFile } from './assets.js';
 export {
   hashBytes,
   hashFiles,
+  isBundle,
   listBundleFiles,
   readBundle,
   sortRecord,

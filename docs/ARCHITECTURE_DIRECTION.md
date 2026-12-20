@@ -149,7 +149,7 @@ Update all 16 clients together, while all of them are still in one repository. T
 - The local server can play a bundle as well as a folder, so the bundle is tested locally every day.
 - The template test builds and plays a bundle.
 
-**Progress** (ADR 13, #143): `bgs build` writes and checks a bundle, and plays a match with it. Every example game and the template build one in the local checks. The format is in [BUNDLE.md](BUNDLE.md). The local server does not open a bundle yet.
+**Done in M3.6** (ADR 13, #143): `bgs build` writes and checks a bundle, and plays a match with it. The local server opens a bundle as it opens a game folder. Every example game builds one in the local checks, and the template test plays one in the Studio. The format is in [BUNDLE.md](BUNDLE.md).
 
 ### 4.4 Game identity is not ready for namespaces (M3.6)
 

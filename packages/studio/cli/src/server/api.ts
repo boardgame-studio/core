@@ -8,12 +8,8 @@ import {
   type ProjectInfo,
   type ServerEvent,
 } from '@boardgame-studio/studio-protocol';
-import {
-  listAssets,
-  getCodeVersion,
-  type OpenProject,
-  PLATFORM_VERSION,
-} from '@boardgame-studio/studio-project';
+import { PLATFORM_VERSION } from '@boardgame-studio/studio-project';
+import type { GameSource } from './game-source.js';
 import {
   answerRequest,
   HttpError,
@@ -36,13 +32,13 @@ const IMAGE_TYPES: Readonly<Record<string, string>> = {
 
 /** Answers the requests of the Studio. `API_PATH` in the protocol lists them. */
 export class StudioApi {
-  readonly #project: OpenProject;
+  readonly #project: GameSource;
   readonly #saves: SaveStore;
   readonly #jobs: JobRunner;
   readonly #streams = new Set<ServerResponse>();
   #announcement: NodeJS.Timeout | null = null;
 
-  constructor(project: OpenProject, jobTypes: Readonly<Record<string, JobType<unknown>>> = {}) {
+  constructor(project: GameSource, jobTypes: Readonly<Record<string, JobType<unknown>>> = {}) {
     this.#project = project;
     this.#saves = new SaveStore(project.folder);
     this.#jobs = new JobRunner(jobTypes, (job) => {
@@ -143,34 +139,33 @@ export class StudioApi {
   }
 
   async #getProject(): Promise<ProjectInfo> {
-    const code = await getCodeVersion(this.#project.folder);
+    const code = await this.#project.readCodeVersion();
     // Read after Git answers: the files can change meanwhile.
-    const { manifest, problem } = this.#project;
+    const { manifest, problem, bundle } = this.#project;
     return {
       manifest,
       platformVersion: PLATFORM_VERSION,
       code,
+      bundle,
       problem,
     };
   }
 
   #getAssets(): Promise<AssetInfo[]> {
     return Promise.all(
-      Object.entries(listAssets(this.#project)).map(async ([id, { plugin, path: file }]) => {
-        const { size } = await stat(path.join(plugin?.folder ?? this.#project.folder, file));
-        return { id, path: plugin ? `${plugin.packageName}/${file}` : file, size };
+      Object.entries(this.#project.listAssets()).map(async ([id, { file, shown }]) => {
+        const { size } = await stat(file);
+        return { id, path: shown, size };
       }),
     );
   }
 
   /** Sends the file of an asset, for the images of the guides. Only listed assets can be read. */
   async #sendAsset(id: string, response: ServerResponse): Promise<void> {
-    const asset = listAssets(this.#project)[id];
-    const type = asset && IMAGE_TYPES[path.extname(asset.path).toLowerCase()];
+    const asset = this.#project.listAssets()[id];
+    const type = asset && IMAGE_TYPES[path.extname(asset.file).toLowerCase()];
     if (!asset || type === undefined) throw new HttpError(404, `There is no image "${id}".`);
-    const content = await readFile(
-      path.join(asset.plugin?.folder ?? this.#project.folder, asset.path),
-    );
+    const content = await readFile(asset.file);
     response
       .writeHead(200, {
         'content-type': type,

@@ -2,7 +2,13 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } fr
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { BUNDLE_MANIFEST, parseBundleManifest } from '@boardgame-studio/sdk';
-import { readBundle } from '@boardgame-studio/studio-project';
+import {
+  describeGame,
+  findGames,
+  isBundle,
+  isGame,
+  readBundle,
+} from '@boardgame-studio/studio-project';
 import { buildGame } from '../src/build/build-game.js';
 import { loadBundle } from '../src/build/load-bundle.js';
 import { copyGame, createFolder } from '../../project/test/game-folder.js';
@@ -88,6 +94,28 @@ describe('bgs build', () => {
     writeFileSync(path.join(out, 'extra.js'), 'export {};');
     expect(() => readBundle(out)).toThrow('its manifest does not list: extra.js');
   });
+
+  it(
+    'is a game that the Studio finds, and keeps its saves apart from its files',
+    TIMEOUT,
+    async () => {
+      const folder = createFolder();
+      copyGame('tic-tac-toe', folder);
+      const { folder: out, name } = await buildGame(folder);
+      expect(isBundle(out)).toBe(true);
+      expect(isBundle(folder)).toBe(false);
+      expect(isGame(out)).toBe(true);
+      expect(describeGame(out, 'tic-tac-toe')).toMatchObject({
+        name: 'Tic-tac-toe',
+        problem: null,
+      });
+      // The bundle is found only when it is the folder itself.
+      expect(findGames(folder)).toEqual([folder]);
+      mkdirSync(path.join(out, '.bgs/saves'), { recursive: true });
+      writeFileSync(path.join(out, '.bgs/saves/first.json'), '{}');
+      expect(readBundle(out).name).toBe(name);
+    },
+  );
 
   it('refuses rules that use the network, and names the file', TIMEOUT, async () => {
     const folder = createFolder();

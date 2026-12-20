@@ -61,4 +61,12 @@ The message names the file or the package that uses it. A module may use such a 
 
 A host reads `manifest.json`, checks it and the hash of every file, refuses a file that the manifest does not list, imports `rules.js` and `agents.js`, and gives them to `checkGame` of `studio-protocol`, as the dev server does with a folder. `readBundle` of `studio-project` does the checks in Node.js.
 
-`pnpm test:games` builds the bundle of every example game, and the template test builds the bundle of a new game outside the repository.
+## Playing a bundle in the Studio
+
+```sh
+bgs dev games/hearts/.bgs/bundle
+```
+
+The local server opens a bundle as it opens a game folder, and the Studio can keep one in its list. It serves the files of the bundle as they are, and the page of the game uses the SDK of `bgs`. The header shows the name of the bundle instead of the commit. A bundle does not change, so the Studio does not watch it. Saves go to `.bgs/saves` in the bundle, as in a game folder, and the hashes leave `.bgs` out.
+
+`pnpm test:games` builds the bundle of every example game. The template test builds the bundle of a new game outside the repository, and plays a whole match with it in the Studio.

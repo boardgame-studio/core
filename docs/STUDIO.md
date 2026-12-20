@@ -44,7 +44,7 @@ The default export is a renderer from `defineRenderer`. [CLIENTS.md](CLIENTS.md)
 bgs build games/hearts
 ```
 
-`bgs build` writes the bundle of a game to `.bgs/bundle` in its folder, or to the folder of `--out`: the rules and the agents as modules without imports, the built clients, the assets, and a manifest with the hash of every file. Then it loads the bundle and plays a match with it. [BUNDLE.md](BUNDLE.md) describes the format.
+`bgs build` writes the bundle of a game to `.bgs/bundle` in its folder, or to the folder of `--out`: the rules and the agents as modules without imports, the built clients, the assets, and a manifest with the hash of every file. Then it loads the bundle and plays a match with it. `bgs dev .bgs/bundle` opens the bundle in the Studio. [BUNDLE.md](BUNDLE.md) describes the format.
 
 ## Play in the terminal
 
