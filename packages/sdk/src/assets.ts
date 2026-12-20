@@ -10,13 +10,14 @@ import type { PluginManifest } from './plugin-manifest.js';
  * in `playing-cards:card-back`. Throws a `PlatformError` when two files have the same ID.
  */
 export function findAssets(
-  manifest: Pick<GameManifest, 'assets'> | Pick<PluginManifest, 'id' | 'assets'>,
+  manifest: Pick<GameManifest, 'assets'> | Pick<PluginManifest, 'id' | 'assets' | 'levels'>,
   /** Paths of files in the game or the plugin, such as `assets/board.png`. */
   files: readonly string[],
 ): Readonly<Record<string, string>> {
   if (manifest.assets === undefined) return {};
   const folder = `${manifest.assets.replace(/\/+$/, '')}/`;
-  const prefix = 'id' in manifest ? `${manifest.id}:` : '';
+  // A plugin has levels. A game has none, and from version 2 of game.json it has an ID too.
+  const prefix = 'levels' in manifest ? `${manifest.id}:` : '';
   const assets = new Map<string, string>();
   for (const file of files) {
     const name = file.slice(folder.length);

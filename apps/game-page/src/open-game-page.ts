@@ -144,6 +144,8 @@ export async function openGamePage(options: GamePageOptions): Promise<void> {
       }
       await leave();
       link.send({ type: 'started' });
+      // The Studio forgets the notices of the match before, but these are about the game.
+      for (const notice of loaded.notices) link.send({ type: 'notice', message: notice });
       await open();
     };
     /** Checks everything, and returns a function that shows the match. */
@@ -164,6 +166,7 @@ export async function openGamePage(options: GamePageOptions): Promise<void> {
       };
     };
     link.send({ type: 'ready', game: describeGame(game, [...agents.keys()], modules) });
+    for (const notice of loaded.notices) link.send({ type: 'notice', message: notice });
   } catch (error) {
     // The browser says only that a module is missing. The message of the server can come later.
     await new Promise((resolve) => setTimeout(resolve, 500));

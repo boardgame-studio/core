@@ -61,6 +61,7 @@ export function createGame(
   replace(file('core/package.json'), '"name": "my-game"', `"name": "${id}"`);
   renameClient(target, 'dom', id);
   replace(file('game.json'), '"name": "Pig"', `"name": ${JSON.stringify(title)}`);
+  replace(file('game.json'), '"id": "pig"', `"id": "${id}"`);
   replace(file('game.json'), '"^0.0.0"', `"^${PLATFORM_VERSION}"`);
   replace(file('core/src/rules/index.ts'), "id: 'pig'", `id: '${id}'`);
   replace(file('README.md'), '# My game', `# ${title}`);

@@ -85,6 +85,11 @@ export class GameConnection {
     };
   }
 
+  /** The local key of the game: it names the game in the addresses of the Studio. */
+  get id(): string {
+    return this.#id;
+  }
+
   /** For `useSyncExternalStore`. */
   readonly getState = (): GameState => this.#state;
 
@@ -144,8 +149,8 @@ export class GameConnection {
     this.#change({ renderer });
     const { game } = this.#state;
     if (game) {
-      if (renderer === null) localStorage.removeItem(rendererKey(game));
-      else localStorage.setItem(rendererKey(game), renderer);
+      if (renderer === null) localStorage.removeItem(rendererKey(this.#id));
+      else localStorage.setItem(rendererKey(this.#id), renderer);
     }
     this.resume();
   }
@@ -269,7 +274,7 @@ export class GameConnection {
       case 'ready':
         this.#change({
           game: message.game,
-          renderer: restoreRenderer(message.game),
+          renderer: restoreRenderer(this.#id, message.game),
           refusal: null,
           notices: [],
           failure: null,
@@ -319,13 +324,17 @@ export class GameConnection {
   }
 }
 
-function rendererKey({ id }: GameInfo): string {
+/**
+ * Stored choices are kept by the local key of the game, not by the id in its rules, so that two games
+ * with the same id keep their own choices.
+ */
+function rendererKey(id: string): string {
   return `bgs:renderer:${id}`;
 }
 
 /** The renderer that the developer chose last time, as long as the game still has it. */
-function restoreRenderer(game: GameInfo): string | null {
-  const stored = localStorage.getItem(rendererKey(game));
+function restoreRenderer(id: string, game: GameInfo): string | null {
+  const stored = localStorage.getItem(rendererKey(id));
   const found = game.renderers.some(({ name, kind }) => name === stored && kind === 'browser');
   return found ? stored : null;
 }

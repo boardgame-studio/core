@@ -157,7 +157,7 @@ Update all 16 clients together, while all of them are still in one repository. T
 
 **Proposal.**
 
-- Add `id` to `game.json` (manifest version 2), and check that it equals the rules' id.
+- Add `id` to `game.json` (manifest version 2), and check that it equals the rules' id. (Done in #141.)
 - Let the local server key games by a unique local key, not by the bare id.
 - Never put a namespace into the core. The platform adds `owner/` outside it.
 - Saved matches keep `game.id` and `version`. The platform stores the namespace and the bundle hash next to them.
