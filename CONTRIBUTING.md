@@ -20,7 +20,10 @@ You are free to fork and change the code under the [MIT License](LICENSE).
 
 This part is for the people who work on the project, and for their coding agents.
 
-1. Every change starts with a Linear issue, before the work starts. This includes small fixes, and problems found during other work.
+1. Every change starts with a GitHub issue in this repository, before the work starts. This includes small fixes, and problems found during other work.
 2. The issue says why the change is needed, and how to see that it is done.
-3. The pull request names its issues, for example with "Closes MAL-12". Linear closes them after the merge.
-4. Decisions, known limits, and follow-ups are written in the issue. They are also written in `docs/` when users or developers need them.
+3. The pull request names its issues, for example with "Closes #140". GitHub closes them after the merge.
+4. Each milestone is a stage of the plan, and an issue with the `epic` label groups its work as sub-issues. The direction behind the milestones is in [docs/ARCHITECTURE_DIRECTION.md](docs/ARCHITECTURE_DIRECTION.md).
+5. Decisions, known limits, and follow-ups are written in the issue. They are also written in `docs/` when users or developers need them.
+
+Until 2026-12-20 the project was planned in Linear. References such as "MAL-12" in older commits, pull requests, ADRs and docs point to that tracker. Its open issues moved to GitHub issues, and each moved issue names the Linear issue it came from.

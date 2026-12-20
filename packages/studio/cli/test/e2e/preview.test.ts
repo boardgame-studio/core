@@ -66,7 +66,7 @@ describe('a change of the code during a match', () => {
     await play(studio, 1, 2);
   });
 
-  // Fails often in CI and never on our computers: MAL-261.
+  // Fails often in CI and never on our computers: #158 (formerly MAL-261).
   it.skip('shows a mistake in the code, and continues after the correction', async () => {
     const { page, studio, change } = await openTwo();
     await play(studio, 4, 1);
