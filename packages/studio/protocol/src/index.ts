@@ -41,3 +41,11 @@ export {
   type ToGame,
   type Unwrapped,
 } from './messages.js';
+export {
+  checkGame,
+  checkRenderer,
+  type AnyGame,
+  type AnyRenderer,
+  type GameModuleSet,
+  type LoadedGame,
+} from './loaded-game.js';

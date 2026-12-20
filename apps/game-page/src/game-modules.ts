@@ -1,21 +1,14 @@
+import { PlatformError, type GameManifest } from '@boardgame-studio/sdk';
+import type { BrowserHost } from '@boardgame-studio/renderer-protocol';
 import {
-  PlatformError,
-  type DescribeEvent,
-  type GameCommand,
-  type GameDefinition,
-  type GameEvent,
-  type GameManifest,
-} from '@boardgame-studio/sdk';
-import {
-  RENDERER_PROTOCOL_VERSION,
-  type BrowserHost,
-  type GameRenderer,
-} from '@boardgame-studio/renderer-protocol';
+  checkRenderer,
+  type AnyGame,
+  type AnyRenderer as AnyRendererOf,
+} from '@boardgame-studio/studio-protocol';
 import { listRenderer } from './list-renderer.js';
 
-/** The page knows no game, so it knows nothing about their types either. */
-export type AnyGame = GameDefinition<unknown, GameCommand, GameEvent, unknown, unknown, GameEvent>;
-export type AnyRenderer = GameRenderer<unknown, GameCommand, GameEvent, BrowserHost>;
+export type { AnyGame };
+export type AnyRenderer = AnyRendererOf<BrowserHost>;
 
 /** A renderer from `game.json`. Its code loads only when the page uses it. */
 export interface RendererModule {
@@ -33,14 +26,6 @@ export interface GameModules {
   readonly agents: Readonly<Record<string, unknown>> | null;
   /** The address of each asset by its ID. */
   readonly assets: Readonly<Record<string, string>>;
-}
-
-export function getGame({ manifest, rules }: GameModules): AnyGame {
-  const game = rules.default;
-  if (!isObject(game) || typeof game.setup !== 'function') {
-    throw noDefault(manifest.rules, 'the game definition from "defineGame"');
-  }
-  return game as unknown as AnyGame;
 }
 
 /**
@@ -69,40 +54,5 @@ export async function loadRenderer(
     }
     return listRenderer;
   }
-  const value = (await chosen.load()).default;
-  const source = `the renderer "${chosen.name}"`;
-  if (isObject(value) && typeof value.protocol === 'number') {
-    if (value.protocol !== RENDERER_PROTOCOL_VERSION || typeof value.start !== 'function') {
-      throw new PlatformError(
-        'INVALID_MODULE',
-        `${capitalize(source)} speaks version ${String(value.protocol)} of the renderer protocol, and this Studio speaks version ${String(RENDERER_PROTOCOL_VERSION)}.`,
-      );
-    }
-    return value as unknown as AnyRenderer;
-  }
-  throw new PlatformError(
-    'INVALID_MODULE',
-    `The default export of ${source} must be a renderer from "defineRenderer".`,
-  );
-}
-
-function capitalize(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
-/** Returns the words of the game for the log of moves, or `null` to use the default words. */
-export function getDescribeEvent({ rules }: GameModules): DescribeEvent | null {
-  const { describeEvent } = rules;
-  return typeof describeEvent === 'function' ? (describeEvent as DescribeEvent) : null;
-}
-
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
-}
-
-function noDefault(file: string, expected: string): PlatformError {
-  return new PlatformError(
-    'INVALID_MODULE',
-    `The default export of "${file}" must be ${expected}.`,
-  );
+  return checkRenderer<BrowserHost>(chosen.name, await chosen.load());
 }

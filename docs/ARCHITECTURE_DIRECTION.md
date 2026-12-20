@@ -218,6 +218,8 @@ After the split, the Studio UI lives in another repository, and the batch runner
 - the bundle loader;
 - later, the platform.
 
+**Done in #142:** `checkGame` and `checkRenderer` of `studio-protocol`, used by the game page and `bgs play`.
+
 ### 4.9 Simulations stay local in M4, but are written for the platform (M4)
 
 **Proposal.**
