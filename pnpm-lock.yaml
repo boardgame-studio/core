@@ -548,6 +548,31 @@ importers:
         specifier: workspace:*
         version: link:../../../../sdk
 
+  packages/game-examples/tic-tac-toe/renderers/pixi:
+    dependencies:
+      '@boardgame-studio/renderer-kit-pixi':
+        specifier: workspace:*
+        version: link:../../../../renderer/kit-pixi
+      '@boardgame-studio/renderer-protocol':
+        specifier: workspace:*
+        version: link:../../../../renderer/protocol
+      pixi.js:
+        specifier: 8.23.0
+        version: 8.23.0
+      tic-tac-toe:
+        specifier: workspace:*
+        version: link:../../core
+    devDependencies:
+      '@boardgame-studio/core-testkit':
+        specifier: workspace:*
+        version: link:../../../../core/testkit
+      '@boardgame-studio/renderer-testkit':
+        specifier: workspace:*
+        version: link:../../../../renderer/testkit
+      '@boardgame-studio/sdk':
+        specifier: workspace:*
+        version: link:../../../../sdk
+
   packages/game-examples/tic-tac-toe/renderers/scene:
     dependencies:
       '@boardgame-studio/scene-contract':

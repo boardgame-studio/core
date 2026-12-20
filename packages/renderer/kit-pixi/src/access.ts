@@ -12,6 +12,11 @@ export interface AccessItem {
   readonly isUsable?: boolean;
   /** For a button that is chosen, such as a picked card. */
   readonly isPressed?: boolean;
+  /**
+   * A button that cannot be used now, such as a taken field. It stays in the order of the keys, so
+   * that the keys can move across it, but using it does nothing.
+   */
+  readonly isDisabled?: boolean;
 }
 
 export interface AccessLayerOptions {
@@ -90,6 +95,7 @@ export function createAccessLayer({ label, onActivate }: AccessLayerOptions): Ac
         if (isUsable) {
           if (item.isPressed === undefined) node.removeAttribute('aria-pressed');
           else node.setAttribute('aria-pressed', String(item.isPressed));
+          node.setAttribute('aria-disabled', String(item.isDisabled ?? false));
         }
         const { x, y, width, height } = item.bounds;
         node.style.left = `${String(x)}px`;

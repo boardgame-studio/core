@@ -28,6 +28,7 @@
     { "path": "packages/game-examples/tic-tac-toe/core" },
     { "path": "packages/game-examples/tic-tac-toe/renderers/scene" },
     { "path": "packages/game-examples/tic-tac-toe/renderers/dom" },
+    { "path": "packages/game-examples/tic-tac-toe/renderers/pixi" },
     { "path": "packages/game-examples/oware/core" },
     { "path": "packages/game-examples/oware/renderers/scene" },
     { "path": "packages/game-examples/oware/renderers/dom" },

@@ -229,6 +229,10 @@ describe('createAccessLayer', () => {
     page.getByRole('button', { name: 'Field A' }).element().focus();
     await userEvent.keyboard('{Enter}');
     expect(used).toEqual(['a']);
+    layer.update([{ id: 'a', label: 'Field A', bounds, isUsable: true, isDisabled: true }]);
+    page.getByRole('button', { name: 'Field A' }).element().focus();
+    await userEvent.keyboard('{Enter}');
+    expect(used).toEqual(['a']);
     // The focused thing keeps the focus when the things change around it.
     const focused = page.getByRole('button', { name: 'Field A' }).element();
     if (!(focused instanceof HTMLElement)) throw new Error('No button');

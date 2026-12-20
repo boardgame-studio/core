@@ -62,6 +62,14 @@ export function copyGame(
     const link = path.join(scope, name);
     if (!existsSync(link)) symlinkSync(path.join(repository, 'packages', folder), link, 'junction');
   }
+  // A Pixi renderer imports Pixi itself, as the kit does.
+  const pixi = path.join(modules, 'node_modules/pixi.js');
+  if (!existsSync(pixi)) {
+    const installed = realpathSync(
+      path.join(repository, 'packages/renderer/kit-pixi/node_modules/pixi.js'),
+    );
+    symlinkSync(installed, pixi, 'junction');
+  }
   // A game in the layout of ADR 9 imports its own packages by name, such as its core.
   for (const part of ['core', ...listFolders(path.join(folder, 'renderers'), 'renderers/')]) {
     const file = path.join(folder, part, 'package.json');
