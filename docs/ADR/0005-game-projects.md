@@ -4,6 +4,7 @@
 - Date: 2026-12-17
 - Changed on the same day, before the CLI and the Studio existed. The first version said that each game project is its own git repository.
 - Changed by: [ADR 9](0009-repository-layout.md), which gives a game a `core` package and its clients in `client/`, and moves the reference games to `games/`
+- Changed by: [ADR 11](0011-open-core.md), which replaces the sections "Before the first public release" and "Trust"
 
 ## Context
 
@@ -90,6 +91,8 @@ The Studio opens only games with its own platform version. Later, it can start t
 
 ### Before the first public release
 
+Replaced by [ADR 11](0011-open-core.md): there is no public release, and nothing goes to npm.
+
 - Until M3, CI packs the platform packages and installs them into a copy of the template outside the monorepo.
 - From M3, packages are published to npm as prereleases.
 
@@ -98,6 +101,8 @@ The Studio opens only games with its own platform version. Later, it can start t
 Reference games live in `packages/game-examples/` in the platform repository and use the same layout. A change to the SDK and the games can then go into one pull request. A separate template repository proves that the external workflow works.
 
 ### Trust
+
+Changed by [ADR 11](0011-open-core.md): there is no self-hosted server, and a hosted game always runs in the platform's sandbox, from M5.
 
 Locally, a game runs with the developer's own permissions and without a sandbox, like any project installed from npm. The documentation must say so clearly. A self-hosted server runs only games that its owner trusts. A sandbox arrives with the AI Design Agent in Phase 10.
 

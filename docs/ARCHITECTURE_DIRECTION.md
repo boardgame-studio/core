@@ -254,7 +254,7 @@ After the split, the Studio UI lives in another repository, and the batch runner
 
 ## 5. Outdated things to clean up
 
-### In the repository
+### In the repository (done in #138)
 
 - `board-game-platform-development-plan.md`, which no longer matches the code or the ADRs:
   - sections 4.4–5.6 and phases 4–5 describe the presentation contract, the adapter and the scene renderer, which ADRs 8 and 10 removed;

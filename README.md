@@ -1,8 +1,8 @@
 # Boardgame Studio
 
-An open-source, TypeScript-first platform for building, simulating, playtesting, and hosting digital board games.
+An open core for designing, simulating and playtesting digital board games on your own computer, in TypeScript. A hosted platform will be optional.
 
-The project is in an early phase, and there is nothing to install yet. Start with the [architecture](docs/ARCHITECTURE.md). The roadmap is in the [development plan](board-game-platform-development-plan.md).
+The project is in an early phase, and there is nothing to install yet. Start with the [architecture](docs/ARCHITECTURE.md). The plan is in the [roadmap](docs/ROADMAP.md).
 
 ## Development
 

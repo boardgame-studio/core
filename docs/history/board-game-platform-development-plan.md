@@ -1359,7 +1359,7 @@ Build a test kit with:
 6. Add collaborative review and designer comments.
 7. Consider optional Three.js renderer.
 8. Consider shared team workspaces and managed hosting tiers.
-9. ~~Add plugin/extension points after actual use cases emerge.~~ Moved forward, see [ADR 7](docs/ADR/0007-plugins.md).
+9. ~~Add plugin/extension points after actual use cases emerge.~~ Moved forward, see [ADR 7](../ADR/0007-plugins.md).
 
 ### Tech stack
 
