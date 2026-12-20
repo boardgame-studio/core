@@ -1,8 +1,14 @@
 export type { CommandError } from './apply-command.js';
 export { findDifference, type Difference } from './compare.js';
-export { getValidRevisions } from './history.js';
+export { getEntryEvents, getValidRevisions } from './history.js';
 export type { CommandEntry, HistoryEntry, TimeoutEntry, UndoEntry } from './history.js';
 export { MatchTimer, type Clock } from './match-timer.js';
+export {
+  getPlayerUpdate,
+  type MatchMoment,
+  type PlayerUpdate,
+  type PlayerUpdateOptions,
+} from './player-update.js';
 export { rebuildSession, type RebuiltSession } from './rebuild.js';
 export { replayMatch, type Replay, type ReplayDifference, type ReplayStep } from './replay.js';
 export { ENGINE_VERSION, type SavedMatch } from './saved-match.js';

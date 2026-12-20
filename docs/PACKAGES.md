@@ -17,15 +17,15 @@ Every package of the platform has the scope `@boardgame-studio` and a name of th
 
 ## Inside the platform
 
-| Package            | Folder                      | What it is for                                                               |
-| ------------------ | --------------------------- | ---------------------------------------------------------------------------- |
-| `core-engine`      | `packages/core/engine`      | Runs the rules: sessions, history, undo, time limits, saved matches, replays |
-| `core-test-games`  | `packages/core/test-games`  | Tiny games for the tests of the platform. Never published                    |
-| `runtime-headless` | `packages/runtime/headless` | Plays whole matches without a client, for tests and computer players         |
-| `runtime-local`    | `packages/runtime/local`    | A match on one device with a client: the game page and `bgs play` use it     |
-| `studio-protocol`  | `packages/studio/protocol`  | The messages and the API between the Studio, the game page and the CLI       |
-| `game-page`        | `apps/game-page`            | The page in which the Studio runs a game. The CLI contains its build         |
-| `studio`           | `apps/studio`               | The tools around a running game. The CLI contains its build                  |
+| Package            | Folder                      | What it is for                                                                                                                                        |
+| ------------------ | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `core-engine`      | `packages/core/engine`      | Runs the rules: sessions, history, undo, time limits, saved matches, replays                                                                          |
+| `core-test-games`  | `packages/core/test-games`  | Tiny games for the tests of the platform. Never published                                                                                             |
+| `runtime-headless` | `packages/runtime/headless` | Plays whole matches without a client, for tests and computer players                                                                                  |
+| `runtime-local`    | `packages/runtime/local`    | A match on one device with a client: the game page and `bgs play` use it. Its `MatchLoop` (agents, time limits, the wait for `shown`) knows no screen |
+| `studio-protocol`  | `packages/studio/protocol`  | The messages and the API between the Studio, the game page and the CLI                                                                                |
+| `game-page`        | `apps/game-page`            | The page in which the Studio runs a game. The CLI contains its build                                                                                  |
+| `studio`           | `apps/studio`               | The tools around a running game. The CLI contains its build                                                                                           |
 
 ## Plugins
 

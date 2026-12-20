@@ -3,11 +3,12 @@ import { randomUUID } from 'node:crypto';
 import type { Readable, Writable } from 'node:stream';
 import { runnerImport } from 'vite';
 import {
+  findAgents,
   randomAgent,
+  type AnyAgent,
   type GameCommand,
   type GameDefinition,
   type GameEvent,
-  type PlayerAgent,
   type PlayerId,
 } from '@boardgame-studio/sdk';
 import type { GameRenderer, TerminalHost } from '@boardgame-studio/renderer-protocol';
@@ -17,7 +18,6 @@ import { readProject } from '../project/read-project.js';
 import { createStreamTerminal } from './terminal.js';
 
 type AnyGame = GameDefinition<unknown, GameCommand, GameEvent, unknown, unknown, GameEvent>;
-type AnyAgent = PlayerAgent<unknown, GameCommand>;
 type AnyRenderer = GameRenderer<unknown, GameCommand, GameEvent, TerminalHost>;
 
 export interface PlayOptions {
@@ -73,7 +73,9 @@ export async function playGame(folder: string, options: PlayOptions = {}): Promi
   if (typeof renderer?.start !== 'function') {
     throw new Problem(`${client.module} has no default export from "defineRenderer".`);
   }
-  const agent = manifest.agents === undefined ? null : findAgent(await load(manifest.agents));
+  // The first agent that the agents module exports plays every computer seat.
+  const [agent = null] =
+    manifest.agents === undefined ? [] : findAgents(await load(manifest.agents)).values();
   if (!agent && !game.getAvailableActions) {
     throw new Problem(
       `${manifest.name} has no agents and no "getAvailableActions", so the computer cannot play it.`,
@@ -129,19 +131,4 @@ export async function playGame(folder: string, options: PlayOptions = {}): Promi
     await match.stop();
     terminal.close();
   }
-}
-
-/** The first agent that the agents module of the game exports. */
-function findAgent(module: Record<string, unknown>): AnyAgent | null {
-  for (const value of Object.values(module)) {
-    if (
-      typeof value === 'object' &&
-      value !== null &&
-      'chooseCommand' in value &&
-      typeof value.chooseCommand === 'function'
-    ) {
-      return value as AnyAgent;
-    }
-  }
-  return null;
 }

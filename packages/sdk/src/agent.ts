@@ -1,4 +1,5 @@
 import { PlatformError } from './errors.js';
+import type { GameCommand } from './game-definition.js';
 import type { PlayerId } from './player.js';
 import type { Random } from './random.js';
 
@@ -34,3 +35,26 @@ export const randomAgent = {
     return random.pick(actions);
   },
 };
+
+/** An agent of any game, as a host finds it in the agents module of a game. */
+export type AnyAgent = PlayerAgent<unknown, GameCommand>;
+
+/** Says whether a value is an agent: an object with a `chooseCommand` method. */
+export function isAgent(value: unknown): value is AnyAgent {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'chooseCommand' in value &&
+    typeof value.chooseCommand === 'function'
+  );
+}
+
+/**
+ * The agents that the agents module of a game exports, by their export names, in the order of the
+ * module. Other exports are left out.
+ */
+export function findAgents(module: Readonly<Record<string, unknown>>): Map<string, AnyAgent> {
+  return new Map(
+    Object.entries(module).filter((entry): entry is [string, AnyAgent] => isAgent(entry[1])),
+  );
+}

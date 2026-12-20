@@ -93,7 +93,7 @@ Choose the players, the options, and the seed, and start a match. A person or a 
 
 When the game has rules or a player aid, a button for each one is next to its name. It opens the text in a drawer next to the table. The [SDK guide](GAME_SDK.md#rules-for-the-players) explains how a game adds them.
 
-A game can have its own computer players. The file under `agents` in `game.json` exports each one as a `PlayerAgent`, and the Studio shows the name of the export. A game with `getAvailableActions` also has a computer player that plays at random.
+A game can have its own computer players. The file under `agents` in `game.json` exports each one as a `PlayerAgent`, and the Studio shows the name of the export. Any exported object with a `chooseCommand` method counts as an agent; `findAgents` of the SDK finds them the same way for the Studio and for `bgs play`. A game with `getAvailableActions` also has a computer player that plays at random.
 
 ## Change the game
 
