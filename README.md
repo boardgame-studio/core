@@ -20,7 +20,7 @@ pnpm format # fix formatting and simple lint problems
 
 Before the first `pnpm check`, download the browser for the tests with `pnpm exec playwright install --only-shell chromium`.
 
-Applications live in `apps/`, libraries in `packages/`, plugins in `plugins/`, the starting point for a new game in `templates/game/`, and shared configuration in `tooling/`. [docs/PACKAGES.md](docs/PACKAGES.md) lists every package and what it is for. The example games in `games/` are a workspace of their own: they install the platform as packed packages, as a game outside this repository does. A new package also needs an entry in `tsconfig.json`, in `tsconfig.build.json`, and in `tooling/boundaries/layers.js`, which lists what each package may import.
+Applications live in `apps/`, libraries in `packages/`, plugins in `plugins/`, the starting point for a new game in `templates/game/`, and shared configuration in `tooling/`. [docs/PACKAGES.md](docs/PACKAGES.md) lists every package and what it is for. The example games in `games/` are a workspace of their own: they install the platform as packed packages, as a game outside this repository does. A new package also needs an entry in `tsconfig.json`, in `tsconfig.build.json`, and in `tooling/boundaries/layers.js`, which lists what each package may import. A new published package also needs its licence, a README and the fields that `tooling/packages.test.js` checks. [docs/RELEASING.md](docs/RELEASING.md) explains changesets and releases.
 
 ## License
 

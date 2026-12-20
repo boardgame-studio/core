@@ -1,8 +1,14 @@
 {
   "name": "@boardgame-studio/renderer-protocol",
   "version": "0.0.0",
-  "private": true,
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/boardgame-studio/core.git",
+    "directory": "packages/renderer/protocol"
+  },
+  "homepage": "https://github.com/boardgame-studio/core/blob/main/docs/CLIENTS.md",
+  "bugs": "https://github.com/boardgame-studio/core/issues",
   "description": "The messages between the core of a game and a renderer",
   "type": "module",
   "sideEffects": false,
@@ -18,5 +24,11 @@
   ],
   "dependencies": {
     "@boardgame-studio/sdk": "workspace:*"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

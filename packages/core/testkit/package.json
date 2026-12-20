@@ -1,8 +1,14 @@
 {
   "name": "@boardgame-studio/core-testkit",
   "version": "0.0.0",
-  "private": true,
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/boardgame-studio/core.git",
+    "directory": "packages/core/testkit"
+  },
+  "homepage": "https://github.com/boardgame-studio/core/blob/main/docs/GAME_SDK.md",
+  "bugs": "https://github.com/boardgame-studio/core/issues",
   "description": "Helpers for testing the rules of a game",
   "type": "module",
   "sideEffects": false,
@@ -23,5 +29,11 @@
   },
   "devDependencies": {
     "@boardgame-studio/core-test-games": "workspace:*"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

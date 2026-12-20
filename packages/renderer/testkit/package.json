@@ -1,8 +1,14 @@
 {
   "name": "@boardgame-studio/renderer-testkit",
   "version": "0.0.0",
-  "private": true,
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/boardgame-studio/core.git",
+    "directory": "packages/renderer/testkit"
+  },
+  "homepage": "https://github.com/boardgame-studio/core/blob/main/docs/CLIENTS.md",
+  "bugs": "https://github.com/boardgame-studio/core/issues",
   "description": "Tools to test renderers: a harness that plays the host, and the checks of the protocol",
   "type": "module",
   "sideEffects": false,
@@ -22,5 +28,11 @@
   "devDependencies": {
     "@boardgame-studio/core-test-games": "workspace:*",
     "@boardgame-studio/core-testkit": "workspace:*"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

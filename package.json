@@ -22,9 +22,14 @@
     "test:e2e": "vitest run --project e2e",
     "test:template": "node tooling/scripts/test-template.js",
     "test:games": "node tooling/scripts/test-games.js",
-    "check": "pnpm typecheck && pnpm lint && pnpm boundaries && pnpm build:cli && pnpm test && pnpm test:browser && pnpm test:e2e"
+    "check": "pnpm typecheck && pnpm lint && pnpm boundaries && pnpm build:cli && pnpm test && pnpm test:browser && pnpm test:e2e",
+    "changeset": "changeset",
+    "version-packages": "changeset version && pnpm install --lockfile-only",
+    "release": "pnpm build && changeset publish"
   },
   "devDependencies": {
+    "@changesets/changelog-github": "2.0.1",
+    "@changesets/cli": "3.2.0",
     "@eslint/js": "10.0.1",
     "@types/node": "24.19.5",
     "@vitest/browser-playwright": "5.1.2",
