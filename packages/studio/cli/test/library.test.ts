@@ -77,6 +77,24 @@ describe('Library', () => {
     expect(existsSync(path.join(one, 'oware/game.json'))).toBe(true);
   });
 
+  it('adds no game that a folder in the list already contains', () => {
+    const home = createFolder();
+    const several = createGames('oware', 'hearts');
+    new Library(home).add(several);
+    new Library(home).add(path.join(several, 'oware'));
+    expect(new Library(home).folders).toEqual([several]);
+  });
+
+  it('replaces the folders of games with a folder that contains them all', () => {
+    const home = createFolder();
+    const several = createGames('oware', 'hearts');
+    const elsewhere = path.join(createGames('tablic'), 'tablic');
+    for (const folder of [path.join(several, 'oware'), elsewhere, several]) {
+      new Library(home).add(folder);
+    }
+    expect(new Library(home).folders).toEqual([several, elsewhere]);
+  });
+
   it('refuses what is not a folder with games', () => {
     const library = new Library(createFolder());
     expect(() => {
@@ -129,6 +147,19 @@ describe('the Studio server', () => {
     expect(missing).toEqual({ folder: several, games: [] });
     await request('DELETE', `library/${encodeURIComponent(several)}`);
     expect((await request('GET', 'library')).body).toMatchObject([{ folder: single }]);
+  });
+
+  it('lists each game once, also from an older list with a folder and its game', async () => {
+    const home = createFolder();
+    const several = createGames('oware', 'hearts');
+    const oware = path.join(several, 'oware');
+    writeFileSync(path.join(home, 'library.json'), JSON.stringify({ folders: [oware, several] }));
+    const { request } = await start(new Library(home));
+    const folders = (await request('GET', 'library')).body as LibraryFolder[];
+    expect(folders.map(({ folder, games }) => [folder, games.map((game) => game.folder)])).toEqual([
+      [oware, [oware]],
+      [several, [path.join(several, 'hearts')]],
+    ]);
   });
 
   it('gives each game an id that stays the same', async () => {

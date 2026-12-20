@@ -41,11 +41,21 @@ export class Library {
     }
     const folder = getRealPath(expanded);
     if (!existsSync(folder)) throw new Problem(`The folder ${folder} does not exist.`);
-    if (findGames(folder).length === 0) {
+    const games = findGames(folder);
+    if (games.length === 0) {
       throw new Problem(`There is no game.json in ${folder}, and none up to three folders below.`);
     }
     const { folders } = this;
-    if (!folders.includes(folder)) this.#write([folder, ...folders]);
+    if (folders.includes(folder)) return;
+    // A game that a folder in the list already contains is not added again.
+    const listed = new Set(folders.flatMap((other) => findGames(other)));
+    if (games.every((game) => listed.has(game))) return;
+    // A folder whose games are all in the new folder is no longer needed.
+    const isCovered = (other: string) => {
+      const others = findGames(other);
+      return others.length > 0 && others.every((game) => games.includes(game));
+    };
+    this.#write([folder, ...folders.filter((other) => !isCovered(other))]);
   }
 
   /** Forgets a folder. Its files stay as they are. */
