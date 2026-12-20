@@ -246,6 +246,9 @@ importers:
       '@boardgame-studio/core-engine':
         specifier: workspace:*
         version: link:../../core/engine
+      '@boardgame-studio/renderer-protocol':
+        specifier: workspace:*
+        version: link:../../renderer/protocol
       '@boardgame-studio/sdk':
         specifier: workspace:*
         version: link:../../sdk

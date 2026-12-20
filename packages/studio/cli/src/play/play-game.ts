@@ -2,23 +2,13 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import type { Readable, Writable } from 'node:stream';
 import { runnerImport } from 'vite';
-import {
-  findAgents,
-  randomAgent,
-  type AnyAgent,
-  type GameCommand,
-  type GameDefinition,
-  type GameEvent,
-  type PlayerId,
-} from '@boardgame-studio/sdk';
-import type { GameRenderer, TerminalHost } from '@boardgame-studio/renderer-protocol';
+import { PlatformError, randomAgent, type AnyAgent, type PlayerId } from '@boardgame-studio/sdk';
+import type { TerminalHost } from '@boardgame-studio/renderer-protocol';
+import { checkGame, checkRenderer } from '@boardgame-studio/studio-protocol';
 import { startLocalMatch } from '@boardgame-studio/runtime-local';
 import { Problem } from '../problem.js';
 import { readProject } from '../project/read-project.js';
 import { createStreamTerminal } from './terminal.js';
-
-type AnyGame = GameDefinition<unknown, GameCommand, GameEvent, unknown, unknown, GameEvent>;
-type AnyRenderer = GameRenderer<unknown, GameCommand, GameEvent, TerminalHost>;
 
 export interface PlayOptions {
   /** The name of the client in `game.json`. The default is the first one of kind `terminal`. */
@@ -65,17 +55,19 @@ export async function playGame(folder: string, options: PlayOptions = {}): Promi
         logLevel: 'error',
       })
     ).module;
-  const game = (await load(manifest.rules)).default as AnyGame | undefined;
-  if (typeof game?.setup !== 'function') {
-    throw new Problem(`${manifest.rules} has no default export from "defineGame".`);
-  }
-  const renderer = (await load(client.module)).default as AnyRenderer | undefined;
-  if (typeof renderer?.start !== 'function') {
-    throw new Problem(`${client.module} has no default export from "defineRenderer".`);
-  }
+  const { game, agents } = await toProblem(async () =>
+    checkGame({
+      manifest,
+      rules: await load(manifest.rules),
+      agents: manifest.agents === undefined ? null : await load(manifest.agents),
+    }),
+  );
+  const { module } = client;
+  const renderer = await toProblem(async () =>
+    checkRenderer<TerminalHost>(client.name, await load(module)),
+  );
   // The first agent that the agents module exports plays every computer seat.
-  const [agent = null] =
-    manifest.agents === undefined ? [] : findAgents(await load(manifest.agents)).values();
+  const [agent = null] = agents.values();
   if (!agent && !game.getAvailableActions) {
     throw new Problem(
       `${manifest.name} has no agents and no "getAvailableActions", so the computer cannot play it.`,
@@ -130,5 +122,15 @@ export async function playGame(folder: string, options: PlayOptions = {}): Promi
   } finally {
     await match.stop();
     terminal.close();
+  }
+}
+
+/** Turns a refused module into a `Problem`, which the CLI shows without a stack. */
+async function toProblem<Value>(work: () => Promise<Value>): Promise<Value> {
+  try {
+    return await work();
+  } catch (error) {
+    if (error instanceof PlatformError) throw new Problem(error.message);
+    throw error;
   }
 }

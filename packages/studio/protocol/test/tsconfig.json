@@ -11,6 +11,9 @@
     },
     {
       "path": "../../../sdk"
+    },
+    {
+      "path": "../../../renderer/protocol"
     }
   ]
 }
