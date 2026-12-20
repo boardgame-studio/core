@@ -140,15 +140,27 @@ importers:
         specifier: workspace:*
         version: link:../test-games
 
-  packages/renderer/kit-dom: {}
+  packages/renderer/kit-dom:
+    dependencies:
+      '@boardgame-studio/renderer-protocol':
+        specifier: workspace:*
+        version: link:../protocol
 
   packages/renderer/kit-pixi:
+    dependencies:
+      '@boardgame-studio/renderer-protocol':
+        specifier: workspace:*
+        version: link:../protocol
     devDependencies:
       pixi.js:
         specifier: 8.23.0
         version: 8.23.0
 
-  packages/renderer/kit-terminal: {}
+  packages/renderer/kit-terminal:
+    dependencies:
+      '@boardgame-studio/renderer-protocol':
+        specifier: workspace:*
+        version: link:../protocol
 
   packages/renderer/protocol:
     dependencies:

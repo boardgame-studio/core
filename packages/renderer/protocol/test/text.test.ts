@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeTurn } from '../src/turn.js';
+import { describeTurn } from '../src/index.js';
 
 const names = { ana: 'Ana', boris: 'Boris', ceca: 'Ceca' };
 const base = { playerId: 'ana', activePlayers: [], result: null, names };

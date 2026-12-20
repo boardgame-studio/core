@@ -1,6 +1,6 @@
 /**
- * What `describeTurn` reads from an update of the protocol. It says the same words as the DOM kit, so
- * that a game sounds the same in every client.
+ * What `describeTurn` reads from an update of the protocol. Every kit re-exports it, so that a game
+ * says the same words in each of its clients.
  */
 export interface TurnInput {
   /** The player who looks. */

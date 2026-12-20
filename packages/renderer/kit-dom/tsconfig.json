@@ -4,5 +4,10 @@
     "rootDir": "src",
     "lib": ["ES2024", "DOM", "DOM.Iterable"]
   },
-  "include": ["src"]
+  "include": ["src"],
+  "references": [
+    {
+      "path": "../protocol"
+    }
+  ]
 }
