@@ -1,0 +1,26 @@
+{
+  "name": "three-fronts-pixi",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Three Fronts drawn with Pixi through the Pixi kit, written by hand",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@boardgame-studio/renderer-kit-pixi": "^0.0.0",
+    "@boardgame-studio/renderer-protocol": "^0.0.0",
+    "pixi.js": "8.23.0",
+    "three-fronts": "workspace:*",
+    "three-fronts-shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@boardgame-studio/core-testkit": "^0.0.0",
+    "@boardgame-studio/renderer-testkit": "^0.0.0",
+    "@boardgame-studio/sdk": "^0.0.0"
+  }
+}

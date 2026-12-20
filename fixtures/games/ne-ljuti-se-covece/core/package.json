@@ -1,0 +1,20 @@
+{
+  "name": "ne-ljuti-se-covece",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "A reference game with a die, several moves in a turn, and players who finish early: the core",
+  "type": "module",
+  "exports": {
+    "./rules": "./src/rules/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@boardgame-studio/sdk": "^0.0.0"
+  },
+  "devDependencies": {
+    "@boardgame-studio/core-testkit": "^0.0.0"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "hearts-dom",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Hearts in HTML and CSS: a renderer of the protocol, written by hand",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@boardgame-studio/plugin-playing-cards": "^0.0.0",
+    "@boardgame-studio/renderer-kit-dom": "^0.0.0",
+    "@boardgame-studio/renderer-protocol": "^0.0.0",
+    "hearts": "workspace:*"
+  },
+  "devDependencies": {
+    "@boardgame-studio/core-testkit": "^0.0.0",
+    "@boardgame-studio/renderer-testkit": "^0.0.0",
+    "@boardgame-studio/sdk": "^0.0.0"
+  }
+}

@@ -18,6 +18,8 @@ export default defineConfig(
     // The games find the types of the platform only in their own install, so `pnpm test:games`
     // lints them after it has installed them.
     ...(process.env.LINT_GAMES ? [] : ['games/']),
+    // Frozen copies of reference games for the tests of the Studio; their types resolve only in a copy.
+    'fixtures/games/',
   ]),
   js.configs.recommended,
   {
