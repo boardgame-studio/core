@@ -377,7 +377,7 @@ Cover at least setup, legal moves, illegal moves, the end of the game, and what 
 
 - `startRenderer` starts a client for the browser in an element of the page. `startTerminalRenderer` starts a client for the terminal: `type` types a line, and `output` holds what the client wrote.
 - `update` sends an update and waits until the client reports it as shown. `nextCommand` waits for the next command, and `illegalCommands` keeps the commands that the update did not offer.
-- `checkRenderer` and `checkTerminalRenderer` run the checks of the protocol: every update is reported as shown, and the client survives a refused command and a jump back. A client for the browser must also leave no elements behind.
+- `checkRenderer` and `checkTerminalRenderer` run the checks of the protocol: every update is reported as shown, and the client survives a refused command and a jump back. A client for the browser must also leave no elements behind, and show the same text for an update without its events.
 
 `getPlayerUpdates` of the core testkit turns a saved match into the updates that one player's client gets, revision by revision. So a match that was saved in the Studio can become a test of a client:
 

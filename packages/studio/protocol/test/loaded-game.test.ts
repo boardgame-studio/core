@@ -82,4 +82,10 @@ describe('checkRenderer', () => {
     const old = { protocol: RENDERER_PROTOCOL_VERSION + 1, start };
     expect(() => checkRenderer('HTML', { default: old })).toThrow(/speaks version/);
   });
+
+  it('explains what changed for a renderer of version 1', () => {
+    expect(() => checkRenderer('HTML', { default: { protocol: 1, start } })).toThrow(
+      /speaks version 1 .* Version 2 gives each command an ID/,
+    );
+  });
 });

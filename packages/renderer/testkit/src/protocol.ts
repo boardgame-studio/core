@@ -31,6 +31,8 @@ export interface RendererHarness<View, Command, Event> {
   readonly element: HTMLElement;
   /** The commands that the renderer sent, in order. */
   readonly commands: readonly Command[];
+  /** The IDs of those commands, in the same order. */
+  readonly commandIds: readonly string[];
   /** Commands that were not among the actions of the update that the renderer had. */
   readonly illegalCommands: readonly Command[];
   /** The revisions that the renderer reported as shown. */
@@ -41,7 +43,10 @@ export interface RendererHarness<View, Command, Event> {
   readonly last: RendererUpdate<View, Command, Event> | null;
   /** Sends an update, and waits until the renderer reports it as shown. */
   readonly update: (input: UpdateInput<View, Command, Event>) => Promise<void>;
-  /** Refuses a command, as the core does. */
+  /**
+   * Refuses a command, as the core does. The refusal names the newest command with that value that
+   * the renderer sent, or an ID that the renderer never made.
+   */
   readonly refuse: (command: Command, refusal?: Partial<Refusal>) => void;
   /** Waits for the next command of the renderer. */
   readonly nextCommand: () => Promise<Command>;
@@ -63,6 +68,7 @@ async function connect<View, Command, Event, Host>(
   shownTimeout: number,
 ): Promise<Omit<RendererHarness<View, Command, Event>, 'element'>> {
   const commands: Command[] = [];
+  const commandIds: string[] = [];
   const illegalCommands: Command[] = [];
   const shown: number[] = [];
   const notices: string[] = [];
@@ -80,6 +86,7 @@ async function connect<View, Command, Event, Host>(
     }
     const command = message.command;
     commands.push(command);
+    commandIds.push(message.commandId);
     const offered = last?.revision === message.revision ? last.actions : [];
     if (!offered.some((action) => isSame(action, command))) illegalCommands.push(command);
     commandWaiters.shift()?.(command);
@@ -92,6 +99,7 @@ async function connect<View, Command, Event, Host>(
 
   return {
     commands,
+    commandIds,
     illegalCommands,
     shown,
     notices,
@@ -110,7 +118,8 @@ async function connect<View, Command, Event, Host>(
         activePlayers: [],
         result: null,
         names: last?.names ?? {},
-        deadline: null,
+        remainingMs: null,
+        commandId: null,
         ...input,
       };
       last = update;
@@ -129,8 +138,10 @@ async function connect<View, Command, Event, Host>(
       await isShown;
     },
     refuse(command, refusal = {}) {
+      const index = commands.findLastIndex((sent) => isSame(sent, command));
       link.deliver({
         type: 'refused',
+        commandId: commandIds[index] ?? 'never-sent',
         command,
         refusal: { source: 'rules', code: 'REFUSED', message: 'Refused by the test.', ...refusal },
       });
@@ -257,6 +268,17 @@ export async function startTerminalRenderer<View, Command, Event>(
   }) as TerminalHarness<View, Command, Event>;
 }
 
+/**
+ * The text of the picture. Styles and scripts are not part of it, and neither are announcements for
+ * screen readers, which say what happened, as animations do.
+ */
+function readPicture(element: HTMLElement): string {
+  const copy = element.cloneNode(true) as HTMLElement;
+  const hidden = 'style, script, [aria-live="polite"], [aria-live="assertive"]';
+  for (const node of copy.querySelectorAll(hidden)) node.remove();
+  return copy.textContent.replace(/\s+/g, ' ').trim();
+}
+
 function createTarget(): HTMLElement {
   const target = document.createElement('div');
   target.style.width = '1000px';
@@ -270,8 +292,23 @@ function createTarget(): HTMLElement {
 async function runChecks<View, Command, Event>(
   harness: Omit<RendererHarness<View, Command, Event>, 'element'>,
   updates: readonly UpdateInput<View, Command, Event>[],
+  readText: (() => string) | null = null,
 ): Promise<void> {
   for (const input of updates) await harness.update(input);
+  // Every update is a snapshot: without its events, the same picture.
+  const animated = updates.findLast((input) => (input.events ?? []).length > 0);
+  if (readText && animated) {
+    const revision = (harness.last?.revision ?? 0) + 1;
+    await harness.update({ ...animated, revision });
+    const withEvents = readText();
+    await harness.update({ ...animated, events: [], revision: revision + 1 });
+    const withoutEvents = readText();
+    if (withEvents !== withoutEvents) {
+      throw new Error(
+        `The renderer shows other text for an update without its events (ADR 12).\nWith events: ${withEvents}\nWithout: ${withoutEvents}`,
+      );
+    }
+  }
   const refused = updates.flatMap((input) => input.actions ?? [])[0];
   if (refused !== undefined) harness.refuse(refused);
   const first = updates[0];
@@ -286,8 +323,9 @@ async function runChecks<View, Command, Event>(
 }
 
 /**
- * The checks of the protocol for a renderer: it reports each update as shown, survives a refused
- * command, and leaves nothing behind when it stops. `updates` are views of the game, from a test
+ * The checks of the protocol for a renderer: it reports each update as shown, shows the same text
+ * for an update with and without its events (announcements for screen readers aside), survives a
+ * refused command, and leaves nothing behind when it stops. `updates` are views of the game, from a test
  * or a recorded match, such as `getPlayerUpdates` of the core testkit gives. Rejects with the
  * first problem.
  */
@@ -298,7 +336,9 @@ export async function checkRenderer<View, Command, Event>(
 ): Promise<void> {
   const element = createTarget();
   try {
-    await runChecks(await startRenderer(renderer, { ...options, element }), updates);
+    await runChecks(await startRenderer(renderer, { ...options, element }), updates, () =>
+      readPicture(element),
+    );
     if (element.childNodes.length > 0) {
       throw new Error('The renderer left elements behind after it stopped.');
     }

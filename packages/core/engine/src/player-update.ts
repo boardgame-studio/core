@@ -23,8 +23,10 @@ export interface PlayerUpdate<View, Command, Event> {
   readonly activePlayers: readonly PlayerId[];
   readonly result: GameResult | null;
   readonly names: Readonly<Record<PlayerId, string>>;
-  /** When the time for a move ends, in the time of the host's clock, or `null`. */
-  readonly deadline: number | null;
+  /** How many milliseconds the active players have left, measured when the host sends it, or `null`. */
+  readonly remainingMs: number | null;
+  /** The ID of this player's command that made this revision, or `null` when something else made it. */
+  readonly commandId: string | null;
 }
 
 /** The match at one revision, with all its secrets. */
@@ -46,7 +48,9 @@ export interface PlayerUpdateOptions {
    */
   readonly canAct?: boolean;
   /** The default is `null`. */
-  readonly deadline?: number | null;
+  readonly remainingMs?: number | null;
+  /** The default is `null`. `GameSession.getPlayerUpdate` finds it in the history. */
+  readonly commandId?: string | null;
 }
 
 /**
@@ -65,7 +69,7 @@ export function getPlayerUpdate<
   game: GameDefinition<State, Command, Event, View, Options, PlayerEvent>,
   moment: MatchMoment<State, Event>,
   playerId: PlayerId,
-  { names = {}, canAct = true, deadline = null }: PlayerUpdateOptions = {},
+  { names = {}, canAct = true, remainingMs = null, commandId = null }: PlayerUpdateOptions = {},
 ): PlayerUpdate<View, Command, PlayerEvent> {
   const { revision, state, activePlayers, result, events } = moment;
   const view = callGame(game.id, 'getPlayerView', () => game.getPlayerView(state, playerId));
@@ -90,6 +94,7 @@ export function getPlayerUpdate<
     activePlayers,
     result,
     names,
-    deadline,
+    remainingMs,
+    commandId,
   };
 }

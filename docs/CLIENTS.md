@@ -18,18 +18,22 @@ A client never sees the state of the game. After every change, it gets an **upda
 | `activePlayers` | The players who may act now                                               |
 | `result`        | The result of a finished match, or `null`                                 |
 | `names`         | The name to show for each player                                          |
-| `deadline`      | When the time for the move ends, in milliseconds since 1970, or `null`    |
+| `remainingMs`   | How many milliseconds the active players have left, or `null`             |
+| `commandId`     | The ID of this player's move that made this revision, or `null`           |
 
-When the core does not accept a move, the client gets a **refusal** instead, with the move and a message that it may show. The match did not change.
+`remainingMs` is measured when the host sends the update. For a clock, add it to the time of the device when the update arrives, so the clocks of different devices never matter.
 
-`events` is empty in the first update, and after a jump in a replay. So the picture comes from `view` alone, and the events only animate the way there.
+When the core does not accept a move, the client gets a **refusal** instead, with the ID of the move, the move, and a message that it may show. The match did not change.
+
+**Every update is a snapshot.** It is enough to draw the whole picture, and the picture must be the same with `events: []`. `events` only say what happened since the update before, so that a client can animate it, or announce it to a screen reader. A host may skip revisions, send one twice, or start with any revision, as a replay and a reconnecting device do. The protocol is version 2 ([ADR 12](ADR/0012-renderer-protocol-2.md)), and the Studio refuses a client of version 1.
 
 ## What a client sends
 
 A client has a **session** with the newest update and three functions:
 
 - `onMessage(listener)` calls the listener for every update and refusal. A listener that comes late gets the newest update at once.
-- `send(command)` sends a move for the newest update. Send only moves from `actions`. The core checks them anyway.
+- `send(command)` sends a move for the newest update, and returns its ID. Send only moves from `actions`. The core checks them anyway, and a move that arrives twice with the same ID runs once.
+- `pending` lists the IDs of the moves that the host has not answered yet, oldest first. A client can show them as "sent, waiting". A move is answered by a refusal that names it, by an update that names it, or by an update for a later revision. Locally the list is empty again at once.
 - `reportShown(revision)` says that the picture of a revision is complete, animations included. Report every update. A computer player waits for it, so that the player sees each move, and a client that never reports slows the match down to a time limit.
 
 ## The host
@@ -173,7 +177,7 @@ await page.getByRole('button', { name: 'Cell 5: free' }).click();
 expect(await harness.nextCommand()).toEqual({ type: 'PLACE_MARK', cell: 4 });
 ```
 
-`startTerminalRenderer` does the same for a terminal client: `type(line)` types a line, and `output` holds what the client wrote. `checkRenderer` and `checkTerminalRenderer` run the checks of the protocol for a list of updates: every update is reported as shown, and the client survives a refused move and a jump back.
+`startTerminalRenderer` does the same for a terminal client: `type(line)` types a line, and `output` holds what the client wrote. `checkRenderer` and `checkTerminalRenderer` run the checks of the protocol for a list of updates: every update is reported as shown, and the client survives a refused move and a jump back. `checkRenderer` also shows the last update with events again without them, and fails when the text of the picture differs. Announcements for screen readers (`aria-live`) may differ.
 
 Updates can come from a match that was saved in the Studio. `getPlayerUpdates` of `@boardgame-studio/core-testkit` turns a saved match into the updates that one player gets, revision by revision. So a client can be tested with real matches, message by message:
 

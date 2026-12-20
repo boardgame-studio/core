@@ -140,13 +140,55 @@ describe('a match of two people', () => {
     expect(renderer.update.playerId).toBe('boris');
   });
 
+  it('names the command of the player in the update and in a refusal', async () => {
+    const { renderer, base } = prepare();
+    const runtime = connect(renderer, new LocalRuntime({ ...base, hidesBetweenPlayers: false }));
+    runtime.start();
+    const placed = renderer.play({ type: 'PLACE_MARK', cell: 4 });
+    await settle();
+    // The screen moves to Boris, whose update names no command of his.
+    expect(
+      renderer.updates.find((update) => update.revision === 1 && update.playerId === 'ana'),
+    ).toMatchObject({ commandId: placed });
+    expect(renderer.update).toMatchObject({ playerId: 'boris', commandId: null });
+    const taken = renderer.play({ type: 'PLACE_MARK', cell: 4 });
+    expect(renderer.refusals.at(-1)).toMatchObject({ commandId: taken });
+  });
+
+  it('answers a command that arrives again once, and sends the picture again', async () => {
+    const { renderer, base } = prepare();
+    const runtime = connect(renderer, new LocalRuntime({ ...base, hidesBetweenPlayers: false }));
+    runtime.setViewer('ana');
+    runtime.start();
+    const command = { type: 'PLACE_MARK', cell: 0 } as const;
+    runtime.receive({ type: 'command', revision: 0, commandId: 'again', command });
+    await settle();
+    const sent = renderer.updates.length;
+    runtime.receive({ type: 'command', revision: 0, commandId: 'again', command });
+    await settle();
+    expect(runtime.session.revision).toBe(1);
+    expect(renderer.refusals).toEqual([]);
+    expect(renderer.updates).toHaveLength(sent + 1);
+    expect(renderer.update).toMatchObject({ revision: 1, events: [] });
+  });
+
   it('refuses a command for an older revision', async () => {
     const { renderer, base } = prepare();
     const runtime = connect(renderer, new LocalRuntime({ ...base, hidesBetweenPlayers: false }));
     runtime.start();
-    runtime.receive({ type: 'command', revision: 0, command: { type: 'PLACE_MARK', cell: 0 } });
+    runtime.receive({
+      type: 'command',
+      revision: 0,
+      commandId: 'c1',
+      command: { type: 'PLACE_MARK', cell: 0 },
+    });
     await settle();
-    runtime.receive({ type: 'command', revision: 0, command: { type: 'PLACE_MARK', cell: 1 } });
+    runtime.receive({
+      type: 'command',
+      revision: 0,
+      commandId: 'c2',
+      command: { type: 'PLACE_MARK', cell: 1 },
+    });
     expect(runtime.session.revision).toBe(1);
     expect(renderer.refusals).toHaveLength(1);
     expect(renderer.refusals[0]).toMatchObject({
@@ -190,7 +232,8 @@ describe('updates', () => {
       events: [],
       result: null,
       names: { ana: 'Ana', dejan: 'Dejan' },
-      deadline: null,
+      remainingMs: null,
+      commandId: null,
     });
     expect(ana.view).toEqual(runtime.session.getPlayerView('ana'));
     expect(ana.view).not.toEqual(dejan.view);
@@ -382,11 +425,12 @@ describe('the time limit', () => {
     );
     runtime.start();
     expect(runtime.deadline).toBe(10_000);
-    expect(renderer.update.deadline).toBe(10_000);
+    expect(renderer.update.remainingMs).toBe(10_000);
     await clock.advance(4000);
     renderer.play({ type: 'PLACE_MARK', cell: 5 });
     expect(runtime.deadline).toBe(14_000);
-    expect(renderer.update.deadline).toBe(14_000);
+    // The time is a duration, so the clocks of host and device need not agree.
+    expect(renderer.update.remainingMs).toBe(10_000);
     await clock.advance(10_000);
     expect(runtime.session.history.map(({ kind }) => kind)).toEqual(['command', 'timeout']);
     expect(renderer.update.revision).toBe(2);
@@ -426,7 +470,12 @@ describe('the runtime', () => {
     expect(onError).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({ code: 'GAME_CODE_FAILED', cause: new Error('bug') }),
     );
-    runtime.receive({ type: 'command', revision: 0, command: { type: 'PLACE_MARK', cell: 0 } });
+    runtime.receive({
+      type: 'command',
+      revision: 0,
+      commandId: 'c3',
+      command: { type: 'PLACE_MARK', cell: 0 },
+    });
     expect(runtime.session.revision).toBe(0);
   });
 });

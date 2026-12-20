@@ -45,9 +45,12 @@ export class FakeRenderer {
     return update;
   }
 
-  /** Sends a command for the revision of the last update. */
-  play(command: unknown): void {
-    this.#receive?.({ type: 'command', revision: this.update.revision, command });
+  #commands = 0;
+
+  /** Sends a command for the revision of the last update. Returns its ID. */
+  play(command: unknown, commandId = `fake-${String(++this.#commands)}`): string {
+    this.#receive?.({ type: 'command', revision: this.update.revision, commandId, command });
+    return commandId;
   }
 }
 

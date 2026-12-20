@@ -13,7 +13,7 @@ const open = useBrowser();
 /** A renderer of the protocol for any game: the view as JSON, and a button for each command. */
 const TEXT_RENDERER = `
 export default {
-  protocol: 1,
+  protocol: 2,
   async start(host, session) {
     const root = document.createElement('pre');
     host.element.append(root);

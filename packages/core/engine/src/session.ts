@@ -350,11 +350,14 @@ export class GameSession<
   ): PlayerUpdate<View, Command, PlayerEvent> {
     this.#requirePlayer(playerId);
     const { revision, state, activePlayers, result } = this;
+    const last = this.#history.at(-1);
+    const commandId =
+      last?.kind === 'command' && last.playerId === playerId ? (last.commandId ?? null) : null;
     return getPlayerUpdate(
       this.#game,
       { revision, state, activePlayers, result, events },
       playerId,
-      options,
+      { commandId, ...options },
     );
   }
 
