@@ -113,10 +113,11 @@ describe('the preview', () => {
   it('shows the game as on a phone', async () => {
     const { page, game } = await openTwo();
     const getSize = () => game.locator('#stage').evaluate(() => [innerWidth, innerHeight]);
+    // The frame takes its new size a moment after the choice.
     await page.getByLabel('Screen').selectOption('Phone, upright');
-    expect(await getSize()).toEqual([390, 844]);
+    await expect.poll(getSize).toEqual([390, 844]);
     await page.getByLabel('Screen').selectOption('Phone, sideways');
-    expect(await getSize()).toEqual([844, 390]);
+    await expect.poll(getSize).toEqual([844, 390]);
     // The screen is as large as a real phone, and the Studio makes it smaller when it must.
     await page.setViewportSize({ width: 700, height: 500 });
     const getWidth = async () => (await page.locator('iframe').boundingBox())?.width;
