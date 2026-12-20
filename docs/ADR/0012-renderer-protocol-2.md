@@ -1,6 +1,6 @@
 # 12. Renderer protocol version 2: command IDs, remaining time, pending commands, snapshots
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-20
 - Changes: [ADR 8](0008-renderer-owns-experience.md)
 
