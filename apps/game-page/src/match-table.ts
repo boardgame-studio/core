@@ -4,7 +4,8 @@ import {
   type GameCommand,
   type GameEvent,
 } from '@boardgame-studio/sdk';
-import { startBrowserMatch } from '@boardgame-studio/runtime-local';
+import type { BrowserHost } from '@boardgame-studio/renderer-protocol';
+import { startLocalMatch } from '@boardgame-studio/runtime-local';
 import {
   createSession,
   rebuildSession,
@@ -107,7 +108,15 @@ export async function openMatchTable(
   const sights = new SightFinder(game, players);
   const log = new MoveLog(game, describeEvent, names);
   let report: () => void = () => undefined;
-  const match = await startBrowserMatch(
+  const match = await startLocalMatch<
+    unknown,
+    GameCommand,
+    GameEvent,
+    unknown,
+    unknown,
+    GameEvent,
+    BrowserHost
+  >(
     {
       game,
       setup: session,
