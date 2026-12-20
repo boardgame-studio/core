@@ -11,6 +11,7 @@
     { "path": "packages/studio/cli" },
     { "path": "packages/renderer/protocol" },
     { "path": "packages/renderer/kit-dom" },
+    { "path": "packages/renderer/kit-terminal" },
     { "path": "packages/renderer/kit-pixi" },
     { "path": "packages/studio/protocol" },
     { "path": "plugins/board-graph" },

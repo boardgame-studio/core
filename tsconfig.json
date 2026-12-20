@@ -22,6 +22,8 @@
     { "path": "packages/renderer/protocol" },
     { "path": "packages/renderer/protocol/test" },
     { "path": "packages/renderer/kit-dom" },
+    { "path": "packages/renderer/kit-terminal" },
+    { "path": "packages/renderer/kit-terminal/test" },
     { "path": "packages/renderer/kit-dom/test" },
     { "path": "packages/renderer/kit-pixi" },
     { "path": "packages/renderer/kit-pixi/test" },

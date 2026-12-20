@@ -42,7 +42,7 @@ flowchart LR
 
 In a hosted match, steps 2 to 4 run on the server. In a local match, they run in the browser.
 
-A client can be a page in the browser, a 3D scene, or a program in a terminal. Each is its own package in the `client` folder of the game, and speaks the renderer protocol. Clients share code only through libraries: the DOM kit and the Pixi kit, the levels of plugins, and the `client/shared` package of a game ([ADR 10](ADR/0010-no-scene-toolkit.md)).
+A client can be a page in the browser, a 3D scene, or a program in a terminal. Each is its own package in the `client` folder of the game, and speaks the renderer protocol. Clients share code only through libraries: the DOM kit, the Pixi kit and the terminal kit, the levels of plugins, and the `client/shared` package of a game ([ADR 10](ADR/0010-no-scene-toolkit.md)).
 
 ## Three kinds of state
 
@@ -71,6 +71,7 @@ flowchart BT
     PROTOCOL[renderer-protocol] --> SDK
     KITDOM[renderer-kit-dom]
     KITPIXI[renderer-kit-pixi]
+    KITTERM[renderer-kit-terminal]
     SHARED[Game: client/shared] --> CORE
     DOM[Game: client/dom] --> SHARED
     DOM --> KITDOM
@@ -80,6 +81,9 @@ flowchart BT
     PIXI --> KITPIXI
     PIXI --> PROTOCOL
     PIXI --> PPIXI[Plugin: pixi]
+    TERM[Game: client/terminal] --> CORE
+    TERM --> KITTERM
+    TERM --> PROTOCOL
     RKIT[renderer-testkit] --> PROTOCOL
     HEADLESS[runtime-headless] --> ENGINE
     LOCAL[runtime-local] --> ENGINE
@@ -89,6 +93,7 @@ flowchart BT
     CLI[studio-cli] -->|contains the build of| GAMEPAGE
     CLI -->|contains the build of| STUDIO
     CLI --> SDK
+    CLI -->|bgs play| LOCAL
 ```
 
 A client imports only the types of the core, and its shared package. The kits need nothing of the platform.

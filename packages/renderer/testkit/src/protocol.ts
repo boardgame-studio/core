@@ -5,6 +5,7 @@ import {
   type Refusal,
   type RendererUpdate,
   type RunningRenderer,
+  type TerminalHost,
 } from '@boardgame-studio/renderer-protocol';
 
 /** What a test gives for an update. The rest has defaults, and the revision counts up. */
@@ -49,18 +50,18 @@ export interface RendererHarness<View, Command, Event> {
 
 const isSame = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
-/** Starts a renderer for a test. Call `update` to show it something. */
-export async function startRenderer<View, Command, Event>(
-  renderer: GameRenderer<View, Command, Event, BrowserHost>,
-  {
-    element,
-    assets = {},
-    label = 'Game',
-    animationSpeed = 1,
-    shownTimeout = 5000,
-  }: HarnessOptions = {},
-): Promise<RendererHarness<View, Command, Event>> {
-  const target = element ?? createTarget();
+/** What every host gives a renderer, besides the place where it shows the match. */
+interface Reports {
+  readonly reportNotice: (message: string) => void;
+  readonly reportError: (error: unknown) => void;
+}
+
+/** Starts a renderer with a host that `createHost` makes, and drives it as a test does. */
+async function connect<View, Command, Event, Host>(
+  renderer: GameRenderer<View, Command, Event, Host>,
+  createHost: (reports: Reports) => Host,
+  shownTimeout: number,
+): Promise<Omit<RendererHarness<View, Command, Event>, 'element'>> {
   const commands: Command[] = [];
   const illegalCommands: Command[] = [];
   const shown: number[] = [];
@@ -83,18 +84,13 @@ export async function startRenderer<View, Command, Event>(
     if (!offered.some((action) => isSame(action, command))) illegalCommands.push(command);
     commandWaiters.shift()?.(command);
   });
-  const host: BrowserHost = {
-    element: target,
-    label,
-    assets,
-    getAnimationSpeed: () => animationSpeed,
+  const host = createHost({
     reportNotice: (message) => notices.push(message),
     reportError: (error) => errors.push(error),
-  };
+  });
   const running: RunningRenderer = await renderer.start(host, link.session);
 
   return {
-    element: target,
     commands,
     illegalCommands,
     shown,
@@ -143,11 +139,122 @@ export async function startRenderer<View, Command, Event>(
       new Promise((resolve) => {
         commandWaiters.push(resolve);
       }),
-    async stop() {
-      await running.stop();
-      if (!element) target.remove();
-    },
+    stop: () => running.stop(),
   };
+}
+
+/** Starts a renderer for a test. Call `update` to show it something. */
+export async function startRenderer<View, Command, Event>(
+  renderer: GameRenderer<View, Command, Event, BrowserHost>,
+  {
+    element,
+    assets = {},
+    label = 'Game',
+    animationSpeed = 1,
+    shownTimeout = 5000,
+  }: HarnessOptions = {},
+): Promise<RendererHarness<View, Command, Event>> {
+  const target = element ?? createTarget();
+  const harness = await connect(
+    renderer,
+    (reports): BrowserHost => ({
+      element: target,
+      label,
+      assets,
+      getAnimationSpeed: () => animationSpeed,
+      ...reports,
+    }),
+    shownTimeout,
+  );
+  const { stop } = harness;
+  return Object.defineProperties(harness, {
+    element: { value: target },
+    stop: {
+      value: async () => {
+        await stop();
+        if (!element) target.remove();
+      },
+    },
+  }) as RendererHarness<View, Command, Event>;
+}
+
+export interface TerminalHarnessOptions {
+  /** How many characters fit on a line. The default is 80. */
+  readonly columns?: number;
+  /** How long `update` waits for `shown`, in milliseconds. */
+  readonly shownTimeout?: number;
+}
+
+/** A host for a renderer in a terminal, driven by a test: it types lines, and keeps the output. */
+export interface TerminalHarness<View, Command, Event> extends Omit<
+  RendererHarness<View, Command, Event>,
+  'element'
+> {
+  /** Everything that the renderer wrote. */
+  readonly output: string;
+  /** Types a line, as the player does. */
+  readonly type: (line: string) => void;
+  /** Resolves when the renderer waits for a line that nobody has typed yet. */
+  readonly waitForInput: () => Promise<void>;
+}
+
+/** Starts a renderer for a terminal, without a terminal. */
+export async function startTerminalRenderer<View, Command, Event>(
+  renderer: GameRenderer<View, Command, Event, TerminalHost>,
+  { columns = 80, shownTimeout = 5000 }: TerminalHarnessOptions = {},
+): Promise<TerminalHarness<View, Command, Event>> {
+  let output = '';
+  const typed: string[] = [];
+  let reader: ((line: string | null) => void) | null = null;
+  const inputWaiters: (() => void)[] = [];
+  const harness = await connect(
+    renderer,
+    (reports): TerminalHost => ({
+      columns,
+      write: (text) => {
+        output += text;
+      },
+      readLine: () =>
+        new Promise((resolve) => {
+          const line = typed.shift();
+          if (line !== undefined) {
+            resolve(line);
+            return;
+          }
+          reader = resolve;
+          for (const wake of inputWaiters.splice(0)) wake();
+        }),
+      ...reports,
+    }),
+    shownTimeout,
+  );
+  const { stop } = harness;
+  return Object.defineProperties(harness, {
+    output: { get: () => output },
+    type: {
+      value: (line: string) => {
+        const read = reader;
+        reader = null;
+        if (read) read(line);
+        else typed.push(line);
+      },
+    },
+    waitForInput: {
+      value: () =>
+        new Promise<void>((resolve) => {
+          if (reader) resolve();
+          else inputWaiters.push(resolve);
+        }),
+    },
+    stop: {
+      value: async () => {
+        const read = reader;
+        reader = null;
+        read?.(null);
+        await stop();
+      },
+    },
+  }) as TerminalHarness<View, Command, Event>;
 }
 
 function createTarget(): HTMLElement {

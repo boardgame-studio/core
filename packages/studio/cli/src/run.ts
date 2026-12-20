@@ -5,6 +5,7 @@ import { Library } from './project/library.js';
 import { openBrowser } from './server/open-browser.js';
 import { startStudioServer } from './server/studio-server.js';
 import { createGame } from './create/create-game.js';
+import { playGame } from './play/play-game.js';
 import { Problem } from './problem.js';
 import { PLATFORM_VERSION } from './project/platform-version.js';
 import { readProject } from './project/read-project.js';
@@ -14,6 +15,8 @@ const HELP = `Usage:
   bgs dev [folder]     Open one game in the Studio, and add it to the list. The default is the
                        current folder. The folder can also contain several games
   bgs create <folder>  Create a folder with a small game to start from
+  bgs play [folder]    Play a game in the terminal against the computer, with its client of kind
+                       "terminal". The default is the current folder
 
 Options for studio and dev:
   --port <number>  The port of the local server. The default is 4700
@@ -25,11 +28,18 @@ Options for create:
   --client <name>  Also add a client, such as pixi. For a folder that is already a game, only add
                    the client
 
+Options for play:
+  --client <name>  The client to play with. The default is the first one for the terminal
+  --seed <text>    Play the match of this seed again. The default is a new match
+
 Other options:
   --version        Show the version
   --help           Show this text`;
 
-/** Runs one command. Returns after the server has started. Throws a `Problem` for wrong use. */
+/**
+ * Runs one command. Returns after the server has started, or after a match in the terminal. Throws a
+ * `Problem` for wrong use.
+ */
 export async function run(args: readonly string[]): Promise<void> {
   const { values, positionals } = parse(args);
   if (values.version) {
@@ -46,6 +56,8 @@ export async function run(args: readonly string[]): Promise<void> {
     await open(null, options);
   } else if (command === 'dev' && rest.length === 0) {
     await open(folder ?? '.', options);
+  } else if (command === 'play' && rest.length === 0) {
+    await playGame(folder ?? '.', { client: values.client, seed: values.seed });
   } else if (command === 'create' && folder !== undefined && rest.length === 0) {
     console.log(createGame(folder, { name: values.name, git: values.git, client: values.client }));
   } else {
@@ -96,6 +108,7 @@ function parse(args: readonly string[]) {
         name: { type: 'string' },
         git: { type: 'boolean', default: false },
         client: { type: 'string' },
+        seed: { type: 'string' },
         version: { type: 'boolean', default: false },
         help: { type: 'boolean', default: false },
       },

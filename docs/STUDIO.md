@@ -34,9 +34,19 @@ The folder is a pnpm workspace in the layout of [ADR 9](ADR/0009-repository-layo
 
 - `package` is an npm package, and a dependency of the game, as a plugin is. It can live in another folder or repository, for example with `pnpm add ../pig-text`.
 - `module` is a file of the game folder. It can be in a package of its own inside the game, as in the layout of [ADR 9](ADR/0009-repository-layout.md): the Studio finds the dependencies of each file from its nearest `package.json`, and the SDK and the plugins from the package of the rules.
-- `kind` is `browser` or `terminal`. The Studio runs `browser` renderers.
+- `kind` is `browser` or `terminal`. The Studio runs `browser` renderers, and `bgs play` runs `terminal` ones.
 
 The default export is a renderer from `defineRenderer`. A game without clients shows a list of its commands. [ADR 8](ADR/0008-renderer-owns-experience.md) explains the boundary between the core and a renderer.
+
+## Play in the terminal
+
+```sh
+bgs play games/three-fronts
+```
+
+`bgs play` runs a match in the terminal: you against computer players, with the first client of kind `terminal` in `game.json`. The computer players are the first agent that the game exports, or a random player. `--client <name>` chooses another client for the terminal, and `--seed <text>` plays the match of that seed again. The match ends with its result, or when the input ends, for example with Ctrl+D.
+
+A client for the terminal gets a `TerminalHost` instead of an element: it writes text, and reads the lines that the player types. The terminal kit, `@boardgame-studio/renderer-kit-terminal`, has a numbered list of answers, a question that asks again until the answer is good, text that wraps, and tables. Tic-tac-toe and Three Fronts have one, in `client/terminal`. `startTerminalRenderer` of the renderer testkit tests such a client without a terminal: it types lines and keeps what the client writes.
 
 ## Open a game
 

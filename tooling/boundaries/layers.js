@@ -19,6 +19,8 @@ export const layers = {
   'renderer-kit-dom': { platform: [], npm: [] },
   // Small parts for renderers that draw with Pixi. It needs nothing of the platform either.
   'renderer-kit-pixi': { platform: [], npm: ['pixi.js'] },
+  // Small parts for renderers in a terminal. It needs nothing of the platform either.
+  'renderer-kit-terminal': { platform: [], npm: [] },
   'runtime-local': {
     platform: ['sdk', 'core-engine', 'renderer-protocol'],
     npm: [],
@@ -29,7 +31,8 @@ export const layers = {
 
   // Runs in Node.js, and never loads the code of a game itself.
   'studio-cli': {
-    platform: ['sdk', 'studio-protocol'],
+    // It also runs a match in the terminal, with a renderer of the protocol.
+    platform: ['sdk', 'studio-protocol', 'renderer-protocol', 'runtime-local'],
     npm: ['semver', 'vite'],
     node: true,
   },
