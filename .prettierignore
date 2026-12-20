@@ -2,7 +2,7 @@ dist/
 .tsbuild/
 coverage/
 pnpm-lock.yaml
-board-game-platform-development-plan.md
+docs/history/
 packages/studio/cli/pages/
 packages/studio/cli/template/
 games/.platform/

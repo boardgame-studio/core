@@ -1,6 +1,6 @@
 # SDK review
 
-> This review was written before [ADR 10](ADR/0010-no-scene-toolkit.md). The presentation contract and the scene toolkit that it mentions no longer exist.
+> This review was written before [ADR 10](../ADR/0010-no-scene-toolkit.md). The presentation contract and the scene toolkit that it mentions no longer exist.
 
 We reviewed the SDK after three reference games, and again after five.
 
@@ -21,7 +21,7 @@ The presentation work depends on the SDK. This review lists what was awkward or 
 | 4   | Reading a record needs a fallback: `hands[playerId] ?? []`                                                               | Hearts        | **Rejected.** The strict compiler option finds real mistakes, and a helper would hide them |
 | 5   | Changing the cards of every player needs a small function in the game                                                    | Hearts        | **Rejected for now.** Only one game needs it. We add a helper when a second one does       |
 | 6   | A list of seats that own a part of the board                                                                             | Oware         | **Rejected.** It is specific to the board of each game                                     |
-| 7   | A game without secrets still writes `getPlayerEvent`                                                                     | Both others   | **Rejected.** [ADR 4](ADR/0004-player-privacy.md) wants this choice to be visible          |
+| 7   | A game without secrets still writes `getPlayerEvent`                                                                     | Both others   | **Rejected.** [ADR 4](../ADR/0004-player-privacy.md) wants this choice to be visible          |
 | 8   | `getAvailableActions` lists all 286 ways to choose three cards                                                           | Hearts        | **Moved to [MAL-134](https://linear.app/maleksandar/issue/MAL-134).** See below            |
 
 #### One command with several results
@@ -81,7 +81,7 @@ The small commands have a price. A played card cannot go back to the hand, becau
 
 | #   | Finding                                                                                                        | Games              | Decision                                                                                        |
 | --- | -------------------------------------------------------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------------------------- |
-| 9   | The face and the name of a playing card are the same code in two games                                         | Hearts, Tablić     | **Done:** the plugin `@boardgame-studio/plugin-playing-cards`, see [ADR 7](ADR/0007-plugins.md) |
+| 9   | The face and the name of a playing card are the same code in two games                                         | Hearts, Tablić     | **Done:** the plugin `@boardgame-studio/plugin-playing-cards`, see [ADR 7](../ADR/0007-plugins.md) |
 | 10  | Partners win together, but the platform says that they "share the win", as after a tie                         | Tablić             | **Open:** [MAL-146](https://linear.app/maleksandar/issue/MAL-146)                               |
 | 11  | A phone on its side needs its own layout, but `getScreenSize` does not tell it apart from an upright phone     | Both new games     | **Planned:** [MAL-147](https://linear.app/maleksandar/issue/MAL-147)                            |
 | 12  | The Studio shows options with their names from the code, and does not align the switches                       | Ne ljuti se čoveče | **Planned:** [MAL-148](https://linear.app/maleksandar/issue/MAL-148)                            |
@@ -124,7 +124,7 @@ Gem Rivals is the first game with a shared board of tokens, a market of cards, a
 - Date: 2026-12-19
 - New game: Three Fronts, with the rules of Air, Land & Sea and its expansion, and names and art of our own
 
-Three Fronts is the first game with a match of several battles, abilities that chain and interrupt, and cards that change face. It needed a new plugin for computer players that search ([ISMCTS](../plugins/ismcts)), but **no contract of the platform changed for the rules.** The presentation contract gained dialogs, drawers and tables, and the Studio gained a log of moves and the guides of a game.
+Three Fronts is the first game with a match of several battles, abilities that chain and interrupt, and cards that change face. It needed a new plugin for computer players that search ([ISMCTS](../../plugins/ismcts)), but **no contract of the platform changed for the rules.** The presentation contract gained dialogs, drawers and tables, and the Studio gained a log of moves and the guides of a game.
 
 ### What the new game tested
 
@@ -143,7 +143,7 @@ Three Fronts is the first game with a match of several battles, abilities that c
 
 | #   | Finding                                                                                                                                             | Decision                                                                                    |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| 19  | The presentation check finds a secret as a word. A dialog that lists every card looks like a leak, and a leak by position is not found              | **Dropped:** the check left with the scene toolkit ([ADR 10](ADR/0010-no-scene-toolkit.md)) |
+| 19  | The presentation check finds a secret as a word. A dialog that lists every card looks like a leak, and a leak by position is not found              | **Dropped:** the check left with the scene toolkit ([ADR 10](../ADR/0010-no-scene-toolkit.md)) |
 | 20  | Gem Rivals and Three Fronts both write a stack of steps that skips a step without a choice. It is about 80 lines, and the hardest part to get right | **Planned:** [MAL-217](https://linear.app/maleksandar/issue/MAL-217), with a low priority   |
 | 21  | A game had no way to say in words what happened, so a log would show only the types of events                                                       | **Done:** `describeEvent`, [MAL-186](https://linear.app/maleksandar/issue/MAL-186)          |
 | 22  | The players had no rules next to the table                                                                                                          | **Done:** `guides` in `game.json`, [MAL-187](https://linear.app/maleksandar/issue/MAL-187)  |

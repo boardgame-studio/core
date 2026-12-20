@@ -2,21 +2,21 @@
 
 Boardgame Studio lets a developer write a board game's rules once and then run them in tests, simulations, a local browser, and a hosted match.
 
-This page is the entry point. The [decision records](#decision-records) explain the reasons behind it. When this page or a decision record disagrees with the [development plan](../board-game-platform-development-plan.md), the plan is out of date.
+This page is the entry point. The [decision records](#decision-records) explain the reasons behind it. The [roadmap](ROADMAP.md) shows what comes next. The first development plan is kept in [docs/history](history/), and where it disagrees with this page or a decision record, it is out of date.
 
-To write a game, read the [Game SDK guide](GAME_SDK.md). To write a client that shows it, read the [client guide](CLIENTS.md). To run it and to add clients, read the [Studio guide](STUDIO.md). To share parts between games, read the [plugin guide](PLUGINS.md). The [accessibility guide](ACCESSIBILITY.md) describes keyboard control and screen readers. The [SDK review](SDK_REVIEW.md) lists what the reference games taught us.
+To write a game, read the [Game SDK guide](GAME_SDK.md). To write a client that shows it, read the [client guide](CLIENTS.md). To run it and to add clients, read the [Studio guide](STUDIO.md). To share parts between games, read the [plugin guide](PLUGINS.md). The [accessibility guide](ACCESSIBILITY.md) describes keyboard control and screen readers.
 
 Most packages named here do not exist yet. They are added when a task needs them.
 
 ## Scope
 
-| Supported first                                                  | Deferred                             |
-| ---------------------------------------------------------------- | ------------------------------------ |
-| Turn-based strategy, card, grid, hex, and worker placement games | Real-time action games               |
-| Hidden information and randomness                                | Complex physics                      |
-| Local play, simulations, and hosted matches for trusted games    | General-purpose 3D                   |
-|                                                                  | Spectators                           |
-|                                                                  | Running untrusted games in a sandbox |
+| Supported first                                                  | Deferred                          |
+| ---------------------------------------------------------------- | --------------------------------- |
+| Turn-based strategy, card, grid, hex, and worker placement games | Real-time action games            |
+| Hidden information and randomness                                | Complex physics                   |
+| Play, simulations and playtests on the designer's own computer   | General-purpose 3D                |
+|                                                                  | Spectators                        |
+|                                                                  | Hosted matches, in a sandbox (M5) |
 
 The reference games are Tic-tac-toe, Oware, Hearts, Ne ljuti se čoveče, Tablić, and Gem Rivals.
 
@@ -160,5 +160,6 @@ Data that crosses a trust boundary is checked at run time with Zod. This include
 | [ADR 8](ADR/0008-renderer-owns-experience.md)  | The renderer owns the player's experience                            |
 | [ADR 9](ADR/0009-repository-layout.md)         | The folders and names show who owns what                             |
 | [ADR 10](ADR/0010-no-scene-toolkit.md)         | Renderers are written by hand, and share code only through libraries |
+| [ADR 11](ADR/0011-open-core.md)                | An open core on your own computer, and a closed platform beside it   |
 
 To change a decision, add a new record that replaces the old one. The project owner approves a record by merging its pull request.
