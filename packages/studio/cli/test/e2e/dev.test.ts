@@ -138,7 +138,7 @@ describe('bgs dev', () => {
 
 const TEXT_RENDERER = `
 export default {
-  protocol: 1,
+  protocol: 2,
   async start(host, session) {
     const root = document.createElement('div');
     host.element.append(root);

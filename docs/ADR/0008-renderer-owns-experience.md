@@ -3,7 +3,7 @@
 - Status: Accepted
 - Date: 2026-12-19
 - Replaces: [ADR 3](0003-renderer-boundary.md)
-- Changed by: [ADR 10](0010-no-scene-toolkit.md)
+- Changed by: [ADR 10](0010-no-scene-toolkit.md), [ADR 12](0012-renderer-protocol-2.md)
 
 ## Context
 

@@ -18,7 +18,7 @@ describe('getPlayerUpdate', () => {
   it('gives the view, the commands and the events of one player', () => {
     const session = createSession(treasure, setup);
     const [active = ''] = session.activePlayers;
-    const update = session.getPlayerUpdate(active, [], { names: { ana: 'Ana' }, deadline: 5 });
+    const update = session.getPlayerUpdate(active, [], { names: { ana: 'Ana' }, remainingMs: 5 });
     expect(update).toEqual({
       type: 'update',
       playerId: active,
@@ -29,7 +29,8 @@ describe('getPlayerUpdate', () => {
       activePlayers: [active],
       result: null,
       names: { ana: 'Ana' },
-      deadline: 5,
+      remainingMs: 5,
+      commandId: null,
     });
   });
 

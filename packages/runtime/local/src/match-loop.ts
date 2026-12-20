@@ -14,6 +14,7 @@ import {
   MatchTimer,
   type Clock,
   type MatchSetup,
+  type SubmitOptions,
   type SubmitResult,
 } from '@boardgame-studio/core-engine';
 import { systemClock } from './clock.js';
@@ -140,6 +141,12 @@ export class MatchLoop<
     return this.#timer?.deadline ?? null;
   }
 
+  /** How many milliseconds the active players have left now, or `null` without a time limit. */
+  get remainingMs(): number | null {
+    const { deadline } = this;
+    return deadline === null ? null : Math.max(0, deadline - this.#clock.now());
+  }
+
   /** Says whether computer players and time limits stand still. */
   get isPaused(): boolean {
     return this.#isPaused;
@@ -166,12 +173,18 @@ export class MatchLoop<
    * Sends a command as a player, and shows the change. Returns `null` when the match is not running,
    * or has just stopped with a bug.
    */
-  submit(playerId: PlayerId, command: unknown): SubmitResult<Event> | null {
+  submit(
+    playerId: PlayerId,
+    command: unknown,
+    options: SubmitOptions = {},
+  ): SubmitResult<Event> | null {
     const results: SubmitResult<Event>[] = [];
     this.guard(() => {
-      const result = this.#session.submit(playerId, command);
+      const before = this.#session.revision;
+      const result = this.#session.submit(playerId, command, options);
       results.push(result);
-      if (result.ok) this.showChange(result.events);
+      // A command that arrives again gets its first answer, and changes nothing.
+      if (result.ok && this.#session.revision !== before) this.showChange(result.events);
     });
     return this.#state === 'running' ? (results[0] ?? null) : null;
   }

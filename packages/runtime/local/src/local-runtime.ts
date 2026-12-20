@@ -159,17 +159,20 @@ export class LocalRuntime<
       }
       // Behind the cover, nobody may play.
       if (this.#nextViewer !== null) return;
+      const { commandId, command } = message;
       const { revision } = this.#loop.session;
-      if (message.revision !== revision) {
-        this.#refuse(message.command, {
-          source: 'engine',
-          code: 'STALE_REVISION',
-          message: `The command was for revision ${String(message.revision)}, and the match is at ${String(revision)}.`,
-        });
-        return;
+      // The engine answers a command that arrives again, also after the revision has changed.
+      const result = this.#loop.submit(this.#viewer, command, {
+        commandId,
+        expectedRevision: message.revision,
+      });
+      if (result === null) return;
+      if (!result.ok) {
+        this.#refuse(commandId, command, result.error);
+      } else if (this.#loop.session.revision === revision) {
+        // The first answer was lost, so the player gets the newest picture again.
+        void this.#render();
       }
-      const result = this.#loop.submit(this.#viewer, message.command);
-      if (result && !result.ok) this.#refuse(message.command, result.error);
     });
   }
 
@@ -245,7 +248,7 @@ export class LocalRuntime<
     return session.getPlayerUpdate(playerId, events, {
       names: Object.fromEntries(session.players.map((id) => [id, this.#getName(id)])),
       canAct: !this.#loop.isAgent(playerId),
-      deadline: this.deadline,
+      remainingMs: this.#loop.remainingMs,
     });
   }
 
@@ -262,8 +265,8 @@ export class LocalRuntime<
     return this.#options.names?.[playerId] ?? playerId;
   }
 
-  #refuse(command: Command, refusal: CommandError): void {
-    this.#options.send({ type: 'refused', command, refusal });
+  #refuse(commandId: string, command: Command, refusal: CommandError): void {
+    this.#options.send({ type: 'refused', commandId, command, refusal });
     this.#options.onRefused?.(refusal);
   }
 

@@ -17,11 +17,13 @@ const update: RendererUpdate = {
   activePlayers: ['ana'],
   result: null,
   names: { ana: 'Ana', boris: 'Boris' },
-  deadline: null,
+  remainingMs: null,
+  commandId: null,
 };
 
 const refused: CommandRefused = {
   type: 'refused',
+  commandId: 'a1-2',
   command: { type: 'PLACE', cell: 1 },
   refusal: { source: 'rules', code: 'CELL_TAKEN', message: 'The cell is taken.' },
 };
@@ -38,7 +40,8 @@ describe('messages from the core', () => {
       actions: [],
       activePlayers: [],
       result: { winners: ['boris'], ranking: [['boris'], ['ana']], scores: { ana: 0, boris: 1 } },
-      deadline: 1_800_000_000_000,
+      remainingMs: 12_500,
+      commandId: 'a1-3',
     };
     expect(hostMessageSchema.parse(ended)).toEqual(ended);
   });
@@ -50,6 +53,9 @@ describe('messages from the core', () => {
     ['a view that is not JSON', { ...update, view: { at: new Date(0) } }],
     ['a missing result', { ...update, result: undefined }],
     ['an empty player', { ...update, playerId: '' }],
+    ['a deadline of version 1', { ...update, remainingMs: undefined, deadline: 5 }],
+    ['negative remaining time', { ...update, remainingMs: -1 }],
+    ['a refusal without a command ID', { ...refused, commandId: undefined }],
     ['a refusal without a code', { ...refused, refusal: { source: 'rules', message: 'No.' } }],
     ['a refusal from elsewhere', { ...refused, refusal: { ...refused.refusal, source: 'server' } }],
   ])('refuse %s', (_name, message) => {
@@ -60,15 +66,26 @@ describe('messages from the core', () => {
 describe('messages from a renderer', () => {
   it('accept a command and a report that a revision is shown', () => {
     const messages: RendererMessage[] = [
-      { type: 'command', revision: 3, command: { type: 'PLACE', cell: 0 } },
+      { type: 'command', revision: 3, commandId: 'a1-1', command: { type: 'PLACE', cell: 0 } },
       { type: 'shown', revision: 3 },
     ];
     for (const message of messages) expect(rendererMessageSchema.parse(message)).toEqual(message);
   });
 
   it.each([
-    ['a command without a revision', { type: 'command', command: { type: 'PLACE' } }],
-    ['a command that is not JSON', { type: 'command', revision: 0, command: () => 1 }],
+    [
+      'a command without a revision',
+      { type: 'command', commandId: 'a', command: { type: 'PLACE' } },
+    ],
+    ['a command without an ID', { type: 'command', revision: 0, command: { type: 'PLACE' } }],
+    [
+      'a command with a long ID',
+      { type: 'command', revision: 0, commandId: 'x'.repeat(101), command: { type: 'PLACE' } },
+    ],
+    [
+      'a command that is not JSON',
+      { type: 'command', revision: 0, commandId: 'a', command: () => 1 },
+    ],
     ['a report without a revision', { type: 'shown' }],
     ['an intent of the old contract', { type: 'activate', nodeId: 'cell-0' }],
   ])('refuse %s', (_name, message) => {

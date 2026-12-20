@@ -129,6 +129,8 @@ Agents are found by duck typing in two places: `game-page/src/agents.ts` and `st
 
 Update all 16 clients together, while all of them are still in one repository. This is the last cheap moment: after M3.7, a change to the protocol is a change across repositories.
 
+**Done in #140** (ADR 12): protocol version 2, with command IDs, `remainingMs`, `session.pending`, and the snapshot check in `checkRenderer`. All 16 clients pass it; announcements for screen readers may describe events.
+
 ### 4.3 No game bundle: the platform has nothing to store or run (M3.6)
 
 **Finding.** A game exists only as a source folder. The dev server and `bgs play` load it through Vite. The platform needs one artifact that:

@@ -1,13 +1,15 @@
 import { z, type GameResult, type JsonValue, type PlayerId } from '@boardgame-studio/sdk';
 
 /** Increases when a renderer for the previous version could not understand the messages. */
-export const RENDERER_PROTOCOL_VERSION = 1;
+export const RENDERER_PROTOCOL_VERSION = 2;
 
 /**
  * What one player may know after a change. A renderer receives one when it starts, and after
  * every change of the match.
  *
- * Everything in it was filtered for this player, so a renderer can show all of it.
+ * Everything in it was filtered for this player, so a renderer can show all of it. It is enough to
+ * draw the whole picture: a host may skip revisions, send one twice, or start anywhere, and the
+ * picture must be the same with `events: []` (ADR 12).
  */
 export interface RendererUpdate<View = unknown, Command = unknown, Event = unknown> {
   readonly type: 'update';
@@ -20,8 +22,8 @@ export interface RendererUpdate<View = unknown, Command = unknown, Event = unkno
   /** The commands that this player can send now. It is empty when the player cannot act. */
   readonly actions: readonly Command[];
   /**
-   * What happened since the last update, as this player may see it. It is empty in the first
-   * update, and after a jump in a replay.
+   * What happened since the last update, as this player may see it, only for animations. It is
+   * empty in the first update, and after a jump in a replay.
    */
   readonly events: readonly Event[];
   /** The players who may act now. */
@@ -30,8 +32,16 @@ export interface RendererUpdate<View = unknown, Command = unknown, Event = unkno
   readonly result: GameResult | null;
   /** The name to show for each player. */
   readonly names: Readonly<Record<PlayerId, string>>;
-  /** When the time for a move ends, in milliseconds since 1970, or `null` without a limit. */
-  readonly deadline: number | null;
+  /**
+   * How many milliseconds the active players have left, measured when the host sent the update, or
+   * `null` without a limit. Add it to the time of the device when the update arrives.
+   */
+  readonly remainingMs: number | null;
+  /**
+   * The ID of this player's command that made this revision, or `null` when something else made
+   * it, such as another player, a computer player, a timeout or an undo.
+   */
+  readonly commandId: string | null;
 }
 
 /** Why a command was refused. It is safe to show to the player who sent the command. */
@@ -48,6 +58,8 @@ export interface Refusal {
 /** The answer to a command that the core did not accept. The match did not change. */
 export interface CommandRefused<Command = unknown> {
   readonly type: 'refused';
+  /** The command that this answers. */
+  readonly commandId: string;
   readonly command: Command;
   readonly refusal: Refusal;
 }
@@ -61,6 +73,11 @@ export interface SendCommand<Command = unknown> {
   readonly type: 'command';
   /** The revision that the player saw. The core refuses a command for an older revision. */
   readonly revision: number;
+  /**
+   * Unique for the player within the match. A command that arrives again with the same ID gets the
+   * same answer and does not run twice. The session makes it.
+   */
+  readonly commandId: string;
   readonly command: Command;
 }
 
@@ -77,6 +94,7 @@ export interface Shown {
 export type RendererMessage<Command = unknown> = SendCommand<Command> | Shown;
 
 const revisionSchema = z.int().min(0);
+const commandIdSchema = z.string().min(1).max(100);
 const playerIdSchema = z.string().min(1);
 
 const resultSchema = z.object({
@@ -97,11 +115,13 @@ const updateSchema = z.object({
   activePlayers: z.array(playerIdSchema),
   result: resultSchema.nullable(),
   names: z.record(z.string(), z.string()),
-  deadline: z.number().nullable(),
+  remainingMs: z.number().min(0).nullable(),
+  commandId: commandIdSchema.nullable(),
 });
 
 const refusedSchema = z.object({
   type: z.literal('refused'),
+  commandId: commandIdSchema,
   command: jsonSchema,
   refusal: z.object({
     source: z.enum(['engine', 'rules']),
@@ -119,6 +139,11 @@ export const hostMessageSchema = z.discriminatedUnion('type', [updateSchema, ref
 
 /** Checks a message from a renderer that runs in another process or another frame. */
 export const rendererMessageSchema = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('command'), revision: revisionSchema, command: jsonSchema }),
+  z.object({
+    type: z.literal('command'),
+    revision: revisionSchema,
+    commandId: commandIdSchema,
+    command: jsonSchema,
+  }),
   z.object({ type: z.literal('shown'), revision: revisionSchema }),
 ]);

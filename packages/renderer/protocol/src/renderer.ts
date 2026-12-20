@@ -17,8 +17,14 @@ export interface RendererSession<View = unknown, Command = unknown, Event = unkn
     listener: (message: HostMessage<View, Command, Event>) => void,
   ) => () => void;
 
-  /** Sends a move of the player, for the revision of the newest update. */
-  readonly send: (command: Command) => void;
+  /** Sends a move of the player, for the revision of the newest update. Returns its ID. */
+  readonly send: (command: Command) => string;
+
+  /**
+   * The IDs of the commands that the host has not answered yet, oldest first. Listeners of
+   * `onMessage` hear about a change with the message that caused it.
+   */
+  readonly pending: readonly string[];
 
   /** Reports that the picture of a revision is complete, animations included. */
   readonly reportShown: (revision: number) => void;
