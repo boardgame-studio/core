@@ -55,7 +55,7 @@ export async function playGame(folder: string, options: PlayOptions = {}): Promi
         logLevel: 'error',
       })
     ).module;
-  const { game, agents } = await toProblem(async () =>
+  const { game, agents, notices } = await toProblem(async () =>
     checkGame({
       manifest,
       rules: await load(manifest.rules),
@@ -86,6 +86,7 @@ export async function playGame(folder: string, options: PlayOptions = {}): Promi
   ]) as Record<PlayerId, string>;
   const terminal = createStreamTerminal(input, output);
   const seed = options.seed ?? randomUUID();
+  for (const notice of notices) terminal.write(`Note: ${notice}\n`);
   terminal.write(`${manifest.name}, against the computer. Seed: ${seed}\n`);
 
   const ended = Promise.withResolvers<undefined>();

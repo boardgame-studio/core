@@ -30,6 +30,22 @@ describe('checkGame', () => {
     expect(loaded.describeEvent).toBe(describeEvent);
   });
 
+  it('asks a game.json of version 1 to move to version 2', () => {
+    const { notices } = checkGame({ manifest, rules: { default: game }, agents: null });
+    expect(notices).toEqual([
+      'game.json uses version 1. Set "manifestVersion" to 2, and add "id": "marks".',
+    ]);
+  });
+
+  it('needs the same ID in game.json and in the rules', () => {
+    const named = (id: string) => ({ ...manifest, manifestVersion: 2 as const, id });
+    const ok = checkGame({ manifest: named('marks'), rules: { default: game }, agents: null });
+    expect(ok.notices).toEqual([]);
+    expect(() =>
+      checkGame({ manifest: named('crosses'), rules: { default: game }, agents: null }),
+    ).toThrow('game.json names the game "crosses", and its rules name it "marks".');
+  });
+
   it('has no agents and the default words when the game has none', () => {
     const loaded = checkGame({ manifest, rules: { default: game }, agents: null });
     expect(loaded.agents.size).toBe(0);

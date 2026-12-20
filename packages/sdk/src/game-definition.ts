@@ -106,6 +106,9 @@ export interface GameDefinition<
   getGameResult(state: State): GameResult | null;
 }
 
+/** The form of a game ID: lowercase words with hyphens, such as `tic-tac-toe`. */
+export const GAME_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
+
 /**
  * Defines a game and infers its types from the given functions.
  *
@@ -126,8 +129,7 @@ export function defineGame<
 ): GameDefinition<State, Command, Event, View, Options, PlayerEvent> {
   const { id, version, players } = definition;
   const problem =
-    (!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(id) &&
-      'the ID must be lowercase words with hyphens, such as "tic-tac-toe"') ||
+    (!GAME_ID.test(id) && 'the ID must be lowercase words with hyphens, such as "tic-tac-toe"') ||
     (!(Number.isSafeInteger(version) && version >= 1) && 'the version must be an integer from 1') ||
     (!(Number.isSafeInteger(players.min) && players.min >= 1) &&
       'the minimum number of players must be an integer from 1') ||

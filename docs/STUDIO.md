@@ -12,7 +12,7 @@ The command creates a folder with Pig, a small dice game with rules, an HTML cli
 
 The folder is a pnpm workspace in the layout of [ADR 9](ADR/0009-repository-layout.md):
 
-- `game.json` names the game, its rules and its clients. The folder of the game gives its address in the Studio.
+- `game.json` names the game, its rules and its clients. Its `id` must equal the `id` in the rules (version 2 of `game.json`; a game of version 1 still opens, and the Studio says how to move it). The folder of the game gives its address in the Studio, so two games with the same `id` can be open together, and each keeps its own settings.
 - `core` has the rules and their tests. It knows nothing about the screen.
 - `client/dom` shows what one player may know, and decides how they play. It needs only the types of the core.
 - `client/assets` has the pictures.

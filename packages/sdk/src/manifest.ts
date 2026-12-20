@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { GAME_ID } from './game-definition.js';
 
 export const projectPath = z.string().regex(/^(?!.*(?:^|\/)\.\.?(?:\/|$))[^/\\:][^\\:]*$/, {
   error: 'Expected a path inside the project, such as "src/rules/index.ts".',
@@ -40,61 +41,87 @@ const rendererEntry = z
     error: 'A client needs either "module" or "package", and not both.',
   });
 
-const manifestSchema = z.strictObject({
-  $schema: z.string().optional(),
-  /** The version of the manifest format. */
-  manifestVersion: z.literal(1),
-  name: z.string().trim().min(1),
-  description: z.string().trim().min(1),
-  /** The platform versions that the game supports. */
-  platform: versionRange,
-  /** The module whose default export is the game definition. */
-  rules: projectPath,
-  /**
-   * The clients of the game: the renderers in its `client` folder, or in packages. The first one is
-   * the default. Without any, the Studio lists commands.
-   */
-  clients: z
-    .array(rendererEntry)
-    .refine((list) => new Set(list.map(({ name }) => name)).size === list.length, {
-      error: 'Each client needs its own name.',
-    })
-    .default([]),
-  /** The old name of `clients`, refused with a message that says so. */
-  renderers: z.never({ error: 'The field "renderers" is now called "clients".' }).optional(),
-  /** The module that exports the computer players. */
-  agents: projectPath.optional(),
-  /** The folder with images, sounds, and fonts. */
-  assets: projectPath.optional(),
-  /** The plugins of the game. Each one is also a dependency in `package.json`. */
-  plugins: z
-    .array(packageName)
-    .refine((names) => new Set(names).size === names.length, {
-      error: 'Each plugin can be there only once.',
-    })
-    .default([]),
-  /**
-   * Texts for the players, such as the rules and a player aid, in Markdown. The Studio opens them
-   * in a drawer next to the table.
-   */
-  guides: z
-    .array(
-      z.strictObject({
-        title: z.string().trim().min(1),
-        file: projectPath.regex(/\.md$/, {
-          error: 'Expected a Markdown file, such as "docs/rules.md".',
+const manifestSchema = z
+  .strictObject({
+    $schema: z.string().optional(),
+    /**
+     * The version of the manifest format. Version 2 adds `id`. Version 1 still opens, and the Studio
+     * says how to move to version 2.
+     */
+    manifestVersion: z.union([z.literal(1), z.literal(2)]),
+    /** The ID of the game. It must equal the `id` in the game definition. Required from version 2. */
+    id: z
+      .string()
+      .regex(GAME_ID, { error: 'Expected lowercase words with hyphens, such as "tic-tac-toe".' })
+      .optional(),
+    name: z.string().trim().min(1),
+    description: z.string().trim().min(1),
+    /** The platform versions that the game supports. */
+    platform: versionRange,
+    /** The module whose default export is the game definition. */
+    rules: projectPath,
+    /**
+     * The clients of the game: the renderers in its `client` folder, or in packages. The first one is
+     * the default. Without any, the Studio lists commands.
+     */
+    clients: z
+      .array(rendererEntry)
+      .refine((list) => new Set(list.map(({ name }) => name)).size === list.length, {
+        error: 'Each client needs its own name.',
+      })
+      .default([]),
+    /** The old name of `clients`, refused with a message that says so. */
+    renderers: z.never({ error: 'The field "renderers" is now called "clients".' }).optional(),
+    /** The module that exports the computer players. */
+    agents: projectPath.optional(),
+    /** The folder with images, sounds, and fonts. */
+    assets: projectPath.optional(),
+    /** The plugins of the game. Each one is also a dependency in `package.json`. */
+    plugins: z
+      .array(packageName)
+      .refine((names) => new Set(names).size === names.length, {
+        error: 'Each plugin can be there only once.',
+      })
+      .default([]),
+    /**
+     * Texts for the players, such as the rules and a player aid, in Markdown. The Studio opens them
+     * in a drawer next to the table.
+     */
+    guides: z
+      .array(
+        z.strictObject({
+          title: z.string().trim().min(1),
+          file: projectPath.regex(/\.md$/, {
+            error: 'Expected a Markdown file, such as "docs/rules.md".',
+          }),
         }),
-      }),
-    )
-    .default([]),
-  capabilities: z.array(capability).default([]),
-  tags: z.array(z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)).default([]),
-});
+      )
+      .default([]),
+    capabilities: z.array(capability).default([]),
+    tags: z.array(z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)).default([]),
+  })
+  .superRefine(({ manifestVersion, id }, context) => {
+    if (manifestVersion === 2 && id === undefined) {
+      context.addIssue({
+        code: 'custom',
+        path: ['id'],
+        message: 'Version 2 of game.json needs "id", the ID of the game in its rules.',
+      });
+    }
+    if (manifestVersion === 1 && id !== undefined) {
+      context.addIssue({
+        code: 'custom',
+        path: ['manifestVersion'],
+        message: 'Set "manifestVersion" to 2 to give the game an "id".',
+      });
+    }
+  });
 
 /**
  * The content of `game.json`.
  *
- * The game ID, the rules version, and the player range are in the game definition.
+ * From version 2 it names the game ID, which must equal the one in the game definition. The rules
+ * version and the player range are only in the game definition.
  */
 export type GameManifest = z.infer<typeof manifestSchema>;
 

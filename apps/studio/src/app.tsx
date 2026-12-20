@@ -119,6 +119,7 @@ export function App({ connection }: { connection: GameConnection }) {
                 <MatchSetup
                   key={JSON.stringify(game)}
                   game={game}
+                  gameKey={connection.id}
                   refusal={refusal}
                   renderer={renderer}
                   onRenderer={(next) => {

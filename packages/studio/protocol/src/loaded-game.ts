@@ -33,6 +33,8 @@ export interface LoadedGame {
   readonly agents: ReadonlyMap<string, AnyAgent>;
   /** The words of the game for the log of moves, or `null` for the default words. */
   readonly describeEvent: DescribeEvent | null;
+  /** What the developer should know, such as how to move to a newer `game.json`. */
+  readonly notices: readonly string[];
 }
 
 /**
@@ -48,10 +50,23 @@ export function checkGame({ manifest, rules, agents }: GameModuleSet): LoadedGam
       `The default export of "${manifest.rules}" must be the game definition from "defineGame".`,
     );
   }
+  const { id } = game as unknown as AnyGame;
+  if (manifest.id !== undefined && manifest.id !== id) {
+    throw invalid(
+      `game.json names the game "${manifest.id}", and its rules name it "${id}". Make them the same.`,
+    );
+  }
+  const notices =
+    manifest.manifestVersion === 1
+      ? [
+          `game.json uses version 1. Set "manifestVersion" to 2, and add "id": ${JSON.stringify(id)}.`,
+        ]
+      : [];
   const { describeEvent } = rules;
   return {
     manifest,
     game: game as unknown as AnyGame,
+    notices,
     agents: findAgents(agents ?? {}),
     describeEvent: typeof describeEvent === 'function' ? (describeEvent as DescribeEvent) : null,
   };

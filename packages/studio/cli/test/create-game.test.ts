@@ -33,6 +33,10 @@ describe('createGame', () => {
       dependencies: { 'cudna-igra-2': 'workspace:*' },
     });
     expect(read(folder, 'core/src/rules/index.ts')).toContain("id: 'cudna-igra-2'");
+    expect(JSON.parse(read(folder, 'game.json'))).toMatchObject({
+      manifestVersion: 2,
+      id: 'cudna-igra-2',
+    });
     expect(read(folder, 'client/dom/src/board.ts')).toContain("from 'cudna-igra-2/rules'");
     expect(read(folder, 'client/dom/test/renderer.test.ts')).not.toContain('my-game');
     expect(read(folder, 'pnpm-workspace.yaml')).toContain('client/*');

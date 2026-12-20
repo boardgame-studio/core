@@ -60,7 +60,8 @@ describe('parseManifest', () => {
     ['rules', 'C:\\game\\index.ts'],
     ['rules', 'https://example.com/rules.js'],
     ['name', '  '],
-    ['manifestVersion', 2],
+    ['manifestVersion', 3],
+    ['id', 'Hearts'],
     ['clients', [{ name: 'Table', kind: 'browser' }]],
     ['clients', [{ name: 'Table', kind: 'browser', module: 'a.ts', package: 'a' }]],
     ['clients', [{ name: 'Table', kind: 'phone', module: 'a.ts' }]],
@@ -83,6 +84,21 @@ describe('parseManifest', () => {
   ])('names the field when %s is %j', (field, value) => {
     const result = parseManifest({ ...minimal, [field]: value });
     expect(result.ok ? '' : result.message).toContain(`at ${field}`);
+  });
+
+  it('accepts version 2 with the ID of the game', () => {
+    const result = parseManifest({ ...minimal, manifestVersion: 2, id: 'hearts' });
+    expect(result).toMatchObject({ ok: true, manifest: { manifestVersion: 2, id: 'hearts' } });
+  });
+
+  it('needs the ID in version 2', () => {
+    const result = parseManifest({ ...minimal, manifestVersion: 2 });
+    expect(result.ok ? '' : result.message).toContain('Version 2 of game.json needs "id"');
+  });
+
+  it('asks for version 2 when version 1 has an ID', () => {
+    const result = parseManifest({ ...minimal, id: 'hearts' });
+    expect(result.ok ? '' : result.message).toContain('Set "manifestVersion" to 2');
   });
 
   it('says that the old field "renderers" is now "clients"', () => {

@@ -1,5 +1,6 @@
 {
-  "manifestVersion": 1,
+  "manifestVersion": 2,
+  "id": "pig",
   "name": "Pig",
   "description": "Roll the die as often as you dare, but a 1 loses the points of your turn.",
   "platform": "^0.0.0",

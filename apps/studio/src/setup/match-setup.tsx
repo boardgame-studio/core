@@ -10,12 +10,15 @@ const PERSON = '';
 /** Asks for everything that a match needs. */
 export function MatchSetup({
   game,
+  gameKey,
   refusal,
   renderer,
   onRenderer,
   onStart,
 }: {
   game: GameInfo;
+  /** The local key of the game, under which the settings are kept. */
+  gameKey: string;
   /** Why the last start was not possible. */
   refusal: string | null;
   /** The chosen renderer, or `null` for the default. It does not change the match. */
@@ -23,7 +26,7 @@ export function MatchSetup({
   onRenderer: (renderer: string | null) => void;
   onStart: (settings: MatchSettings) => void;
 }) {
-  const storageKey = `bgs:settings:${game.id}`;
+  const storageKey = `bgs:settings:${gameKey}`;
   const { defaults, fields } = useMemo(() => createOptionForm(game.optionsSchema), [game]);
   const [settings, setSettings] = useState(() =>
     restoreSettings(game, defaults, localStorage.getItem(storageKey)),
