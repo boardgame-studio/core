@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { Problem } from '../problem.js';
+import { Problem } from './problem.js';
 
 export function readJsonFile(file: string): unknown {
   try {

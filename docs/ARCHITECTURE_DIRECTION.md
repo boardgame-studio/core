@@ -207,6 +207,8 @@ After the split, the Studio UI lives in another repository, and the batch runner
 - Keep `studio-cli` as commands and wiring.
 - The Studio repository publishes its built UI as a package. The CLI serves that package, so `bgs studio` keeps working without the Studio's source.
 
+**Done in #146:** `studio-project` holds the project model, and the boundaries let only it use `semver` and read projects. Serving the Studio UI from its own package stays with the split (M3.7).
+
 ### 4.8 Two loaders for the modules of a game (M3.6)
 
 **Finding.** The game page (through a virtual Vite module) and `bgs play` (through Vite's module runner) each load and check the rules, agents and clients in their own way. #231 and the game bundle would add a third and a fourth way.

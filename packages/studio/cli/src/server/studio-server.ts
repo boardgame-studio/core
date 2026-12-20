@@ -8,10 +8,14 @@ import {
   readGameHost,
   type LibraryFolder,
 } from '@boardgame-studio/studio-protocol';
-import { describeGame, findGames } from '../project/find-games.js';
-import { GameIds } from '../project/game-ids.js';
-import type { Library } from '../project/library.js';
-import { readProject, type Project } from '../project/read-project.js';
+import {
+  describeGame,
+  findGames,
+  GameIds,
+  type Library,
+  readProject,
+  type Project,
+} from '@boardgame-studio/studio-project';
 import { startDevServer, type DevServer } from './dev-server.js';
 import { forwardRequest, forwardUpgrade } from './forward.js';
 import { answerRequest, HttpError, isApiRequest, notFound, readJson, sendJson } from './http.js';

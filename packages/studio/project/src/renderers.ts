@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { GameManifest, RendererEntry } from '@boardgame-studio/sdk';
-import { Problem } from '../problem.js';
+import { Problem } from './problem.js';
 import { findPackage } from './find-package.js';
 import { getRealPath } from './real-path.js';
 

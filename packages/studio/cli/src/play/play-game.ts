@@ -6,8 +6,7 @@ import { PlatformError, randomAgent, type AnyAgent, type PlayerId } from '@board
 import type { TerminalHost } from '@boardgame-studio/renderer-protocol';
 import { checkGame, checkRenderer } from '@boardgame-studio/studio-protocol';
 import { startLocalMatch } from '@boardgame-studio/runtime-local';
-import { Problem } from '../problem.js';
-import { readProject } from '../project/read-project.js';
+import { Problem, readProject } from '@boardgame-studio/studio-project';
 import { createStreamTerminal } from './terminal.js';
 
 export interface PlayOptions {

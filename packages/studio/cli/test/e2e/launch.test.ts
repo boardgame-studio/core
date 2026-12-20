@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { copyGame, createFolder } from '../game-folder.js';
+import { copyGame, createFolder } from '../../../project/test/game-folder.js';
 import { startMatch, startStudio, useBrowser } from './studio.js';
 
 const open = useBrowser();

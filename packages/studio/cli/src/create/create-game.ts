@@ -10,8 +10,7 @@ import {
 } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Problem } from '../problem.js';
-import { PLATFORM_VERSION } from '../project/platform-version.js';
+import { Problem, PLATFORM_VERSION } from '@boardgame-studio/studio-project';
 
 const TEMPLATES = fileURLToPath(new URL('../../template', import.meta.url));
 const GAME_TEMPLATE = path.join(TEMPLATES, 'game');

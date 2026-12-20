@@ -3,8 +3,8 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createRandom, type GameManifest } from '@boardgame-studio/sdk';
 import { describe, expect, it } from 'vitest';
-import { readPlugins } from '../src/project/plugins.js';
-import { createFolder } from './game-folder.js';
+import { readPlugins } from '@boardgame-studio/studio-project';
+import { createFolder } from '../../project/test/game-folder.js';
 
 const page = path.resolve(import.meta.dirname, '../../../../docs/PLUGINS.md');
 

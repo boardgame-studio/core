@@ -2,8 +2,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { createServer, normalizePath, searchForWorkspaceRoot, type ViteDevServer } from 'vite';
 import { createGamePlugin, PAGES } from './game-plugin.js';
-import { OpenProject } from '../project/open-project.js';
-import type { Project } from '../project/read-project.js';
+import { OpenProject, type Project } from '@boardgame-studio/studio-project';
 import { StudioApi } from './api.js';
 import { GAME_SERVER_HOST } from './forward.js';
 

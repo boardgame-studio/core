@@ -2,12 +2,15 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { normalizePath, type Plugin, type ViteDevServer } from 'vite';
-import { listAssets, type AssetFile } from '../project/assets.js';
-import { getCodeVersion } from '../project/code-version.js';
-import type { OpenProject } from '../project/open-project.js';
-import { MANIFEST } from '../project/read-project.js';
-import { PLUGIN_MANIFEST } from '../project/plugins.js';
-import { getRealPath } from '../project/real-path.js';
+import {
+  listAssets,
+  type AssetFile,
+  getCodeVersion,
+  type OpenProject,
+  MANIFEST,
+  PLUGIN_MANIFEST,
+  getRealPath,
+} from '@boardgame-studio/studio-project';
 import type { StudioApi } from './api.js';
 
 const SDK = '@boardgame-studio/sdk';

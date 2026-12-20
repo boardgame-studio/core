@@ -4,9 +4,8 @@ import path from 'node:path';
 import { parseManifest } from '@boardgame-studio/sdk';
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../src/create/create-game.js';
-import { listAssets } from '../src/project/assets.js';
-import { checkFiles, readManifest } from '../src/project/read-project.js';
-import { createFolder } from './game-folder.js';
+import { listAssets, checkFiles, readManifest } from '@boardgame-studio/studio-project';
+import { createFolder } from '../../project/test/game-folder.js';
 
 const read = (folder: string, file: string) => readFileSync(path.join(folder, file), 'utf8');
 

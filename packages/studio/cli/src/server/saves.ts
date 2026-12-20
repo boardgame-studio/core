@@ -1,7 +1,7 @@
 import { mkdir, readdir, readFile, realpath, rename, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { saveNameSchema, type SaveInfo } from '@boardgame-studio/studio-protocol';
-import { Problem } from '../problem.js';
+import { Problem } from '@boardgame-studio/studio-project';
 
 /** Keeps named JSON files in `.bgs/saves` of the game folder. */
 export class SaveStore {

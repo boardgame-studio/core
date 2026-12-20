@@ -35,6 +35,7 @@ const packages = [
   'renderer-testkit',
   'core-testkit',
   'studio-protocol',
+  'studio-project',
   'studio-cli',
   PLUGIN,
 ];

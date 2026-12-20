@@ -1,7 +1,7 @@
 import { existsSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { parseManifest, type GameManifest } from '@boardgame-studio/sdk';
-import { Problem } from '../problem.js';
+import { Problem } from './problem.js';
 import { findPackage } from './find-package.js';
 import { PLATFORM_VERSION, supportsPlatform } from './platform-version.js';
 import { readPlugins, type InstalledPlugin } from './plugins.js';
