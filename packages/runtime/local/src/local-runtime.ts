@@ -42,6 +42,8 @@ export interface LocalRuntimeOptions<
   readonly agents?: Readonly<Record<PlayerId, PlayerAgent<View, Command>>>;
   /** How long a computer player waits before a move, so that people can follow. The default is 600. */
   readonly agentDelay?: number;
+  /** How long a computer player may think about one move. See `MatchLoopOptions`. */
+  readonly agentTimeLimit?: number;
   /**
    * How long computer players wait for a renderer that does not report `shown`, in milliseconds.
    * The default is 10 000.
@@ -57,6 +59,8 @@ export interface LocalRuntimeOptions<
   readonly onChange?: () => void;
   /** Called when the rules refuse a command that a person has chosen. */
   readonly onRefused?: (error: CommandError) => void;
+  /** Receives what the developer should know, such as a computer player that was too slow. */
+  readonly onNotice?: (message: string) => void;
   /** Receives a bug in the game or an agent. The runtime has stopped then. */
   readonly onError: (error: unknown) => void;
 }
@@ -86,12 +90,14 @@ export class LocalRuntime<
   /** Creates the match. Throws a `PlatformError` when the setup or the agents do not fit. */
   constructor(options: LocalRuntimeOptions<State, Command, Event, View, Options, PlayerEvent>) {
     this.#options = options;
-    const { game, setup, agents, agentDelay, shownTimeout, clock, onChange, onError } = options;
+    const { game, setup, agents, agentDelay, agentTimeLimit, shownTimeout, clock } = options;
+    const { onChange, onNotice, onError } = options;
     this.#loop = new MatchLoop({
       game,
       setup,
       ...(agents && { agents }),
       ...(agentDelay !== undefined && { agentDelay }),
+      ...(agentTimeLimit !== undefined && { agentTimeLimit }),
       ...(shownTimeout !== undefined && { shownTimeout }),
       ...(clock && { clock }),
       // Behind the cover, the renderer gets nothing until the person is ready.
@@ -100,6 +106,7 @@ export class LocalRuntime<
         this.#followTurns();
       },
       ...(onChange && { onChange }),
+      ...(onNotice && { onNotice }),
       onError,
     });
 

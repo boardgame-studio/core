@@ -107,6 +107,9 @@ export async function playGame(folder: string, options: PlayOptions = {}): Promi
           });
         }
       },
+      onNotice: (message) => {
+        terminal.write(`Note: ${message}\n`);
+      },
       onError: (error) => {
         ended.reject(
           error instanceof Error ? error : new Error('The match stopped.', { cause: error }),
