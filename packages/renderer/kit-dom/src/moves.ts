@@ -43,7 +43,7 @@ export function connectMoves(
 ): Moves {
   let picked: string | null = null;
   let drag: Drag | null = null;
-  /** A drag ends with a click, which must not pick the thing again. */
+  /** A drag may end with a click, which must not pick the thing again. */
   let ignoreClick = false;
 
   const findThing = (target: EventTarget | null) =>
@@ -142,7 +142,12 @@ export function connectMoves(
     if (current?.pointerId !== event.pointerId) return;
     drag = null;
     if (!current.isMoving) return;
+    // The browser sends the click of the drag right after this event, or none at all when the
+    // renderer replaces the element. Either way, the next tap counts again.
     ignoreClick = true;
+    setTimeout(() => {
+      ignoreClick = false;
+    });
     const { element } = current;
     element.classList.remove('is-dragging');
     element.style.translate = '';
