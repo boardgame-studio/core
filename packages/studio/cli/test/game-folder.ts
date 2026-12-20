@@ -33,14 +33,14 @@ export function copyGame(
   folder: string,
   { modules = folder }: { readonly modules?: string } = {},
 ): void {
-  const source = path.join(repository, 'packages/game-examples', name);
+  const source = path.join(repository, 'games', name);
   const parts = ['game.json', 'package.json', 'src', 'assets', 'docs', 'core', 'client'];
   for (const part of parts) {
     const from = path.join(source, part);
     if (existsSync(from)) {
       cpSync(from, path.join(folder, part), {
         recursive: true,
-        // The configurations of TypeScript point into this repository.
+        // The configurations of TypeScript point into the games workspace.
         filter: (file) => !/[\\/](?:node_modules|dist|tsconfig\.json)$/.test(file),
       });
     }

@@ -26,8 +26,7 @@ const resolve = (aliases, specifier) =>
 describe('the source alias', () => {
   it('leads each export of a package to its source, wherever the package is', () => {
     write({
-      'pnpm-workspace.yaml':
-        'packages:\n  - apps/*\n  - packages/*/*\n  - packages/game-examples/*/core\n',
+      'pnpm-workspace.yaml': 'packages:\n  - apps/*\n  - packages/*/*\n',
       'packages/core/engine/package.json': {
         name: '@boardgame-studio/core-engine',
         exports: { '.': './dist/index.js' },
@@ -38,11 +37,6 @@ describe('the source alias', () => {
         exports: { './core': './dist/core/index.js', './dom': './dist/dom/index.js' },
       },
       'packages/games/cards/src/core/index.ts': '',
-      'packages/game-examples/pig/core/package.json': {
-        name: 'pig',
-        exports: { './rules': './dist/rules/index.js' },
-      },
-      'packages/game-examples/pig/core/src/rules/index.ts': '',
       'apps/studio/package.json': { name: '@boardgame-studio/studio' },
       'apps/studio/src/index.ts': '',
     });
@@ -57,8 +51,5 @@ describe('the source alias', () => {
     expect(resolve(aliases, '@boardgame-studio/plugin-cards/dom')).toBeUndefined();
     expect(resolve(aliases, '@boardgame-studio/core-engine/other')).toBeUndefined();
     expect(resolve(aliases, '@boardgame-studio/studio')).toBeUndefined();
-    expect(resolve(aliases, 'pig/rules')).toBe(
-      'packages/game-examples/pig/core/src/rules/index.ts',
-    );
   });
 });

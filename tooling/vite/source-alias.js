@@ -7,16 +7,14 @@ const root = path.resolve(import.meta.dirname, '../..');
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 
 /**
- * Uses the source of our packages and of the example games (not of the apps), so that an old build cannot hide a problem. Each export of a
- * package leads to `src/<export>/index.ts`, and the main export to `src/index.ts`, when the file
- * exists. The packages come from the workspace, so their folders do not matter.
+ * Uses the source of our packages (not of the apps), so that an old build cannot hide a problem.
+ * Each export of a package leads to `src/<export>/index.ts`, and the main export to `src/index.ts`,
+ * when the file exists. The packages come from the workspace, so their folders do not matter.
  */
 export function createSourceAlias(base = root) {
   return listPackages(base)
     .filter(
-      ({ name, folder }) =>
-        (name.startsWith('@boardgame-studio/') && !folder.startsWith('apps/')) ||
-        folder.startsWith('packages/game-examples/'),
+      ({ name, folder }) => name.startsWith('@boardgame-studio/') && !folder.startsWith('apps/'),
     )
     .flatMap(({ name, folder, exports }) =>
       Object.keys(exports ?? { '.': null }).flatMap((key) => {

@@ -1,6 +1,6 @@
 # Game SDK
 
-This guide explains how to write the rules of a game with `@boardgame-studio/sdk`. It builds Tic-tac-toe step by step. The complete version is in [`packages/game-examples/tic-tac-toe`](../packages/game-examples/tic-tac-toe/core/src/rules/index.ts).
+This guide explains how to write the rules of a game with `@boardgame-studio/sdk`. It builds Tic-tac-toe step by step. The complete version is in [`games/tic-tac-toe`](../games/tic-tac-toe/core/src/rules/index.ts).
 
 To start your own game, copy the [template](../templates/game/README.md).
 
@@ -343,7 +343,7 @@ The players need the rules and often a short player aid. Write them in Markdown 
 - An image shows an asset by its ID: `![Escort](cards/sky-1)` shows `assets/cards/sky-1.svg`. Images of plugins have their prefix, such as `playing-cards:card-back`.
 - The Studio refuses a game whose guide file is missing.
 
-[Three Fronts](../packages/game-examples/three-fronts/docs) has both: the rules, and a player aid with a picture of every card.
+[Three Fronts](../games/three-fronts/docs) has both: the rules, and a player aid with a picture of every card.
 
 ## Testing
 
@@ -363,7 +363,7 @@ createTestMatch(game)
 - `from` starts the match from a state of your choice, such as the last round.
 - A failed check names the revision, the last command, and the seed.
 
-Cover at least setup, legal moves, illegal moves, the end of the game, and what each player can see. The [Tic-tac-toe tests](../packages/game-examples/tic-tac-toe/core/test/rules.test.ts) are an example.
+Cover at least setup, legal moves, illegal moves, the end of the game, and what each player can see. The [Tic-tac-toe tests](../games/tic-tac-toe/core/test/rules.test.ts) are an example.
 
 `playMatch` from `@boardgame-studio/runtime-headless` plays a complete match with computer players. `expectReplay` plays a saved match again and checks that it still ends in the same way.
 

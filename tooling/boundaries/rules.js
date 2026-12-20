@@ -1,7 +1,8 @@
-import { gameLayers, gamePackages, layers, pluginLevels } from './layers.js';
+import { layers, pluginLevels } from './layers.js';
 
 const SCOPE = '@boardgame-studio';
-const GAMES = '^packages/game-examples';
+/** The example games: a workspace of their own, which installs the platform as packed packages. */
+const GAMES = '^games';
 
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 const anyOf = (items) => `(?:${items.map(escape).join('|')})`;
@@ -51,40 +52,6 @@ export function createForbidden(folders = new Map(), plugins = []) {
     }),
   );
 
-  const gameRules = Object.entries(gameLayers).map(
-    ([folder, { platform: allowed, folders: others, levels }]) => ({
-      name: `game:${folder}`,
-      comment: `The src/${folder} of a game may import only: ${[...allowed, ...others].join(', ')}, and the plugin levels ${levels.join(', ')}.`,
-      severity: 'error',
-      from: { path: `${GAMES}/([^/]+)/src/${folder}/` },
-      to: {
-        pathNot: [
-          `${GAMES}/$1/src/${anyOf([folder, ...others])}/`,
-          ...pluginLevelPaths(levels),
-          ...platform(allowed),
-        ],
-      },
-    }),
-  );
-
-  const gamePackageRules = Object.entries(gamePackages).map(
-    ([folder, { platform: allowed, npm: external, game, levels }]) => ({
-      name: `game:${folder}`,
-      comment: `The ${folder} of a game may import only: ${[...allowed, ...external, ...game].join(', ')}, and the plugin levels ${levels.join(', ')}.`,
-      severity: 'error',
-      from: { path: `${GAMES}/([^/]+)/${escape(folder)}/src/` },
-      to: {
-        pathNot: [
-          `${GAMES}/$1/${escape(folder)}/src/`,
-          ...game.map((other) => `${GAMES}/$1/${escape(other)}/(?:src|dist)/`),
-          ...pluginLevelPaths(levels),
-          ...platform(allowed),
-          ...npm(external),
-        ],
-      },
-    }),
-  );
-
   const pluginRules = plugins.flatMap(({ folder, levels }) =>
     levels.map((level) => {
       const known = pluginLevels[level] ?? { platform: [], npm: [], levels: ['core'] };
@@ -112,16 +79,6 @@ export function createForbidden(folders = new Map(), plugins = []) {
   const pluginFolders = plugins.map(({ folder }) => escape(folder));
   const fixedRules = [
     {
-      name: 'game-folder',
-      comment: `Code in a game belongs in one of: ${Object.keys(gameLayers).join(', ')}.`,
-      severity: 'error',
-      from: {
-        path: `${GAMES}/[^/]+/src/`,
-        pathNot: `${GAMES}/[^/]+/src/${anyOf(Object.keys(gameLayers))}/`,
-      },
-      to: {},
-    },
-    {
       name: 'app-imports-game',
       comment: 'Applications load games at run time and must not know a specific game.',
       severity: 'error',
@@ -135,7 +92,7 @@ export function createForbidden(folders = new Map(), plugins = []) {
             name: 'platform-imports-plugin',
             comment: 'The platform works without any plugin.',
             severity: 'error',
-            from: { path: '^(?:apps|packages)/.*/src/', pathNot: `${GAMES}/` },
+            from: { path: '^(?:apps|packages)/.*/src/' },
             to: { path: `^(?:${pluginFolders.join('|')})/` },
           },
         ]),
@@ -148,12 +105,5 @@ export function createForbidden(folders = new Map(), plugins = []) {
     },
   ];
 
-  return [
-    ...layerRules,
-    ...gameRules,
-    ...gamePackageRules,
-    ...pluginRules,
-    ...pluginFolderRules,
-    ...fixedRules,
-  ];
+  return [...layerRules, ...pluginRules, ...pluginFolderRules, ...fixedRules];
 }

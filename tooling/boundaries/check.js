@@ -22,7 +22,6 @@ export async function findViolations(baseDir) {
 function findUnregisteredPackages(baseDir, packages) {
   return packages
     .filter(({ folder }) => folder.startsWith('packages/'))
-    .filter(({ folder }) => !folder.startsWith('packages/game-examples/'))
     .filter(({ name }) => !(shortName(name) in layers))
     .filter(({ folder }) => existsSync(path.join(baseDir, folder, 'src')))
     .map(

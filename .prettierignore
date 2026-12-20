@@ -5,3 +5,4 @@ pnpm-lock.yaml
 board-game-platform-development-plan.md
 packages/studio/cli/pages/
 packages/studio/cli/template/
+games/.platform/

@@ -3,6 +3,9 @@ import { ESLint, Linter } from 'eslint';
 import { describe, expect, it } from 'vitest';
 import { determinismRules } from './determinism.js';
 
+// The games are linted only with their own install. See eslint.config.js.
+process.env.LINT_GAMES = '1';
+
 const lint = (code) =>
   new Linter().verify(code, [{ rules: determinismRules }]).map(({ ruleId }) => ruleId);
 
@@ -26,11 +29,11 @@ describe('determinism rules', () => {
   });
 
   it.each([
-    ['packages/game-examples/hearts/core/src/rules/index.ts', true],
+    ['games/hearts/core/src/rules/index.ts', true],
     ['packages/core/engine/src/session.ts', true],
-    ['packages/game-examples/hearts/client/dom/src/index.ts', false],
-    ['packages/game-examples/gem-rivals/core/src/rules/index.ts', true],
-    ['packages/game-examples/gem-rivals/client/shared/src/art.ts', false],
+    ['games/hearts/client/dom/src/index.ts', false],
+    ['games/gem-rivals/core/src/rules/index.ts', true],
+    ['games/gem-rivals/client/shared/src/art.ts', false],
     ['plugins/playing-cards/src/core/index.ts', true],
     ['plugins/playing-cards/src/dom/index.ts', false],
   ])('apply to %s: %s', async (file, applies) => {
