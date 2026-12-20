@@ -20,12 +20,14 @@ import {
   findGames,
   GameIds,
   type Library,
+  isBundle,
+  readBundle,
   readProject,
-  type Project,
   type SettingsStore,
 } from '@boardgame-studio/studio-project';
 import { askModel, type CreateClient } from './ai.js';
 import { startDevServer, type DevServer } from './dev-server.js';
+import { startBundleServer } from './bundle-server.js';
 import { forwardRequest, forwardUpgrade } from './forward.js';
 import { answerRequest, HttpError, isApiRequest, notFound, readJson, sendJson } from './http.js';
 import { serveStudio } from './studio-pages.js';
@@ -34,7 +36,8 @@ export interface StudioServer {
   /** The address of the list with all games. */
   readonly url: string;
   /** Starts the server of a game, unless it runs already. Returns the address of its page. */
-  openGame(project: Project): Promise<string>;
+  /** Opens a game folder or a bundle that is already checked, and returns its page. */
+  openGame(folder: string): Promise<string>;
   /** Also stops the servers of the games. */
   close(): Promise<void>;
 }
@@ -101,7 +104,9 @@ export async function startStudioServer(
     let server = servers.get(folder);
     if (!server) {
       server = Promise.resolve().then(() =>
-        startDevServer(readProject(folder), { studioPort: usedPort }),
+        isBundle(folder)
+          ? startBundleServer(readBundle(folder), { studioPort: usedPort })
+          : startDevServer(readProject(folder), { studioPort: usedPort }),
       );
       servers.set(folder, server);
       // After a problem, the developer can try again.
@@ -110,8 +115,7 @@ export async function startStudioServer(
     return server;
   };
 
-  const openGame = async (project: Project): Promise<string> => {
-    const { folder } = project;
+  const openGame = async (folder: string): Promise<string> => {
     readLibrary();
     opened.add(folder);
     const id = ids.idOf(folder);

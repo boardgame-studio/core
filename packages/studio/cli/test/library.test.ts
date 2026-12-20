@@ -226,7 +226,7 @@ describe('the Studio server', () => {
   it('opens a game directly, and returns its address', async () => {
     const { studio } = await start();
     const folder = path.join(createGames('hearts'), 'hearts');
-    const url = await studio.openGame(readProject(folder));
+    const url = await studio.openGame(readProject(folder).folder);
     expect(url).toBe(new URL('/games/hearts', studio.url).href);
   });
 });

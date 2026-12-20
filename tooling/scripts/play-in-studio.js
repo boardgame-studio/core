@@ -7,9 +7,42 @@ import { chromium } from 'playwright';
 
 /** `project` is a folder from `bgs create` with installed packages. */
 export async function playInStudio(project) {
-  const main = path.join(project, 'node_modules/@boardgame-studio/studio-cli/dist/main.js');
   // `game.json` lies at the root of the project, with the core and the clients below it.
-  const server = spawn(process.execPath, [main, 'dev', '--no-open'], {
+  await useStudio(project, '.', async (studio) => {
+    const { page } = studio;
+    await startForTwo(studio);
+    await playToTheEnd(studio);
+    console.log('- A complete match works.');
+    await page.getByRole('button', { name: 'Leave match' }).click();
+    await startForTwo(studio);
+    await act(studio, 'ROLL', 1);
+    await changeThePicture(studio, project);
+    console.log('- The match continues after a change of the code.');
+    await act(studio, 'ROLL', 2);
+    await inspect(studio);
+    console.log('- The inspectors show the match.');
+    await saveAndLoad(studio);
+    console.log('- A saved match can be loaded.');
+    await watchReplay(studio);
+    console.log('- A saved match can be watched.');
+    await useThePixiClient(studio);
+    console.log('- The match continues with the Pixi client.');
+  });
+}
+
+/** Plays the bundle that `bgs build` wrote to `.bgs/bundle` of the project. */
+export async function playBundleInStudio(project) {
+  await useStudio(project, '.bgs/bundle', async (studio) => {
+    await startForTwo(studio);
+    await playToTheEnd(studio);
+    console.log('- A complete match works with the bundle.');
+  });
+}
+
+/** Opens `folder` of the project with `bgs dev`, and runs `steps` with the page of the Studio. */
+async function useStudio(project, folder, steps) {
+  const main = path.join(project, 'node_modules/@boardgame-studio/studio-cli/dist/main.js');
+  const server = spawn(process.execPath, [main, 'dev', folder, '--no-open'], {
     cwd: project,
     env: { ...process.env, BGS_HOME: path.join(project, '.bgs') },
   });
@@ -32,25 +65,7 @@ export async function playInStudio(project) {
     });
     page.setDefaultTimeout(30_000);
     await page.goto(url);
-    const studio = { page, game: page.frameLocator('iframe') };
-
-    await startForTwo(studio);
-    await playToTheEnd(studio);
-    console.log('- A complete match works.');
-    await page.getByRole('button', { name: 'Leave match' }).click();
-    await startForTwo(studio);
-    await act(studio, 'ROLL', 1);
-    await changeThePicture(studio, project);
-    console.log('- The match continues after a change of the code.');
-    await act(studio, 'ROLL', 2);
-    await inspect(studio);
-    console.log('- The inspectors show the match.');
-    await saveAndLoad(studio);
-    console.log('- A saved match can be loaded.');
-    await watchReplay(studio);
-    console.log('- A saved match can be watched.');
-    await useThePixiClient(studio);
-    console.log('- The match continues with the Pixi client.');
+    await steps({ page, game: page.frameLocator('iframe') });
     assert.deepEqual(failed, [], 'The browser could not load everything.');
   } catch (error) {
     if (page) console.log(`The Studio shows:\n${await page.locator('body').innerText()}`);

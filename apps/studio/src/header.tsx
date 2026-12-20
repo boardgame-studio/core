@@ -13,7 +13,7 @@ export function Header({
   /** Buttons for the open game, such as its guides. */
   children?: ReactNode;
 }) {
-  const { manifest, code, platformVersion } = project;
+  const { manifest, code, bundle, platformVersion } = project;
   return (
     <header className="header">
       <Link to={GAMES_PAGE}>All games</Link>
@@ -27,14 +27,21 @@ export function Header({
             <dd>version {game.version}</dd>
           </div>
         )}
-        <div>
-          <dt>Code</dt>
-          <dd>
-            {code === null
-              ? 'unknown version, without git'
-              : `${code.commit.slice(0, 7)}${code.hasChanges ? ' with changes' : ''}`}
-          </dd>
-        </div>
+        {bundle === null ? (
+          <div>
+            <dt>Code</dt>
+            <dd>
+              {code === null
+                ? 'unknown version, without git'
+                : `${code.commit.slice(0, 7)}${code.hasChanges ? ' with changes' : ''}`}
+            </dd>
+          </div>
+        ) : (
+          <div>
+            <dt>Bundle</dt>
+            <dd>{bundle}</dd>
+          </div>
+        )}
         <div>
           <dt>Platform</dt>
           <dd>{platformVersion}</dd>

@@ -3,10 +3,12 @@ import { parseArgs } from 'node:util';
 import {
   DEFAULT_SETTINGS,
   findGames,
+  isBundle,
   isGame,
   Library,
   Problem,
   PLATFORM_VERSION,
+  readBundle,
   readProject,
   SettingsStore,
 } from '@boardgame-studio/studio-project';
@@ -19,7 +21,8 @@ import { buildGame } from './build/build-game.js';
 const HELP = `Usage:
   bgs studio           Open the Studio with the list of all your games
   bgs dev [folder]     Open one game in the Studio, and add it to the list. The default is the
-                       current folder. The folder can also contain several games
+                       current folder. The folder can also contain several games, or be a
+                       bundle of bgs build
   bgs create <folder>  Create a folder with a small game to start from
   bgs build [folder]   Build the bundle of a game: its rules, agents, clients and assets, with the
                        hash of every file. Then play a match with it. The default is the current
@@ -99,11 +102,11 @@ async function open(
   const port = givenPort ?? readPort(settings);
   const hasList = folder === null || (!isGame(folder) && findGames(folder).length > 0);
   // Checked first, because without this game there is nothing to start.
-  const project = hasList ? null : readProject(folder);
+  const game = hasList ? null : readGame(folder);
   if (folder !== null) remember(library, folder);
   const studio = await startStudioServer(library, { port, settings });
-  const url = project ? await studio.openGame(project) : studio.url;
-  const title = project ? `${project.manifest.name} is running` : 'The Studio is running';
+  const url = game ? await studio.openGame(game.folder) : studio.url;
+  const title = game ? `${game.name} is running` : 'The Studio is running';
   console.log(`${title} at ${url}\nPress Ctrl+C to stop.`);
   for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     process.once(signal, () => {
@@ -111,6 +114,16 @@ async function open(
     });
   }
   if (opens) openBrowser(url);
+}
+
+/** Reads a game folder or a bundle. Throws a `Problem`. */
+function readGame(folder: string): { readonly folder: string; readonly name: string } {
+  if (isBundle(folder)) {
+    const bundle = readBundle(folder);
+    return { folder: bundle.folder, name: `${bundle.manifest.name} (${bundle.name})` };
+  }
+  const { folder: place, manifest } = readProject(folder);
+  return { folder: place, name: manifest.name };
 }
 
 /** The list is an extra, so a problem with its file does not stop the developer. */

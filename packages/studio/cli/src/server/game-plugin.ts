@@ -15,11 +15,11 @@ import type { StudioApi } from './api.js';
 
 const SDK = '@boardgame-studio/sdk';
 /** Starts the page. It works also when the code of the game has mistakes. */
-const START = 'virtual:bgs/start';
+export const START = 'virtual:bgs/start';
 /** Everything from the game folder. */
-const GAME = 'virtual:bgs/game';
+export const GAME = 'virtual:bgs/game';
 /** The worker in which the agents of the game think. */
-const AGENT_WORKER = 'virtual:bgs/agent-worker';
+export const AGENT_WORKER = 'virtual:bgs/agent-worker';
 /** Vite finds virtual modules at this address. */
 const START_URL = `/@id/__x00__${START}`;
 
@@ -171,7 +171,7 @@ function getAssetUrl({ plugin, path: file }: AssetFile): string {
   return encodeURI(place).replaceAll('?', '%3F').replaceAll('#', '%23');
 }
 
-const START_CODE = `
+export const START_CODE = `
 import { openGamePage } from ${JSON.stringify(`/@fs/${PAGES}/game/game-page.js`)};
 const buildErrors = [];
 let report = (message) => buildErrors.push(message);
@@ -191,7 +191,7 @@ openGamePage({
 });
 `;
 
-function createHtml(name: string, commit: string | null): string {
+export function createHtml(name: string, commit: string | null): string {
   const title = name.replace(/[&<>"]/g, (character) => `&#${character.charCodeAt(0)};`);
   return `<!doctype html>
 <html lang="en"${commit === null ? '' : ` data-commit="${commit}"`}>

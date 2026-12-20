@@ -4,6 +4,7 @@ import { createServer, normalizePath, searchForWorkspaceRoot, type ViteDevServer
 import { createGamePlugin, PAGES } from './game-plugin.js';
 import { OpenProject, type Project } from '@boardgame-studio/studio-project';
 import { StudioApi } from './api.js';
+import { createProjectSource } from './game-source.js';
 import { GAME_SERVER_HOST } from './forward.js';
 
 export interface DevServer {
@@ -24,7 +25,7 @@ export async function startDevServer(
 ): Promise<DevServer> {
   const { folder, manifest } = project;
   const openProject = new OpenProject(project);
-  const api = new StudioApi(openProject);
+  const api = new StudioApi(createProjectSource(openProject));
   const server: ViteDevServer = await createServer({
     // The game has no Vite config of its own, also when another tool left one in its folder.
     configFile: false,
