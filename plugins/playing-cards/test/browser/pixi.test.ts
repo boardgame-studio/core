@@ -1,6 +1,14 @@
 import { Sprite, Text, Texture } from 'pixi.js';
 import { describe, expect, it } from 'vitest';
-import { CARD_SIZE, createCardBack, createCardFace, spreadCards } from '../../src/pixi/index.js';
+import {
+  CARD_SIZE,
+  CardStack,
+  createCardBack,
+  createCardFace,
+  FaceCard,
+  getCardBounds,
+  spreadCards,
+} from '../../src/pixi/index.js';
 
 const texts = (face: ReturnType<typeof createCardFace>) =>
   face.children.flatMap((child) => {
@@ -36,5 +44,25 @@ describe('the Pixi level of playing cards', () => {
     const tight = spreadCards(5, { x: 50, cardWidth: 100, gap: 10, maxWidth: 300 });
     expect(tight).toEqual([-50, 0, 50, 100, 150]);
     expect(spreadCards(1, { x: 7, cardWidth: 100, gap: 10, maxWidth: 50 })).toEqual([7]);
+  });
+});
+
+describe('the cards that a renderer moves', () => {
+  it('keeps the pose of a face card, and its bounds', () => {
+    const card = new FaceCard('QS');
+    card.setPose({ x: 100, y: 200, width: 50, alpha: 0.5 });
+    expect(card.container.scale.x).toBe(0.5);
+    expect(card.container.alpha).toBe(0.5);
+    expect(getCardBounds(card.pose)).toEqual({ x: 75, y: 165, width: 50, height: 70 });
+    card.destroy();
+  });
+
+  it('shows a stack only while it has cards', () => {
+    const stack = new CardStack(null);
+    stack.setCount(0);
+    expect(stack.container.visible).toBe(false);
+    stack.setCount(12);
+    expect(stack.container.visible).toBe(true);
+    expect(texts(stack.container)).toContain('12');
   });
 });

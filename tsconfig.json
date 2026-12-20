@@ -87,6 +87,8 @@
     { "path": "packages/game-examples/tablic/core/test" },
     { "path": "packages/game-examples/tablic/renderers/scene" },
     { "path": "packages/game-examples/tablic/renderers/dom" },
+    { "path": "packages/game-examples/tablic/renderers/pixi" },
+    { "path": "packages/game-examples/tablic/renderers/pixi/test" },
     { "path": "packages/game-examples/tablic/renderers/dom/test" },
     { "path": "packages/game-examples/tablic/renderers/scene/test" },
     { "path": "packages/game-examples/three-fronts/core" },
