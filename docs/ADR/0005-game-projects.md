@@ -3,6 +3,7 @@
 - Status: Accepted
 - Date: 2026-12-17
 - Changed on the same day, before the CLI and the Studio existed. The first version said that each game project is its own git repository.
+- Changed by: [ADR 9](0009-repository-layout.md), which gives a game a `core` package and its clients in `client/`, and moves the reference games to `games/`
 
 ## Context
 
