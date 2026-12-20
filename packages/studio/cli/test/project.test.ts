@@ -166,6 +166,13 @@ describe('the renderers of a game', () => {
         folder: null,
         entry: null,
       },
+      {
+        name: 'Pixi',
+        kind: 'browser',
+        specifier: '/renderers/pixi/src/index.ts',
+        folder: null,
+        entry: null,
+      },
     ]);
     use(folder, { name: 'Table', kind: 'browser', module: 'src/table.ts' });
     expect(() => readProject(folder)).toThrow(
