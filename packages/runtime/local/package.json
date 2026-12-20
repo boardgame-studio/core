@@ -1,8 +1,14 @@
 {
   "name": "@boardgame-studio/runtime-local",
   "version": "0.0.0",
-  "private": true,
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/boardgame-studio/core.git",
+    "directory": "packages/runtime/local"
+  },
+  "homepage": "https://github.com/boardgame-studio/core/blob/main/docs/PACKAGES.md",
+  "bugs": "https://github.com/boardgame-studio/core/issues",
   "description": "Plays a match on one device, with people and computer players",
   "type": "module",
   "sideEffects": false,
@@ -23,5 +29,11 @@
   },
   "devDependencies": {
     "@boardgame-studio/core-test-games": "workspace:*"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

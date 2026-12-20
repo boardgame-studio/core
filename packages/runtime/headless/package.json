@@ -1,8 +1,14 @@
 {
   "name": "@boardgame-studio/runtime-headless",
   "version": "0.0.0",
-  "private": true,
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/boardgame-studio/core.git",
+    "directory": "packages/runtime/headless"
+  },
+  "homepage": "https://github.com/boardgame-studio/core/blob/main/docs/PACKAGES.md",
+  "bugs": "https://github.com/boardgame-studio/core/issues",
   "description": "Plays complete matches without a screen, for tests and simulations",
   "type": "module",
   "sideEffects": false,
@@ -22,5 +28,11 @@
   },
   "devDependencies": {
     "@boardgame-studio/core-test-games": "workspace:*"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

@@ -1,8 +1,14 @@
 {
   "name": "@boardgame-studio/core-engine",
   "version": "0.0.0",
-  "private": true,
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/boardgame-studio/core.git",
+    "directory": "packages/core/engine"
+  },
+  "homepage": "https://github.com/boardgame-studio/core/blob/main/docs/ARCHITECTURE.md",
+  "bugs": "https://github.com/boardgame-studio/core/issues",
   "description": "Runs matches of any game, without rendering",
   "type": "module",
   "sideEffects": false,
@@ -21,5 +27,11 @@
   },
   "devDependencies": {
     "fast-check": "5.0.1"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

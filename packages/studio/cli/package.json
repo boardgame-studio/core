@@ -1,8 +1,14 @@
 {
   "name": "@boardgame-studio/studio-cli",
   "version": "0.0.0",
-  "private": true,
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/boardgame-studio/core.git",
+    "directory": "packages/studio/cli"
+  },
+  "homepage": "https://github.com/boardgame-studio/core/blob/main/docs/STUDIO.md",
+  "bugs": "https://github.com/boardgame-studio/core/issues",
   "description": "Creates a game folder, and opens it in the Studio",
   "type": "module",
   "bin": {
@@ -23,5 +29,11 @@
     "@boardgame-studio/studio-project": "workspace:*",
     "@boardgame-studio/studio-protocol": "workspace:*",
     "vite": "8.4.4"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

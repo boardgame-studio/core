@@ -1,8 +1,14 @@
 {
   "name": "@boardgame-studio/studio-protocol",
   "version": "0.0.0",
-  "private": true,
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/boardgame-studio/core.git",
+    "directory": "packages/studio/protocol"
+  },
+  "homepage": "https://github.com/boardgame-studio/core/blob/main/docs/STUDIO.md",
+  "bugs": "https://github.com/boardgame-studio/core/issues",
   "description": "What the Studio, the local server, and the game page say to each other",
   "type": "module",
   "sideEffects": false,
@@ -20,5 +26,11 @@
     "@boardgame-studio/sdk": "workspace:*",
     "@boardgame-studio/core-engine": "workspace:*",
     "@boardgame-studio/renderer-protocol": "workspace:*"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

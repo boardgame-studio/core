@@ -1,8 +1,14 @@
 {
   "name": "@boardgame-studio/studio-project",
   "version": "0.0.0",
-  "private": true,
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/boardgame-studio/core.git",
+    "directory": "packages/studio/project"
+  },
+  "homepage": "https://github.com/boardgame-studio/core/blob/main/docs/STUDIO.md",
+  "bugs": "https://github.com/boardgame-studio/core/issues",
   "description": "The model of a game project on disk: game.json, its plugins and clients, and the library of game folders",
   "type": "module",
   "sideEffects": false,
@@ -23,5 +29,11 @@
   },
   "devDependencies": {
     "@types/semver": "7.8.0"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

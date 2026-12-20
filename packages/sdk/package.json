@@ -1,8 +1,14 @@
 {
   "name": "@boardgame-studio/sdk",
   "version": "0.0.0",
-  "private": true,
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/boardgame-studio/core.git",
+    "directory": "packages/sdk"
+  },
+  "homepage": "https://github.com/boardgame-studio/core/blob/main/docs/GAME_SDK.md",
+  "bugs": "https://github.com/boardgame-studio/core/issues",
   "description": "Contracts and helpers for defining a board game",
   "type": "module",
   "sideEffects": false,
@@ -18,5 +24,11 @@
   ],
   "dependencies": {
     "zod": "4.6.7"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

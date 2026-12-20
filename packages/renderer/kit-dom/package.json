@@ -1,8 +1,14 @@
 {
   "name": "@boardgame-studio/renderer-kit-dom",
   "version": "0.0.0",
-  "private": true,
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/boardgame-studio/core.git",
+    "directory": "packages/renderer/kit-dom"
+  },
+  "homepage": "https://github.com/boardgame-studio/core/blob/main/docs/CLIENTS.md",
+  "bugs": "https://github.com/boardgame-studio/core/issues",
   "description": "Small optional parts for renderers in HTML and CSS",
   "type": "module",
   "sideEffects": false,
@@ -18,5 +24,11 @@
   ],
   "dependencies": {
     "@boardgame-studio/renderer-protocol": "workspace:*"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

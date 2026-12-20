@@ -1,0 +1,37 @@
+# Releasing the core packages
+
+The core publishes 16 packages under `@boardgame-studio` to **npm**, which designers use, and to **GitHub Packages**. Both get the same names and versions. `tooling/packages.test.js` lists what each package must carry.
+
+## One version for all
+
+All published packages share one version, a fixed group of [Changesets](https://changesets.dev). `game.json` names that version in `platform`. A designer installs the same version of each package, and `bgs create` writes it.
+
+## Recording a change
+
+A pull request that changes a published package adds a changeset:
+
+```sh
+pnpm changeset
+```
+
+It names the kind of change: `patch`, `minor` or `major` (while the version starts with 0, `minor` is a breaking change). Its text goes into the changelog.
+
+## The prerelease channel
+
+The core is in the prerelease mode `next` (`.changeset/pre.json`), so versions look like `0.1.0-next.3` and install with `@next`. Leaving it is a decision of the owner: `pnpm changeset pre exit`.
+
+## How a release happens
+
+The workflow `.github/workflows/release.yml` runs only in `boardgame-studio/core`:
+
+1. On `main`, it opens or updates the pull request "Version the core packages" from the changesets.
+2. Merging that pull request publishes the new versions: first to npm, with trusted publishing and provenance, then the same versions to GitHub Packages.
+
+No npm token lives in the repository or on a developer's machine.
+
+## Before the first release
+
+The owner does these steps once:
+
+- Create the GitHub organization `boardgame-studio` and the npm organization `boardgame-studio`.
+- On npm, set up trusted publishing for each package, with the repository `boardgame-studio/core` and the workflow `release.yml`. If npm requires a package to exist first, the owner publishes its first version from their own machine after `npm login`.
