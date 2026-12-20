@@ -20,6 +20,7 @@
     { "path": "packages/studio/cli" },
     { "path": "packages/studio/cli/test" },
     { "path": "apps/game-page" },
+    { "path": "apps/game-page/test" },
     { "path": "packages/renderer/protocol" },
     { "path": "packages/renderer/protocol/test" },
     { "path": "packages/renderer/kit-dom" },

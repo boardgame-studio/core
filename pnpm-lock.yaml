@@ -66,6 +66,9 @@ importers:
         specifier: workspace:*
         version: link:../../packages/studio/protocol
     devDependencies:
+      '@boardgame-studio/core-test-games':
+        specifier: workspace:*
+        version: link:../../packages/core/test-games
       vite:
         specifier: 8.4.4
         version: 8.4.4(@types/node@24.19.5)

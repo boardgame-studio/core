@@ -17,6 +17,7 @@
     "@boardgame-studio/renderer-kit-dom": "workspace:*"
   },
   "devDependencies": {
+    "@boardgame-studio/core-test-games": "workspace:*",
     "vite": "8.4.4"
   }
 }
