@@ -33,6 +33,13 @@ export interface UndoEntry {
   readonly to: number;
 }
 
+/** The events of the change that an entry records, with all secrets. An undo and the start have none. */
+export function getEntryEvents<Event>(
+  entry: HistoryEntry<unknown, Event> | null,
+): readonly Event[] {
+  return entry === null || entry.kind === 'undo' ? [] : entry.events;
+}
+
 /**
  * Returns the revisions that lead to the current state, from the start of the match. Revisions that
  * were undone are left out.

@@ -282,18 +282,11 @@ export class LocalRuntime<
     events: readonly Event[] = [],
   ): RendererUpdate<View, Command, PlayerEvent> {
     const session = this.#session;
-    return {
-      type: 'update',
-      playerId,
-      revision: session.revision,
-      view: session.getPlayerView(playerId),
-      actions: this.#agents.has(playerId) ? [] : session.getAvailableActions(playerId),
-      events: session.getPlayerEvents(events, playerId),
-      activePlayers: session.activePlayers,
-      result: session.result,
+    return session.getPlayerUpdate(playerId, events, {
       names: Object.fromEntries(session.players.map((id) => [id, this.#getName(id)])),
+      canAct: !this.#agents.has(playerId),
       deadline: this.deadline,
-    };
+    });
   }
 
   /** Ends all work. The renderer keeps its last picture until the host stops it. */

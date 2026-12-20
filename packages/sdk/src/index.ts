@@ -1,5 +1,12 @@
 export { z } from 'zod';
-export { randomAgent, type PlayerAgent, type PlayerChoice } from './agent.js';
+export {
+  findAgents,
+  isAgent,
+  randomAgent,
+  type AnyAgent,
+  type PlayerAgent,
+  type PlayerChoice,
+} from './agent.js';
 export { findAssets } from './assets.js';
 export {
   dealCards,

@@ -11,6 +11,7 @@ import { applyCommand, applyTimeout, Lock, type CommandError } from './apply-com
 import { seal } from './data.js';
 import { getValidRevisions, type HistoryEntry } from './history.js';
 import { callGame, createPosition, type Position } from './position.js';
+import { getPlayerUpdate, type PlayerUpdate, type PlayerUpdateOptions } from './player-update.js';
 import { compareEnd, runHistory } from './replay.js';
 import {
   createSavedMatch,
@@ -335,6 +336,25 @@ export class GameSession<
       this.#game.id,
       'getAvailableActions',
       () => this.#game.getAvailableActions?.(view, playerId) ?? [],
+    );
+  }
+
+  /**
+   * What one player may know now, in the shape of an update of the renderer protocol. `events` are
+   * the events of the last change, with all secrets; the player receives only their version of them.
+   */
+  getPlayerUpdate(
+    playerId: PlayerId,
+    events: readonly Event[] = [],
+    options?: PlayerUpdateOptions,
+  ): PlayerUpdate<View, Command, PlayerEvent> {
+    this.#requirePlayer(playerId);
+    const { revision, state, activePlayers, result } = this;
+    return getPlayerUpdate(
+      this.#game,
+      { revision, state, activePlayers, result, events },
+      playerId,
+      options,
     );
   }
 

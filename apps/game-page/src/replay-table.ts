@@ -1,6 +1,11 @@
 import type { GameCommand, GameEvent } from '@boardgame-studio/sdk';
 import { createSession } from '@boardgame-studio/renderer-protocol';
-import { replayMatch, type Replay } from '@boardgame-studio/core-engine';
+import {
+  getEntryEvents,
+  getPlayerUpdate,
+  replayMatch,
+  type Replay,
+} from '@boardgame-studio/core-engine';
 import type { MatchPosition, MatchReport, ToGame } from '@boardgame-studio/studio-protocol';
 import type { MatchTableOptions } from './match-table.js';
 import { MoveLog } from './move-log.js';
@@ -123,18 +128,9 @@ export async function openReplayTable(
     const shown = new Promise<void>((resolve) => {
       finishShowing = resolve;
     });
-    link.deliver({
-      type: 'update',
-      playerId: viewer,
-      revision,
-      view: game.getPlayerView(step.state, viewer),
-      actions: [],
-      events: events.flatMap((event) => game.getPlayerEvent(event, viewer) ?? []),
-      activePlayers: step.activePlayers,
-      result: step.result,
-      names,
-      deadline: null,
-    });
+    link.deliver(
+      getPlayerUpdate(game, { ...step, revision, events }, viewer, { names, canAct: false }),
+    );
     return shown;
   };
 
@@ -165,10 +161,10 @@ export async function openReplayTable(
       attempt(async () => {
         const target = Math.min(Math.max(next, 0), lastRevision);
         // Only a single step forward has an animation.
-        const entry = target === revision + 1 ? steps[target]?.entry : null;
+        const entry = target === revision + 1 ? (steps[target]?.entry ?? null) : null;
         revision = target;
         speed = nextSpeed;
-        const shown = show(entry && entry.kind !== 'undo' ? entry.events : []);
+        const shown = show(getEntryEvents(entry));
         report();
         await shown;
       }),
