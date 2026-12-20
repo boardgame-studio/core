@@ -275,6 +275,34 @@ importers:
         specifier: workspace:*
         version: link:../../../../sdk
 
+  packages/game-examples/hearts/renderers/pixi:
+    dependencies:
+      '@boardgame-studio/plugin-playing-cards':
+        specifier: workspace:*
+        version: link:../../../../../plugins/playing-cards
+      '@boardgame-studio/renderer-kit-pixi':
+        specifier: workspace:*
+        version: link:../../../../renderer/kit-pixi
+      '@boardgame-studio/renderer-protocol':
+        specifier: workspace:*
+        version: link:../../../../renderer/protocol
+      hearts:
+        specifier: workspace:*
+        version: link:../../core
+      pixi.js:
+        specifier: 8.23.0
+        version: 8.23.0
+    devDependencies:
+      '@boardgame-studio/core-testkit':
+        specifier: workspace:*
+        version: link:../../../../core/testkit
+      '@boardgame-studio/renderer-testkit':
+        specifier: workspace:*
+        version: link:../../../../renderer/testkit
+      '@boardgame-studio/sdk':
+        specifier: workspace:*
+        version: link:../../../../sdk
+
   packages/game-examples/hearts/renderers/scene:
     dependencies:
       '@boardgame-studio/plugin-playing-cards':
@@ -836,6 +864,9 @@ importers:
       '@boardgame-studio/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
+      pixi.js:
+        specifier: 8.23.0
+        version: 8.23.0
 
 packages:
 

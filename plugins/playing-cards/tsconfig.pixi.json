@@ -1,0 +1,14 @@
+{
+  "extends": "../../tooling/typescript/core.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "tsBuildInfoFile": "${configDir}/dist/pixi/.tsbuildinfo"
+  },
+  "include": ["src/pixi"],
+  "references": [
+    {
+      "path": "./tsconfig.json"
+    }
+  ]
+}
