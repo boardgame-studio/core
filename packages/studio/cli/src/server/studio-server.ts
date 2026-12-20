@@ -44,9 +44,20 @@ export async function startStudioServer(
   /** Games that were opened directly, also when the list could not be saved. */
   const opened = new Set<string>();
 
-  /** Lists the folders with their games. The oldest folders keep their ids. */
+  /**
+   * Lists the folders with their games. The oldest folders keep their ids.
+   *
+   * Each game is listed once, in the first folder that contains it. A folder whose games are all
+   * listed in another folder is left out, but a folder without games stays, so it can be removed.
+   */
   const readLibrary = () => {
-    const folders = library.folders.map((folder) => ({ folder, games: findGames(folder) }));
+    const listed = new Set<string>();
+    const folders = library.folders.flatMap((folder) => {
+      const all = findGames(folder);
+      const games = all.filter((game) => !listed.has(game));
+      for (const game of games) listed.add(game);
+      return all.length > 0 && games.length === 0 ? [] : [{ folder, games }];
+    });
     ids.assign(folders.toReversed().flatMap(({ games }) => games));
     return folders;
   };
