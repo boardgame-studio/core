@@ -40,6 +40,7 @@ describe('readProject', () => {
     expect(project.renderers.map(({ name, specifier }) => [name, specifier])).toEqual([
       ['Table', '/renderers/scene/src/index.ts'],
       ['HTML', '/renderers/dom/src/index.ts'],
+      ['Pixi', '/renderers/pixi/src/index.ts'],
     ]);
     // A plugin can be installed only for the renderer that uses it.
     linkPlugin(path.join(folder, 'renderers/dom'), 'my-cards', {});
