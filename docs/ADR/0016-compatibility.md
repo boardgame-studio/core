@@ -1,6 +1,6 @@
 # 16. Compatibility of the contracts between repositories
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-20
 
 ## Context
