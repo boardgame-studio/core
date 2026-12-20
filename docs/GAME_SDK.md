@@ -367,6 +367,21 @@ Cover at least setup, legal moves, illegal moves, the end of the game, and what 
 
 `playMatch` from `@boardgame-studio/runtime-headless` plays a complete match with computer players. `expectReplay` plays a saved match again and checks that it still ends in the same way.
 
+### Testing a client
+
+`@boardgame-studio/renderer-testkit` runs a client without the rest of the platform. The test sends the updates, and reads what the client shows and sends.
+
+- `startRenderer` starts a client for the browser in an element of the page. `startTerminalRenderer` starts a client for the terminal: `type` types a line, and `output` holds what the client wrote.
+- `update` sends an update and waits until the client reports it as shown. `nextCommand` waits for the next command, and `illegalCommands` keeps the commands that the update did not offer.
+- `checkRenderer` and `checkTerminalRenderer` run the checks of the protocol: every update is reported as shown, and the client survives a refused command and a jump back. A client for the browser must also leave no elements behind.
+
+`getPlayerUpdates` of the core testkit turns a saved match into the updates that one player's client gets, revision by revision. So a match that was saved in the Studio can become a test of a client:
+
+```js
+const updates = getPlayerUpdates(game, savedMatch, 'ana', { names: { ana: 'Ana' } });
+await checkTerminalRenderer(renderer, updates);
+```
+
 Every game should also have this test. It plays many generated matches and checks that they end, that the rules agree with `getAvailableActions`, and that the game is deterministic:
 
 ```js

@@ -6,4 +6,5 @@ export type { GeneratedMatches } from './generated-matches.js';
 export { findMismatch, type Expected, type Mismatch } from './mismatch.js';
 export { expectReplay } from './replay.js';
 export { shuffleHidden } from './shuffle-hidden.js';
+export { getPlayerUpdates, type PlayerUpdate } from './player-updates.js';
 export { createTestMatch, type TestMatch, type TestMatchOptions } from './test-match.js';

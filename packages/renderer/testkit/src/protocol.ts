@@ -266,10 +266,30 @@ function createTarget(): HTMLElement {
   return target;
 }
 
+/** The checks that hold for every host. They stop the renderer at the end. */
+async function runChecks<View, Command, Event>(
+  harness: Omit<RendererHarness<View, Command, Event>, 'element'>,
+  updates: readonly UpdateInput<View, Command, Event>[],
+): Promise<void> {
+  for (const input of updates) await harness.update(input);
+  const refused = updates.flatMap((input) => input.actions ?? [])[0];
+  if (refused !== undefined) harness.refuse(refused);
+  const first = updates[0];
+  // A jump back, as in a replay, after the refusal.
+  if (first) {
+    const revision = harness.last ? harness.last.revision + 1 : 0;
+    await harness.update({ ...first, events: [], revision });
+  }
+  if (harness.errors.length > 0)
+    throw new Error('The renderer reported an error.', { cause: harness.errors[0] });
+  await harness.stop();
+}
+
 /**
  * The checks of the protocol for a renderer: it reports each update as shown, survives a refused
  * command, and leaves nothing behind when it stops. `updates` are views of the game, from a test
- * or a recorded match. Rejects with the first problem.
+ * or a recorded match, such as `getPlayerUpdates` of the core testkit gives. Rejects with the
+ * first problem.
  */
 export async function checkRenderer<View, Command, Event>(
   renderer: GameRenderer<View, Command, Event, BrowserHost>,
@@ -278,23 +298,23 @@ export async function checkRenderer<View, Command, Event>(
 ): Promise<void> {
   const element = createTarget();
   try {
-    const harness = await startRenderer(renderer, { ...options, element });
-    for (const input of updates) await harness.update(input);
-    const refused = updates.flatMap((input) => input.actions ?? [])[0];
-    if (refused !== undefined) harness.refuse(refused);
-    const first = updates[0];
-    // A jump back, as in a replay, after the refusal.
-    if (first) {
-      const revision = harness.last ? harness.last.revision + 1 : 0;
-      await harness.update({ ...first, events: [], revision });
-    }
-    if (harness.errors.length > 0)
-      throw new Error('The renderer reported an error.', { cause: harness.errors[0] });
-    await harness.stop();
+    await runChecks(await startRenderer(renderer, { ...options, element }), updates);
     if (element.childNodes.length > 0) {
       throw new Error('The renderer left elements behind after it stopped.');
     }
   } finally {
     element.remove();
   }
+}
+
+/**
+ * The checks of the protocol for a renderer in a terminal: it reports each update as shown, and
+ * survives a refused command and a jump back. Rejects with the first problem.
+ */
+export async function checkTerminalRenderer<View, Command, Event>(
+  renderer: GameRenderer<View, Command, Event, TerminalHost>,
+  updates: readonly UpdateInput<View, Command, Event>[],
+  options: TerminalHarnessOptions = {},
+): Promise<void> {
+  await runChecks(await startTerminalRenderer(renderer, options), updates);
 }
