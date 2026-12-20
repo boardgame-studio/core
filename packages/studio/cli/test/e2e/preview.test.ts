@@ -66,8 +66,7 @@ describe('a change of the code during a match', () => {
     await play(studio, 1, 2);
   });
 
-  // Fails often in CI and never on our computers: #158 (formerly MAL-261).
-  it.skip('shows a mistake in the code, and continues after the correction', async () => {
+  it('shows a mistake in the code, and continues after the correction', async () => {
     const { page, studio, change } = await openTwo();
     await play(studio, 4, 1);
     change(RULES, FREE, 'if (state.board[cell] !== null');
@@ -80,9 +79,13 @@ describe('a change of the code during a match', () => {
     await page.getByRole('alert').waitFor({ state: 'detached' });
     await page.getByText('Move 2: Player 2').waitFor();
 
-    // This one appears only when somebody plays.
+    // This one appears only when somebody plays. No alert shows that the page has the new rules,
+    // and the change can reach a busy computer late (#158), so the test waits for the new page.
+    const reloaded = page.waitForEvent('framenavigated', {
+      predicate: (frame) => frame !== page.mainFrame(),
+    });
     change(RULES, FREE, `if (cell === 1) throw new Error('Oops');\n  ${FREE}`);
-    await page.getByRole('alert').waitFor({ state: 'detached' });
+    await reloaded;
     await play(studio, 0, 2);
     await waitForTurn(studio, 1);
     await studio.game.locator('[data-cell="1"]').press('Enter');
