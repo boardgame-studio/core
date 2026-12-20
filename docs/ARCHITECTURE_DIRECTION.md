@@ -15,15 +15,14 @@ Each proposal names a milestone:
 
 The decisions of the owner, on 2026-12-20:
 
-- **No public release any time soon.** Nothing is published to npm or announced. The plan's "first public release" work moves out of M4.
+- **No public release any time soon.** Nothing is announced. (Since the ADR 11 amendment, the core packages are published to npm, without a launch.) The plan's "first public release" work moves out of M4.
 - **Several repositories:**
-  - **core** (open source, MIT): the SDK, engine, runtimes, protocols, client kits, testkits, plugins, CLI, game page and template;
-  - **studio** (open source, MIT): the Studio UI, with the settings for running games on the local server;
+  - **core** (open source, MIT): the SDK, engine, runtimes, protocols, client kits, testkits, plugins, CLI, the Studio UI, game page and template;
   - **games**: the reference games, built from the published core like any designer's game;
   - **platform** (closed): the backend, meaning the API gateway, accounts, namespaces, the game registry, hosted matches, simulations, subscriptions and managed AI.
 - **The Studio runs locally.** Signing in to the platform is optional. It adds publishing, hosted playtests and managed services. Nothing local needs an account.
 - **The platform runs designer code in a sandbox.** Any designer can publish a game to their namespace, and the platform runs its rules and agents in isolation.
-- **Packages go through a private registry for now.** Versioned core packages go to GitHub Packages. The other repositories pin versions, as an outside user would.
+- **Packages are published** (changed on 2026-12-20, ADR 11 amendment): versioned core packages go to npm and GitHub Packages, and the open repositories are public in the organization `boardgame-studio`. The other repositories pin versions, as an outside user would.
 - **Designers bring their own keys locally.** A designer uses their own API keys for AI agents on their own computer. The platform sells convenience: hosting, compute, managed keys and collaboration.
 - **Planning moves to GitHub issues** in this repository, with these milestones:
   1. M3.6 makes the core ready to split.
@@ -57,7 +56,7 @@ The open core must never be weakened to sell the platform. The platform depends 
   - `studio-project` (new: the model of a game project);
   - the CLI `bgs`: create, dev, play, build, simulate, and later publish;
   - the game page and the template.
-- **studio:** the React Studio UI. It talks to the local server through `studio-protocol`. When the user is signed in, it also talks to the platform through the open platform API contract.
+- **The Studio UI** stays in core, next to the CLI that serves it (#151). It talks to the local server through `studio-protocol`. When the user is signed in, it also talks to the platform through the open platform API contract.
 - **games:** the reference games. They install the core from the registry, and they are the test of "an outside designer can build a game".
 - **platform (closed):**
   - the API gateway;
@@ -213,9 +212,9 @@ After the split, the Studio UI lives in another repository, and the batch runner
 
 - Move `readProject`, plugins, clients and the library into `studio-project`.
 - Keep `studio-cli` as commands and wiring.
-- The Studio repository publishes its built UI as a package. The CLI serves that package, so `bgs studio` keeps working without the Studio's source.
+- ~~The Studio repository publishes its built UI as a package.~~ The Studio stays in core (#151), so the CLI keeps building it in.
 
-**Done in #146:** `studio-project` holds the project model, and the boundaries let only it use `semver` and read projects. Serving the Studio UI from its own package stays with the split (M3.7).
+**Done in #146:** `studio-project` holds the project model, and the boundaries let only it use `semver` and read projects. The Studio stays in core (#151), so no UI package is needed.
 
 ### 4.8 Two loaders for the modules of a game (M3.6)
 
@@ -282,7 +281,7 @@ After the split, the Studio UI lives in another repository, and the batch runner
 
 - Planning moved from Linear to GitHub issues. Open Linear issues were moved, merged or skipped, and each moved issue names its Linear id.
 - Issues made obsolete by ADRs 8 and 10, and the public-release issues, were cancelled in Linear before the move.
-- Rewritten for the split: the private registry (#149), the compatibility policy (#150), the games repository (#152) and Studio–core compatibility (#153).
+- Rewritten for the split: publishing to npm and GitHub Packages (#149), the compatibility policy (#150), the games repository (#152) and Studio–core compatibility (#153).
 - Rewritten for the platform: the open `runtime-server` (#214) and the transport choice (#205), decided in the platform ADR (#197).
 
 ## 6. Issues
@@ -303,7 +302,7 @@ M3.6 – Open core, ready to split: epic #136.
 10. #146 `studio-project`, and the CLI as a shell (4.7).
 11. #147 Shared text helpers for clients (4.11).
 
-M3.7 – Separate repositories: epic #148, with the registry (#149), the compatibility policy (#150), the Studio repository (#151), the games repository (#152), Studio–core compatibility (#153), CI per repository (#154) and the contribution policy (#155).
+M3.7 – Separate repositories: epic #148, with the registry (#149), the compatibility policy (#150), keeping the Studio in core (#151), the games repository (#152), Studio–core compatibility (#153), CI per repository (#154) and the contribution policy (#155).
 
 M3.8 – Two more games: the engine epic #160, Playroom Clash #164 and Harvest Years #172.
 

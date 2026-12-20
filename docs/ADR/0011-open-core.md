@@ -3,6 +3,7 @@
 - Status: Accepted
 - Date: 2026-12-20
 - Changes: [ADR 5](0005-game-projects.md)
+- Amended: 2026-12-20, the repositories are public, the core is published to npm, and the Studio stays in core (see the end)
 
 ## Context
 
@@ -18,18 +19,17 @@ The work to get there is in [the architecture direction](../ARCHITECTURE_DIRECTI
 
 ## Decision
 
-### Four repositories
+### Three repositories
 
-| Repository | Licence               | What it holds                                                                                                                         |
-| ---------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| core       | Open, MIT             | The SDK, the engine, the runtimes, the protocols, the client kits, the testkits, the plugins, the CLI, the game page and the template |
-| studio     | Open, MIT             | The Studio UI, which runs on the designer's computer                                                                                  |
-| games      | Open, to be confirmed | The reference games, built from the published core like any designer's game                                                           |
-| platform   | Closed                | Accounts, namespaces, the game registry, hosted matches and simulations, billing and managed AI                                       |
+| Repository | Licence   | What it holds                                                                                                                                     |
+| ---------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| core       | Open, MIT | The SDK, the engine, the runtimes, the protocols, the client kits, the testkits, the plugins, the CLI, the Studio, the game page and the template |
+| games      | Open      | The reference games, built from the published core like any designer's game                                                                       |
+| platform   | Closed    | Accounts, namespaces, the game registry, hosted matches and simulations, billing and managed AI                                                   |
 
 Until the split (M3.7), all of it except the platform lives in this repository, and `games/` already uses the core only as packed packages.
 
-The core goes to a private registry (GitHub Packages) for now. The other repositories pin its versions, as an outside designer would.
+The core is published to npm and GitHub Packages (see the amendment). The other repositories pin its versions, as an outside designer would.
 
 ### The boundary rule
 
@@ -63,7 +63,7 @@ Each contract is versioned and tested, and a change to one is a change across re
 
 ### What changes in ADR 5
 
-- **"Before the first public release"** no longer holds. Nothing goes to npm. The template test and `pnpm test:games` install the packed core, and from M3.7 the core goes to the private registry.
+- **"Before the first public release"** no longer holds as a milestone. The template test and `pnpm test:games` install the packed core, and from M3.7 the core is published (see the amendment).
 - **Trust:** locally, a game still runs with the designer's own permissions and without a sandbox. There is no self-hosted server. A hosted game always runs in the platform's sandbox, which arrives with the platform (M5), not with the AI agent.
 
 ## Consequences
@@ -80,3 +80,11 @@ Each contract is versioned and tested, and a change to one is a change across re
 - **One repository for everything, including the platform.** It is simpler to change, but closed code would live next to open code, and the core could start to depend on the platform without anyone noticing.
 - **An open platform, self-hosted by anyone.** It would need everything the platform needs, such as accounts, sandboxes and billing, in a form that others can run, long before we know what the platform is.
 - **No sandbox: the platform runs only trusted games.** It is simpler, but then a designer cannot publish without our review, which is the main thing the platform offers.
+
+## Amendment of 2026-12-20
+
+The owner changed three things before the split (M3.7):
+
+- **The open repositories are public,** in the GitHub organization `boardgame-studio`. Their history keeps its commits, with the author email rewritten to the GitHub noreply address.
+- **The core packages are published to npm and to GitHub Packages,** with the same `@boardgame-studio/*` names and versions, from CI with trusted publishing. This is a published core, not an announced product. The rest of this record still holds.
+- **The Studio stays in the core repository.** A separate repository would have needed a package only to carry the built UI to the CLI, and the Studio, the CLI and `studio-protocol` change together. If the Studio ever moves out, the CLI and the local server move with it.
