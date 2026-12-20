@@ -245,7 +245,7 @@ Other options, such as lists or objects, get an editor for JSON.
 
 A computer player implements `PlayerAgent`: it receives the view, the available actions, and its own random numbers, and returns a command. `randomAgent` picks any listed command.
 
-A computer player has 5 seconds for one move in the Studio and in `bgs play`. The choice it receives names the limit as `timeLimit`, so an agent that searches can stop in time. An agent that needs more sets its own `timeLimit`, in milliseconds. When an agent goes over its limit, the host plays a random listed command for it, and the Studio shows a notice. A game without `getAvailableActions` stops with an error instead. Until agents run in a worker, an agent that blocks the page cannot be stopped, so its late answer still counts.
+A computer player has 5 seconds for one move in the Studio and in `bgs play`. The choice it receives names the limit as `timeLimit`, so an agent that searches can stop in time. An agent that needs more sets its own `timeLimit`, in milliseconds. When an agent goes over its limit, the host plays a random listed command for it, and the Studio shows a notice. A game without `getAvailableActions` stops with an error instead. In the Studio, agents think in a worker, so the page stays responsive and a search over the limit is stopped. Their views, commands and results must be plain data. In `bgs play`, the agents run in the same thread, so an agent that never returns cannot be stopped there, and a late answer still counts.
 
 ## Time limits
 

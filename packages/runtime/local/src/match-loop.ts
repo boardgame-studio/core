@@ -60,11 +60,11 @@ export interface MatchLoopOptions<
 export const DEFAULT_AGENT_TIME_LIMIT = 5000;
 
 /**
- * An agent of a host can have `cancel`, which the loop calls when the agent's time is over, for
+ * An agent of a host can have `cancel`, which the loop calls with the player whose time is over, for
  * example to stop a worker that still searches.
  */
 export interface CancellableAgent<View, Command> extends PlayerAgent<View, Command> {
-  cancel?(): void;
+  cancel?(playerId: PlayerId): void;
 }
 
 const TIMED_OUT = Symbol('timed out');
@@ -317,12 +317,12 @@ export class MatchLoop<
     this.after(Promise.race([choice, timedOut]), (outcome) => {
       // Somebody else has acted in between, so the agent is asked again with the new view.
       if (revision !== this.#session.revision || this.#isPaused) {
-        if (outcome === TIMED_OUT) agent.cancel?.();
+        if (outcome === TIMED_OUT) agent.cancel?.(playerId);
         return;
       }
       let command: Command = outcome as Command;
       if (outcome === TIMED_OUT) {
-        agent.cancel?.();
+        agent.cancel?.(playerId);
         if (actions.length === 0) {
           throw new PlatformError(
             'AGENT_TOO_SLOW',
