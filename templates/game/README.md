@@ -1,6 +1,6 @@
 # My game
 
-A game for [Boardgame Studio](https://github.com/maleksandar/boardgame-studio). It starts as Pig, a small dice game, so that you can change something that already works.
+A game for [Boardgame Studio](https://github.com/boardgame-studio/core). It starts as Pig, a small dice game, so that you can change something that already works.
 
 ## Start
 

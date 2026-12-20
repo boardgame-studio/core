@@ -2,7 +2,7 @@
 
 Boardgame Studio is an open core for designing and testing board games on your own computer. A closed platform will add accounts, namespaces and hosted play beside it. [ADR 11](ADR/0011-open-core.md) records that direction, and the [architecture direction](ARCHITECTURE_DIRECTION.md) lists the work and its order.
 
-The work is planned in [GitHub issues](https://github.com/maleksandar/boardgame-studio/milestones). Each milestone has an issue with the `epic` label, and its sub-issues are the work in order.
+The work is planned in [GitHub issues](https://github.com/boardgame-studio/core/milestones). Each milestone has an issue with the `epic` label, and its sub-issues are the work in order.
 
 ## Done
 

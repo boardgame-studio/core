@@ -3,9 +3,6 @@ import { ESLint, Linter } from 'eslint';
 import { describe, expect, it } from 'vitest';
 import { determinismRules } from './determinism.js';
 
-// The games are linted only with their own install. See eslint.config.js.
-process.env.LINT_GAMES = '1';
-
 const lint = (code) =>
   new Linter().verify(code, [{ rules: determinismRules }]).map(({ ruleId }) => ruleId);
 

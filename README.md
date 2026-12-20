@@ -10,11 +10,9 @@ You need Node.js 24 and [pnpm](https://pnpm.io). The exact versions are in `.nvm
 
 ```sh
 pnpm install
-pnpm studio # open the example games in the Studio, with the packed platform
 pnpm check # type-check, lint, check package boundaries, and test
 pnpm build # compile the packages to dist/
 pnpm test:template # test the game template outside this repository
-pnpm test:games # pack the platform, install the example games with it, and check them
 pnpm format # fix formatting and simple lint problems
 ```
 

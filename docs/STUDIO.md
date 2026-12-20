@@ -84,7 +84,7 @@ All games in one Studio need the same version of the platform as the Studio.
 
 The list is in `.boardgame-studio` in your home folder. The variable `BGS_HOME` sets another folder.
 
-In the repository of the platform, `pnpm studio` builds everything and opens the reference games.
+To work on the Studio with the reference games, clone [boardgame-studio/games](https://github.com/boardgame-studio/games) and run `bgs dev` there.
 
 ## Settings and keys
 
