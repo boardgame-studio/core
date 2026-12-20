@@ -200,4 +200,4 @@ Each agent that a game exports from its `src/agents` is one choice in "Who plays
 - `playout` chooses the moves of the quick matches. A policy that is better than random makes the search stronger with fewer simulations.
 - `evaluate` scores a match that is not over after `maxDepth` commands.
 
-The search uses only the random numbers of the player and a fixed number of simulations, never the clock. So it makes the same choice for the same view, and tests stay the same. It pauses every few simulations, so that the page can draw while it thinks.
+The search uses only the random numbers of the player and a fixed number of simulations, never the clock. So it makes the same choice for the same view, and tests stay the same. It thinks in a worker of the page, so it needs no pauses, and it uses no timers, so it runs in the sandbox of a bundle. `searchCommand` takes an `onPause` for a host that wants pauses.

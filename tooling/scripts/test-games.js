@@ -8,6 +8,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -81,5 +82,11 @@ if (!installOnly) {
     NODE_OPTIONS: '--max-old-space-size=6144',
   });
   run('pnpm', ['test'], games);
+  // Each game builds a bundle, which loads and plays a match without Vite (ADR 13).
+  for (const game of readdirSync(games, { withFileTypes: true })) {
+    if (game.isDirectory() && existsSync(path.join(games, game.name, 'game.json'))) {
+      run('pnpm', ['exec', 'bgs', 'build', game.name], games);
+    }
+  }
   console.log('The games work with the packed platform.');
 }

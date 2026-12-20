@@ -14,12 +14,16 @@ import { openBrowser } from './server/open-browser.js';
 import { startStudioServer } from './server/studio-server.js';
 import { createGame } from './create/create-game.js';
 import { playGame } from './play/play-game.js';
+import { buildGame } from './build/build-game.js';
 
 const HELP = `Usage:
   bgs studio           Open the Studio with the list of all your games
   bgs dev [folder]     Open one game in the Studio, and add it to the list. The default is the
                        current folder. The folder can also contain several games
   bgs create <folder>  Create a folder with a small game to start from
+  bgs build [folder]   Build the bundle of a game: its rules, agents, clients and assets, with the
+                       hash of every file. Then play a match with it. The default is the current
+                       folder
   bgs play [folder]    Play a game in the terminal against the computer, with its client of kind
                        "terminal". The default is the current folder
 
@@ -33,6 +37,9 @@ Options for create:
   --git            Also start a git repository
   --client <name>  Also add a client, such as pixi. For a folder that is already a game, only add
                    the client
+
+Options for build:
+  --out <folder>   Where the bundle goes. The default is .bgs/bundle in the game folder
 
 Options for play:
   --client <name>  The client to play with. The default is the first one for the terminal
@@ -67,6 +74,14 @@ export async function run(args: readonly string[]): Promise<void> {
     await open(folder ?? '.', options);
   } else if (command === 'play' && rest.length === 0) {
     await playGame(folder ?? '.', { client: values.client, seed: values.seed });
+  } else if (command === 'build' && rest.length === 0) {
+    const built = await buildGame(folder ?? '.', {
+      out: values.out,
+      log: (line) => {
+        console.log(line);
+      },
+    });
+    console.log(`Built ${built.manifest.name} as ${built.name} in ${built.folder}`);
   } else if (command === 'create' && folder !== undefined && rest.length === 0) {
     console.log(createGame(folder, { name: values.name, git: values.git, client: values.client }));
   } else {
@@ -120,6 +135,7 @@ function parse(args: readonly string[]) {
         git: { type: 'boolean', default: false },
         client: { type: 'string' },
         seed: { type: 'string' },
+        out: { type: 'string' },
         version: { type: 'boolean', default: false },
         help: { type: 'boolean', default: false },
       },

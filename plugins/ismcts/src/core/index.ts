@@ -8,9 +8,6 @@ import type {
   Random,
 } from '@boardgame-studio/sdk';
 
-// Browsers and Node.js both have it, but the code of a game is compiled without their types.
-declare function setTimeout(callback: () => void, delay: number): unknown;
-
 /** What the search needs from a game, besides its rules. */
 export interface SearchModel<State, Command extends GameCommand, View> {
   /** The rules. They must list their actions with `getAvailableActions`. */
@@ -80,14 +77,10 @@ export function createSearchAgent<State, Command extends GameCommand, View>(
 ): PlayerAgent<View, Command> {
   return {
     async chooseCommand(choice) {
-      return searchCommand(model, settings, choice, () => pause());
+      // It thinks in a worker of the page, so it needs no pauses, and uses no timers (ADR 13).
+      return searchCommand(model, settings, choice);
     },
   };
-}
-
-/** Lets the page draw and react between simulations. */
-function pause(): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, 0));
 }
 
 /** Runs the search. `onPause` is called every `pauseEvery` simulations. */

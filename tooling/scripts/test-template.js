@@ -130,6 +130,8 @@ try {
   const load =
     "const { default: game } = await import('./src/rules/index.ts'); console.log(game.id);";
   run('node', ['--input-type=module', '--eval', load], core);
+  // The bundle is what the platform will run: it must build, load and play outside the repository.
+  run('pnpm', ['run', 'build'], project);
   await playInStudio(project);
   console.log('The template works outside the repository.');
 } finally {

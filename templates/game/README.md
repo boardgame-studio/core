@@ -13,11 +13,12 @@ pnpm dev
 
 `pnpm dev` opens the game in the Studio. Change a file, and the running match continues with the new code.
 
-| Command          | What it does                 |
-| ---------------- | ---------------------------- |
-| `pnpm dev`       | Opens the game in the Studio |
-| `pnpm test`      | Runs the tests               |
-| `pnpm typecheck` | Finds mistakes in the types  |
+| Command          | What it does                                                              |
+| ---------------- | ------------------------------------------------------------------------- |
+| `pnpm dev`       | Opens the game in the Studio                                              |
+| `pnpm test`      | Runs the tests                                                            |
+| `pnpm build`     | Builds the bundle of the game in `.bgs/bundle`, and plays a match with it |
+| `pnpm typecheck` | Finds mistakes in the types                                               |
 
 ## Files
 

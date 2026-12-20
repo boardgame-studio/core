@@ -38,6 +38,14 @@ The folder is a pnpm workspace in the layout of [ADR 9](ADR/0009-repository-layo
 
 The default export is a renderer from `defineRenderer`. [CLIENTS.md](CLIENTS.md) explains how to write one. A game without clients shows a list of its commands. [ADR 8](ADR/0008-renderer-owns-experience.md) explains the boundary between the core and a renderer.
 
+## Build a bundle
+
+```sh
+bgs build games/hearts
+```
+
+`bgs build` writes the bundle of a game to `.bgs/bundle` in its folder, or to the folder of `--out`: the rules and the agents as modules without imports, the built clients, the assets, and a manifest with the hash of every file. Then it loads the bundle and plays a match with it. [BUNDLE.md](BUNDLE.md) describes the format.
+
 ## Play in the terminal
 
 ```sh

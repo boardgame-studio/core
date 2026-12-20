@@ -1,4 +1,13 @@
 export { listAssets, type AssetFile } from './assets.js';
+export {
+  hashBytes,
+  hashFiles,
+  listBundleFiles,
+  readBundle,
+  sortRecord,
+  toGameManifest,
+  type Bundle,
+} from './bundle.js';
 export { getCodeVersion } from './code-version.js';
 export { describeGame, findGames, isGame } from './find-games.js';
 export { findPackage, readVersion, type InstalledPackage } from './find-package.js';

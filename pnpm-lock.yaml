@@ -224,6 +224,9 @@ importers:
       '@boardgame-studio/renderer-protocol':
         specifier: workspace:*
         version: link:../../renderer/protocol
+      '@boardgame-studio/runtime-headless':
+        specifier: workspace:*
+        version: link:../../runtime/headless
       '@boardgame-studio/runtime-local':
         specifier: workspace:*
         version: link:../../runtime/local
