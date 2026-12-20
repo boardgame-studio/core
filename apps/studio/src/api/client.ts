@@ -5,6 +5,10 @@ import {
   type AddFolderRequest,
   type GuideText,
   type ApiError,
+  type AiProvider,
+  type KeyRequest,
+  type LocalSettings,
+  type SettingsInfo,
   type LibraryFolder,
   type ProjectInfo,
   type SaveInfo,
@@ -43,6 +47,19 @@ export const libraryApi = {
   },
   removeFolder: async (folder: string): Promise<void> => {
     await request('DELETE', `library/${encodeURIComponent(folder)}`);
+  },
+};
+
+/** The settings of the local server. Keys go there, and never come back. */
+export const settingsApi = {
+  read: () => request('GET', 'settings') as Promise<SettingsInfo>,
+  change: (change: Partial<LocalSettings>) =>
+    request('PUT', 'settings', change) as Promise<SettingsInfo>,
+  setKey: async (provider: AiProvider, key: string): Promise<void> => {
+    await request('PUT', `keys/${provider}`, { key } satisfies KeyRequest);
+  },
+  removeKey: async (provider: AiProvider): Promise<void> => {
+    await request('DELETE', `keys/${provider}`);
   },
 };
 

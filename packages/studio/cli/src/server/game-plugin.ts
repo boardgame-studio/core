@@ -18,6 +18,8 @@ const SDK = '@boardgame-studio/sdk';
 const START = 'virtual:bgs/start';
 /** Everything from the game folder. */
 const GAME = 'virtual:bgs/game';
+/** The worker in which the agents of the game think. */
+const AGENT_WORKER = 'virtual:bgs/agent-worker';
 /** Vite finds virtual modules at this address. */
 const START_URL = `/@id/__x00__${START}`;
 
@@ -82,7 +84,7 @@ export function createGamePlugin(project: OpenProject, api: StudioApi): Plugin {
     name: 'bgs:game',
 
     resolveId(id, importer) {
-      if (id === START || id === GAME) return `\0${id}`;
+      if (id === START || id === GAME || id === AGENT_WORKER) return `\0${id}`;
       // The game and the page must use the same copy of the SDK.
       if (id === SDK && importer !== undefined && normalizePath(importer).startsWith(PAGES)) {
         return this.resolve(id, path.join(project.coreFolder, 'package.json'), { skipSelf: true });
@@ -92,6 +94,15 @@ export function createGamePlugin(project: OpenProject, api: StudioApi): Plugin {
 
     load(id) {
       if (id === `\0${START}`) return START_CODE;
+      if (id === `\0${AGENT_WORKER}`) {
+        const { agents } = project.manifest;
+        return [
+          `import { serveAgents } from ${JSON.stringify(`/@fs/${PAGES}/game/agent-worker.js`)};`,
+          agents === undefined
+            ? 'serveAgents({}, self);'
+            : `import * as agents from ${JSON.stringify(`/${agents}`)};\nserveAgents(agents, self);`,
+        ].join('\n');
+      }
       if (id !== `\0${GAME}`) return null;
       const assets = Object.entries(listAssets(project)).map(([asset, file]) => [
         asset,
@@ -109,7 +120,7 @@ export function createGamePlugin(project: OpenProject, api: StudioApi): Plugin {
         `export const renderers = [${list.join(', ')}];`,
         agents === undefined
           ? 'export const agents = null;'
-          : `export * as agents from ${JSON.stringify(`/${agents}`)};`,
+          : `export * as agents from ${JSON.stringify(`/${agents}`)};\nexport const agentWorker = ${JSON.stringify(`/@id/__x00__${AGENT_WORKER}`)};`,
         `export const manifest = ${JSON.stringify(manifest)};`,
         `export const assets = ${JSON.stringify(Object.fromEntries(assets))};`,
       ].join('\n');

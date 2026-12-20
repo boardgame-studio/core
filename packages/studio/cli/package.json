@@ -15,6 +15,7 @@
     "template"
   ],
   "dependencies": {
+    "@anthropic-ai/sdk": "1.23.0",
     "@boardgame-studio/renderer-protocol": "workspace:*",
     "@boardgame-studio/runtime-local": "workspace:*",
     "@boardgame-studio/sdk": "workspace:*",

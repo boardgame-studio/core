@@ -189,6 +189,8 @@ Update all 16 clients together, while all of them are still in one repository. T
 - Only the local server calls AI providers, and it does so through an "AI" resource in `studio-protocol`. The platform offers the same resource with managed keys, so the Studio code is the same for your own keys and for a subscription.
 - The Studio shows the settings for running games: port, network access, and agent limits.
 
+**Done in #145:** `settings.json` and `.env` (mode 0600) in `~/.boardgame-studio`, read by `SettingsStore` of `studio-project`. On 2026-12-20 the owner chose an `.env` file over the system keychain. The Studio has a settings page, the start of a match carries the agent time limit, and `POST /api/ai/messages` of `studio-protocol` calls Anthropic through its SDK on the local server only. Network access stays as it is: the server answers only on this computer.
+
 ### 4.7 The CLI does too much; the project model needs its own package (M3.6)
 
 **Finding.** `studio-cli` is the largest platform package, with 2,300 lines. It holds:

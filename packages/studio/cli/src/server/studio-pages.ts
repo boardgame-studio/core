@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GAMES_PAGE, readGamePage } from '@boardgame-studio/studio-protocol';
+import { GAMES_PAGE, readGamePage, SETTINGS_PAGE } from '@boardgame-studio/studio-protocol';
 
 const FOLDER = fileURLToPath(new URL('../../pages/studio', import.meta.url));
 const BASE = '/bgs/studio/';
@@ -23,7 +23,8 @@ export async function serveStudio(
   response: ServerResponse,
 ): Promise<boolean> {
   const { pathname } = new URL(request.url ?? '/', 'http://localhost');
-  const isPage = pathname === GAMES_PAGE || readGamePage(pathname) !== null;
+  const isPage =
+    pathname === GAMES_PAGE || pathname === SETTINGS_PAGE || readGamePage(pathname) !== null;
   if (!isPage && !pathname.startsWith(BASE)) return false;
   const name = isPage ? 'index.html' : pathname.slice(BASE.length);
   // The build gives its files simple names, so anything else cannot be one of them.

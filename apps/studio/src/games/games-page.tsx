@@ -1,6 +1,11 @@
-import { getGamePage, type GameEntry, type LibraryFolder } from '@boardgame-studio/studio-protocol';
+import {
+  getGamePage,
+  SETTINGS_PAGE,
+  type GameEntry,
+  type LibraryFolder,
+} from '@boardgame-studio/studio-protocol';
 import { useEffect, useState, type ReactNode } from 'react';
-import { navigate } from '../navigation.js';
+import { Link, navigate } from '../navigation.js';
 import { useLibrary, type LibraryState } from './use-library.js';
 
 /** The list of all games of the developer. */
@@ -12,6 +17,9 @@ export function GamesPage() {
   }, []);
   return (
     <main className="games">
+      <p>
+        <Link to={SETTINGS_PAGE}>Settings</Link>
+      </p>
       <h1>Games</h1>
       {error !== null && (
         <pre role="alert" className="problem">

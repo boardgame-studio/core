@@ -30,9 +30,14 @@ export interface MatchLoopOptions<
   /** A new match, or a session to continue. */
   readonly setup: MatchSetup | GameSession<State, Command, Event, View, Options, PlayerEvent>;
   /** The seats of computer players. */
-  readonly agents?: Readonly<Record<PlayerId, PlayerAgent<View, Command>>>;
+  readonly agents?: Readonly<Record<PlayerId, CancellableAgent<View, Command>>>;
   /** How long a computer player waits before a move, so that people can follow. The default is 600. */
   readonly agentDelay?: number;
+  /**
+   * How long a computer player may think about one move, in milliseconds, unless the agent names its
+   * own `timeLimit`. After that the loop plays a random legal move for it. The default is 5000.
+   */
+  readonly agentTimeLimit?: number;
   /** How long the loop waits for a change to be shown, in milliseconds. The default is 10 000. */
   readonly shownTimeout?: number;
   readonly clock?: Clock;
@@ -45,9 +50,24 @@ export interface MatchLoopOptions<
   readonly onSettled?: () => void;
   /** Called after every change of the match, and after a pause starts or ends. */
   readonly onChange?: () => void;
+  /** Receives what the developer should know, such as a computer player that was too slow. */
+  readonly onNotice?: (message: string) => void;
   /** Receives a bug in the game or an agent. The loop has stopped then. */
   readonly onError: (error: unknown) => void;
 }
+
+/** The time a computer player may think about one move, unless it or the host says otherwise. */
+export const DEFAULT_AGENT_TIME_LIMIT = 5000;
+
+/**
+ * An agent of a host can have `cancel`, which the loop calls with the player whose time is over, for
+ * example to stop a worker that still searches.
+ */
+export interface CancellableAgent<View, Command> extends PlayerAgent<View, Command> {
+  cancel?(playerId: PlayerId): void;
+}
+
+const TIMED_OUT = Symbol('timed out');
 
 /** A revision that has not been reported as shown yet. */
 interface Waiting {
@@ -70,7 +90,7 @@ export class MatchLoop<
 > {
   readonly #options: MatchLoopOptions<State, Command, Event, View, Options, PlayerEvent>;
   readonly #session: GameSession<State, Command, Event, View, Options, PlayerEvent>;
-  readonly #agents: ReadonlyMap<PlayerId, PlayerAgent<View, Command>>;
+  readonly #agents: ReadonlyMap<PlayerId, CancellableAgent<View, Command>>;
   readonly #startRevision: number;
   readonly #randoms = new Map<PlayerId, SeededRandom>();
   readonly #clock: Clock;
@@ -277,15 +297,43 @@ export class MatchLoop<
         JSON.stringify(['player', this.#session.seed, playerId, this.#startRevision]),
       );
     this.#randoms.set(playerId, random);
-    const choice = this.#agents.get(playerId)?.chooseCommand({
-      playerId,
-      view: this.#session.getPlayerView(playerId),
-      actions: this.#session.getAvailableActions(playerId),
-      random,
+    const agent = this.#agents.get(playerId);
+    if (!agent) return;
+    const timeLimit = agent.timeLimit ?? this.#options.agentTimeLimit ?? DEFAULT_AGENT_TIME_LIMIT;
+    const actions = this.#session.getAvailableActions(playerId);
+    const view = this.#session.getPlayerView(playerId);
+    const choice = Promise.resolve().then(() =>
+      agent.chooseCommand({ playerId, view, actions, random, timeLimit }),
+    );
+    let cancelTimer = (): void => undefined;
+    const timedOut = new Promise<typeof TIMED_OUT>((resolve) => {
+      cancelTimer = this.#schedule(() => {
+        resolve(TIMED_OUT);
+      }, timeLimit);
     });
-    this.after(Promise.resolve(choice), (command) => {
+    // An agent that blocks the thread cannot be stopped, so its late answer still counts. Agents in a
+    // worker can always be stopped.
+    void choice.then(cancelTimer, cancelTimer);
+    this.after(Promise.race([choice, timedOut]), (outcome) => {
       // Somebody else has acted in between, so the agent is asked again with the new view.
-      if (revision !== this.#session.revision || this.#isPaused) return;
+      if (revision !== this.#session.revision || this.#isPaused) {
+        if (outcome === TIMED_OUT) agent.cancel?.(playerId);
+        return;
+      }
+      let command: Command = outcome as Command;
+      if (outcome === TIMED_OUT) {
+        agent.cancel?.(playerId);
+        if (actions.length === 0) {
+          throw new PlatformError(
+            'AGENT_TOO_SLOW',
+            `The agent of "${playerId}" did not choose a command within ${String(timeLimit)} ms, and the game lists no commands to choose one at random.`,
+          );
+        }
+        command = random.pick(actions);
+        this.#options.onNotice?.(
+          `The computer player "${playerId}" took longer than ${formatSeconds(timeLimit)}, so it played a random move.`,
+        );
+      }
       const result = this.#session.submit(playerId, command);
       if (!result.ok) {
         throw new PlatformError(
@@ -297,12 +345,17 @@ export class MatchLoop<
     });
   }
 
-  #schedule(callback: () => void, milliseconds: number): void {
+  /** Returns a function that cancels the callback. */
+  #schedule(callback: () => void, milliseconds: number): () => void {
     const cancel = this.#clock.schedule(() => {
       this.#cleanups.delete(cancel);
       callback();
     }, milliseconds);
     this.#cleanups.add(cancel);
+    return () => {
+      cancel();
+      this.#cleanups.delete(cancel);
+    };
   }
 
   #fail(error: unknown): void {
@@ -310,4 +363,9 @@ export class MatchLoop<
     this.stop();
     this.#options.onError(error);
   }
+}
+
+function formatSeconds(milliseconds: number): string {
+  const seconds = milliseconds / 1000;
+  return `${String(Number.isInteger(seconds) ? seconds : seconds.toFixed(1))} s`;
 }

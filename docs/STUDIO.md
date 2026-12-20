@@ -78,6 +78,18 @@ The list is in `.boardgame-studio` in your home folder. The variable `BGS_HOME` 
 
 In the repository of the platform, `pnpm studio` builds everything and opens the reference games.
 
+## Settings and keys
+
+**Settings**, above the list of games, holds the settings of the local server for all games:
+
+- the port, which applies the next time the Studio starts, unless `--port` names one;
+- the time that a computer player has for one move (5 seconds by default);
+- the AI model, `claude-opus-5-5` by default.
+
+They are in `settings.json` in `.boardgame-studio` in your home folder.
+
+The page can also store your key for Anthropic. It goes to `.boardgame-studio/.env`, which only you can read, outside every game folder. The variable `ANTHROPIC_API_KEY` in the terminal that starts the Studio wins over the stored key. Without either, the server uses a sign-in of `ant auth login`. The Studio shows only where the key comes from, never the key itself. Only the local server calls Anthropic, with `POST /api/ai/messages`. A game page cannot reach the API of the server, so game code can never read or use the key.
+
 ## Play
 
 Choose the players, the options, and the seed, and start a match. A person or a computer player can sit in each seat. The same seed and settings always give the same start.
@@ -93,7 +105,7 @@ Choose the players, the options, and the seed, and start a match. A person or a 
 
 When the game has rules or a player aid, a button for each one is next to its name. It opens the text in a drawer next to the table. The [SDK guide](GAME_SDK.md#rules-for-the-players) explains how a game adds them.
 
-A game can have its own computer players. The file under `agents` in `game.json` exports each one as a `PlayerAgent`, and the Studio shows the name of the export. Any exported object with a `chooseCommand` method counts as an agent; `findAgents` of the SDK finds them the same way for the Studio and for `bgs play`. A game with `getAvailableActions` also has a computer player that plays at random.
+A game can have its own computer players. The file under `agents` in `game.json` exports each one as a `PlayerAgent`, and the Studio shows the name of the export. Any exported object with a `chooseCommand` method counts as an agent; `findAgents` of the SDK finds them the same way for the Studio and for `bgs play`. A game with `getAvailableActions` also has a computer player that plays at random. The exported agents think in a worker of the game page, which imports the `agents` file again, so they keep no state shared with the page.
 
 ## Change the game
 

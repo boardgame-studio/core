@@ -9,7 +9,12 @@ export default defineConfig({
     emptyOutDir: true,
     target: 'es2024',
     minify: false,
-    lib: { entry: 'src/index.ts', formats: ['es'], fileName: () => 'game-page.js' },
+    lib: {
+      // The worker of the agents is a page of its own, without the DOM.
+      entry: { 'game-page': 'src/index.ts', 'agent-worker': 'src/agent-worker.ts' },
+      formats: ['es'],
+      fileName: (_format, name) => `${name}.js`,
+    },
     rolldownOptions: { external: ['@boardgame-studio/sdk'] },
   },
 });
