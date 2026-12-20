@@ -60,6 +60,69 @@ describe('MatchLoop', () => {
     expect(loop.session.revision).toBe(2);
   });
 
+  it('plays a random move for a computer player that is over its time limit', async () => {
+    const clock = new FakeClock();
+    const onError = vi.fn();
+    const onNotice = vi.fn();
+    const cancel = vi.fn();
+    const loop = new MatchLoop({
+      game,
+      setup,
+      clock,
+      onError,
+      onNotice,
+      agents: { ana: { chooseCommand: () => new Promise<never>(() => undefined), cancel } },
+      show: () => null,
+    });
+    loop.start(() => undefined);
+    await clock.advance(600);
+    await settle();
+    await clock.advance(4999);
+    await settle();
+    expect(loop.session.revision).toBe(0);
+    await clock.advance(1);
+    await settle();
+    expect(loop.session.revision).toBe(1);
+    expect(cancel).toHaveBeenCalledOnce();
+    expect(onNotice).toHaveBeenCalledWith(
+      'The computer player "ana" took longer than 5 s, so it played a random move.',
+    );
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it('gives an agent the time that it names, and tells the agent its limit', async () => {
+    const clock = new FakeClock();
+    const limits: (number | undefined)[] = [];
+    const loop = new MatchLoop({
+      game,
+      setup,
+      clock,
+      onError: vi.fn(),
+      agentTimeLimit: 1000,
+      agents: {
+        ana: {
+          timeLimit: 8000,
+          chooseCommand: ({ timeLimit }) => {
+            limits.push(timeLimit);
+            return new Promise((resolve) => {
+              clock.schedule(() => {
+                resolve({ type: 'PLACE_MARK', cell: 4 });
+              }, 7000);
+            });
+          },
+        },
+      },
+      show: () => null,
+    });
+    loop.start(() => undefined);
+    await clock.advance(600);
+    await settle();
+    await clock.advance(7000);
+    await settle();
+    expect(limits).toEqual([8000]);
+    expect(loop.session.revision).toBe(1);
+  });
+
   it('stops when an agent chooses a command that the game refuses', async () => {
     const clock = new FakeClock();
     const onError = vi.fn();

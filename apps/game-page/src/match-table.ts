@@ -127,6 +127,7 @@ export async function openMatchTable(
       onChange: () => {
         report();
       },
+      onNotice,
       onError,
     },
     renderer,

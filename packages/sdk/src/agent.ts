@@ -11,6 +11,12 @@ export interface PlayerChoice<View, Command> {
   readonly actions: readonly Command[];
   /** Random numbers for this player. They have no effect on the randomness of the game. */
   readonly random: Random;
+  /**
+   * How long the agent may think about this move, in milliseconds, when the host gives it a budget.
+   * After that the host plays a random legal move instead, so an agent that searches should stop in
+   * time.
+   */
+  readonly timeLimit?: number;
 }
 
 /**
@@ -21,6 +27,11 @@ export interface PlayerChoice<View, Command> {
 export interface PlayerAgent<View, Command> {
   /** Chooses a legal command. It can take its time, for example to ask a language model. */
   chooseCommand(choice: PlayerChoice<View, Command>): Command | Promise<Command>;
+  /**
+   * The time this agent needs for one move, in milliseconds, when it needs another budget than the
+   * host's default of 5 seconds.
+   */
+  readonly timeLimit?: number;
 }
 
 /** A computer player that picks any legal command. It works for every game that lists its actions. */
