@@ -1,0 +1,25 @@
+{
+  "name": "ne-ljuti-se-covece-pixi",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Ne ljuti se \u010dove\u010de drawn with Pixi through the Pixi kit, written by hand",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@boardgame-studio/renderer-kit-pixi": "^0.0.0",
+    "@boardgame-studio/renderer-protocol": "^0.0.0",
+    "ne-ljuti-se-covece": "workspace:*",
+    "pixi.js": "8.23.0"
+  },
+  "devDependencies": {
+    "@boardgame-studio/core-testkit": "^0.0.0",
+    "@boardgame-studio/renderer-testkit": "^0.0.0",
+    "@boardgame-studio/sdk": "^0.0.0"
+  }
+}

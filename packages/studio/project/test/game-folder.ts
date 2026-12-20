@@ -27,13 +27,16 @@ export function createFolder(): string {
   return folder;
 }
 
-/** Copies a reference game. Its dependencies can be in a folder above, as in a monorepo. */
+/**
+ * Copies a test game from `fixtures/games`: frozen copies of reference games, which live in the
+ * games repository. Its dependencies can be in a folder above, as in a monorepo.
+ */
 export function copyGame(
   name: string,
   folder: string,
   { modules = folder }: { readonly modules?: string } = {},
 ): void {
-  const source = path.join(repository, 'games', name);
+  const source = path.join(repository, 'fixtures/games', name);
   const parts = ['game.json', 'package.json', 'src', 'assets', 'docs', 'core', 'client'];
   for (const part of parts) {
     const from = path.join(source, part);

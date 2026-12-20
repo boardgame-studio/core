@@ -1,0 +1,17 @@
+{
+  "name": "gem-rivals-shared",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "What the renderers of Gem Rivals share: names and descriptions, colors, the images, and the choice of gems",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "gem-rivals": "workspace:*"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "gem-rivals",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "The core of Gem Rivals: rules and computer players for two rivals with a board of tokens and jewel cards",
+  "type": "module",
+  "exports": {
+    "./rules": "./src/rules/index.ts",
+    "./agents": "./src/agents/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@boardgame-studio/sdk": "^0.0.0"
+  },
+  "devDependencies": {
+    "@boardgame-studio/core-testkit": "^0.0.0"
+  }
+}

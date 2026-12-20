@@ -92,7 +92,7 @@ describe('Library', () => {
   it('replaces the folders of games with a folder that contains them all', () => {
     const home = createFolder();
     const several = createGames('oware', 'hearts');
-    const elsewhere = path.join(createGames('tablic'), 'tablic');
+    const elsewhere = path.join(createGames('tic-tac-toe'), 'tic-tac-toe');
     for (const folder of [path.join(several, 'oware'), elsewhere, several]) {
       new Library(home).add(folder);
     }

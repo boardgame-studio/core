@@ -1,0 +1,23 @@
+{
+  "manifestVersion": 2,
+  "id": "ne-ljuti-se-covece",
+  "name": "Ne ljuti se čoveče",
+  "description": "Race four pieces around the board, and send the others back to the start.",
+  "platform": "^0.0.0",
+  "rules": "core/src/rules/index.ts",
+  "clients": [
+    {
+      "name": "HTML",
+      "kind": "browser",
+      "module": "client/dom/src/index.ts"
+    },
+    {
+      "name": "Pixi",
+      "kind": "browser",
+      "module": "client/pixi/src/index.ts"
+    }
+  ],
+  "assets": "client/assets",
+  "capabilities": ["randomness"],
+  "tags": ["dice", "race"]
+}
