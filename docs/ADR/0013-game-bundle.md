@@ -1,6 +1,6 @@
 # 13. The game bundle: what `bgs build` writes, and what a host runs
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-20
 - Changes: [ADR 5](0005-game-projects.md)
 
