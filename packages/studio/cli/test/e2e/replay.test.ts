@@ -40,7 +40,11 @@ describe('the Replay Viewer', () => {
     await bar.getByRole('button', { name: 'Play' }).click();
     await bar.getByRole('button', { name: 'Stop' }).waitFor();
     await bar.getByText('Revision 5 of 5').waitFor();
-    await game.getByText('Player 1 wins').waitFor({ state: 'attached' });
+    // The view can be the winner's own.
+    await game
+      .locator('.ttt-status')
+      .getByText(/^(?:You win!|Player 1 wins\.)$/)
+      .waitFor({ state: 'attached' });
     await bar.getByRole('button', { name: 'Play' }).waitFor();
     await page.getByRole('button', { name: 'Show revision 2' }).click();
     await bar.getByText('Revision 2 of 5').waitFor();
@@ -77,7 +81,7 @@ describe('the Replay Viewer', () => {
     await page.getByRole('button', { name: 'Replay Passing' }).click();
     await page.getByText('Revision 0 of 3').waitFor();
     await page.getByLabel('Show as').selectOption('Player 3');
-    await game.getByText('Choose three cards for Player 4').waitFor({ state: 'attached' });
+    await game.getByText('Choose 3 more cards to pass to Player 4.').waitFor({ state: 'attached' });
   });
 
   it('explains a file that is not a match', async () => {

@@ -13,7 +13,6 @@
     "build:cli": "node tooling/scripts/copy-template.js && pnpm build:pages",
     "build:pages": "pnpm --filter @boardgame-studio/game-page --filter @boardgame-studio/studio build",
     "studio": "pnpm build && node packages/studio/cli/dist/main.js dev packages/game-examples",
-    "playground": "pnpm --filter @boardgame-studio/playground dev",
     "typecheck": "tsc -b",
     "lint": "NODE_OPTIONS=--max-old-space-size=6144 eslint . && prettier --check .",
     "format": "eslint . --fix && prettier --write .",

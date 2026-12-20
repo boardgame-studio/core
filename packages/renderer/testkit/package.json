@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "license": "MIT",
-  "description": "Tools to test renderers: the checks of the protocol, and of the scene contract",
+  "description": "Tools to test renderers: a harness that plays the host, and the checks of the protocol",
   "type": "module",
   "sideEffects": false,
   "exports": {
@@ -17,7 +17,6 @@
     "!dist/.tsbuildinfo"
   ],
   "dependencies": {
-    "@boardgame-studio/scene-contract": "workspace:*",
     "@boardgame-studio/renderer-protocol": "workspace:*"
   }
 }

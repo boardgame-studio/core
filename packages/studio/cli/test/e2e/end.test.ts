@@ -11,8 +11,10 @@ async function playToTheEnd(studio: StudioPage): Promise<void> {
   await startMatch(studio);
   for (const [move, cell] of [0, 3, 1, 4, 2].entries()) {
     const player = (move % 2) + 1;
-    await game.getByText(`Your turn, Player ${player}`).waitFor({ state: 'attached' });
-    await game.locator(`[data-node="cell-${cell}"]`).press('Enter');
+    // Player 1 plays X, and player 2 plays O.
+    const mark = player === 1 ? 'X' : 'O';
+    await game.getByText(`Your turn. You play ${mark}.`).waitFor({ state: 'attached' });
+    await game.locator(`[data-cell="${cell}"]`).press('Enter');
     if (move < 4) await page.getByText(new RegExp(`^Move ${move + 2}:`)).waitFor();
   }
 }
@@ -31,7 +33,10 @@ describe('the end of a match', () => {
     // can give a click to the frame while it has not painted the dialog, but a key reaches the button.
     expect(await end.getByText('Match over after 5 moves').count()).toBe(1);
     expect(await end.getByRole('row', { name: /Player 1.*Winner/ }).count()).toBe(1);
-    await game.getByText('X  Player 1 (winner)').waitFor({ state: 'attached' });
+    await game
+      .locator('.ttt-player.is-winner')
+      .getByText(/^X Player 1/)
+      .waitFor({ state: 'attached' });
 
     await end.getByRole('button', { name: 'Show the board' }).press('Enter');
     await end.waitFor({ state: 'detached' });

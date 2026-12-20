@@ -28,9 +28,6 @@ const packages = [
   'sdk',
   'core-engine',
   'runtime-headless',
-  // The core testkit and the plugin still need these two, until the scene toolkit goes (MAL-263).
-  'scene-contract',
-  'scene-sdk',
   'renderer-protocol',
   'renderer-kit-dom',
   'renderer-kit-pixi',
@@ -67,12 +64,7 @@ function usePlugin(folder) {
     edit(name, (text) => JSON.stringify(change(JSON.parse(text)), null, 2));
   editJson('core/package.json', ({ dependencies, ...rest }) => ({
     ...rest,
-    // The plugin also has parts for pictures, so it needs the contract as a peer.
-    dependencies: {
-      ...dependencies,
-      [`${SCOPE}/${PLUGIN}`]: '^0.0.0',
-      [`${SCOPE}/scene-contract`]: '^0.0.0',
-    },
+    dependencies: { ...dependencies, [`${SCOPE}/${PLUGIN}`]: '^0.0.0' },
   }));
   editJson('game.json', (manifest) => ({ ...manifest, plugins: [`${SCOPE}/${PLUGIN}`] }));
   edit(

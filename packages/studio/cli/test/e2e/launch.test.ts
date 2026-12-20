@@ -17,21 +17,22 @@ describe('the start of a match', () => {
     await page.getByLabel('Points to end').fill('20');
     await page.getByLabel('Seed').fill('same');
     await startMatch(studio);
-    await game.getByText(/^Choose three cards/).waitFor({ state: 'attached' });
+    await game.getByText(/^Choose 3 more cards/).waitFor({ state: 'attached' });
     const tools = page.getByRole('complementary', { name: 'Tools' });
     await tools.getByRole('row', { name: 'Ana Person' }).waitFor();
     await tools.getByRole('row', { name: 'target 20' }).waitFor();
 
     /** The cards of the first player, who is always on the screen at the start. */
-    const getCards = () => game.locator('[data-node] >> visible=true').allTextContents();
+    const hand = game.getByRole('group', { name: 'Your hand' }).getByRole('button');
+    const getCards = () =>
+      hand.evaluateAll((cards) => cards.map((card) => card.getAttribute('aria-label')));
     const cards = await getCards();
     // A chosen card shows when the new match is there. The number of the move does not, because the
     // computer players move at once.
-    const card = game.getByRole('button', { name: / of (?:clubs|diamonds|hearts|spades)$/ });
-    await card.first().press('Enter');
-    await game.getByRole('button', { name: 'Pass 1 of 3' }).waitFor({ state: 'attached' });
+    await hand.first().press('Enter');
+    await game.getByText(/^Choose 2 more cards/).waitFor({ state: 'attached' });
     await tools.getByRole('button', { name: 'Restart' }).click();
-    await game.getByRole('button', { name: 'Pass 0 of 3' }).waitFor({ state: 'attached' });
+    await game.getByText(/^Choose 3 more cards/).waitFor({ state: 'attached' });
     expect(await getCards()).toEqual(cards);
 
     // The choices stay for the next match, also after a visit to another page.

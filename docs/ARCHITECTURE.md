@@ -4,7 +4,7 @@ Boardgame Studio lets a developer write a board game's rules once and then run t
 
 This page is the entry point. The [decision records](#decision-records) explain the reasons behind it. When this page or a decision record disagrees with the [development plan](../board-game-platform-development-plan.md), the plan is out of date.
 
-To write a game, read the [Game SDK guide](GAME_SDK.md). To draw a game, or to write a renderer, read the [presentation guide](PRESENTATION_CONTRACT.md). To share parts between games, read the [plugin guide](PLUGINS.md). The [accessibility guide](ACCESSIBILITY.md) describes keyboard control and screen readers. The [performance guide](PERFORMANCE.md) contains the budget of the renderer. The [SDK review](SDK_REVIEW.md) lists what the reference games taught us.
+To write a game, read the [Game SDK guide](GAME_SDK.md). To run it and to add clients, read the [Studio guide](STUDIO.md). To share parts between games, read the [plugin guide](PLUGINS.md). The [accessibility guide](ACCESSIBILITY.md) describes keyboard control and screen readers. The [SDK review](SDK_REVIEW.md) lists what the reference games taught us.
 
 Most packages named here do not exist yet. They are added when a task needs them.
 
@@ -22,68 +22,41 @@ The reference games are Tic-tac-toe, Oware, Hearts, Ne ljuti se čoveče, Tabli�
 
 ## How a move travels
 
-> [!NOTE]
-> [ADR 8](ADR/0008-renderer-owns-experience.md) changes this boundary during M3.4. The section [The new boundary](#the-new-boundary) shows where it goes. The rest of this page describes the code as it is now.
+A client receives what one player may know, and sends commands. It decides everything else: the look, the gestures, the layout, and the choice in progress. [ADR 8](ADR/0008-renderer-owns-experience.md) explains this boundary.
 
 ```mermaid
 flowchart LR
-    RENDERER[Renderer] -- intent --> ADAPTER[Game's presentation adapter]
-    ADAPTER -- command --> RUNTIME[Runtime]
-    RUNTIME -- command --> ENGINE[State Engine]
-    ENGINE -- calls --> RULES[Game rules]
-    ENGINE -- state and events --> RUNTIME
-    RUNTIME -- player view and player events --> ADAPTER
-    ADAPTER -- presentation model --> RENDERER
-```
-
-1. The renderer reports an intent, such as "node `card-7` was activated".
-2. The game's adapter turns it into a command, or updates a choice in progress.
-3. The runtime gives the command to the engine, together with the player's identity.
-4. The engine runs the game's rules, which return a new state and events, or a rule error.
-5. The rules filter the state and the events for each player.
-6. The adapter builds a new presentation model, and the renderer draws it.
-
-In a hosted match, steps 3 to 5 run on the server. In a local match, they run in the browser.
-
-## The new boundary
-
-A renderer receives what one player may know, and sends commands. It decides everything else: the look, the gestures, the layout, and the choice in progress.
-
-```mermaid
-flowchart LR
-    RENDERER[Renderer] -- command --> HOST[Host]
+    CLIENT[Client] -- command --> HOST[Host]
     HOST -- command --> ENGINE[State Engine]
     ENGINE -- calls --> RULES[Game core]
     ENGINE -- state and events --> HOST
-    HOST -- "update: player view, actions, player events" --> RENDERER
-    RENDERER -- shown --> HOST
+    HOST -- "update: player view, actions, player events" --> CLIENT
+    CLIENT -- shown --> HOST
 ```
 
-1. A renderer sends a command of the game, such as `{ type: 'PLAY', card: 'escort', front: 'sky' }`. How the player chose it, with a click, a drag, or a key, is the renderer's choice.
+1. A client sends a command of the game, such as `{ type: 'PLAY', card: 'escort', front: 'sky' }`. How the player chose it, with a click, a drag, or a key, is the client's choice.
 2. The host gives the command to the engine, together with the player's identity.
 3. The engine runs the rules, which return a new state and events, or a rule error.
-4. The host sends each renderer an update with the player's view, actions, and events.
-5. The renderer shows the change, and reports when it is shown.
+4. The rules filter the state and the events for each player. The host sends each client an update with the player's view, actions, and events.
+5. The client shows the change, and reports when it is shown.
 
-A renderer can be a page in the browser, a 3D scene, or a program in a terminal. Each is its own package. The scene contract and the Pixi renderer stay as a toolkit that a browser renderer may use.
+In a hosted match, steps 2 to 4 run on the server. In a local match, they run in the browser.
 
-## Four kinds of state
+A client can be a page in the browser, a 3D scene, or a program in a terminal. Each is its own package in the `client` folder of the game, and speaks the renderer protocol. Clients share code only through libraries: the DOM kit and the Pixi kit, the levels of plugins, and the `client/shared` package of a game ([ADR 10](ADR/0010-no-scene-toolkit.md)).
 
-| State                   | Owner                       | Contents                                         | Hidden information     |
-| ----------------------- | --------------------------- | ------------------------------------------------ | ---------------------- |
-| Game State              | State Engine                | Everything the rules need                        | Yes                    |
-| Player View             | Game rules, for one player  | What that player may know                        | Only what they may see |
-| Presentation Model      | Game's presentation adapter | What to show: boards, cards, panels, and actions | Only what they may see |
-| Renderer internal state | Renderer                    | Textures, camera, hover, and animation progress  | No                     |
+## Three kinds of state
+
+| State        | Owner                      | Contents                                                  | Hidden information     |
+| ------------ | -------------------------- | --------------------------------------------------------- | ---------------------- |
+| Game State   | State Engine               | Everything the rules need                                 | Yes                    |
+| Player View  | Game rules, for one player | What that player may know                                 | Only what they may see |
+| Client state | Client                     | The choice in progress, layout, camera, hover, animations | Only what they may see |
 
 Example from Hearts:
 
 - **Game State** holds all four hands.
 - **Ana's Player View** holds Ana's cards and the number of cards in the other hands.
-- **Ana's Presentation Model** holds 13 face-up card nodes and three stacks of face-down cards.
-- **Renderer internal state** holds how far a card has moved in its animation.
-
-A choice in progress, such as three marked cards, is called interaction state. The runtime stores it, and the adapter changes it. It is not part of the Game State.
+- **Ana's client** holds the three cards that she has marked to pass, and how far a card has moved in its animation.
 
 ## Packages
 
@@ -92,35 +65,39 @@ An arrow means "may import". The diagram leaves out direct imports of `sdk` by t
 ```mermaid
 flowchart BT
     SDK[sdk]
-    CONTRACT[scene-contract]
     ENGINE[core-engine] --> SDK
-    RULES[Game: rules] --> SDK
-    PSDK[scene-sdk] --> SDK
-    PSDK --> CONTRACT
-    PIXI[scene-pixi] --> CONTRACT
-    RKIT[renderer-testkit] --> CONTRACT
-    ADAPTER[Game: presentation] --> RULES
-    ADAPTER --> PSDK
-    ADAPTER --> CONTRACT
-    RULES --> PRULES[Plugin: rules]
-    ADAPTER --> PVIEW[Plugin: presentation]
+    CORE[Game: core] --> SDK
+    CORE --> PCORE[Plugin: core]
+    PROTOCOL[renderer-protocol] --> SDK
+    KITDOM[renderer-kit-dom]
+    KITPIXI[renderer-kit-pixi]
+    SHARED[Game: client/shared] --> CORE
+    DOM[Game: client/dom] --> SHARED
+    DOM --> KITDOM
+    DOM --> PROTOCOL
+    DOM --> PDOM[Plugin: dom]
+    PIXI[Game: client/pixi] --> SHARED
+    PIXI --> KITPIXI
+    PIXI --> PROTOCOL
+    PIXI --> PPIXI[Plugin: pixi]
+    RKIT[renderer-testkit] --> PROTOCOL
     HEADLESS[runtime-headless] --> ENGINE
     LOCAL[runtime-local] --> ENGINE
-    LOCAL --> PSDK
-    LOCAL --> CONTRACT
+    LOCAL --> PROTOCOL
     GAMEPAGE[Game page] --> LOCAL
-    GAMEPAGE --> PIXI
     STUDIO[apps/studio] -. messages .-> GAMEPAGE
     CLI[studio-cli] -->|contains the build of| GAMEPAGE
     CLI -->|contains the build of| STUDIO
     CLI --> SDK
 ```
 
+A client imports only the types of the core, and its shared package. The kits need nothing of the platform.
+
 These rules always hold:
 
-- The engine, the SDK, and game rules work without a browser, Node.js, React, or a renderer.
-- A renderer never sees game state, player views, commands, or game types.
-- Only a game's adapter turns intents into commands. React never interprets a command.
+- The engine, the SDK, and the core of a game work without a browser, Node.js, React, or a client.
+- A client never sees the game state. It knows only the view of its player, the commands it may send, and the events for its player.
+- The core of a game knows no client, and the shared parts of the clients know no technology of pictures.
 - The engine does not know about runtimes, and no platform package knows a specific game or plugin.
 
 The exact list is in [`tooling/boundaries/layers.js`](../tooling/boundaries/layers.js). CI fails on a forbidden import, a circular import, or a package that is missing from the list.

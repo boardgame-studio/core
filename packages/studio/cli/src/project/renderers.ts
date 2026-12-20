@@ -11,7 +11,7 @@ export interface InstalledRenderer {
   readonly kind: RendererEntry['kind'];
   /**
    * What the page of the game imports: a path in the game folder, such as
-   * `/src/presentation/index.ts`, or the name of the package.
+   * `/client/dom/src/index.ts`, or the name of the package.
    */
   readonly specifier: string;
   /** The real place of a renderer package. It can be outside of the game folder. */

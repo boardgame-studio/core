@@ -11,7 +11,7 @@ beforeEach(() => {
   root = realpathSync(mkdtempSync(path.join(tmpdir(), 'boundaries-')));
   write({
     'plugins/playing-cards/package.json': JSON.stringify({ name: `${scope}/plugin-playing-cards` }),
-    'plugins/playing-cards/plugin.json': JSON.stringify({ levels: ['core', 'scene'] }),
+    'plugins/playing-cards/plugin.json': JSON.stringify({ levels: ['core', 'dom', 'pixi'] }),
   });
 });
 afterEach(() => {
@@ -40,13 +40,11 @@ describe('package boundaries', () => {
   it.each([
     ['packages/core/engine/src/a.ts', `${scope}/sdk`],
     ['packages/sdk/src/a.ts', 'zod'],
-    ['packages/scene/pixi/src/a.ts', `${scope}/scene-contract`],
-    ['packages/scene/pixi/src/a.ts', 'pixi.js'],
+    ['packages/renderer/kit-pixi/src/a.ts', 'pixi.js'],
     [`${game}/rules/a.ts`, `${scope}/sdk`],
-    [`${game}/presentation/a.ts`, `${scope}/scene-sdk`],
     [`${game}/rules/a.ts`, `${scope}/plugin-playing-cards/core`],
-    [`${game}/presentation/a.ts`, `${scope}/plugin-playing-cards/scene`],
-    [`${plugin}/scene/a.ts`, `${scope}/scene-contract`],
+    [`${plugin}/pixi/a.ts`, 'pixi.js'],
+    [`${plugin}/dom/a.ts`, `${scope}/renderer-kit-dom`],
     [`${plugin}/core/a.ts`, `${scope}/sdk`],
     ['apps/studio/src/a.ts', 'react'],
   ])('%s may import %s', async (file, imported) => {
@@ -56,29 +54,29 @@ describe('package boundaries', () => {
   it.each([
     ['packages/sdk/src/a.ts', `${scope}/core-engine`, 'layer:sdk'],
     ['packages/sdk/src/a.ts', 'react', 'layer:sdk'],
-    ['packages/core/engine/src/a.ts', `${scope}/scene-pixi`, 'layer:core-engine'],
+    ['packages/core/engine/src/a.ts', `${scope}/renderer-kit-pixi`, 'layer:core-engine'],
     ['packages/core/engine/src/a.ts', `${scope}/runtime-local`, 'layer:core-engine'],
     ['packages/core/engine/src/a.ts', 'react', 'layer:core-engine'],
     ['packages/core/engine/src/a.ts', 'pixi.js', 'layer:core-engine'],
     ['packages/core/engine/src/a.ts', 'node:fs', 'layer:core-engine'],
-    ['packages/scene/pixi/src/a.ts', `${scope}/core-engine`, 'layer:scene-pixi'],
-    ['packages/scene/pixi/src/a.ts', `${scope}/sdk`, 'layer:scene-pixi'],
-    ['packages/scene/contract/src/a.ts', `${scope}/sdk`, 'layer:scene-contract'],
+    ['packages/renderer/kit-pixi/src/a.ts', `${scope}/core-engine`, 'layer:renderer-kit-pixi'],
+    ['packages/renderer/kit-pixi/src/a.ts', `${scope}/sdk`, 'layer:renderer-kit-pixi'],
+    ['packages/renderer/kit-dom/src/a.ts', `${scope}/sdk`, 'layer:renderer-kit-dom'],
     [`${game}/rules/a.ts`, `${scope}/core-engine`, 'game:rules'],
-    [`${game}/rules/a.ts`, `${scope}/scene-contract`, 'game:rules'],
-    [`${game}/presentation/a.ts`, `${scope}/scene-pixi`, 'game:presentation'],
+    [`${game}/rules/a.ts`, `${scope}/renderer-protocol`, 'game:rules'],
     [`${game}/rules/a.ts`, `${scope}/playing-cards/presentation`, 'game:rules'],
-    [`${game}/rules/a.ts`, `${scope}/plugin-playing-cards/scene`, 'game:rules'],
-    [`${plugin}/core/a.ts`, `${scope}/scene-contract`, 'plugin:core'],
-    [`${plugin}/core/a.ts`, `${scope}/plugin-playing-cards/scene`, 'plugin:core'],
+    [`${game}/rules/a.ts`, `${scope}/plugin-playing-cards/dom`, 'game:rules'],
+    [`${plugin}/core/a.ts`, `${scope}/renderer-kit-dom`, 'plugin:core'],
+    [`${plugin}/core/a.ts`, `${scope}/plugin-playing-cards/pixi`, 'plugin:core'],
+    [`${plugin}/dom/a.ts`, 'pixi.js', 'plugin:dom'],
     ['packages/sdk/src/a.ts', '../../../plugins/playing-cards/src/core/index.ts', 'layer:sdk'],
   ])('%s must not import %s', async (file, imported, rule) => {
     expect(await rulesBrokenBy(file, imported)).toEqual([rule]);
   });
 
   it.each([
-    ['packages/scene/pixi/src/a.ts', 'layer:scene-pixi'],
-    ['packages/scene/contract/src/a.ts', 'layer:scene-contract'],
+    ['packages/renderer/kit-pixi/src/a.ts', 'layer:renderer-kit-pixi'],
+    ['packages/renderer/kit-dom/src/a.ts', 'layer:renderer-kit-dom'],
     ['apps/studio/src/a.ts', 'app-imports-game'],
   ])('%s must not import a game', async (file, rule) => {
     write({ [`${game}/rules/index.ts`]: 'export const game = 1;\n' });
@@ -86,13 +84,11 @@ describe('package boundaries', () => {
     expect(await rulesBrokenBy(file, imported)).toEqual([rule]);
   });
 
-  it('lets the presentation use the rules, but not the reverse', async () => {
+  it('lets the agents use the rules, but not the reverse', async () => {
     write({ [`${game}/rules/index.ts`]: 'export const size = 1;\n' });
-    expect(await rulesBrokenBy(`${game}/presentation/a.ts`, '../rules/index.ts')).toEqual([]);
-    write({ [`${game}/presentation/view.ts`]: 'export const view = 1;\n' });
-    expect(await rulesBrokenBy(`${game}/rules/b.ts`, '../presentation/view.ts')).toEqual([
-      'game:rules',
-    ]);
+    expect(await rulesBrokenBy(`${game}/agents/a.ts`, '../rules/index.ts')).toEqual([]);
+    write({ [`${game}/agents/plan.ts`]: 'export const plan = 1;\n' });
+    expect(await rulesBrokenBy(`${game}/rules/b.ts`, '../agents/plan.ts')).toEqual(['game:rules']);
   });
 
   it('keeps games apart from each other', async () => {
@@ -104,7 +100,7 @@ describe('package boundaries', () => {
 
   it('checks imports that bring in only types', async () => {
     write({
-      'packages/scene/pixi/src/a.ts': `import type { State } from '${scope}/core-engine';\nexport type A = State;\n`,
+      'packages/renderer/kit-pixi/src/a.ts': `import type { State } from '${scope}/core-engine';\nexport type A = State;\n`,
     });
     expect(await findViolations(root)).toHaveLength(1);
   });
@@ -136,13 +132,11 @@ describe('package boundaries', () => {
         "import '../core/index.ts';\nimport '@boardgame-studio/renderer-kit-dom';\n",
     });
     expect(await findViolations(root)).toEqual([]);
-    expect(await rulesBrokenBy(`${dice}/dom/b.ts`, `${scope}/scene-contract`)).toEqual([
+    expect(await rulesBrokenBy(`${dice}/dom/b.ts`, `${scope}/renderer-kit-pixi`)).toEqual([
       'plugin:dom',
     ]);
     expect(await rulesBrokenBy(`${dice}/core/b.ts`, '../dom/index.ts')).toContain('plugin:core');
-    expect(await rulesBrokenBy(`${dice}/scene/a.ts`, '../core/index.ts')).toContain(
-      'plugin-folder',
-    );
+    expect(await rulesBrokenBy(`${dice}/pixi/a.ts`, '../core/index.ts')).toContain('plugin-folder');
   });
 
   it('keeps a game core away from the pictures of a plugin', async () => {
@@ -172,16 +166,14 @@ describe('package boundaries', () => {
     const broken = (file, imported) => rulesBrokenBy(`${gem}/${file}`, imported);
     expect(await broken('client/dom/src/a.ts', `${scope}/renderer-kit-dom`)).toEqual([]);
     expect(await broken('client/dom/src/b.ts', '../../shared/src/index.ts')).toEqual([]);
-    expect(await broken('client/scene/src/a.ts', `${scope}/plugin-playing-cards/scene`)).toEqual(
-      [],
-    );
+    expect(await broken('client/pixi/src/a.ts', `${scope}/plugin-playing-cards/pixi`)).toEqual([]);
     expect(await broken('core/src/rules/b.ts', '../../../client/shared/src/index.ts')).toContain(
       'game:core',
     );
     expect(await broken('client/shared/src/b.ts', `${scope}/renderer-kit-dom`)).toContain(
       'game:client/shared',
     );
-    expect(await broken('client/dom/src/c.ts', `${scope}/scene-sdk`)).toContain('game:client/dom');
+    expect(await broken('client/dom/src/c.ts', 'pixi.js')).toContain('game:client/dom');
   });
 
   it('finds a package by its name, in any folder of the workspace', async () => {

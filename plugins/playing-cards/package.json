@@ -12,10 +12,6 @@
       "types": "./dist/core/index.d.ts",
       "default": "./dist/core/index.js"
     },
-    "./scene": {
-      "types": "./dist/scene/index.d.ts",
-      "default": "./dist/scene/index.js"
-    },
     "./dom": {
       "types": "./dist/dom/index.d.ts",
       "default": "./dist/dom/index.js"
@@ -32,20 +28,15 @@
     "plugin.json"
   ],
   "peerDependencies": {
-    "@boardgame-studio/scene-contract": "workspace:*",
     "@boardgame-studio/renderer-kit-dom": "workspace:*",
     "pixi.js": "8.23.0"
   },
   "devDependencies": {
     "@boardgame-studio/sdk": "workspace:*",
-    "@boardgame-studio/scene-contract": "workspace:*",
     "@boardgame-studio/renderer-kit-dom": "workspace:*",
     "pixi.js": "8.23.0"
   },
   "peerDependenciesMeta": {
-    "@boardgame-studio/scene-contract": {
-      "optional": true
-    },
     "@boardgame-studio/renderer-kit-dom": {
       "optional": true
     },

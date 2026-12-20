@@ -6,18 +6,15 @@ import {
   type GameEvent,
   type GameManifest,
 } from '@boardgame-studio/sdk';
-import type { GamePresentationAdapter } from '@boardgame-studio/scene-sdk';
 import {
   RENDERER_PROTOCOL_VERSION,
   type BrowserHost,
   type GameRenderer,
 } from '@boardgame-studio/renderer-protocol';
-import { createSceneRenderer } from '@boardgame-studio/scene-renderer';
-import { listAdapter } from './list-adapter.js';
+import { listRenderer } from './list-renderer.js';
 
 /** The page knows no game, so it knows nothing about their types either. */
 export type AnyGame = GameDefinition<unknown, GameCommand, GameEvent, unknown, unknown, GameEvent>;
-export type AnyAdapter = GamePresentationAdapter<unknown, GameCommand, GameEvent, unknown>;
 export type AnyRenderer = GameRenderer<unknown, GameCommand, GameEvent, BrowserHost>;
 
 /** A renderer from `game.json`. Its code loads only when the page uses it. */
@@ -47,9 +44,8 @@ export function getGame({ manifest, rules }: GameModules): AnyGame {
 }
 
 /**
- * Loads a renderer by its name, or the default one that runs in a browser for `null`. A
- * presentation adapter becomes a renderer through the scene toolkit, and a game without a renderer
- * gets a list of its commands.
+ * Loads a renderer by its name, or the default one that runs in a browser for `null`. A game
+ * without a renderer gets a list of its commands.
  */
 export async function loadRenderer(
   { renderers }: GameModules,
@@ -71,7 +67,7 @@ export async function loadRenderer(
         `The renderers of this game do not run in a browser: ${renderers.map(({ name }) => `"${name}"`).join(', ')}.`,
       );
     }
-    return createSceneRenderer(listAdapter);
+    return listRenderer;
   }
   const value = (await chosen.load()).default;
   const source = `the renderer "${chosen.name}"`;
@@ -84,12 +80,9 @@ export async function loadRenderer(
     }
     return value as unknown as AnyRenderer;
   }
-  if (isObject(value) && typeof value.buildScene === 'function') {
-    return createSceneRenderer(value as unknown as AnyAdapter);
-  }
   throw new PlatformError(
     'INVALID_MODULE',
-    `The default export of ${source} must be a renderer from "defineRenderer", or a presentation adapter.`,
+    `The default export of ${source} must be a renderer from "defineRenderer".`,
   );
 }
 

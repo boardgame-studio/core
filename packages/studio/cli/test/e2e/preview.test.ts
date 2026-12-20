@@ -7,7 +7,7 @@ import { edit, startMatch, startStudio, useBrowser, type StudioPage } from './st
 const open = useBrowser();
 
 const RULES = 'core/src/rules/index.ts';
-const ADAPTER = 'client/scene/src/index.ts';
+const CLIENT = 'client/dom/src/board.ts';
 const FREE = 'if (state.board[cell] !== null)';
 
 async function openGame(name: string) {
@@ -28,29 +28,26 @@ async function openTwo() {
   return opened;
 }
 
-/** The picture of the other player comes after the animation. */
+/** The picture of the other player comes after the animation. Player 1 plays X, player 2 O. */
 async function waitForTurn({ game }: Pick<StudioPage, 'game'>, player: number): Promise<void> {
+  const mark = player === 1 ? 'X' : 'O';
   await game
-    .getByText(new RegExp(`^(?:Your turn|Go on), Player ${player}`))
+    .getByText(new RegExp(`^(?:Your turn|Go on)\\. You play ${mark}\\.`))
     .waitFor({ state: 'attached' });
 }
 
 async function play({ game, page }: StudioPage, cell: number, move: number): Promise<void> {
   await waitForTurn({ game }, 2 - (move % 2));
-  await game.locator(`[data-node="cell-${cell}"]`).press('Enter');
+  await game.locator(`[data-cell="${cell}"]`).press('Enter');
   await page.getByText(new RegExp(`^Move ${move + 1}:`)).waitFor();
 }
 
 describe('a change of the code during a match', () => {
-  it('keeps the match when the adapter changes', async () => {
+  it('keeps the match when the client changes', async () => {
     const { page, game, studio, change } = await openTwo();
     await play(studio, 4, 1);
-    change(
-      ADAPTER,
-      'text: describeStatus(input)',
-      "text: describeStatus(input).replace('Your turn', 'Go on')",
-    );
-    await game.getByText('Go on, Player 2').waitFor({ state: 'attached' });
+    change(CLIENT, '`Your turn. You play', '`Go on. You play');
+    await game.getByText('Go on. You play O.').waitFor({ state: 'attached' });
     await page.getByText('Move 2: Player 2').waitFor();
     expect(await page.getByText('The rules have changed').count()).toBe(0);
     await play(studio, 0, 2);
@@ -88,7 +85,7 @@ describe('a change of the code during a match', () => {
     await page.getByRole('alert').waitFor({ state: 'detached' });
     await play(studio, 0, 2);
     await waitForTurn(studio, 1);
-    await studio.game.locator('[data-node="cell-1"]').press('Enter');
+    await studio.game.locator('[data-cell="1"]').press('Enter');
     await page.getByRole('alert').getByText(/Oops/).first().waitFor();
     await page.getByRole('button', { name: 'Restart' }).click();
     await page.getByRole('alert').waitFor({ state: 'detached' });
@@ -103,10 +100,10 @@ describe('the preview', () => {
       await page.getByRole('button', { name: 'Restart' }).click();
       await page.getByText(/^Move 1:/).waitFor();
       // The old picture goes after its page has closed, which takes longer on a busy computer.
-      await expect.poll(() => game.locator('canvas').count(), { timeout: 15_000 }).toBe(1);
+      await expect.poll(() => game.locator('.ttt').count(), { timeout: 15_000 }).toBe(1);
     }
     await page.getByRole('button', { name: 'Leave match' }).click();
-    await game.locator('canvas').waitFor({ state: 'detached' });
+    await game.locator('.ttt').waitFor({ state: 'detached' });
     expect(await game.locator('#stage > *').count()).toBe(0);
   });
 
@@ -130,6 +127,8 @@ describe('the preview', () => {
     writeFileSync(path.join(folder, 'client/assets/die-1.svg'), 'not a picture');
     writeFileSync(path.join(folder, 'client/assets/other.png'), 'not a picture');
     const studio = await open(await startStudio(folder));
+    // The Pixi client loads all the pictures at its start, and the HTML client only those it shows.
+    await studio.page.getByLabel('Renderer').selectOption('Pixi');
     await startMatch(studio);
     await studio.page.getByText('The asset "die-1" cannot be loaded.').waitFor();
     await studio.page.getByText('The asset "other" cannot be loaded.').waitFor();
@@ -145,7 +144,7 @@ describe('the preview', () => {
     await waitForTurn(studio, 1);
     // The answer of the stuck page never comes, so nothing may wait for it.
     void studio.game
-      .locator('[data-node="cell-1"]')
+      .locator('[data-cell="1"]')
       .press('Enter')
       .catch(() => undefined);
     await page.getByRole('button', { name: 'Load the game again' }).click();

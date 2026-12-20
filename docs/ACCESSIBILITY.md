@@ -1,62 +1,46 @@
 # Accessibility
 
-A canvas is one picture for the browser. A screen reader finds nothing in it, and the keyboard cannot
-reach anything in it. This document describes what the platform does about that, and what it does not
-do yet.
+Each client of a game decides how a player reads it and plays it, as [ADR 8](ADR/0008-renderer-owns-experience.md) says. The kits give a client the parts that make this easy. This document describes those parts, what a client must do, and what the platform does not do yet.
 
-## The approach
+## A client in HTML
 
-The renderer puts invisible elements of the page above the canvas, one for each node with a meaning.
-They follow the places of the nodes, also when the camera moves.
+The page is the picture, so the browser and screen readers know every part of it. A client written with the DOM kit uses real elements:
 
-| Node                                        | Element                               |
-| ------------------------------------------- | ------------------------------------- |
-| Has an `interaction`                        | Button, with its `label` or its text  |
-| Can be selected                             | Button that is pressed or not pressed |
-| Has `interaction.disabled`                  | Disabled button without the focus     |
-| Group or container with a `label`           | Group, when it contains a button      |
-| Has a `label`, but nothing to use inside it | Image with this name                  |
-| Text                                        | Text that is read again when changed  |
-| Anything else                               | Nothing                               |
+- a `button` for everything that a player can use, with `aria-pressed` for a chosen thing, such as a marked card, and `aria-disabled` for a thing that cannot be used now. A disabled thing stays in the order of the keys, so that the keys can move across it;
+- a group with a name, such as "Your hand" or "Board", around things that belong together;
+- `describeTurn` for the line that says whose turn it is, or how the match ended;
+- `createAnnouncer` for the moves of the other players, which a screen reader then says;
+- an element with `role="alert"` for a command that the rules refused.
 
-The elements cause the same intents as the pointer, so a game adapter needs no extra code. It only
-needs good labels.
+`connectMoves` lets a player drag a thing to a place, or choose the thing and then the place, with the pointer or with the keys.
 
-## The keys
+## A client in Pixi
 
-| Key           | Action                                                                |
-| ------------- | --------------------------------------------------------------------- |
-| Tab           | The next thing to use: first hands and controls, and then the board   |
-| Arrow keys    | The closest thing to use in this direction                            |
-| Enter         | Use it, or put down what is carried                                   |
-| Space         | Carry a piece that can be dragged. For everything else, same as Enter |
-| Escape        | Stop carrying                                                         |
-| `+`, `-`, `0` | Zoom in, zoom out, show the whole board                               |
+A canvas is one picture for the browser. A screen reader finds nothing in it, and the keyboard cannot reach anything in it. `createAccessLayer` of the Pixi kit puts invisible elements of the page above the canvas, one for each thing that a player can read or use. The client gives it a list of things after each change:
 
-Carrying replaces dragging. The places where the piece can go are marked, and the arrow keys move
-only between them. When a node with the focus disappears, the focus goes to the closest other one.
-The camera follows the focus.
+| Field        | Meaning                                                                 |
+| ------------ | ----------------------------------------------------------------------- |
+| `id`         | Names the thing. The focus follows it from change to change.            |
+| `label`      | What a screen reader says, such as "Empty field, row 1, column 2".      |
+| `bounds`     | Where it is on the screen, so that the focus ring is where the thing is |
+| `isUsable`   | A thing that can be used becomes a button. Others are only read.        |
+| `isPressed`  | A button that is chosen, such as a picked card                          |
+| `isDisabled` | A button that cannot be used now. It stays in the order of the keys.    |
 
-## What a game must do
+The pointer passes through the elements to the canvas. A click, Enter or Space on a button calls `onActivate` with its `id`, so the client handles the keys and the pointer with the same code.
 
-- Give a `label` to every node with an `interaction`, unless it has a text. A label says what the node
-  is and what is on it, such as "Row 1, column 2, empty".
-- Give a `label` to everything that a player must know, such as the number of seeds in a house.
+## What a client must do
+
+- Give every thing that a player can use a name that says what it is and what is on it, such as "Row 1, column 2, empty".
+- Give a name to everything that a player must know, such as the number of seeds in a house.
 - Never show something only with a color.
-- Never put secret information into a label. A hidden card is "Hidden card".
-
-## Motion
-
-The renderer respects the reduced-motion setting of the device. Pieces are then in their new place at
-once.
+- Never put secret information into a name. A hidden card is "Hidden card".
+- Say the moves of the other players, and whose turn it is.
+- Respect the reduced-motion setting of the device: `prefers-reduced-motion` in CSS, or `prefersReducedMotion` of the Pixi kit. Pieces are then in their new place at once.
 
 ## Limits
 
-- It was tested with automated tests of names, roles, focus, and keys. It was not tested with a real
-  screen reader yet.
-- Nothing announces the moves of other players. Only changed texts are read again, such as whose turn
-  it is.
-- Text on the canvas does not follow the text size of the browser. The player can zoom the board, but
-  not panels on the screen.
+- The clients were tested with automated tests of names, roles, focus, and keys. They were not tested with a real screen reader yet.
+- Text on a Pixi canvas does not follow the text size of the browser.
 - There is no mode with higher contrast.
-- The hints for keys are only in English.
+- The texts are only in English.

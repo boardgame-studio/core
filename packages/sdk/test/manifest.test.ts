@@ -29,7 +29,7 @@ describe('parseManifest', () => {
       ...minimal,
       $schema: 'https://example.com/schema.json',
       clients: [
-        { name: 'Table', kind: 'browser', module: 'src/presentation/index.ts' },
+        { name: 'HTML', kind: 'browser', module: 'client/dom/src/index.ts' },
         { name: 'Cards', kind: 'browser', package: '@my-game/cards' },
         { name: 'Terminal', kind: 'terminal', package: 'my-game-terminal' },
       ],

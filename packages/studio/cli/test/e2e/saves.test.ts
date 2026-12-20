@@ -16,8 +16,8 @@ describe('saves and undo', () => {
     await page.getByLabel('Name of player 1').fill('Ana');
     await page.getByLabel('Who plays as player 2').selectOption('Person');
     await startMatch(studio);
-    await game.getByText('Your turn, Ana').waitFor({ state: 'attached' });
-    await game.locator('[data-node="cell-4"]').press('Enter');
+    await game.getByText('Your turn. You play X.').waitFor({ state: 'attached' });
+    await game.locator('[data-cell="4"]').press('Enter');
     await page.getByText('Move 2: Player 2').waitFor();
 
     await page.getByRole('tab', { name: 'Saves' }).click();
@@ -36,7 +36,7 @@ describe('saves and undo', () => {
     await page.getByText('undone').waitFor();
     await page.getByRole('tab', { name: 'State' }).click();
     await page.getByText('changed, was "player-1"').waitFor();
-    await game.getByText('Your turn, Ana').waitFor({ state: 'attached' });
+    await game.getByText('Your turn. You play X.').waitFor({ state: 'attached' });
     expect(await page.getByRole('button', { name: 'Undo' }).isDisabled()).toBe(true);
 
     // The save is there also after a restart of the Studio, and knows the names.
@@ -44,7 +44,7 @@ describe('saves and undo', () => {
     await page.getByRole('button', { name: 'Load Center taken' }).press('Enter');
     await page.getByText('Move 2: Player 2').waitFor();
     await page.getByRole('rowheader', { name: 'Ana' }).waitFor();
-    await game.getByText('Your turn, Player 2').waitFor({ state: 'attached' });
+    await game.getByText('Your turn. You play O.').waitFor({ state: 'attached' });
 
     // Another version of the rules cannot continue it, and the running match stays.
     edit(path.join(folder, 'core/src/rules/index.ts'), 'version: 1', 'version: 2');
@@ -70,7 +70,7 @@ describe('saves and undo', () => {
     const studio = await open(await startStudio(folder));
     const { page, game } = studio;
     await startMatch(studio);
-    await game.locator('[data-node="cell-4"]').press('Enter');
+    await game.locator('[data-cell="4"]').press('Enter');
     await page.getByText('Move 3: Player 1').waitFor();
     await page.getByRole('button', { name: 'Undo' }).click();
     await page.getByText('Move 4: Player 2').waitFor();

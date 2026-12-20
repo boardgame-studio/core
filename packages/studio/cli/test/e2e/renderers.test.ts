@@ -43,7 +43,7 @@ describe('the renderers of a game', () => {
     });
     changeJson(path.join(folder, 'game.json'), {
       clients: [
-        { name: 'Table', kind: 'browser', module: 'client/scene/src/index.ts' },
+        { name: 'HTML', kind: 'browser', module: 'client/dom/src/index.ts' },
         { name: 'Text', kind: 'browser', package: 'three-fronts-text' },
       ],
     });
@@ -51,7 +51,7 @@ describe('the renderers of a game', () => {
     const { page, game } = studio;
     // Two computer players make the moves.
     await page.getByLabel('Who plays as player 1').selectOption({ index: 1 });
-    await page.getByLabel('Renderer').selectOption('Table');
+    await page.getByLabel('Renderer').selectOption('HTML');
     await startMatch(studio);
     await page.getByText(/^Move 5:/).waitFor();
     await page.getByRole('button', { name: 'Pause' }).click();
@@ -78,7 +78,7 @@ describe('the renderers of a game', () => {
       .poll(() => readTab(studio, 'Timeline'), { timeout: 15_000 })
       .toMatch(/DEPLOY|PLAY/);
     const replayed = await readTab(studio, 'Timeline');
-    await page.getByLabel('Renderer').selectOption('Table');
+    await page.getByLabel('Renderer').selectOption('HTML');
     await game.getByText(/^Text view of/).waitFor({ state: 'detached' });
     // The renderer loads the source of the game, which takes longer on a busy machine.
     await expect.poll(() => readTab(studio, 'Timeline'), { timeout: 15_000 }).toBe(replayed);

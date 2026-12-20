@@ -16,7 +16,7 @@ describe('a plugin in another folder', () => {
       'package.json': {
         name: 'my-cards',
         type: 'module',
-        exports: { './scene': './src/scene.ts' },
+        exports: { './dom': './src/dom.ts' },
       },
       'plugin.json': {
         manifestVersion: 1,
@@ -24,37 +24,42 @@ describe('a plugin in another folder', () => {
         name: 'My cards',
         description: 'Cards for a test.',
         platform: '^0.0.0',
-        levels: ['scene'],
+        levels: ['dom'],
         assets: 'assets',
       },
       'assets/my+back.svg': IMAGE,
       // It finds its own copy of the SDK first, but the page must contain only one.
-      'src/scene.ts': `
+      'src/dom.ts': `
         import { createRandom } from '@boardgame-studio/sdk';
         export const BACK: string = 'my-cards:my+back';
-        export const getText = (): string => createRandom('text').pick(['Pick three cards']);
+        export const getText = (): string => createRandom('text').pick(['Pick']);
       `,
     });
     const studio = await open(await startStudio(folder));
     const { page, game } = studio;
     await startMatch(studio);
-    await game.getByText(/^Choose three cards/).waitFor({ state: 'attached' });
+    await game.getByText(/^Choose 3 more cards/).waitFor({ state: 'attached' });
 
     const image = page.waitForResponse(/my\+back\.svg/);
     edit(path.join(folder, 'game.json'), '"plugins": [', '"plugins": ["my-cards", ');
-    const adapter = path.join(folder, 'client/scene/src/index.ts');
-    edit(adapter, 'import type', "import { BACK, getText } from 'my-cards/scene';\nimport type");
+    // The HTML client of Hearts draws the backs of the other hands with the image of the plugin.
+    const client = path.join(folder, 'client/dom/src/table.ts');
     edit(
-      adapter,
-      'spread: 9 }),',
-      'spread: 9 }).map((card) => ({ ...card, back: { asset: BACK } })),',
+      client,
+      "import { STYLES } from './styles.js';",
+      "import { STYLES } from './styles.js';\nimport { createImage } from '@boardgame-studio/renderer-kit-dom';\nimport { BACK, getText } from 'my-cards/dom';",
     );
-    edit(adapter, '`Choose three cards', '`${getText()}');
-    await game.getByText(/^Pick three cards/).waitFor({ state: 'attached' });
+    edit(
+      client,
+      'return createCardBack(host.assets, {',
+      "return createImage(host.assets, BACK, { alt: '' });\n    return createCardBack(host.assets, {",
+    );
+    edit(client, '`Choose ${', '`${getText()} ${');
+    await game.getByText(/^Pick 3 more cards/).waitFor({ state: 'attached' });
     expect((await image).status()).toBe(200);
 
-    edit(path.join(plugin, 'src/scene.ts'), 'Pick three', 'Take three');
-    await game.getByText(/^Take three cards/).waitFor({ state: 'attached' });
+    edit(path.join(plugin, 'src/dom.ts'), "['Pick']", "['Take']");
+    await game.getByText(/^Take 3 more cards/).waitFor({ state: 'attached' });
 
     const changed = page.waitForRequest(/my\+back\.svg/);
     edit(path.join(plugin, 'assets/my+back.svg'), '<svg', '<!-- new --><svg');

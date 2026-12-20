@@ -25,7 +25,7 @@ describe('the inspectors', () => {
     await tree.getByRole('button', { name: 'board [9]' }).waitFor();
     expect(await tree.getByText('changed').count()).toBe(0);
 
-    await game.locator('[data-node="cell-4"]').press('Enter');
+    await game.locator('[data-cell="4"]').press('Enter');
     await tree.getByText('changed, was null').waitFor();
     await tree.getByLabel('Only changes').check();
     expect(await tree.getByRole('listitem').count()).toBe(2);
@@ -45,7 +45,7 @@ describe('the inspectors', () => {
 
     // The picture can stay with a player who is not at turn.
     await page.getByLabel('Show as').selectOption('Player 3');
-    await game.getByText('Choose three cards for Player 4').waitFor({ state: 'attached' });
+    await game.getByText('Choose 3 more cards to pass to Player 4.').waitFor({ state: 'attached' });
   });
 
   it('send commands as any player, and explain why the rules refuse them', async () => {
@@ -54,7 +54,7 @@ describe('the inspectors', () => {
     await page.getByRole('button', { name: 'Send {"type":"PLACE_MARK","cell":4}' }).click();
     const answer = page.getByRole('status', { name: 'Answer of the rules' });
     await answer.getByText('The rules accepted it.').waitFor();
-    await game.getByText('Your turn, Player 2').waitFor({ state: 'attached' });
+    await game.getByText('Your turn. You play O.').waitFor({ state: 'attached' });
 
     const command = page.getByLabel('Own command as JSON');
     await command.fill('{ "type": ');

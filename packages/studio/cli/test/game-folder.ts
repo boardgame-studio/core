@@ -49,8 +49,6 @@ export function copyGame(
   mkdirSync(scope, { recursive: true });
   const linked: [name: string, folder: string][] = [
     ['sdk', 'sdk'],
-    ['scene-contract', 'scene/contract'],
-    ['scene-sdk', 'scene/sdk'],
     ['renderer-protocol', 'renderer/protocol'],
     ['renderer-kit-dom', 'renderer/kit-dom'],
     ['renderer-kit-pixi', 'renderer/kit-pixi'],
