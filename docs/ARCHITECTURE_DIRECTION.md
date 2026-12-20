@@ -152,7 +152,7 @@ Update all 16 clients together, while all of them are still in one repository. T
 **Finding.**
 
 - The id of a game lives only in `defineGame` in the rules code. `game.json` has no `id`.
-- The Studio keys a game by that id, and its page host is `<id>.localhost`. Two games with the same id cannot be open together, which #157 already shows.
+- The Studio keys a game by that id, and its page host is `<id>.localhost`. Two games with the same id cannot be open together.
 - On the platform, the same id will exist in many namespaces.
 
 **Proposal.**
@@ -303,7 +303,7 @@ M6 to M8 – AI: epics #215, #221 and #226. Your own keys locally and managed ke
 
 ## 7. The order
 
-1. **Finish M3.4:** the 3D client and two Studio fixes.
+1. **M3.4 is done** (2026-12-20): the 3D client and two Studio fixes. The board graph plugin levels (#159) moved out, because they wait for a second game with a board of spaces and paths.
 2. **Do the cheap clean-up and write the first ADRs.**
    - Clean up the repository (section 5).
    - Write ADR 11 (open core and repositories).
