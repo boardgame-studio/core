@@ -83,7 +83,7 @@ describe('MatchLoop', () => {
     await clock.advance(1);
     await settle();
     expect(loop.session.revision).toBe(1);
-    expect(cancel).toHaveBeenCalledOnce();
+    expect(cancel).toHaveBeenCalledExactlyOnceWith('ana');
     expect(onNotice).toHaveBeenCalledWith(
       'The computer player "ana" took longer than 5 s, so it played a random move.',
     );
