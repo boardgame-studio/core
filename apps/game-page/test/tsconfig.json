@@ -1,0 +1,32 @@
+{
+  "extends": "../../../tooling/typescript/test.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler"
+  },
+  "include": ["."],
+  "exclude": [".tsbuild"],
+  "references": [
+    {
+      "path": ".."
+    },
+    {
+      "path": "../../../packages/sdk"
+    },
+    {
+      "path": "../../../packages/core/engine"
+    },
+    {
+      "path": "../../../packages/renderer/protocol"
+    },
+    {
+      "path": "../../../packages/studio/protocol"
+    },
+    {
+      "path": "../../../packages/core/test-games"
+    }
+  ]
+}
