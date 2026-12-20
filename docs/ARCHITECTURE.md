@@ -105,7 +105,7 @@ These rules always hold:
 - The core of a game knows no client, and the shared parts of the clients know no technology of pictures.
 - The engine does not know about runtimes, and no platform package knows a specific game or plugin.
 
-The exact list is in [`tooling/boundaries/layers.js`](../tooling/boundaries/layers.js). CI fails on a forbidden import, a circular import, or a package that is missing from the list.
+The exact list is in [`tooling/boundaries/layers.js`](../tooling/boundaries/layers.js). `pnpm check` fails on a forbidden import, a circular import, or a package that is missing from the list.
 
 ## Conventions
 
