@@ -154,9 +154,11 @@ List it in `game.json`, and the Studio offers it in the form for a new match:
 
 A client may use any library. Three optional kits have parts that clients often need, and nothing about a game:
 
-- `renderer-kit-dom`: elements, styles, images by asset ID, panels, drag and drop, announcements for screen readers, and `describeTurn`.
+- `renderer-kit-dom`: elements, styles, images by asset ID, panels, drag and drop, and announcements for screen readers.
 - `renderer-kit-pixi`: starting Pixi in the element, the size of the screen, assets, a camera, input, a hidden list for screen readers, and tweens that end in a promise.
-- `renderer-kit-terminal`: a numbered list of answers, questions that ask again, wrapped text, tables, and `describeTurn`.
+- `renderer-kit-terminal`: a numbered list of answers, questions that ask again, wrapped text and tables.
+
+Each kit also re-exports `describeTurn` from `renderer-protocol`. It says whose turn it is, or how the match ended, in the same words in every client.
 
 Plugins can add parts for their game elements, such as playing cards, in their `dom` and `pixi` levels. A game can share code between its own clients in `client/shared`. [ADR 10](ADR/0010-no-scene-toolkit.md) explains why there is no toolkit that draws a whole game.
 

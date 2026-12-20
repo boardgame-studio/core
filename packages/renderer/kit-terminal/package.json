@@ -15,5 +15,8 @@
   "files": [
     "dist",
     "!dist/.tsbuildinfo"
-  ]
+  ],
+  "dependencies": {
+    "@boardgame-studio/renderer-protocol": "workspace:*"
+  }
 }

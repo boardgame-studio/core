@@ -244,7 +244,7 @@ After the split, the Studio UI lives in another repository, and the batch runner
 
 ### 4.11 Smaller findings
 
-- **Shared text for clients (M3.6, small).** `describeTurn` is copied between the DOM kit and the terminal kit. Move it to `renderer-protocol`.
+- **Shared text for clients (M3.6, small).** `describeTurn` is copied between the DOM kit and the terminal kit. Move it to `renderer-protocol`. (Done in #147.)
 - **Build and CI cost (M3.7).**
   - Lint needs a 6 GB heap.
   - The games job builds and packs the core again.

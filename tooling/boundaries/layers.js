@@ -15,12 +15,11 @@ export const layers = {
   // The messages between the core of a game and its renderers. See ADR 8.
   'renderer-protocol': { platform: ['sdk'], npm: [] },
 
-  // Small parts for renderers in HTML. It needs nothing of the platform.
-  'renderer-kit-dom': { platform: [], npm: [] },
-  // Small parts for renderers that draw with Pixi. It needs nothing of the platform either.
-  'renderer-kit-pixi': { platform: [], npm: ['pixi.js'] },
-  // Small parts for renderers in a terminal. It needs nothing of the platform either.
-  'renderer-kit-terminal': { platform: [], npm: [] },
+  // Small parts for clients. A kit uses only the protocol, which every client imports anyway, for
+  // the text helpers that must say the same words in each client.
+  'renderer-kit-dom': { platform: ['renderer-protocol'], npm: [] },
+  'renderer-kit-pixi': { platform: ['renderer-protocol'], npm: ['pixi.js'] },
+  'renderer-kit-terminal': { platform: ['renderer-protocol'], npm: [] },
   'runtime-local': {
     platform: ['sdk', 'core-engine', 'renderer-protocol'],
     npm: [],

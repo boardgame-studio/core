@@ -19,3 +19,4 @@ export {
   type RunningRenderer,
 } from './renderer.js';
 export { createSession, type SessionLink } from './session.js';
+export { describeTurn, type TurnInput } from './text.js';
