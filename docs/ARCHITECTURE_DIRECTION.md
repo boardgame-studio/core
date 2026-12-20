@@ -149,6 +149,8 @@ Update all 16 clients together, while all of them are still in one repository. T
 - The local server can play a bundle as well as a folder, so the bundle is tested locally every day.
 - The template test builds and plays a bundle.
 
+**Progress** (ADR 13, #143): `bgs build` writes and checks a bundle, and plays a match with it. Every example game and the template build one in the local checks. The format is in [BUNDLE.md](BUNDLE.md). The local server does not open a bundle yet.
+
 ### 4.4 Game identity is not ready for namespaces (M3.6)
 
 **Finding.**
@@ -180,6 +182,8 @@ Update all 16 clients together, while all of them are still in one repository. T
 - Give agents a time and step budget through the runtime, not by trust.
 - In the game page, run agents in a worker.
 - Write the platform's ADR on sandboxing before M5. It covers the isolation technology, limits on CPU, memory and time, and no network access.
+
+**Done in M3.6** (#144): runtime-local compiles without the DOM, agents have a time limit and think in a worker of the page, and `bgs build` refuses rules and agents, dependencies included, that import Node.js or use a global of a browser, of the network or of the clock. The ISMCTS agent no longer pauses with a timer.
 
 ### 4.6 Local settings and secrets: your own keys (M3.6)
 

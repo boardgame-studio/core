@@ -50,6 +50,14 @@ export {
   type ManifestResult,
   type RendererEntry,
 } from './manifest.js';
+export {
+  BUNDLE_MANIFEST,
+  BUNDLE_VERSION,
+  nameBundle,
+  parseBundleManifest,
+  type BundleManifest,
+  type BundleManifestResult,
+} from './bundle-manifest.js';
 export { noOptions, type NoOptions } from './options.js';
 export { finishPhaseFor, isPhaseFinished, startPhase, type Phase } from './phases.js';
 export {

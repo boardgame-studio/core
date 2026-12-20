@@ -1,0 +1,64 @@
+# The game bundle
+
+`bgs build` turns a game folder into a **bundle**: one folder that holds everything a host needs to run the game, without Vite, Node.js or the source. The decision is [ADR 13](ADR/0013-game-bundle.md). This page describes version 1 of the format.
+
+```sh
+bgs build games/hearts                # writes games/hearts/.bgs/bundle
+bgs build games/hearts --out bundle   # writes ./bundle
+```
+
+The build checks the game as `bgs dev` does, builds it, and then does what a host does: it reads the bundle, checks every hash, loads the rules and the agents, and plays one match. Each agent makes one of the first moves, and random moves play the rest. A game that does not list its moves is played by its first agent. The same sources and the same version of the tools give the same bytes.
+
+## The layout
+
+```text
+bundle/
+├── manifest.json
+├── rules.js
+├── agents.js            # only when the game has agents
+├── clients/
+│   └── <client>/        # one folder for each client of game.json
+│       ├── index.js
+│       └── …            # its other chunks
+└── assets/
+    ├── …                # the files of the game, under their asset IDs
+    ├── <plugin>/…       # the files of its plugins: `playing-cards:back` is `playing-cards/back`
+    └── guides/…         # the guides of game.json, with their paths
+```
+
+- `rules.js` is one ES module with no imports. It holds the rules, the SDK, the `core` levels of the plugins, and every package that the rules import. Its default export is the game definition, and it may export `describeEvent`.
+- `agents.js` is one ES module whose only import is `./rules.js`, so that agents and rules share one copy of the game. Its exports are the agents.
+- Each client is built into its own folder. The default export of `index.js` is the renderer. A client for the browser may have more chunks, and a client for the terminal is one module. Styles come from the code of a client: a bundle holds no CSS files yet.
+- The folder name of a client comes from its name in `game.json`: `Pixi` is `clients/pixi`.
+
+## `manifest.json`
+
+| Field                             | What it holds                                                              |
+| --------------------------------- | -------------------------------------------------------------------------- |
+| `bundleVersion`                   | `1`. A host refuses a version that it does not know                        |
+| `id`, `rulesVersion`, `players`   | From the game definition                                                   |
+| `name`, `description`, `platform` | From `game.json`                                                           |
+| `plugins`                         | The `id`, `package` and installed `version` of each plugin                 |
+| `rules`, `agents`                 | `rules.js`, and `agents.js` or `null`                                      |
+| `clients`                         | The `name`, `kind` and `entry` of each client, in the order of `game.json` |
+| `assets`                          | The file of each asset, by its ID                                          |
+| `guides`, `capabilities`, `tags`  | From `game.json`, with the guides at their place in the bundle             |
+| `files`                           | Every other file of the bundle, with its SHA-256 hash as `sha256-<base64>` |
+| `contentHash`                     | The hash of `files`, written as JSON with sorted keys                      |
+
+`parseBundleManifest` of the SDK checks a manifest. `nameBundle` names a bundle by its game, rules version and content hash, such as `hearts@1+taA5U5MG9qHs`.
+
+## The sandbox
+
+Rules and agents run with only the globals of ECMAScript. The build refuses:
+
+- an import of Node.js, such as `node:fs`;
+- a global of a browser, of Node.js, of the network or of the clock, such as `document`, `process`, `fetch`, `setTimeout` or `performance`, also through `globalThis`.
+
+The message names the file or the package that uses it. A module may use such a global when it checks it with `typeof` first, as libraries do that work in several hosts, because without the global it still runs. The rules and agents may not load code with `import()` either.
+
+## Loading a bundle
+
+A host reads `manifest.json`, checks it and the hash of every file, refuses a file that the manifest does not list, imports `rules.js` and `agents.js`, and gives them to `checkGame` of `studio-protocol`, as the dev server does with a folder. `readBundle` of `studio-project` does the checks in Node.js.
+
+`pnpm test:games` builds the bundle of every example game, and the template test builds the bundle of a new game outside the repository.

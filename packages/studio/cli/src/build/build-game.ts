@@ -1,0 +1,294 @@
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import path from 'node:path';
+import { build, type InlineConfig, type Rolldown } from 'vite';
+import {
+  BUNDLE_MANIFEST,
+  BUNDLE_VERSION,
+  nameBundle,
+  type BundleManifest,
+} from '@boardgame-studio/sdk';
+import {
+  hashBytes,
+  hashFiles,
+  listAssets,
+  listBundleFiles,
+  Problem,
+  readProject,
+  sortRecord,
+  type InstalledRenderer,
+  type Project,
+} from '@boardgame-studio/studio-project';
+import { sandboxCheck } from './sandbox-check.js';
+import { checkGame, type LoadedGame } from '@boardgame-studio/studio-protocol';
+import { importModule, loadBundle, playBundle, toProblem } from './load-bundle.js';
+
+export interface BuildOptions {
+  /** Where the bundle goes. The default is `.bgs/bundle` in the game folder. */
+  readonly out?: string | undefined;
+  /** Shows what the build does. The default writes nothing. */
+  readonly log?: (line: string) => void;
+}
+
+export interface BuildResult {
+  readonly folder: string;
+  readonly manifest: BundleManifest;
+  /** Such as `hearts@3+0a1b2c3d4e5f`. */
+  readonly name: string;
+}
+
+/** The default folder of the bundle, in the game folder. */
+export const BUNDLE_FOLDER = '.bgs/bundle';
+
+/**
+ * Builds a game bundle (ADR 13): the rules and the agents as modules without imports, the clients,
+ * the assets, and `manifest.json` with the hash of every file. Then it loads the bundle and plays a
+ * match with it. The same sources give the same bytes. Throws a `Problem` that says what is wrong.
+ */
+export async function buildGame(folder: string, options: BuildOptions = {}): Promise<BuildResult> {
+  const log = options.log ?? (() => undefined);
+  const project = readProject(folder);
+  const out = path.resolve(options.out ?? path.join(project.folder, BUNDLE_FOLDER));
+  prepareFolder(out);
+
+  log(`Building the rules${project.manifest.agents === undefined ? '' : ' and the agents'}…`);
+  await buildRules(project, out);
+  const clients = [];
+  const folders = new Set<string>();
+  for (const renderer of project.renderers) {
+    const name = toFolderName(renderer.name, folders);
+    log(`Building the client "${renderer.name}"…`);
+    await buildClient(project, renderer, path.join(out, 'clients', name));
+    clients.push({ name: renderer.name, kind: renderer.kind, entry: `clients/${name}/index.js` });
+  }
+  const assets = copyAssets(project, out);
+  const guides = project.manifest.guides.map(({ title, file }) => {
+    const target = `assets/guides/${file}`;
+    copyInto(path.join(project.folder, file), path.join(out, target));
+    return { title, file: target };
+  });
+
+  const files = sortRecord(
+    Object.fromEntries(
+      listBundleFiles(out).map((file) => [file, hashBytes(readFileSync(path.join(out, file)))]),
+    ),
+  );
+  // The rules know their version and how many players they need.
+  const { game } = await loadRules(project, out);
+  const { manifest: source, plugins } = project;
+  const manifest: BundleManifest = {
+    bundleVersion: BUNDLE_VERSION,
+    id: game.id,
+    rulesVersion: game.version,
+    name: source.name,
+    description: source.description,
+    players: { min: game.players.min, max: game.players.max },
+    platform: source.platform,
+    plugins: plugins.map(({ manifest: plugin, packageName, version }) => ({
+      id: plugin.id,
+      package: packageName,
+      version,
+    })),
+    rules: 'rules.js',
+    agents: source.agents === undefined ? null : 'agents.js',
+    clients,
+    assets,
+    guides,
+    capabilities: source.capabilities,
+    tags: source.tags,
+    files,
+    contentHash: hashFiles(files),
+  };
+  writeFileSync(path.join(out, BUNDLE_MANIFEST), `${JSON.stringify(manifest, null, 2)}\n`);
+
+  // What a host does with the bundle: check it, load it and play.
+  log('Playing a match with the bundle…');
+  const loaded = await loadBundle(out);
+  log(await playBundle(loaded.game, loaded.agents));
+  return { folder: out, manifest, name: nameBundle(manifest) };
+}
+
+/**
+ * Empties the folder of the bundle. A folder with other files is not a bundle, so it stays, and the
+ * build stops.
+ */
+function prepareFolder(out: string): void {
+  if (existsSync(out)) {
+    const entries = readdirSync(out);
+    if (entries.length > 0 && !entries.includes(BUNDLE_MANIFEST)) {
+      throw new Problem(
+        `${out} is not empty and is not a game bundle, so the build leaves it as it is. Choose another folder with --out.`,
+      );
+    }
+    rmSync(out, { recursive: true, force: true });
+  }
+  mkdirSync(out, { recursive: true });
+}
+
+/** The same settings for every build, so that the same sources give the same bytes. */
+function configure(project: Project, outDir: string, config: InlineConfig): InlineConfig {
+  return {
+    ...config,
+    configFile: false,
+    envDir: false,
+    root: project.folder,
+    publicDir: false,
+    mode: 'production',
+    logLevel: 'warn',
+    define: { 'process.env.NODE_ENV': JSON.stringify('production') },
+    build: {
+      outDir,
+      emptyOutDir: false,
+      copyPublicDir: false,
+      reportCompressedSize: false,
+      chunkSizeWarningLimit: 100_000,
+      target: 'es2024',
+      ...config.build,
+    },
+  };
+}
+
+async function buildRules(project: Project, out: string): Promise<void> {
+  const { folder, manifest } = project;
+  const entry: Record<string, string> = { rules: path.join(folder, manifest.rules) };
+  if (manifest.agents !== undefined) entry.agents = path.join(folder, manifest.agents);
+  const output = await runBuild(
+    configure(project, out, {
+      plugins: [sandboxCheck(folder)],
+      build: {
+        minify: false,
+        lib: { entry, formats: ['es'], fileName: (_format, name) => `${name}.js` },
+        rolldownOptions: {
+          // The agents import the rules, so the code that both use stays in `rules.js`.
+          preserveEntrySignatures: 'allow-extension',
+          // Module comments name paths from here, so the bytes do not depend on the shell.
+          cwd: folder,
+        },
+      },
+    }),
+  );
+  for (const chunk of output) {
+    if (chunk.type !== 'chunk') continue;
+    const allowed = chunk.fileName === 'agents.js' ? ['rules.js'] : [];
+    const extra = [...chunk.imports, ...chunk.dynamicImports].filter(
+      (name) => !allowed.includes(name),
+    );
+    if (!['rules.js', 'agents.js'].includes(chunk.fileName) || extra.length > 0) {
+      throw new Problem(
+        `The rules or the agents load code with import(), and a bundle holds them as single modules. Import the code at the top of the module instead.`,
+      );
+    }
+  }
+  refuseStyles(output, 'The rules');
+}
+
+async function buildClient(
+  project: Project,
+  renderer: InstalledRenderer,
+  out: string,
+): Promise<void> {
+  const { folder } = project;
+  const entry = renderer.specifier.startsWith('/')
+    ? path.join(folder, renderer.specifier)
+    : (renderer.entry ?? renderer.specifier);
+  const isTerminal = renderer.kind === 'terminal';
+  const output = await runBuild(
+    configure(project, out, {
+      build: {
+        lib: {
+          entry: { index: entry },
+          formats: ['es'],
+          fileName: (_format, name) => `${name}.js`,
+        },
+        rolldownOptions: {
+          preserveEntrySignatures: 'strict',
+          cwd: folder,
+          output: {
+            chunkFileNames: '[name]-[hash].js',
+            // A terminal has no page to load more files, so its client is one module.
+            ...(isTerminal ? { codeSplitting: false } : {}),
+          },
+        },
+      },
+    }),
+  );
+  refuseStyles(output, `The client "${renderer.name}"`);
+}
+
+async function runBuild(
+  config: InlineConfig,
+): Promise<readonly (Rolldown.OutputChunk | Rolldown.OutputAsset)[]> {
+  try {
+    const result = await build(config);
+    const outputs = Array.isArray(result) ? result : [result];
+    return outputs.flatMap((item) => ('output' in item ? item.output : []));
+  } catch (error) {
+    if (error instanceof Problem) throw error;
+    throw new Problem(
+      `The build failed: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
+}
+
+/** A host gives a client no page of its own, so styles come from its code. */
+function refuseStyles(
+  output: readonly (Rolldown.OutputChunk | Rolldown.OutputAsset)[],
+  what: string,
+): void {
+  const styles = output.filter(({ fileName }) => fileName.endsWith('.css'));
+  if (styles.length > 0) {
+    throw new Problem(
+      `${what} imports CSS, which a bundle does not hold yet. Add the styles from the code of the client, for example with a <style> element.`,
+    );
+  }
+}
+
+/** Copies the assets of the game and of its plugins, each under its ID. */
+function copyAssets(project: Project, out: string): Record<string, string> {
+  const assets: Record<string, string> = {};
+  for (const [id, file] of Object.entries(sortRecord(listAssets(project)))) {
+    const source = path.join(file.plugin?.folder ?? project.folder, file.path);
+    // A plugin names its assets `plugin:name`, which becomes the folder `plugin/name`.
+    const target = `assets/${id.replace(':', '/')}${path.extname(file.path)}`;
+    if (Object.values(assets).includes(target)) {
+      throw new Problem(`Two assets would both be ${target} in the bundle. Rename one of them.`);
+    }
+    copyInto(source, path.join(out, target));
+    assets[id] = target;
+  }
+  return assets;
+}
+
+function copyInto(source: string, target: string): void {
+  mkdirSync(path.dirname(target), { recursive: true });
+  copyFileSync(source, target);
+}
+
+/** A folder name for a client, from its name: `Pixi` becomes `pixi`. */
+function toFolderName(name: string, used: Set<string>): string {
+  const base =
+    name
+      .toLowerCase()
+      .normalize('NFKD')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'client';
+  let candidate = base;
+  for (let index = 2; used.has(candidate); index += 1) candidate = `${base}-${String(index)}`;
+  used.add(candidate);
+  return candidate;
+}
+
+/** Checks the built rules as the rules of the game folder. */
+async function loadRules(project: Project, out: string): Promise<LoadedGame> {
+  const rules = await importModule(path.join(out, 'rules.js'));
+  return toProblem(() =>
+    checkGame({ manifest: { ...project.manifest, rules: 'rules.js' }, rules, agents: null }),
+  );
+}

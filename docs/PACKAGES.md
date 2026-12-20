@@ -13,7 +13,7 @@ Every package of the platform has the scope `@boardgame-studio` and a name of th
 | `renderer-kit-pixi`     | `packages/renderer/kit-pixi`     | Optional parts for clients drawn with Pixi: the stage, a camera, tweens, input     |
 | `renderer-kit-terminal` | `packages/renderer/kit-terminal` | Optional parts for clients in a terminal: numbered answers, questions, tables      |
 | `renderer-testkit`      | `packages/renderer/testkit`      | Tests of clients without the rules: send updates, read commands and output         |
-| `studio-cli`            | `packages/studio/cli`            | The `bgs` command: `create`, `dev`, `studio` and `play`                            |
+| `studio-cli`            | `packages/studio/cli`            | The `bgs` command: `create`, `dev`, `studio`, `play` and `build`                   |
 
 ## Inside the platform
 
