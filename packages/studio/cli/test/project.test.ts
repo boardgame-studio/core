@@ -38,12 +38,12 @@ describe('readProject', () => {
     const project = readProject(folder);
     expect(project.coreFolder).toBe(path.join(folder, 'core'));
     expect(project.renderers.map(({ name, specifier }) => [name, specifier])).toEqual([
-      ['Table', '/renderers/scene/src/index.ts'],
-      ['HTML', '/renderers/dom/src/index.ts'],
-      ['Pixi', '/renderers/pixi/src/index.ts'],
+      ['Table', '/client/scene/src/index.ts'],
+      ['HTML', '/client/dom/src/index.ts'],
+      ['Pixi', '/client/pixi/src/index.ts'],
     ]);
     // A plugin can be installed only for the renderer that uses it.
-    linkPlugin(path.join(folder, 'renderers/dom'), 'my-cards', {});
+    linkPlugin(path.join(folder, 'client/dom'), 'my-cards', {});
     change(path.join(folder, 'game.json'), { plugins: ['my-cards'] });
     expect(readProject(folder).plugins).toMatchObject([{ packageName: 'my-cards' }]);
   });
@@ -147,7 +147,7 @@ describe('the plugins of a game', () => {
 
 describe('the renderers of a game', () => {
   const use = (folder: string, ...renderers: object[]) => {
-    change(path.join(folder, 'game.json'), { renderers });
+    change(path.join(folder, 'game.json'), { clients: renderers });
   };
 
   it('can be a module of the game folder', () => {
@@ -156,21 +156,21 @@ describe('the renderers of a game', () => {
       {
         name: 'Table',
         kind: 'browser',
-        specifier: '/renderers/scene/src/index.ts',
+        specifier: '/client/scene/src/index.ts',
         folder: null,
         entry: null,
       },
       {
         name: 'HTML',
         kind: 'browser',
-        specifier: '/renderers/dom/src/index.ts',
+        specifier: '/client/dom/src/index.ts',
         folder: null,
         entry: null,
       },
       {
         name: 'Pixi',
         kind: 'browser',
-        specifier: '/renderers/pixi/src/index.ts',
+        specifier: '/client/pixi/src/index.ts',
         folder: null,
         entry: null,
       },
@@ -206,15 +206,15 @@ describe('the renderers of a game', () => {
 describe('listAssets', () => {
   it('finds files in all folders', () => {
     const folder = createGame('ne-ljuti-se-covece');
-    mkdirSync(path.join(folder, 'renderers/assets/sounds'));
-    writeFileSync(path.join(folder, 'renderers/assets/sounds/card drop.mp3'), '');
-    writeFileSync(path.join(folder, 'renderers/assets/.DS_Store'), '');
+    mkdirSync(path.join(folder, 'client/assets/sounds'));
+    writeFileSync(path.join(folder, 'client/assets/sounds/card drop.mp3'), '');
+    writeFileSync(path.join(folder, 'client/assets/.DS_Store'), '');
     expect(listAssets(readProject(folder))).toMatchObject({
-      'die-1': { plugin: null, path: 'renderers/assets/die-1.svg' },
-      'sounds/card drop': { plugin: null, path: 'renderers/assets/sounds/card drop.mp3' },
+      'die-1': { plugin: null, path: 'client/assets/die-1.svg' },
+      'sounds/card drop': { plugin: null, path: 'client/assets/sounds/card drop.mp3' },
     });
     expect(Object.keys(listAssets(readProject(folder)))).toHaveLength(7);
-    writeFileSync(path.join(folder, 'renderers/assets/die-1.png'), '');
+    writeFileSync(path.join(folder, 'client/assets/die-1.png'), '');
     expect(() => listAssets(readProject(folder))).toThrow('have the same asset ID');
   });
 

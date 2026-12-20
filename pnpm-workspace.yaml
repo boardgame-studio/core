@@ -9,7 +9,7 @@ packages:
   - plugins/*
   - packages/game-examples/*
   - packages/game-examples/*/core
-  - packages/game-examples/*/renderers/*
+  - packages/game-examples/*/client/*
 
 engineStrict: true
 saveExact: true

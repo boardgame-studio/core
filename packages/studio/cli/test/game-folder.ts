@@ -34,7 +34,7 @@ export function copyGame(
   { modules = folder }: { readonly modules?: string } = {},
 ): void {
   const source = path.join(repository, 'packages/game-examples', name);
-  const parts = ['game.json', 'package.json', 'src', 'assets', 'docs', 'core', 'renderers'];
+  const parts = ['game.json', 'package.json', 'src', 'assets', 'docs', 'core', 'client'];
   for (const part of parts) {
     const from = path.join(source, part);
     if (existsSync(from)) {
@@ -71,7 +71,7 @@ export function copyGame(
     symlinkSync(installed, pixi, 'junction');
   }
   // A game in the layout of ADR 9 imports its own packages by name, such as its core.
-  for (const part of ['core', ...listFolders(path.join(folder, 'renderers'), 'renderers/')]) {
+  for (const part of ['core', ...listFolders(path.join(folder, 'client'), 'client/')]) {
     const file = path.join(folder, part, 'package.json');
     if (!existsSync(file)) continue;
     const { name } = JSON.parse(readFileSync(file, 'utf8')) as { readonly name: string };

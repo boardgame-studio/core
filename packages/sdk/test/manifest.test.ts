@@ -15,7 +15,7 @@ describe('parseManifest', () => {
       ok: true,
       manifest: {
         ...minimal,
-        renderers: [],
+        clients: [],
         plugins: [],
         guides: [],
         capabilities: [],
@@ -28,7 +28,7 @@ describe('parseManifest', () => {
     const complete = {
       ...minimal,
       $schema: 'https://example.com/schema.json',
-      renderers: [
+      clients: [
         { name: 'Table', kind: 'browser', module: 'src/presentation/index.ts' },
         { name: 'Cards', kind: 'browser', package: '@my-game/cards' },
         { name: 'Terminal', kind: 'terminal', package: 'my-game-terminal' },
@@ -61,17 +61,18 @@ describe('parseManifest', () => {
     ['rules', 'https://example.com/rules.js'],
     ['name', '  '],
     ['manifestVersion', 2],
-    ['renderers', [{ name: 'Table', kind: 'browser' }]],
-    ['renderers', [{ name: 'Table', kind: 'browser', module: 'a.ts', package: 'a' }]],
-    ['renderers', [{ name: 'Table', kind: 'phone', module: 'a.ts' }]],
-    ['renderers', [{ name: 'Table', kind: 'browser', module: '../a.ts' }]],
+    ['clients', [{ name: 'Table', kind: 'browser' }]],
+    ['clients', [{ name: 'Table', kind: 'browser', module: 'a.ts', package: 'a' }]],
+    ['clients', [{ name: 'Table', kind: 'phone', module: 'a.ts' }]],
+    ['clients', [{ name: 'Table', kind: 'browser', module: '../a.ts' }]],
     [
-      'renderers',
+      'clients',
       [
         { name: 'Table', kind: 'browser', module: 'a.ts' },
         { name: 'Table', kind: 'browser', module: 'b.ts' },
       ],
     ],
+    ['renderers', [{ name: 'Table', kind: 'browser', module: 'a.ts' }]],
     ['plugins', ['../my-dice']],
     ['plugins', ['my-dice', 'my-dice']],
     ['guides', [{ title: 'Rules', file: 'docs/rules.pdf' }]],
@@ -82,6 +83,13 @@ describe('parseManifest', () => {
   ])('names the field when %s is %j', (field, value) => {
     const result = parseManifest({ ...minimal, [field]: value });
     expect(result.ok ? '' : result.message).toContain(`at ${field}`);
+  });
+
+  it('says that the old field "renderers" is now "clients"', () => {
+    const result = parseManifest({ ...minimal, renderers: [] });
+    expect(result.ok ? '' : result.message).toContain(
+      'The field "renderers" is now called "clients".',
+    );
   });
 
   it('reports every problem in readable text', () => {

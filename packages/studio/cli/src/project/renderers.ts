@@ -27,8 +27,8 @@ export interface InstalledRenderer {
  * Finds the renderers that a game lists. A module of the game folder is checked with the other
  * files. Throws a `Problem` that says what to do.
  */
-export function readRenderers(folder: string, { renderers }: GameManifest): InstalledRenderer[] {
-  return renderers.map(({ name, kind, module, package: packageName }) => {
+export function readRenderers(folder: string, { clients }: GameManifest): InstalledRenderer[] {
+  return clients.map(({ name, kind, module, package: packageName }) => {
     if (module !== undefined) {
       return { name, kind, specifier: `/${module}`, folder: null, entry: null };
     }

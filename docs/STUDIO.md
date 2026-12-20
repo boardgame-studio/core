@@ -19,12 +19,12 @@ The folder is a pnpm workspace with two packages:
 
 ## Renderers
 
-`renderers` in `game.json` lists the renderers of the game. The first one is the default. When a game has several, choose one under **Renderer** in the form for a new match, or in the tools during a match. The match continues from where it is with the other renderer, and the Studio remembers the choice for the game. The tabs of the tools talk to the core, so they work the same with every renderer.
+`clients` in `game.json` lists the clients of the game: the renderers in its `client` folder, or in packages. The first one is the default. When a game has several, choose one under **Renderer** in the form for a new match, or in the tools during a match. The match continues from where it is with the other renderer, and the Studio remembers the choice for the game. The tabs of the tools talk to the core, so they work the same with every renderer.
 
 ```json
-"renderers": [
+"clients": [
   { "name": "Table", "kind": "browser", "package": "pig-renderer" },
-  { "name": "Classic", "kind": "browser", "module": "renderers/classic/src/index.ts" }
+  { "name": "Classic", "kind": "browser", "module": "client/classic/src/index.ts" }
 ]
 ```
 

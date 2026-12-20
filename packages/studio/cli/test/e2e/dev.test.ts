@@ -18,11 +18,7 @@ describe('bgs dev', () => {
     await game.getByText(/^Choose three cards/).waitFor({ state: 'attached' });
     expect(await page.title()).toBe('Hearts - Boardgame Studio');
 
-    edit(
-      path.join(folder, 'renderers/scene/src/index.ts'),
-      'Choose three cards',
-      'Pick three cards',
-    );
+    edit(path.join(folder, 'client/scene/src/index.ts'), 'Choose three cards', 'Pick three cards');
     await game.getByText(/^Pick three cards/).waitFor({ state: 'attached' });
 
     edit(
@@ -57,7 +53,7 @@ describe('bgs dev', () => {
     await startMatch(studio);
     await game.getByText('A six brings a piece into the game').waitFor({ state: 'attached' });
     const asset = page.waitForRequest(/die-1\.svg/);
-    edit(path.join(folder, 'renderers/assets/die-1.svg'), '<svg', '<!-- new --><svg');
+    edit(path.join(folder, 'client/assets/die-1.svg'), '<svg', '<!-- new --><svg');
     await asset;
   });
 
@@ -81,7 +77,7 @@ describe('bgs dev', () => {
       'index.js': TEXT_RENDERER,
     });
     change(path.join(folder, 'game.json'), {
-      renderers: [{ name: 'Text', kind: 'browser', package: 'text-tic-tac-toe' }],
+      clients: [{ name: 'Text', kind: 'browser', package: 'text-tic-tac-toe' }],
     });
     const studio = await open(await startStudio(folder));
     const { page, game } = studio;
@@ -107,7 +103,7 @@ describe('bgs dev', () => {
   it('runs a game without a picture', async () => {
     const folder = createFolder();
     copyGame('tic-tac-toe', folder);
-    change(path.join(folder, 'game.json'), { renderers: [] });
+    change(path.join(folder, 'game.json'), { clients: [] });
     const studio = await open(await startStudio(folder));
     const { game } = studio;
     await startMatch(studio);

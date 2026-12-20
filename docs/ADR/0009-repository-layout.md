@@ -60,7 +60,7 @@ The source alias, the boundaries, the test projects and the scripts read the lis
 
 ### A plugin is one package with levels
 
-> [ADR 10](0010-no-scene-toolkit.md) removes the `scene` level and `renderers/scene` of the games, and says what goes into the `dom` and `pixi` levels.
+> [ADR 10](0010-no-scene-toolkit.md) removes the `scene` level and `client/scene` of the games, and says what goes into the `dom` and `pixi` levels.
 
 Each plugin is one npm package, so that anybody can publish one under any name. It is recognized by its `plugin.json`, as in [ADR 7](0007-plugins.md).
 
@@ -81,11 +81,13 @@ Kits for a technology, such as `renderer-kit-dom` or the scene toolkit, are not 
 
 ### The layout of a game
 
+> Amended on 2026-12-19 (MAL-271): the half of a game that shows it is its **client**. Its folder is `client/`, where it was `renderers/` before, and `game.json` lists its renderers in `clients`, where the field was `renderers`. The protocol and the kits keep the word renderer: a client is a renderer of the protocol.
+
 ```
 games/gem-rivals/
-  game.json             the manifest: the core and the renderers
+  game.json             the manifest: the core and the clients
   core/                 the package gem-rivals: rules, agents, log texts, tests
-  renderers/
+  client/
     shared/             gem-rivals-shared: what the browser renderers share
     assets/             the images
     scene/              gem-rivals-scene: the "Table" renderer
@@ -94,7 +96,7 @@ games/gem-rivals/
 
 - `game.json` lies at the root of the game, so the folder of the game gives its address in the Studio.
 - `core/` knows nothing about pictures.
-- `renderers/shared/` holds what several renderers of the game share: names and descriptions, asset IDs, colors, the image generator, and the model of a choice in progress. It has no DOM and no Pixi. A game with one renderer does not need it.
+- `client/shared/` holds what several renderers of the game share: names and descriptions, asset IDs, colors, the image generator, and the model of a choice in progress. It has no DOM and no Pixi. A game with one renderer does not need it.
 - Each renderer is its own package. It depends on the core only for its types, and may depend on `shared`.
 - The template and `bgs create` make the same layout.
 

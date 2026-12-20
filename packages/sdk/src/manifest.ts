@@ -23,7 +23,7 @@ const packageName = z.string().regex(/^(?:@[a-z0-9~-][a-z0-9._~-]*\/)?[a-z0-9~-]
 const rendererKind = z.enum(['browser', 'terminal']);
 
 /**
- * A renderer of the game (ADR 8). Its code is either a module of the game folder, or the default
+ * A client of the game: a renderer of the protocol (ADR 8). Its code is either a module of the game folder, or the default
  * export of an npm package, which can live in another folder or repository.
  */
 const rendererEntry = z
@@ -37,7 +37,7 @@ const rendererEntry = z
     package: packageName.optional(),
   })
   .refine(({ module, package: name }) => (module === undefined) !== (name === undefined), {
-    error: 'A renderer needs either "module" or "package", and not both.',
+    error: 'A client needs either "module" or "package", and not both.',
   });
 
 const manifestSchema = z.strictObject({
@@ -50,13 +50,18 @@ const manifestSchema = z.strictObject({
   platform: versionRange,
   /** The module whose default export is the game definition. */
   rules: projectPath,
-  /** The renderers of the game. The first one is the default. Without any, the Studio lists commands. */
-  renderers: z
+  /**
+   * The clients of the game: the renderers in its `client` folder, or in packages. The first one is
+   * the default. Without any, the Studio lists commands.
+   */
+  clients: z
     .array(rendererEntry)
     .refine((list) => new Set(list.map(({ name }) => name)).size === list.length, {
-      error: 'Each renderer needs its own name.',
+      error: 'Each client needs its own name.',
     })
     .default([]),
+  /** The old name of `clients`, refused with a message that says so. */
+  renderers: z.never({ error: 'The field "renderers" is now called "clients".' }).optional(),
   /** The module that exports the computer players. */
   agents: projectPath.optional(),
   /** The folder with images, sounds, and fonts. */
