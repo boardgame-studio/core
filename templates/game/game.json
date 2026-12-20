@@ -3,15 +3,15 @@
   "name": "Pig",
   "description": "Roll the die as often as you dare, but a 1 loses the points of your turn.",
   "platform": "^0.0.0",
-  "rules": "src/rules/index.ts",
+  "rules": "core/src/rules/index.ts",
   "clients": [
     {
-      "name": "Table",
+      "name": "HTML",
       "kind": "browser",
-      "package": "my-game-renderer"
+      "module": "client/dom/src/index.ts"
     }
   ],
-  "assets": "assets",
+  "assets": "client/assets",
   "capabilities": ["randomness"],
   "tags": ["dice", "push-your-luck"]
 }

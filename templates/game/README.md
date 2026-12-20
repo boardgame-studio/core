@@ -21,26 +21,26 @@ pnpm dev
 
 ## Files
 
-The game has two packages. The **core** has the rules, and knows nothing about the screen. The **renderer** shows what one player may know, and decides how they play. It needs only the types of the core, so it could also live in another folder or repository.
+The game has a **core** and a **client**. The core has the rules, and knows nothing about the screen. The client shows what one player may know, and decides how they play. It needs only the types of the core, so another developer could write it on their own.
 
-| Path                      | Purpose                                                           |
-| ------------------------- | ----------------------------------------------------------------- |
-| `core/game.json`          | Name, description, the rules, and the list of renderers           |
-| `core/src/rules/index.ts` | The rules. The default export is the game definition              |
-| `core/assets/`            | Pictures and fonts. `assets/die-1.svg` has the ID `die-1`         |
-| `core/test/`              | Tests that play the game without a screen                         |
-| `renderer/src/adapter.ts` | The picture. It turns what a player sees into shapes and text     |
-| `renderer/src/index.ts`   | The renderer. The scene toolkit turns the adapter into a renderer |
-| `renderer/test/`          | Tests that play complete matches through the picture              |
+| Path                      | Purpose                                                          |
+| ------------------------- | ---------------------------------------------------------------- |
+| `game.json`               | Name, description, the rules, and the list of clients            |
+| `core/src/rules/index.ts` | The rules. The default export is the game definition             |
+| `core/test/`              | Tests that play the game without a screen                        |
+| `client/assets/`          | Pictures and fonts. `client/assets/die-1.svg` has the ID `die-1` |
+| `client/dom/src/board.ts` | The HTML client: the die, the scores and the buttons             |
+| `client/dom/src/index.ts` | Connects the board to the Studio, through the renderer protocol  |
+| `client/dom/test/`        | Tests that run the client in a browser, without the Studio       |
 
-A game can have several renderers. Each one is a package, listed in `clients` in `core/game.json`, and the first one is the default.
+A game can have several clients. Each one is a package in `client/<name>`, listed in `clients` in `game.json`, and the first one is the default. `bgs create . --client pixi` adds a client that draws with Pixi.
 
-The Studio saves matches in `core/.bgs/`. Git ignores this folder.
+The Studio saves matches in `.bgs/`. Git ignores this folder.
 
 ## Make it yours
 
 1. Change the description in `core/game.json`.
-2. Change the rules and the picture, and keep the tests up to date.
+2. Change the rules and the client, and keep the tests up to date.
 3. After you share the game, increase `version` in the rules when the same moves could end differently.
 
 Rules must be deterministic. Use `context.random` instead of `Math.random()`, and never read the clock.

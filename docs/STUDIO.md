@@ -8,14 +8,18 @@ The Studio runs a game while you develop it.
 bgs create my-game
 ```
 
-The command creates a folder with Pig, a small dice game with rules, a picture, assets, and tests. It needs no network and no git. With `--git`, it also starts a git repository. `--name` sets the name of the game.
+The command creates a folder with Pig, a small dice game with rules, an HTML client, assets, and tests. It needs no network and no git. With `--git`, it also starts a git repository. `--name` sets the name of the game.
 
-The folder is a pnpm workspace with two packages:
+The folder is a pnpm workspace in the layout of [ADR 9](ADR/0009-repository-layout.md):
 
-- `core` has `game.json`, the rules, the assets and their tests. It knows nothing about the screen.
-- `renderer` shows what one player may know, and decides how they play. It needs only the types of the core.
+- `game.json` names the game, its rules and its clients. The folder of the game gives its address in the Studio.
+- `core` has the rules and their tests. It knows nothing about the screen.
+- `client/dom` shows what one player may know, and decides how they play. It needs only the types of the core.
+- `client/assets` has the pictures.
 
-`pnpm dev` in the folder opens the core in the Studio. The folder can also be inside of a repository with other games. Then remove its `pnpm-workspace.yaml`, and add `core` and `renderer` to the workspace of the repository.
+`bgs create my-game --client pixi` adds a client that draws with Pixi, in `client/pixi`, and lists it in `game.json`. It works for a new game and for one that exists.
+
+`pnpm dev` in the folder opens the game in the Studio. The folder can also be inside of a repository with other games. Then remove its `pnpm-workspace.yaml`, and add `core` and `client/*` to the workspace of the repository.
 
 ## Renderers
 

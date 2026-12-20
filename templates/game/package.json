@@ -6,13 +6,9 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "bgs dev core",
+    "dev": "bgs dev",
     "typecheck": "pnpm --recursive typecheck",
     "test": "pnpm --recursive test"
-  },
-  "dependencies": {
-    "my-game": "workspace:*",
-    "my-game-renderer": "workspace:*"
   },
   "devDependencies": {
     "@boardgame-studio/studio-cli": "^0.0.0"

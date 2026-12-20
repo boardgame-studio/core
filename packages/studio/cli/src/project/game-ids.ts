@@ -2,11 +2,11 @@ import path from 'node:path';
 
 /**
  * Turns the name of a game folder into an id: lowercase letters and digits, with single hyphens.
- * The core package of a game from the template is in `core`, so its id comes from the folder above.
+ * `game.json` lies at the root of a game, so the folder of the game gives its address.
  */
 export function toGameId(folder: string): string {
-  const name = path.basename(folder);
-  const id = (name === 'core' ? path.basename(path.dirname(folder)) : name)
+  const id = path
+    .basename(folder)
     .normalize('NFKD')
     .replace(/\p{M}/gu, '')
     .replaceAll(/[đĐ]/g, 'd')

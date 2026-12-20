@@ -2,8 +2,8 @@
  * Proves that a game can live outside this repository.
  *
  * It packs the platform packages and a plugin, installs the packed CLI in a temporary folder, creates
- * a game with it, adds the plugin to the game, runs the game's own checks with the packed packages,
- * and uses the game in the Studio.
+ * a game with it, adds a Pixi client and the plugin to the game, runs the game's own checks with the
+ * packed packages, and plays the game in the Studio with both clients.
  */
 import { execFileSync } from 'node:child_process';
 import {
@@ -28,11 +28,13 @@ const packages = [
   'sdk',
   'core-engine',
   'runtime-headless',
+  // The core testkit and the plugin still need these two, until the scene toolkit goes (MAL-263).
   'scene-contract',
   'scene-sdk',
   'renderer-protocol',
-  'scene-pixi',
-  'scene-renderer',
+  'renderer-kit-dom',
+  'renderer-kit-pixi',
+  'renderer-testkit',
   'core-testkit',
   'studio-protocol',
   'studio-cli',
@@ -42,7 +44,7 @@ const root = path.resolve(import.meta.dirname, '../..');
 // The native version also replaces short names on Windows, such as RUNNER~1. Vite needs that.
 const workDir = realpathSync.native(mkdtempSync(path.join(tmpdir(), 'game-template-')));
 const project = path.join(workDir, 'my-game');
-/** The package with the rules and `game.json`. */
+/** The package with the rules. `game.json` lies in the project. */
 const core = path.join(project, 'core');
 
 function run(command, args, cwd) {
@@ -72,7 +74,7 @@ function usePlugin(folder) {
       [`${SCOPE}/scene-contract`]: '^0.0.0',
     },
   }));
-  editJson('core/game.json', (manifest) => ({ ...manifest, plugins: [`${SCOPE}/${PLUGIN}`] }));
+  editJson('game.json', (manifest) => ({ ...manifest, plugins: [`${SCOPE}/${PLUGIN}`] }));
   edit(
     'core/src/rules/index.ts',
     (code) =>
@@ -94,7 +96,7 @@ try {
     return `  '${SCOPE}/${name}': 'file:${path.join(workDir, tarball)}'`;
   });
   const install = (folder) => {
-    // The game is a workspace of its own, with a core and a renderer.
+    // The game is a workspace of its own, with a core and its clients.
     const file = path.join(folder, 'pnpm-workspace.yaml');
     const before = existsSync(file) ? readFileSync(file, 'utf8') : '';
     writeFileSync(file, `${before}overrides:\n${overrides.join('\n')}\n`);
@@ -111,11 +113,16 @@ try {
   );
   install(tools);
   run('pnpm', ['exec', 'bgs', 'create', project], tools);
+  run('pnpm', ['exec', 'bgs', 'create', project, '--client', 'pixi'], tools);
   usePlugin(project);
   install(project);
   for (const [folder, names] of [
     [core, ['sdk', 'core-testkit', PLUGIN]],
-    [path.join(project, 'renderer'), ['scene-renderer', 'scene-sdk']],
+    [
+      path.join(project, 'client/dom'),
+      ['renderer-protocol', 'renderer-kit-dom', 'renderer-testkit'],
+    ],
+    [path.join(project, 'client/pixi'), ['renderer-kit-pixi']],
     [project, ['studio-cli']],
   ]) {
     for (const name of names) {

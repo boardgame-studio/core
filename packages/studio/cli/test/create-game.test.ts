@@ -16,38 +16,64 @@ describe('createGame', () => {
     const message = createGame(folder);
     expect(message).toContain('Created "Cudna igra 2"');
     expect(message).toContain('pnpm dev');
-    const core = path.join(folder, 'core');
-    const manifest = readManifest(core);
-    checkFiles(core, manifest);
+    const manifest = readManifest(folder);
+    checkFiles(folder, manifest);
     expect(manifest).toMatchObject({
       name: 'Cudna igra 2',
       platform: '^0.0.0',
-      clients: [{ name: 'Table', kind: 'browser', package: 'cudna-igra-2-renderer' }],
+      rules: 'core/src/rules/index.ts',
+      clients: [{ name: 'HTML', kind: 'browser', module: 'client/dom/src/index.ts' }],
+      assets: 'client/assets',
     });
-    expect(Object.keys(listAssets({ folder: core, manifest, plugins: [] }))).toContain('die-6');
-    // Two packages: the core, and a renderer that needs only its types.
-    expect(JSON.parse(read(folder, 'package.json'))).toMatchObject({
-      dependencies: { 'cudna-igra-2': 'workspace:*', 'cudna-igra-2-renderer': 'workspace:*' },
-    });
+    expect(Object.keys(listAssets({ folder, manifest, plugins: [] }))).toContain('die-6');
+    // The core, and a client that needs only its types.
     expect(JSON.parse(read(folder, 'core/package.json'))).toMatchObject({ name: 'cudna-igra-2' });
-    expect(JSON.parse(read(folder, 'renderer/package.json'))).toMatchObject({
-      name: 'cudna-igra-2-renderer',
+    expect(JSON.parse(read(folder, 'client/dom/package.json'))).toMatchObject({
+      name: 'cudna-igra-2-dom',
       dependencies: { 'cudna-igra-2': 'workspace:*' },
     });
     expect(read(folder, 'core/src/rules/index.ts')).toContain("id: 'cudna-igra-2'");
-    expect(read(folder, 'renderer/src/adapter.ts')).toContain("from 'cudna-igra-2/rules'");
-    expect(read(folder, 'renderer/src/adapter.ts')).not.toContain('my-game');
+    expect(read(folder, 'client/dom/src/board.ts')).toContain("from 'cudna-igra-2/rules'");
+    expect(read(folder, 'client/dom/test/renderer.test.ts')).not.toContain('my-game');
+    expect(read(folder, 'pnpm-workspace.yaml')).toContain('client/*');
     expect(read(folder, '.gitignore')).toContain('.bgs/');
     expect(existsSync(path.join(folder, 'gitignore'))).toBe(false);
     expect(existsSync(path.join(folder, '.git'))).toBe(false);
   });
 
+  it('adds a Pixi client to a new game, or to one that exists', () => {
+    const repository = createFolder();
+    const fresh = path.join(repository, 'fresh');
+    expect(createGame(fresh, { client: 'pixi' })).toContain('Added the client "Pixi"');
+    expect(readManifest(fresh).clients.map(({ name }) => name)).toEqual(['HTML', 'Pixi']);
+
+    const later = path.join(repository, 'later');
+    createGame(later);
+    const message = createGame(later, { client: 'pixi' });
+    expect(message).toContain('Added the client "Pixi" in client/pixi');
+    expect(message).toContain('pnpm install');
+    expect(readManifest(later).clients).toContainEqual({
+      name: 'Pixi',
+      kind: 'browser',
+      module: 'client/pixi/src/index.ts',
+    });
+    checkFiles(later, readManifest(later));
+    expect(JSON.parse(read(later, 'client/pixi/package.json'))).toMatchObject({
+      name: 'later-pixi',
+      dependencies: { later: 'workspace:*', 'pixi.js': expect.any(String) as unknown },
+    });
+    expect(read(later, 'client/pixi/src/board.ts')).toContain("from 'later/rules'");
+
+    expect(() => createGame(later, { client: 'pixi' })).toThrow('exists already');
+    expect(() => createGame(later, { client: 'three' })).toThrow('Choose one of: pixi');
+  });
+
   it('uses any name', () => {
     const folder = path.join(createFolder(), 'game');
     createGame(folder, { name: 'Say "$&" 🎲' });
-    const parsed = parseManifest(JSON.parse(read(folder, 'core/game.json')));
+    const parsed = parseManifest(JSON.parse(read(folder, 'game.json')));
     expect(parsed).toMatchObject({ ok: true });
-    expect(readManifest(path.join(folder, 'core')).name).toBe('Say "$&" 🎲');
+    expect(readManifest(folder).name).toBe('Say "$&" 🎲');
   });
 
   it('can start a git repository, but not inside of another one', () => {
@@ -66,7 +92,7 @@ describe('createGame', () => {
     createGame(path.join(repository, 'games/one'));
     const message = createGame(path.join(repository, 'games/two'));
     expect(message).toContain('is a pnpm workspace');
-    expect(readManifest(path.join(repository, 'games/two/core')).name).toBe('Two');
+    expect(readManifest(path.join(repository, 'games/two')).name).toBe('Two');
   });
 
   it('never changes a folder with files', () => {
