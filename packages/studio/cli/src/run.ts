@@ -1,12 +1,14 @@
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import {
+  DEFAULT_SETTINGS,
   findGames,
   isGame,
   Library,
   Problem,
   PLATFORM_VERSION,
   readProject,
+  SettingsStore,
 } from '@boardgame-studio/studio-project';
 import { openBrowser } from './server/open-browser.js';
 import { startStudioServer } from './server/studio-server.js';
@@ -22,7 +24,8 @@ const HELP = `Usage:
                        "terminal". The default is the current folder
 
 Options for studio and dev:
-  --port <number>  The port of the local server. The default is 4700
+  --port <number>  The port of the local server. The default comes from the settings of the
+                   Studio, or is 4700
   --no-open        Do not open the browser
 
 Options for create:
@@ -54,7 +57,10 @@ export async function run(args: readonly string[]): Promise<void> {
     console.log(HELP);
     return;
   }
-  const options = { port: parsePort(values.port), opens: values.open };
+  const options = {
+    port: values.port === undefined ? null : parsePort(values.port),
+    opens: values.open,
+  };
   if (command === 'studio' && folder === undefined) {
     await open(null, options);
   } else if (command === 'dev' && rest.length === 0) {
@@ -71,14 +77,16 @@ export async function run(args: readonly string[]): Promise<void> {
 /** Opens one game, or the list of all games when `folder` is `null` or contains several games. */
 async function open(
   folder: string | null,
-  { port, opens }: { readonly port: number; readonly opens: boolean },
+  { port: givenPort, opens }: { readonly port: number | null; readonly opens: boolean },
 ): Promise<void> {
   const library = new Library();
+  const settings = new SettingsStore();
+  const port = givenPort ?? readPort(settings);
   const hasList = folder === null || (!isGame(folder) && findGames(folder).length > 0);
   // Checked first, because without this game there is nothing to start.
   const project = hasList ? null : readProject(folder);
   if (folder !== null) remember(library, folder);
-  const studio = await startStudioServer(library, { port });
+  const studio = await startStudioServer(library, { port, settings });
   const url = project ? await studio.openGame(project) : studio.url;
   const title = project ? `${project.manifest.name} is running` : 'The Studio is running';
   console.log(`${title} at ${url}\nPress Ctrl+C to stop.`);
@@ -106,7 +114,7 @@ function parse(args: readonly string[]) {
       allowPositionals: true,
       allowNegative: true,
       options: {
-        port: { type: 'string', default: '4700' },
+        port: { type: 'string' },
         open: { type: 'boolean', default: true },
         name: { type: 'string' },
         git: { type: 'boolean', default: false },
@@ -118,6 +126,16 @@ function parse(args: readonly string[]) {
     });
   } catch (error) {
     throw new Problem(`${error instanceof Error ? error.message : String(error)}\n\n${HELP}`);
+  }
+}
+
+/** The settings are an extra, so a problem with their file does not stop the developer. */
+function readPort(settings: SettingsStore): number {
+  try {
+    return settings.read().port;
+  } catch (error) {
+    console.warn(error instanceof Error ? error.message : String(error));
+    return DEFAULT_SETTINGS.port;
   }
 }
 

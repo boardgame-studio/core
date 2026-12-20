@@ -42,7 +42,8 @@ export const layers = {
   'studio-cli': {
     // It also runs a match in the terminal, with a renderer of the protocol.
     platform: ['sdk', 'studio-protocol', 'studio-project', 'renderer-protocol', 'runtime-local'],
-    npm: ['vite'],
+    // Only the local server calls Anthropic, so a key never reaches a page.
+    npm: ['vite', '@anthropic-ai/sdk'],
     node: true,
   },
 

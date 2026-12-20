@@ -58,6 +58,8 @@ const toGameSchema = z.discriminatedUnion('type', [
       .nullable(),
     viewer: viewerSchema,
     isPaused: z.boolean(),
+    /** How long a computer player may think about one move, from the settings of the developer. */
+    agentTimeLimit: z.int().min(100).max(600_000).optional(),
     renderer: rendererSchema,
   }),
   /** Opens a recorded match to watch it. The answer is `started` or `refused`. */

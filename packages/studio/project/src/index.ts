@@ -19,3 +19,10 @@ export {
 } from './read-project.js';
 export { getRealPath } from './real-path.js';
 export { readRenderers, type InstalledRenderer } from './renderers.js';
+export {
+  ANTHROPIC_KEY,
+  DEFAULT_SETTINGS,
+  parseEnv,
+  SettingsStore,
+  type KeySource,
+} from './settings.js';

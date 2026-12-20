@@ -4,7 +4,13 @@ import path from 'node:path';
 import { request as send } from 'node:http';
 import type { LibraryFolder } from '@boardgame-studio/studio-protocol';
 import { describe, expect, it, onTestFinished } from 'vitest';
-import { findGames, toGameId, Library, readProject } from '@boardgame-studio/studio-project';
+import {
+  findGames,
+  toGameId,
+  Library,
+  readProject,
+  SettingsStore,
+} from '@boardgame-studio/studio-project';
 import { startStudioServer } from '../src/server/studio-server.js';
 import { copyGame, createFolder } from '../../project/test/game-folder.js';
 
@@ -19,7 +25,8 @@ function createGames(...names: string[]): string {
 }
 
 async function start(library = new Library(createFolder())) {
-  const studio = await startStudioServer(library, { port: 0 });
+  const settings = new SettingsStore(createFolder(), {});
+  const studio = await startStudioServer(library, { port: 0, settings });
   onTestFinished(() => studio.close());
   const request = async (method: string, address: string, body?: unknown, headers = {}) => {
     const response = await fetch(new URL(`/api/${address}`, studio.url), {

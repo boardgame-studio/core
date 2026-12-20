@@ -140,6 +140,16 @@ a {
   overflow-wrap: anywhere;
 }
 
+.settings form {
+  display: grid;
+  gap: 8px;
+}
+
+.settings label {
+  display: grid;
+  gap: 4px;
+}
+
 .folder {
   display: flex;
   gap: 16px;
