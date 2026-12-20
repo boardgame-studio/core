@@ -227,15 +227,27 @@ importers:
       '@boardgame-studio/sdk':
         specifier: workspace:*
         version: link:../../sdk
+      '@boardgame-studio/studio-project':
+        specifier: workspace:*
+        version: link:../project
+      '@boardgame-studio/studio-protocol':
+        specifier: workspace:*
+        version: link:../protocol
+      vite:
+        specifier: 8.4.4
+        version: 8.4.4(@types/node@24.19.5)
+
+  packages/studio/project:
+    dependencies:
+      '@boardgame-studio/sdk':
+        specifier: workspace:*
+        version: link:../../sdk
       '@boardgame-studio/studio-protocol':
         specifier: workspace:*
         version: link:../protocol
       semver:
         specifier: 7.8.6
         version: 7.8.6
-      vite:
-        specifier: 8.4.4
-        version: 8.4.4(@types/node@24.19.5)
     devDependencies:
       '@types/semver':
         specifier: 7.8.0

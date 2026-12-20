@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { z } from '@boardgame-studio/sdk';
 import type { Job, JobRequest } from '@boardgame-studio/studio-protocol';
-import { Problem } from '../problem.js';
+import { Problem } from '@boardgame-studio/studio-project';
 
 export interface JobContext {
   /** Is aborted when the job is cancelled. Pass it on, or check it often. */

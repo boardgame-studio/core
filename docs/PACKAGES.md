@@ -23,7 +23,8 @@ Every package of the platform has the scope `@boardgame-studio` and a name of th
 | `core-test-games`  | `packages/core/test-games`  | Tiny games for the tests of the platform. Never published                                                                                             |
 | `runtime-headless` | `packages/runtime/headless` | Plays whole matches without a client, for tests and computer players                                                                                  |
 | `runtime-local`    | `packages/runtime/local`    | A match on one device with a client: the game page and `bgs play` use it. Its `MatchLoop` (agents, time limits, the wait for `shown`) knows no screen |
-| `studio-protocol`  | `packages/studio/protocol`  | The messages and the API between the Studio, the game page and the CLI                                                                                |
+| `studio-protocol`  | `packages/studio/protocol`  | The messages and the API between the Studio, the game page and the CLI, and `checkGame` for the modules of a game                                     |
+| `studio-project`   | `packages/studio/project`   | The model of a game folder: `game.json`, plugins, clients, assets and the library of folders. The CLI reads projects only through it                  |
 | `game-page`        | `apps/game-page`            | The page in which the Studio runs a game. The CLI contains its build                                                                                  |
 | `studio`           | `apps/studio`               | The tools around a running game. The CLI contains its build                                                                                           |
 

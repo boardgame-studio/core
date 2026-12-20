@@ -4,12 +4,9 @@ import path from 'node:path';
 import { request as send } from 'node:http';
 import type { LibraryFolder } from '@boardgame-studio/studio-protocol';
 import { describe, expect, it, onTestFinished } from 'vitest';
-import { findGames } from '../src/project/find-games.js';
-import { toGameId } from '../src/project/game-ids.js';
-import { Library } from '../src/project/library.js';
-import { readProject } from '../src/project/read-project.js';
+import { findGames, toGameId, Library, readProject } from '@boardgame-studio/studio-project';
 import { startStudioServer } from '../src/server/studio-server.js';
-import { copyGame, createFolder } from './game-folder.js';
+import { copyGame, createFolder } from '../../project/test/game-folder.js';
 
 /** Creates a folder with games, which share their dependencies. */
 function createGames(...names: string[]): string {

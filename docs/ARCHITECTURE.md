@@ -93,6 +93,8 @@ flowchart BT
     CLI[studio-cli] -->|contains the build of| GAMEPAGE
     CLI -->|contains the build of| STUDIO
     CLI --> SDK
+    CLI -->|reads game folders with| PROJECT[studio-project]
+    PROJECT --> SDK
     CLI -->|bgs play| LOCAL
 ```
 

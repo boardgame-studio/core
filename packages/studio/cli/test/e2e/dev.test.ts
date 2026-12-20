@@ -3,7 +3,12 @@ import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { describe, expect, it } from 'vitest';
-import { changeJson as change, copyGame, createFolder, linkPackage } from '../game-folder.js';
+import {
+  changeJson as change,
+  copyGame,
+  createFolder,
+  linkPackage,
+} from '../../../project/test/game-folder.js';
 import { edit, main, startMatch, startStudio, useBrowser } from './studio.js';
 
 const open = useBrowser();

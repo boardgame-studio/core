@@ -1,7 +1,7 @@
 import { PassThrough, Writable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import { playGame } from '../src/play/play-game.js';
-import { copyGame, createFolder } from './game-folder.js';
+import { copyGame, createFolder } from '../../project/test/game-folder.js';
 
 /** An output that keeps what was written. */
 function createOutput(): Writable & { readonly text: () => string } {

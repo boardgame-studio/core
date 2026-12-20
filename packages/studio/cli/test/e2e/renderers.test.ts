@@ -1,6 +1,11 @@
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { changeJson, copyGame, createFolder, linkPackage } from '../game-folder.js';
+import {
+  changeJson,
+  copyGame,
+  createFolder,
+  linkPackage,
+} from '../../../project/test/game-folder.js';
 import { startMatch, startStudio, useBrowser, type StudioPage } from './studio.js';
 
 const open = useBrowser();

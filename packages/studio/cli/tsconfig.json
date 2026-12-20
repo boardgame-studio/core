@@ -9,6 +9,7 @@
   "references": [
     { "path": "../../sdk" },
     { "path": "../protocol" },
+    { "path": "../project" },
     { "path": "../../renderer/protocol" },
     { "path": "../../runtime/local" }
   ]

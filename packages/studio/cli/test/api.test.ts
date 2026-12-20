@@ -6,11 +6,10 @@ import path from 'node:path';
 import { z } from '@boardgame-studio/sdk';
 import type { Job, ServerEvent } from '@boardgame-studio/studio-protocol';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
-import { OpenProject, REFRESH_DELAY } from '../src/project/open-project.js';
-import { readProject } from '../src/project/read-project.js';
+import { OpenProject, REFRESH_DELAY, readProject } from '@boardgame-studio/studio-project';
 import { StudioApi } from '../src/server/api.js';
 import type { JobType } from '../src/server/jobs.js';
-import { copyGame, createFolder } from './game-folder.js';
+import { copyGame, createFolder } from '../../project/test/game-folder.js';
 
 async function start({
   name = 'hearts',

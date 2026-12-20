@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { API_PATH } from '@boardgame-studio/studio-protocol';
-import { Problem } from '../problem.js';
+import { Problem } from '@boardgame-studio/studio-project';
 
 /** In bytes. A long match with a large state needs a few megabytes. */
 const LONGEST_BODY = 64 * 1024 * 1024;

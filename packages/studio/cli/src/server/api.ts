@@ -8,10 +8,12 @@ import {
   type ProjectInfo,
   type ServerEvent,
 } from '@boardgame-studio/studio-protocol';
-import { listAssets } from '../project/assets.js';
-import { getCodeVersion } from '../project/code-version.js';
-import type { OpenProject } from '../project/open-project.js';
-import { PLATFORM_VERSION } from '../project/platform-version.js';
+import {
+  listAssets,
+  getCodeVersion,
+  type OpenProject,
+  PLATFORM_VERSION,
+} from '@boardgame-studio/studio-project';
 import {
   answerRequest,
   HttpError,

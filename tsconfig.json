@@ -17,6 +17,8 @@
     { "path": "packages/runtime/local/test" },
     { "path": "packages/renderer/testkit" },
     { "path": "packages/renderer/testkit/test" },
+    { "path": "packages/studio/project" },
+    { "path": "packages/studio/project/test" },
     { "path": "packages/studio/cli" },
     { "path": "packages/studio/cli/test" },
     { "path": "apps/game-page" },

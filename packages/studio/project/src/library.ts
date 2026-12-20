@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { z } from '@boardgame-studio/sdk';
-import { Problem } from '../problem.js';
+import { Problem } from './problem.js';
 import { findGames } from './find-games.js';
 import { getRealPath } from './real-path.js';
 

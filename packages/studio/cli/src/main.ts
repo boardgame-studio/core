@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { Problem } from './problem.js';
+import { Problem } from '@boardgame-studio/studio-project';
 import { run } from './run.js';
 
 try {

@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { chromium, type Browser, type FrameLocator, type Page } from 'playwright';
 import { afterAll, beforeAll, onTestFailed, onTestFinished } from 'vitest';
-import { createFolder } from '../game-folder.js';
+import { createFolder } from '../../../project/test/game-folder.js';
 
 export const main = path.resolve(import.meta.dirname, '../../dist/main.js');
 

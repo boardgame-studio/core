@@ -6,7 +6,7 @@ import {
   type GameManifest,
   type PluginManifest,
 } from '@boardgame-studio/sdk';
-import { Problem } from '../problem.js';
+import { Problem } from './problem.js';
 import type { InstalledPlugin } from './plugins.js';
 import type { Project } from './read-project.js';
 

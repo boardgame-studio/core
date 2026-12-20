@@ -1,8 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { listAssets } from '../src/project/assets.js';
-import { readProject } from '../src/project/read-project.js';
+import { listAssets, readProject } from '../src/index.js';
 import {
   changeJson as change,
   copyGame,
