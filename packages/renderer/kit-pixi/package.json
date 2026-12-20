@@ -1,0 +1,25 @@
+{
+  "name": "@boardgame-studio/renderer-kit-pixi",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Small optional parts for renderers that draw with PixiJS",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/.tsbuildinfo"
+  ],
+  "peerDependencies": {
+    "pixi.js": "8.23.0"
+  },
+  "devDependencies": {
+    "pixi.js": "8.23.0"
+  }
+}

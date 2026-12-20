@@ -569,6 +569,12 @@ importers:
 
   packages/renderer/kit-dom: {}
 
+  packages/renderer/kit-pixi:
+    devDependencies:
+      pixi.js:
+        specifier: 8.23.0
+        version: 8.23.0
+
   packages/renderer/protocol:
     dependencies:
       '@boardgame-studio/sdk':
