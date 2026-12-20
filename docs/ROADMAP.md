@@ -13,7 +13,7 @@ The work is planned in [GitHub issues](https://github.com/maleksandar/boardgame-
 | Milestone | What it brings                                                                                                |
 | --------- | ------------------------------------------------------------------------------------------------------------- |
 | M3.6      | The open core gets clean, versioned seams: one match host core, protocol version 2, the game bundle, and more |
-| M3.7      | Separate repositories: core, studio and games, with core packages in a private registry                       |
+| M3.7      | Public repositories core (with the Studio) and games; core packages on npm and GitHub Packages                |
 | M3.8      | Two more games, built in the games repository from the published core                                         |
 | M4        | Batches of simulations on the designer's own computer                                                         |
 | M5        | The platform alpha: accounts, namespaces, published game bundles and hosted playtests in a sandbox            |
