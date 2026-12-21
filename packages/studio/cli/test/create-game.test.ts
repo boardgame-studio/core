@@ -4,7 +4,12 @@ import path from 'node:path';
 import { parseManifest } from '@boardgame-studio/sdk';
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../src/create/create-game.js';
-import { listAssets, checkFiles, readManifest } from '@boardgame-studio/studio-project';
+import {
+  listAssets,
+  checkFiles,
+  PLATFORM_VERSION,
+  readManifest,
+} from '@boardgame-studio/studio-project';
 import { createFolder } from '../../project/test/game-folder.js';
 
 const read = (folder: string, file: string) => readFileSync(path.join(folder, file), 'utf8');
@@ -19,7 +24,7 @@ describe('createGame', () => {
     checkFiles(folder, manifest);
     expect(manifest).toMatchObject({
       name: 'Cudna igra 2',
-      platform: '^0.0.0',
+      platform: `^${PLATFORM_VERSION}`,
       rules: 'core/src/rules/index.ts',
       clients: [{ name: 'HTML', kind: 'browser', module: 'client/dom/src/index.ts' }],
       assets: 'client/assets',

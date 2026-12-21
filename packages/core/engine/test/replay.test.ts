@@ -1,6 +1,6 @@
 import { accept, addScore } from '@boardgame-studio/sdk';
 import { describe, expect, it } from 'vitest';
-import { createSession, replayMatch, type SavedMatch } from '../src/index.js';
+import { createSession, ENGINE_VERSION, replayMatch, type SavedMatch } from '../src/index.js';
 import { treasure } from './treasure-game.js';
 
 function playMatch() {
@@ -53,7 +53,7 @@ describe('a replay', () => {
     expect(replay.difference).toBeNull();
     expect(replay.warnings).toEqual([
       'The match was played with version 3 of the game, but this is version 4.',
-      'The match was played with version 9.9.9 of the engine, but this is version 0.0.0.',
+      `The match was played with version 9.9.9 of the engine, but this is version ${ENGINE_VERSION}.`,
     ]);
   });
 });

@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { PLATFORM_VERSION } from '@boardgame-studio/studio-project';
 import { describe, expect, it } from 'vitest';
 import { copyGame, createFolder, linkPlugin } from '../../../project/test/game-folder.js';
 import { edit, startMatch, startStudio, useBrowser } from './studio.js';
@@ -23,7 +24,7 @@ describe('a plugin in another folder', () => {
         id: 'my-cards',
         name: 'My cards',
         description: 'Cards for a test.',
-        platform: '^0.0.0',
+        platform: `^${PLATFORM_VERSION}`,
         levels: ['dom'],
         assets: 'assets',
       },

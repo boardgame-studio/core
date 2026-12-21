@@ -22,7 +22,7 @@
     "test:template": "node tooling/scripts/test-template.js",
     "check": "pnpm typecheck && pnpm lint && pnpm boundaries && pnpm build:cli && pnpm test && pnpm test:browser && pnpm test:e2e",
     "changeset": "changeset",
-    "version-packages": "changeset version && pnpm install --lockfile-only",
+    "version-packages": "changeset version && node tooling/scripts/sync-platform.js && pnpm install --lockfile-only",
     "release": "pnpm build && changeset publish"
   },
   "devDependencies": {
