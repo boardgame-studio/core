@@ -184,6 +184,8 @@ Update all 16 clients together, while all of them are still in one repository. T
 
 **Done in M3.6** (#144): runtime-local compiles without the DOM, agents have a time limit and think in a worker of the page, and `bgs build` refuses rules and agents, dependencies included, that import Node.js or use a global of a browser, of the network or of the clock. The ISMCTS agent no longer pauses with a timer.
 
+**The sandbox itself is [ADR 14](ADR/0014-sandbox.md)** (M4.5): V8 isolates (Cloudflare Dynamic Workers when hosted, a worker thread locally), `core-engine` plus the bundle inside, one call per step behind the provider-neutral contract `runtime-sandbox`, limits on CPU, sizes and events, and no network, files, environment or timers.
+
 ### 4.6 Local settings and secrets: your own keys (M3.6)
 
 **Finding.** The local server has no settings store, only `~/.boardgame-studio/library.json`. M6 needs API keys for AI, and a key must never reach a game page, which runs designer code.
@@ -331,12 +333,13 @@ M6 to M8 – AI: epics #215, #221 and #226. Your own keys locally and managed ke
 4. **M3.7:** registry, compatibility policy, then the Studio and games repositories.
 5. **M3.8:** Playroom Clash and Harvest Years, in the games repository.
 6. **M4:** local simulations on `runtime-batch`.
-7. **M5:** the platform ADRs, then the platform repository and the open `runtime-server`.
-8. **M5.5, then M6 to M8.**
+7. **M4.5:** sandboxed execution as a vertical slice: ADR 14 (sandbox) and ADR 15 (platform stack, in the platform repository), then `runtime-sandbox`, the conformance suite, the local Node provider and the hostile fixtures in the core, and the Cloudflare provider, bundle store and match Durable Object in the platform.
+8. **M5:** accounts, namespaces and visibility, on the platform of M4.5, and the open `runtime-server`.
+9. **M5.5, then M6 to M8.**
 
 ## 8. Open questions for later
 
 - Is the games repository open source, like the core? (This document assumes yes.)
-- What is the platform's stack, beyond TypeScript for services that run the engine? That covers the cloud provider, the database and the queue.
-- Which sandbox technology fits: V8 isolates, WebAssembly, or micro-VMs?
+- What is the platform's stack, beyond TypeScript for services that run the engine? That covers the cloud provider, the database and the queue. _(The owner chose Cloudflare on 2026-12-20; ADR 15 in the platform repository records the rest.)_
+- ~~Which sandbox technology fits: V8 isolates, WebAssembly, or micro-VMs?~~ V8 isolates, [ADR 14](ADR/0014-sandbox.md).
 - How does the Studio UI ship? As a package that the CLI serves (the proposal), or as a desktop app later?
