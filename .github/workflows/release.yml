@@ -36,7 +36,9 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
-          registry-url: https://registry.npmjs.org
+      # No registry-url: setup-node would write an .npmrc with an empty token, which stands in the way
+      # of trusted publishing (#4). Trusted publishing needs npm 11.5.1 or later.
+      - run: npm --version
       - run: pnpm install --frozen-lockfile
       - id: changesets
         uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
