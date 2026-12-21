@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { listAssets, readProject } from '../src/index.js';
+import { listAssets, PLATFORM_VERSION, readProject } from '../src/index.js';
 import {
   changeJson as change,
   copyGame,
@@ -74,7 +74,7 @@ describe('readProject', () => {
     const folder = createGame();
     change(path.join(folder, 'game.json'), { platform: '^2.0.0' });
     expect(() => readProject(folder)).toThrow(
-      '"Hearts" needs version ^2.0.0 of the platform, but this is version 0.0.0.',
+      `"Hearts" needs version ^2.0.0 of the platform, but this is version ${PLATFORM_VERSION}.`,
     );
   });
 
@@ -134,7 +134,7 @@ describe('the plugins of a game', () => {
     expect(() => readProject(folder)).toThrow(/plugin\.json has problems:[^]*at id/);
     change(path.join(plugin, 'plugin.json'), {
       id: 'my-cards',
-      platform: '^0.0.0',
+      platform: `^${PLATFORM_VERSION}`,
       levels: ['core', 'dom'],
     });
     expect(() => readProject(folder)).toThrow(

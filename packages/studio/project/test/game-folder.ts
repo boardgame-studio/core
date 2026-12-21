@@ -13,6 +13,7 @@ import {
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { onTestFinished } from 'vitest';
+import { PLATFORM_VERSION } from '../src/index.js';
 
 const repository = path.resolve(import.meta.dirname, '../../../..');
 
@@ -113,7 +114,7 @@ export function linkPlugin(
       id: packageName,
       name: 'My plugin',
       description: 'A plugin for a test.',
-      platform: '^0.0.0',
+      platform: `^${PLATFORM_VERSION}`,
       levels: ['core'],
     },
     'node_modules/@boardgame-studio/sdk/package.json': { type: 'module', main: 'index.js' },

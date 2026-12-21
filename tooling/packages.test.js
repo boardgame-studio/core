@@ -50,6 +50,17 @@ describe('the published packages', () => {
     }
   });
 
+  it('name their own version wherever a file names the platform (#1)', () => {
+    const range = `^${published[0]?.json.version}`;
+    for (const { folder } of published.filter(({ folder }) =>
+      existsSync(path.join(root, folder, 'plugin.json')),
+    )) {
+      expect(read(`${folder}/plugin.json`).platform, folder).toBe(range);
+    }
+    const engine = readFileSync(path.join(root, 'packages/core/engine/src/saved-match.ts'), 'utf8');
+    expect(engine).toContain(`ENGINE_VERSION = '${published[0]?.json.version}'`);
+  });
+
   it('are all in the fixed group of Changesets', () => {
     const [group] = read('.changeset/config.json').fixed;
     const patterns = group.map((pattern) => new RegExp(`^${pattern.replace('*', '.*')}$`));

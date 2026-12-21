@@ -6,7 +6,12 @@ import path from 'node:path';
 import { z } from '@boardgame-studio/sdk';
 import type { Job, ServerEvent } from '@boardgame-studio/studio-protocol';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
-import { OpenProject, REFRESH_DELAY, readProject } from '@boardgame-studio/studio-project';
+import {
+  OpenProject,
+  PLATFORM_VERSION,
+  REFRESH_DELAY,
+  readProject,
+} from '@boardgame-studio/studio-project';
 import { StudioApi } from '../src/server/api.js';
 import { createProjectSource } from '../src/server/game-source.js';
 import type { JobType } from '../src/server/jobs.js';
@@ -58,7 +63,7 @@ describe('the project', () => {
       status: 200,
       body: {
         manifest: { name: 'Hearts' },
-        platformVersion: '0.0.0',
+        platformVersion: PLATFORM_VERSION,
         code: null,
         bundle: null,
         problem: null,
