@@ -1,6 +1,6 @@
 # 14. Running game bundles in a sandbox: one step per call, behind execution providers
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-21
 - Builds on: [ADR 11](0011-open-core.md), [ADR 13](0013-game-bundle.md)
 
