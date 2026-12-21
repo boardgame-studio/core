@@ -17,18 +17,18 @@ Every package of the platform has the scope `@boardgame-studio` and a name of th
 
 ## Inside the platform
 
-| Package                | Folder                          | What it is for                                                                                                                                                    |
-| ---------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `core-engine`          | `packages/core/engine`          | Runs the rules: sessions, history, undo, time limits, saved matches, replays                                                                                      |
-| `core-test-games`      | `packages/core/test-games`      | Tiny games for the tests of the platform. Never published                                                                                                         |
-| `runtime-headless`     | `packages/runtime/headless`     | Plays whole matches without a client, for tests and computer players                                                                                              |
-| `runtime-local`        | `packages/runtime/local`        | A match on one device with a client: the game page and `bgs play` use it. Its `MatchLoop` (agents, time limits, the wait for `shown`) knows no screen             |
-| `runtime-sandbox`      | `packages/runtime/sandbox`      | The contract for running a bundle's steps in a sandbox: requests, results, limits, the code that runs inside, and `checkStepResult` for the trusted side (ADR 14) |
-| `runtime-sandbox-node` | `packages/runtime/sandbox-node` | Runs a bundle's steps in Node.js worker threads, with a deadline and no imports, environment or network, for local and self-hosted servers                        |
-| `studio-protocol`      | `packages/studio/protocol`      | The messages and the API between the Studio, the game page and the CLI, and `checkGame` for the modules of a game                                                 |
-| `studio-project`       | `packages/studio/project`       | The model of a game folder: `game.json`, plugins, clients, assets, the library of folders, and the local settings and keys. The CLI reads them only through it    |
-| `game-page`            | `apps/game-page`                | The page in which the Studio runs a game. The CLI contains its build                                                                                              |
-| `studio`               | `apps/studio`                   | The tools around a running game. The CLI contains its build                                                                                                       |
+| Package                | Folder                          | What it is for                                                                                                                                                                                                     |
+| ---------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `core-engine`          | `packages/core/engine`          | Runs the rules: sessions, history, undo, time limits, saved matches, replays                                                                                                                                       |
+| `core-test-games`      | `packages/core/test-games`      | Tiny games for the tests of the platform. Never published                                                                                                                                                          |
+| `runtime-headless`     | `packages/runtime/headless`     | Plays whole matches without a client, for tests and computer players                                                                                                                                               |
+| `runtime-local`        | `packages/runtime/local`        | A match on one device with a client: the game page and `bgs play` use it. Its `MatchLoop` (agents, time limits, the wait for `shown`) knows no screen                                                              |
+| `runtime-sandbox`      | `packages/runtime/sandbox`      | The contract for running a bundle's steps in a sandbox: requests, results, limits, the code that runs inside, `checkStepResult` for the trusted side, and `checkConformance`, which every provider passes (ADR 14) |
+| `runtime-sandbox-node` | `packages/runtime/sandbox-node` | Runs a bundle's steps in Node.js worker threads, with a deadline and no imports, environment or network, for local and self-hosted servers                                                                         |
+| `studio-protocol`      | `packages/studio/protocol`      | The messages and the API between the Studio, the game page and the CLI, and `checkGame` for the modules of a game                                                                                                  |
+| `studio-project`       | `packages/studio/project`       | The model of a game folder: `game.json`, plugins, clients, assets, the library of folders, and the local settings and keys. The CLI reads them only through it                                                     |
+| `game-page`            | `apps/game-page`                | The page in which the Studio runs a game. The CLI contains its build                                                                                                                                               |
+| `studio`               | `apps/studio`                   | The tools around a running game. The CLI contains its build                                                                                                                                                        |
 
 ## Plugins
 
