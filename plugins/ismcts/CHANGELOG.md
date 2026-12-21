@@ -1,5 +1,13 @@
 # @boardgame-studio/plugin-ismcts
 
+## 0.1.0-next.1
+
+### Patch Changes
+
+- [#2](https://github.com/boardgame-studio/core/pull/2) [`a3d8f03`](https://github.com/boardgame-studio/core/commit/a3d8f03f1c4150d70b066387a32678720494b922) Thanks [@maleksandar](https://github.com/maleksandar)! - The plugins name the platform version that they come with. In 0.1.0-next.0 they asked for ^0.0.0, so a game that used one did not load.
+- Updated dependencies []:
+  - @boardgame-studio/sdk@0.1.0-next.1
+
 ## 0.1.0-next.0
 
 ### Patch Changes
