@@ -11,6 +11,8 @@
     { "path": "packages/runtime/headless/test" },
     { "path": "packages/runtime/sandbox" },
     { "path": "packages/runtime/sandbox/test" },
+    { "path": "packages/runtime/sandbox-node" },
+    { "path": "packages/runtime/sandbox-node/test" },
     { "path": "packages/core/testkit" },
     { "path": "packages/core/test-games" },
     { "path": "packages/core/test-games/test" },
