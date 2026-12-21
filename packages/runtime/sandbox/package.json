@@ -1,0 +1,38 @@
+{
+  "name": "@boardgame-studio/runtime-sandbox",
+  "version": "0.1.0-next.1",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/boardgame-studio/core.git",
+    "directory": "packages/runtime/sandbox"
+  },
+  "homepage": "https://github.com/boardgame-studio/core/blob/main/docs/PACKAGES.md",
+  "bugs": "https://github.com/boardgame-studio/core/issues",
+  "description": "The contract for running a game bundle's steps in a sandbox, without trusting it",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/.tsbuildinfo"
+  ],
+  "dependencies": {
+    "@boardgame-studio/sdk": "workspace:*",
+    "@boardgame-studio/core-engine": "workspace:*"
+  },
+  "devDependencies": {
+    "@boardgame-studio/core-test-games": "workspace:*"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

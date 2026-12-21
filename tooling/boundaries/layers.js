@@ -11,6 +11,8 @@ export const layers = {
   sdk: { platform: [], npm: ['zod'] },
   'core-engine': { platform: ['sdk'], npm: ['zod'] },
   'runtime-headless': { platform: ['sdk', 'core-engine'], npm: [] },
+  // The contract for running a bundle's steps in a sandbox (ADR 14). No Cloudflare, no Node.js.
+  'runtime-sandbox': { platform: ['sdk', 'core-engine'], npm: [] },
 
   // The messages between the core of a game and its renderers. See ADR 8.
   'renderer-protocol': { platform: ['sdk'], npm: [] },

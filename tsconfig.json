@@ -9,6 +9,8 @@
     { "path": "packages/core/engine/test" },
     { "path": "packages/runtime/headless" },
     { "path": "packages/runtime/headless/test" },
+    { "path": "packages/runtime/sandbox" },
+    { "path": "packages/runtime/sandbox/test" },
     { "path": "packages/core/testkit" },
     { "path": "packages/core/test-games" },
     { "path": "packages/core/test-games/test" },
