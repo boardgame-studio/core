@@ -216,6 +216,19 @@ importers:
         specifier: workspace:*
         version: link:../../core/test-games
 
+  packages/runtime/sandbox:
+    dependencies:
+      '@boardgame-studio/core-engine':
+        specifier: workspace:*
+        version: link:../../core/engine
+      '@boardgame-studio/sdk':
+        specifier: workspace:*
+        version: link:../../sdk
+    devDependencies:
+      '@boardgame-studio/core-test-games':
+        specifier: workspace:*
+        version: link:../../core/test-games
+
   packages/sdk:
     dependencies:
       zod:

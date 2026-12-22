@@ -1,0 +1,273 @@
+import marks, * as marksModule from '@boardgame-studio/core-test-games/marks';
+import { randomAgent } from '@boardgame-studio/sdk';
+import { describe, expect, it } from 'vitest';
+import {
+  canonicalJson,
+  checkStepRequest,
+  checkStepResult,
+  DEFAULT_LIMITS,
+  executeStep,
+  executeStepSafely,
+  jsonBytes,
+  SANDBOX_CONTRACT_VERSION,
+  type StepRequest,
+  type StepResult,
+} from '../src/index.js';
+
+const modules = { rules: marksModule, agents: { random: randomAgent } };
+const expected = { id: marks.id, version: marks.version };
+const setup = { players: ['ana', 'boris'], seed: 'sandbox' };
+
+const start = (agents: Record<string, string> = {}): StepRequest => ({
+  contractVersion: SANDBOX_CONTRACT_VERSION,
+  kind: 'start',
+  agents,
+  setup,
+});
+
+function committed(result: StepResult) {
+  if (result.outcome !== 'committed') throw new Error(`Refused: ${result.code}`);
+  return result;
+}
+
+/** A started match where Ana plays by hand and Boris is a server agent. */
+async function started() {
+  const request = start({ boris: 'random' });
+  const result = committed(await executeStep(modules, request));
+  return { request, result };
+}
+
+function commandOf(result: Extract<StepResult, { outcome: 'committed' }>, commandId = 'c1') {
+  const last = result.revisions.at(-1);
+  const update = last?.updates.find(({ playerId }) => playerId === 'ana');
+  const [command] = update?.actions ?? [];
+  return {
+    contractVersion: SANDBOX_CONTRACT_VERSION,
+    kind: 'command',
+    agents: { boris: 'random' },
+    savedMatch: result.savedMatch,
+    playerId: 'ana',
+    command,
+    commandId,
+    expectedRevision: result.savedMatch.revision,
+  } as StepRequest;
+}
+
+describe('a step inside the sandbox', () => {
+  it('starts a match, with one update for each player', async () => {
+    const { request, result } = await started();
+    expect(result.revisions[0]?.revision).toBe(0);
+    expect(result.revisions[0]?.updates.map(({ playerId }) => playerId)).toEqual(['ana', 'boris']);
+    expect(checkStepResult(request, result, DEFAULT_LIMITS, expected)).toEqual({
+      ok: true,
+      result,
+    });
+  });
+
+  it('applies a command, then lets the server agent answer, in one step', async () => {
+    const { result: first } = await started();
+    const request = commandOf(first);
+    const result = committed(await executeStep(modules, request));
+    expect(result.revisions.map(({ revision }) => revision)).toEqual([
+      first.savedMatch.revision + 1,
+      first.savedMatch.revision + 2,
+    ]);
+    expect(result.agentMoves).toBe(1);
+    // The agent's seat chooses no commands on a screen.
+    const boris = result.revisions[0]?.updates.find(({ playerId }) => playerId === 'boris');
+    expect(boris?.actions).toEqual([]);
+    expect(result.revisions[0]?.updates[0]?.commandId).toBe('c1');
+    expect(checkStepResult(request, result, DEFAULT_LIMITS, expected).ok).toBe(true);
+  });
+
+  it('gives the same result every time, byte for byte', async () => {
+    const { result: first } = await started();
+    const request = commandOf(first);
+    const [a, b] = await Promise.all([
+      executeStep(modules, request),
+      executeStep(modules, request),
+    ]);
+    expect(canonicalJson(a)).toBe(canonicalJson(b));
+  });
+
+  it('refuses a repeated command, a stale revision and an illegal move, and changes nothing', async () => {
+    const { result: first } = await started();
+    const request = commandOf(first);
+    const second = committed(await executeStep(modules, request));
+    const again = {
+      ...request,
+      savedMatch: second.savedMatch,
+      expectedRevision: second.savedMatch.revision,
+    } as StepRequest;
+    const repeated = await executeStep(modules, again);
+    expect(repeated).toMatchObject({
+      outcome: 'refused',
+      code: 'DUPLICATE_COMMAND',
+      revision: first.savedMatch.revision + 1,
+    });
+    expect(checkStepResult(again, repeated, DEFAULT_LIMITS, expected).ok).toBe(true);
+
+    const stale = { ...request, commandId: 'c2', expectedRevision: 99 } as StepRequest;
+    expect(await executeStep(modules, stale)).toMatchObject({
+      outcome: 'refused',
+      code: 'STALE_REVISION',
+    });
+
+    const illegal = { ...request, commandId: 'c3', command: { type: 'nonsense' } } as StepRequest;
+    const refused = await executeStep(modules, illegal);
+    expect(refused).toMatchObject({ outcome: 'refused', revision: first.savedMatch.revision });
+    expect(checkStepResult(illegal, refused, DEFAULT_LIMITS, expected).ok).toBe(true);
+  });
+
+  it('stops agents at the move limit, and a continue step goes on from there', async () => {
+    const limits = { ...DEFAULT_LIMITS, maxAgentMoves: 3 };
+    const request = start({ ana: 'random', boris: 'random' });
+    const first = committed(await executeStep(modules, request, limits));
+    expect(first.agentMoves).toBe(3);
+    expect(first.savedMatch.revision).toBe(3);
+    const next: StepRequest = {
+      contractVersion: SANDBOX_CONTRACT_VERSION,
+      kind: 'continue',
+      agents: { ana: 'random', boris: 'random' },
+      savedMatch: first.savedMatch,
+    };
+    const second = committed(await executeStep(modules, next, limits));
+    expect(second.revisions[0]?.revision).toBe(4);
+    expect(checkStepResult(next, second, limits, expected).ok).toBe(true);
+  });
+
+  it('turns an error of the game into EXECUTION_ERROR, without the state of the match', async () => {
+    const broken = {
+      agents: modules.agents,
+      rules: {
+        default: {
+          ...marks,
+          transition: () => {
+            throw new Error('Out of cheese.');
+          },
+        },
+      },
+    };
+    const { result: first } = await started();
+    const outcome = await executeStepSafely(broken, commandOf(first));
+    expect(outcome).toMatchObject({ ok: false, failure: { code: 'EXECUTION_ERROR' } });
+    if (!outcome.ok) expect(outcome.failure.message).toContain('Out of cheese.');
+  });
+
+  it('fails a bundle without a game, or a seat whose agent does not exist', async () => {
+    const noGame = await executeStepSafely({ rules: {} }, start());
+    expect(noGame.ok ? '' : noGame.failure.message).toMatch(/^INVALID_BUNDLE/);
+    const noAgent = await executeStepSafely(modules, start({ boris: 'genius' }));
+    expect(noAgent.ok ? '' : noAgent.failure.message).toMatch(/^UNKNOWN_AGENT/);
+  });
+});
+
+describe('the checks of the trusted side', () => {
+  /** A good result to spoil in each test. */
+  async function good() {
+    const { result: first } = await started();
+    const request = commandOf(first);
+    const result = committed(await executeStep(modules, request));
+    const [r0, r1] = result.revisions;
+    if (r0 === undefined || r1 === undefined) throw new Error('Expected two revisions.');
+    return { request, result, r0, r1 };
+  }
+
+  const refuses = (request: StepRequest, raw: unknown, code: string, limits = DEFAULT_LIMITS) => {
+    expect(checkStepResult(request, raw, limits, expected)).toMatchObject({
+      ok: false,
+      failure: { code },
+    });
+  };
+
+  it('refuses results that do not have the shape of the contract', async () => {
+    const { request, result, r0, r1 } = await good();
+    refuses(request, { ...result, extra: true }, 'INVALID_RESULT');
+    refuses(request, { ...result, contractVersion: 2 }, 'INVALID_RESULT');
+    refuses(request, { ...result, outcome: 'maybe' }, 'INVALID_RESULT');
+    refuses(request, null, 'INVALID_RESULT');
+    refuses(request, { toJSON: () => undefined }, 'INVALID_RESULT');
+    const cyclic: Record<string, unknown> = {};
+    cyclic.self = cyclic;
+    // A cycle never ends, so it passes any depth.
+    refuses(request, cyclic, 'EXECUTION_LIMIT');
+    const update = r0.updates[0];
+    refuses(
+      request,
+      {
+        ...result,
+        revisions: [
+          {
+            ...r0,
+            updates: [{ ...update, secret: 1 }, r0.updates[1]],
+          },
+          r1,
+        ],
+      },
+      'INVALID_RESULT',
+    );
+  });
+
+  it('refuses results that do not follow from the request', async () => {
+    const { request, result, r0, r1 } = await good();
+    const savedMatch = result.savedMatch;
+    refuses(
+      request,
+      { ...result, savedMatch: { ...savedMatch, game: { ...savedMatch.game, id: 'other' } } },
+      'INVALID_RESULT',
+    );
+    refuses(
+      request,
+      { ...result, savedMatch: { ...savedMatch, revision: savedMatch.revision + 1 } },
+      'INVALID_RESULT',
+    );
+    refuses(request, { ...result, revisions: result.revisions.slice(1) }, 'INVALID_RESULT');
+    refuses(request, { ...result, revisions: [...result.revisions].reverse() }, 'INVALID_RESULT');
+    refuses(
+      request,
+      {
+        ...result,
+        revisions: [{ ...r0, updates: r0.updates.slice(0, 1) }, r1],
+      },
+      'INVALID_RESULT',
+    );
+    refuses(
+      request,
+      { contractVersion: 1, outcome: 'refused', code: 'NOT_ACTIVE', message: '', revision: 5 },
+      'INVALID_RESULT',
+    );
+    refuses(
+      start(),
+      { contractVersion: 1, outcome: 'refused', code: 'NOT_ACTIVE', message: '', revision: 0 },
+      'INVALID_RESULT',
+    );
+  });
+
+  it('refuses results above the limits', async () => {
+    const { request, result } = await good();
+    refuses(request, result, 'EXECUTION_LIMIT', { ...DEFAULT_LIMITS, outputBytes: 100 });
+    refuses(request, result, 'EXECUTION_LIMIT', { ...DEFAULT_LIMITS, maxDepth: 3 });
+    refuses(request, result, 'EXECUTION_LIMIT', { ...DEFAULT_LIMITS, maxEvents: 0 });
+    refuses(request, result, 'EXECUTION_LIMIT', { ...DEFAULT_LIMITS, maxAgentMoves: 0 });
+    let deep: unknown = 1;
+    for (let level = 0; level < 10_000; level++) deep = [deep];
+    refuses(request, { ...result, deep }, 'EXECUTION_LIMIT');
+  });
+
+  it('checks the size and shape of a request before it is sent', () => {
+    expect(checkStepRequest(start(), DEFAULT_LIMITS).ok).toBe(true);
+    expect(checkStepRequest(start(), { ...DEFAULT_LIMITS, inputBytes: 10 })).toMatchObject({
+      ok: false,
+      failure: { code: 'EXECUTION_LIMIT' },
+    });
+    expect(checkStepRequest({ ...start(), kind: 'undo' }, DEFAULT_LIMITS).ok).toBe(false);
+  });
+
+  it('counts the bytes of UTF-8 JSON', () => {
+    expect(jsonBytes('a')).toBe(3);
+    expect(jsonBytes('é')).toBe(4);
+    expect(jsonBytes('€')).toBe(5);
+    expect(jsonBytes('🎲')).toBe(6);
+    expect(jsonBytes(undefined)).toBeNull();
+  });
+});

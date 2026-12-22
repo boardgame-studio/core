@@ -1,0 +1,153 @@
+import { z, type PlayerId } from '@boardgame-studio/sdk';
+import type { PlayerUpdate, SavedMatch } from '@boardgame-studio/core-engine';
+
+/** The version of this contract. A provider refuses a request of another version. */
+export const SANDBOX_CONTRACT_VERSION = 1;
+
+const playerId = z.string().min(1).max(100);
+const revision = z.int().min(0);
+
+/** The seats that server agents play, each with the export name of its agent in `agents.js`. */
+const agentSeats = z.record(playerId, z.string().min(1).max(100));
+const names = z.record(playerId, z.string().max(100));
+
+const base = {
+  contractVersion: z.literal(SANDBOX_CONTRACT_VERSION),
+  agents: agentSeats,
+  names: names.optional(),
+};
+
+/**
+ * The saved match is checked by `core-engine` inside the sandbox. The contract only says that it is
+ * an object, so that the trusted side need not run the engine to send it.
+ */
+const savedMatchShape = z.looseObject({ format: z.string(), revision });
+const savedMatch = z.custom<SavedMatch>((value) => savedMatchShape.safeParse(value).success, {
+  error: 'Expected a saved match.',
+});
+
+export const stepRequestSchema = z.discriminatedUnion('kind', [
+  z.strictObject({
+    ...base,
+    kind: z.literal('start'),
+    setup: z.strictObject({
+      players: z.array(playerId).min(1),
+      seed: z.string().min(1).max(200),
+      options: z.unknown().optional(),
+      allowUndo: z.boolean().optional(),
+    }),
+  }),
+  z.strictObject({
+    ...base,
+    kind: z.literal('command'),
+    savedMatch,
+    playerId,
+    command: z.unknown(),
+    commandId: z.string().min(1).max(100),
+    expectedRevision: revision,
+  }),
+  z.strictObject({ ...base, kind: z.literal('timeout'), savedMatch, limitId: z.string().min(1) }),
+  /** Lets server agents move on, after a step that reached `maxAgentMoves`. */
+  z.strictObject({ ...base, kind: z.literal('continue'), savedMatch }),
+]);
+
+/** One step for the sandbox to run. The trusted side builds it; game code never sees another. */
+export type StepRequest = z.infer<typeof stepRequestSchema>;
+
+const update = z.strictObject({
+  type: z.literal('update'),
+  playerId,
+  revision,
+  view: z.unknown(),
+  actions: z.array(z.unknown()),
+  events: z.array(z.unknown()),
+  activePlayers: z.array(playerId),
+  result: z.unknown(),
+  names,
+  remainingMs: z.null(),
+  commandId: z.string().nullable(),
+});
+
+const historyEntry = z.looseObject({
+  kind: z.enum(['command', 'timeout', 'undo']),
+  revision,
+  events: z.array(z.unknown()).optional(),
+});
+
+const savedMatchResult = z.looseObject({
+  format: z.literal('boardgame-studio/match'),
+  formatVersion: z.literal(1),
+  game: z.looseObject({ id: z.string(), version: z.int() }),
+  players: z.array(playerId),
+  revision,
+  history: z.array(historyEntry),
+});
+
+export const stepResultSchema = z.discriminatedUnion('outcome', [
+  z.strictObject({
+    contractVersion: z.literal(SANDBOX_CONTRACT_VERSION),
+    outcome: z.literal('committed'),
+    savedMatch: savedMatchResult,
+    /** Each revision that the step made, in order, with one update for each player. */
+    revisions: z.array(z.strictObject({ revision, updates: z.array(update) })).min(1),
+    agentMoves: z.int().min(0),
+  }),
+  z.strictObject({
+    contractVersion: z.literal(SANDBOX_CONTRACT_VERSION),
+    outcome: z.literal('refused'),
+    /** The game's code, such as `NOT_ACTIVE`, or `DUPLICATE_COMMAND` and `STALE_REVISION`. */
+    code: z.string().min(1).max(100),
+    message: z.string().max(2_000),
+    /** The revision that the match stays at; for a repeated command, the one it made. */
+    revision,
+  }),
+]);
+
+/** One revision that a step made, as each player receives it. */
+export interface StepRevision {
+  readonly revision: number;
+  readonly updates: readonly PlayerUpdate<unknown, unknown, unknown>[];
+}
+
+/** What the sandbox gives back for a step. Nothing in it is trusted until `checkStepResult` passes. */
+export type StepResult =
+  | {
+      readonly contractVersion: typeof SANDBOX_CONTRACT_VERSION;
+      readonly outcome: 'committed';
+      readonly savedMatch: SavedMatch;
+      readonly revisions: readonly StepRevision[];
+      readonly agentMoves: number;
+    }
+  | {
+      readonly contractVersion: typeof SANDBOX_CONTRACT_VERSION;
+      readonly outcome: 'refused';
+      readonly code: string;
+      readonly message: string;
+      readonly revision: number;
+    };
+
+/** How a step can fail. Nothing is committed after any of them. */
+export type FailureCode =
+  /** The CPU deadline passed, and the sandbox was stopped. */
+  | 'EXECUTION_TIMEOUT'
+  /** A size, depth, event or agent limit was passed. */
+  | 'EXECUTION_LIMIT'
+  /** The game's code threw, or the bundle could not be loaded. */
+  | 'EXECUTION_ERROR'
+  /** The result does not have the shape of the contract, or does not follow from the request. */
+  | 'INVALID_RESULT';
+
+export interface StepFailure {
+  readonly code: FailureCode;
+  /** For the designer: what went wrong, without secrets of the match. */
+  readonly message: string;
+}
+
+/** What a provider returns for a step. */
+export type StepOutcome =
+  | { readonly ok: true; readonly result: StepResult }
+  | { readonly ok: false; readonly failure: StepFailure };
+
+/** The seats of a request that server agents play. */
+export const agentSeatsOf = (request: StepRequest): ReadonlyMap<PlayerId, string> =>
+  new Map(Object.entries(request.agents));
