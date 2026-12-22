@@ -1,4 +1,4 @@
-import { z, type PlayerId, type TimeLimit } from '@boardgame-studio/sdk';
+import { z, type JsonValue, type PlayerId, type TimeLimit } from '@boardgame-studio/sdk';
 import type { PlayerUpdate, SavedMatch } from '@boardgame-studio/core-engine';
 
 /** The version of this contract. A provider refuses a request of another version. */
@@ -104,9 +104,13 @@ export const stepResultSchema = z.discriminatedUnion('outcome', [
   z.strictObject({
     contractVersion: z.literal(SANDBOX_CONTRACT_VERSION),
     outcome: z.literal('refused'),
+    /** `rules` when the game refused the command, and `engine` when it never reached the game. */
+    source: z.enum(['engine', 'rules']),
     /** The game's code, such as `NOT_ACTIVE`, or `DUPLICATE_COMMAND` and `STALE_REVISION`. */
     code: z.string().min(1).max(100),
     message: z.string().max(2_000),
+    /** What the game gave with its refusal. */
+    details: z.json().optional(),
     /** The revision that the match stays at; for a repeated command, the one it made. */
     revision,
   }),
@@ -135,8 +139,11 @@ export type StepResult =
   | {
       readonly contractVersion: typeof SANDBOX_CONTRACT_VERSION;
       readonly outcome: 'refused';
+      /** As in the engine's `CommandError`, so a host can send it on as the protocol's `Refusal`. */
+      readonly source: 'engine' | 'rules';
       readonly code: string;
       readonly message: string;
+      readonly details?: JsonValue;
       readonly revision: number;
     };
 

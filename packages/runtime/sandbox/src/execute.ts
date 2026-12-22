@@ -8,7 +8,12 @@ import {
   type GameEvent,
   type PlayerId,
 } from '@boardgame-studio/sdk';
-import { createSession, restoreSession, type GameSession } from '@boardgame-studio/core-engine';
+import {
+  createSession,
+  restoreSession,
+  type CommandError,
+  type GameSession,
+} from '@boardgame-studio/core-engine';
 import { DEFAULT_LIMITS, type ExecutionLimits } from './limits.js';
 import {
   agentSeatsOf,
@@ -71,17 +76,17 @@ export async function executeStep(
   } else if (request.kind === 'command') {
     const repeated = findCommand(session, request.playerId, request.commandId);
     if (repeated !== null) {
-      return refused('DUPLICATE_COMMAND', 'This command was already applied.', repeated);
+      return refused(engine('DUPLICATE_COMMAND', 'This command was already applied.'), repeated);
     }
     const outcome = session.submit(request.playerId, request.command, {
       commandId: request.commandId,
       expectedRevision: request.expectedRevision,
     });
-    if (!outcome.ok) return refused(outcome.error.code, outcome.error.message, session.revision);
+    if (!outcome.ok) return refused(outcome.error, session.revision);
     record(outcome.events);
   } else if (request.kind === 'timeout') {
     const outcome = session.submitTimeout(request.limitId);
-    if (!outcome.ok) return refused(outcome.error.code, outcome.error.message, session.revision);
+    if (!outcome.ok) return refused(outcome.error, session.revision);
     record(outcome.events);
   }
 
@@ -110,7 +115,7 @@ export async function executeStep(
 
   if (revisions.length === 0) {
     // A `continue` step with no agent to move: the match stays as it is.
-    return refused('NOTHING_TO_DO', 'No server agent has to move.', session.revision);
+    return refused(engine('NOTHING_TO_DO', 'No server agent has to move.'), session.revision);
   }
   return {
     contractVersion: SANDBOX_CONTRACT_VERSION,
@@ -193,6 +198,20 @@ function findCommand(session: AnySession, playerId: PlayerId, commandId: string)
   return entry?.revision ?? null;
 }
 
-function refused(code: string, message: string, revision: number): StepResult {
-  return { contractVersion: SANDBOX_CONTRACT_VERSION, outcome: 'refused', code, message, revision };
+function engine(code: string, message: string): CommandError {
+  return { source: 'engine', code, message };
+}
+
+/** A refusal with everything that the engine said, so a host can pass it on to the player. */
+function refused(error: CommandError, revision: number): StepResult {
+  const { source, code, message, details } = error;
+  return {
+    contractVersion: SANDBOX_CONTRACT_VERSION,
+    outcome: 'refused',
+    source,
+    code,
+    message,
+    ...(details === undefined ? {} : { details }),
+    revision,
+  };
 }
