@@ -1,0 +1,38 @@
+{
+  "name": "@boardgame-studio/runtime-sandbox-node",
+  "version": "0.1.0-next.1",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/boardgame-studio/core.git",
+    "directory": "packages/runtime/sandbox-node"
+  },
+  "homepage": "https://github.com/boardgame-studio/core/blob/main/docs/PACKAGES.md",
+  "bugs": "https://github.com/boardgame-studio/core/issues",
+  "description": "Runs a game bundle's steps in a Node.js worker thread, for local and self-hosted servers",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/.tsbuildinfo"
+  ],
+  "dependencies": {
+    "@boardgame-studio/runtime-sandbox": "workspace:*"
+  },
+  "devDependencies": {
+    "@boardgame-studio/core-test-games": "workspace:*",
+    "@boardgame-studio/sdk": "workspace:*"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
