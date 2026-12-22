@@ -1,5 +1,14 @@
 # @boardgame-studio/runtime-sandbox
 
+## 0.1.0-next.6
+
+### Patch Changes
+
+- [#83](https://github.com/boardgame-studio/core/pull/83) [`1c01f26`](https://github.com/boardgame-studio/core/commit/1c01f26072065befa5b2aa599eddf337377fbca6) Thanks [@maleksandar](https://github.com/maleksandar)! - A new `undo` step takes back the last commands and timeouts (`steps`, one by default) in a match that started with `allowUndo`. Server agents do not move after it, as in the Studio; a `continue` step lets them. `checkStepResult` checks that an undo makes one revision, ends the history with an undo and lets no agent move. The conformance suite probes an undo after the first move.
+- Updated dependencies [[`1c01f26`](https://github.com/boardgame-studio/core/commit/1c01f26072065befa5b2aa599eddf337377fbca6)]:
+  - @boardgame-studio/sdk@0.1.0-next.6
+  - @boardgame-studio/core-engine@0.1.0-next.6
+
 ## 0.1.0-next.5
 
 ### Patch Changes
