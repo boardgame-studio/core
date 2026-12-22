@@ -8,7 +8,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import path from 'node:path';
-import { build, type InlineConfig, type Rolldown } from 'vite';
+import { build, searchForWorkspaceRoot, type InlineConfig, type Rolldown } from 'vite';
 import {
   BUNDLE_MANIFEST,
   BUNDLE_VERSION,
@@ -26,6 +26,7 @@ import {
   type InstalledRenderer,
   type Project,
 } from '@boardgame-studio/studio-project';
+import { gamePeers } from './game-peers.js';
 import { sandboxCheck } from './sandbox-check.js';
 import { checkGame, type LoadedGame } from '@boardgame-studio/studio-protocol';
 import { importModule, loadBundle, playBundle, toProblem } from './load-bundle.js';
@@ -157,11 +158,12 @@ function configure(project: Project, outDir: string, config: InlineConfig): Inli
 
 async function buildRules(project: Project, out: string): Promise<void> {
   const { folder, manifest } = project;
-  const entry: Record<string, string> = { rules: path.join(folder, manifest.rules) };
+  const rules = path.join(folder, manifest.rules);
+  const entry: Record<string, string> = { rules };
   if (manifest.agents !== undefined) entry.agents = path.join(folder, manifest.agents);
   const output = await runBuild(
     configure(project, out, {
-      plugins: [sandboxCheck(folder)],
+      plugins: [sandboxCheck(folder), gamePeers(searchForWorkspaceRoot(folder), () => [rules])],
       build: {
         minify: false,
         lib: { entry, formats: ['es'], fileName: (_format, name) => `${name}.js` },
@@ -199,8 +201,11 @@ async function buildClient(
     ? path.join(folder, renderer.specifier)
     : (renderer.entry ?? renderer.specifier);
   const isTerminal = renderer.kind === 'terminal';
+  // The client's own folder holds its copies of the peers; the game folder is the fallback.
+  const anchors = [...(path.isAbsolute(entry) ? [entry] : []), path.join(folder, 'package.json')];
   const output = await runBuild(
     configure(project, out, {
+      plugins: [gamePeers(searchForWorkspaceRoot(folder), () => anchors)],
       build: {
         lib: {
           entry: { index: entry },

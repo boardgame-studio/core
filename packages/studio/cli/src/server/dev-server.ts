@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { createServer, normalizePath, searchForWorkspaceRoot, type ViteDevServer } from 'vite';
+import { gamePeers } from '../build/game-peers.js';
 import { createGamePlugin, PAGES } from './game-plugin.js';
 import { OpenProject, type Project } from '@boardgame-studio/studio-project';
 import { StudioApi } from './api.js';
@@ -33,7 +34,11 @@ export async function startDevServer(
     appType: 'custom',
     clearScreen: false,
     logLevel: 'warn',
-    plugins: [createGamePlugin(openProject, api)],
+    plugins: [
+      createGamePlugin(openProject, api),
+      // A package linked from outside the workspace gets the game's copies of its peers.
+      gamePeers(searchForWorkspaceRoot(folder), () => peerAnchors(openProject)),
+    ],
     // A plugin from another folder can have its own copies. The game page must contain only one.
     resolve: {
       dedupe: ['@boardgame-studio/sdk', '@boardgame-studio/renderer-protocol'],
@@ -74,6 +79,14 @@ export async function startDevServer(
       return server.close();
     },
   };
+}
+
+/** The game's own modules, whose folders hold its copies of the peer dependencies. */
+function peerAnchors({ folder, renderers }: Project): string[] {
+  return [
+    ...renderers.flatMap(({ entry }) => (entry === null ? [] : [entry])),
+    path.join(folder, 'package.json'),
+  ];
 }
 
 /** Whether a package is installed for a folder, in its `node_modules` or one above. */
