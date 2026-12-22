@@ -36,6 +36,11 @@ describe('a bundle in the Studio', () => {
     expect(output).toMatch(/Built Tic-tac-toe as tic-tac-toe@1\+\w{12} in /);
 
     const bundle = path.join(folder, '.bgs/bundle');
+    // A host offers the agents by name, without running the game's code.
+    const written = JSON.parse(readFileSync(path.join(bundle, 'manifest.json'), 'utf8')) as {
+      agentNames?: unknown;
+    };
+    expect(written.agentNames).toEqual(['first']);
     const studio = await open(await startStudio(bundle));
     const { page, game } = studio;
     await page.getByText(/^tic-tac-toe@1\+\w{12}$/).waitFor();

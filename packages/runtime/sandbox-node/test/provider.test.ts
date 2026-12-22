@@ -77,6 +77,27 @@ describe('the Node provider', () => {
     }
   });
 
+  it('takes back a step in a match that allows undo', async () => {
+    const expected = { id: 'marks', version: 1 };
+    const undoable: StepRequest = {
+      ...start,
+      setup: { ...start.setup, allowUndo: true },
+    };
+    const begun = await provider.step(marks, undoable, DEFAULT_LIMITS);
+    const moved = await provider.step(marks, commandAfter(begun), DEFAULT_LIMITS);
+    if (!moved.ok || moved.result.outcome !== 'committed') throw new Error('Expected a commit.');
+    const undo: StepRequest = {
+      contractVersion: SANDBOX_CONTRACT_VERSION,
+      kind: 'undo',
+      agents: { boris: 'random' },
+      savedMatch: moved.result.savedMatch,
+    };
+    const undone = await provider.step(marks, undo, DEFAULT_LIMITS);
+    if (!undone.ok) throw new Error(undone.failure.message);
+    expect(checkStepResult(undo, undone.result, DEFAULT_LIMITS, expected).ok).toBe(true);
+    expect(undone.result).toMatchObject({ outcome: 'committed', agentMoves: 0 });
+  });
+
   it('gives the same bytes as the same step in this process, in a reused and a fresh worker', async () => {
     const here = await executeStepSafely(
       { rules: marksModule, agents: { random: randomAgent } },

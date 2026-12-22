@@ -54,6 +54,17 @@ export const stepRequestSchema = z.discriminatedUnion('kind', [
   z.strictObject({ ...base, kind: z.literal('timeout'), savedMatch, limitId: z.string().min(1) }),
   /** Lets server agents move on, after a step that reached `maxAgentMoves`. */
   z.strictObject({ ...base, kind: z.literal('continue'), savedMatch }),
+  /**
+   * Takes back the last `steps` commands and timeouts (one by default), in a match that started
+   * with `allowUndo`. Server agents do not move after it, or they would play the same move again;
+   * a `continue` step lets them.
+   */
+  z.strictObject({
+    ...base,
+    kind: z.literal('undo'),
+    savedMatch,
+    steps: z.int().min(1).max(10_000).optional(),
+  }),
 ]);
 
 /** One step for the sandbox to run. The trusted side builds it; game code never sees another. */

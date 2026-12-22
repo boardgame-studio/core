@@ -112,8 +112,12 @@ export async function buildGame(folder: string, options: BuildOptions = {}): Pro
   // What a host does with the bundle: check it, load it and play.
   log('Playing a match with the bundle…');
   const loaded = await loadBundle(out);
+  // The agents' names, as loading found them, for hosts that never run the code. The manifest is
+  // not one of the hashed files, so the content hash stays.
+  const named: BundleManifest = { ...manifest, agentNames: [...loaded.agents.keys()] };
+  writeFileSync(path.join(out, BUNDLE_MANIFEST), `${JSON.stringify(named, null, 2)}\n`);
   log(await playBundle(loaded.game, loaded.agents));
-  return { folder: out, manifest, name: nameBundle(manifest) };
+  return { folder: out, manifest: named, name: nameBundle(named) };
 }
 
 /**

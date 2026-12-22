@@ -30,6 +30,13 @@ describe('the manifest of a bundle', () => {
     expect(parseBundleManifest(manifest)).toEqual({ ok: true, manifest });
   });
 
+  it('reads the names of the agents, and bundles from before them', () => {
+    const named = { ...manifest, agents: 'agents.js', agentNames: ['greedy', 'random'] };
+    expect(parseBundleManifest(named)).toEqual({ ok: true, manifest: named });
+    expect(parseBundleManifest({ ...manifest, agents: 'agents.js' }).ok).toBe(true);
+    expect(parseBundleManifest({ ...manifest, agentNames: [''] }).ok).toBe(false);
+  });
+
   it('refuses a version that it does not know, and names both', () => {
     const result = parseBundleManifest({ ...manifest, bundleVersion: 2 });
     expect(result).toEqual({

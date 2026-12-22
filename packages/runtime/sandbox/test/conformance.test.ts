@@ -27,6 +27,13 @@ const cases: ConformanceCase[] = [
     setup: { players: ['ana', 'boris'], seed: 'two' },
     agents: { ana: 'random', boris: 'random' },
   },
+  {
+    name: 'marks with undo',
+    bundle: { contentHash: 'marks', rules: '', agents: '' },
+    game: { id: marks.id, version: marks.version },
+    setup: { players: ['ana', 'boris'], seed: 'three', allowUndo: true },
+    agents: { boris: 'random' },
+  },
 ];
 
 const reference = () => createInProcessProvider(() => Promise.resolve(honest));
