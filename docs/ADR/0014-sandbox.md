@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-21
+- Updated: 2026-12-22, with the numbers of the benchmark (platform#1)
 - Builds on: [ADR 11](0011-open-core.md), [ADR 13](0013-game-bundle.md)
 
 ## Context
@@ -54,7 +55,35 @@ It has no Cloudflare and no Node.js types. Every provider passes the same confor
 
 An isolate is named by the bundle's `contentHash` plus the runtime version, never by the request. It keeps no match state: everything a step needs comes in the request. So an isolate may be evicted at any moment, and a match continues in a new one.
 
-Module globals can still live between two steps in the same isolate. The conformance suite runs every step in a fresh isolate and a reused one, and the hostile fixtures (#60) try to leak data between matches through globals. A game that only works with state in globals fails the suite. An isolate per match is the fallback, if the benchmark (platform#1) shows the cost is small, or if a leak is found that the suite cannot rule out.
+Module globals can still live between two steps in the same isolate. The conformance suite runs every step in a fresh isolate and a reused one, and the hostile fixtures (#60) try to leak data between matches through globals. A game that only works with state in globals fails the suite. An isolate per match stays the fallback only if a leak is found that the suite cannot rule out: the benchmark below shows that it costs too much to be the default.
+
+### Benchmark (platform#1, 2026-12-22)
+
+Measured on a deployed staging Worker with Cloudflare's own metrics, by `scripts/bench.mjs` in the platform repository. The games were the marks test game (about 8 commands a match) and Hearts (a full game to 100 points: more than 700 revisions). Random legal moves, with up to 50 matches at once.
+
+| What                                                                      | Result                                                                                                                                                |
+| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CPU of a step in the isolate, warm (marks)                                | p50 1.6 ms, p90 3.3 ms, mean 3.0 ms                                                                                                                   |
+| CPU of a step, a minute of only cold starts (marks, an isolate per match) | p50 2.3 ms, p90 27 ms, p99 67 ms, mean 7.5 ms: about 36 ms more CPU for each cold start                                                               |
+| CPU of a step, Hearts, warm                                               | p50 6 ms, p99 28 ms; its saved session grows to 150 KB, which each step carries both ways                                                             |
+| CPU of the match object per command                                       | p50 6 ms, p95 14 ms; a view 0 to 1 ms                                                                                                                 |
+| Latency of a command, at the Worker                                       | p50 35 to 46 ms, p95 under 90 ms, also with 50 matches at once                                                                                        |
+| Isolate after 10 idle minutes                                             | still warm: the next match had no cold start                                                                                                          |
+| Isolate creations                                                         | one per bundle with the shared identity; one per match with a per-match identity (22 distinct Dynamic Workers for 20 per-match matches and 2 bundles) |
+| Durable Object duration                                                   | about 0.1 GB-s per marks match, about 0.012 GB-s per command                                                                                          |
+| SQLite rows written                                                       | about 4.2 per committed step                                                                                                                          |
+| Endless loop                                                              | refused with `EXECUTION_TIMEOUT` at 2 s, but Cloudflare stopped the isolate only at 4,500 ms of CPU (platform#33)                                     |
+| Memory hog                                                                | refused with `EXECUTION_TIMEOUT` at 2 s; the isolate ran out of memory after 1.7 to 3.2 s of CPU                                                      |
+
+**Cost.** At Cloudflare's prices on 2026-12-22, a command costs about $0.000005, and 85% of it is SQLite rows written (platform#34). The Dynamic Worker's request and CPU, and the Durable Object's request and duration, are about $0.0000008 together. With 100 commands a match, beyond the $5 a month of Workers Paid:
+
+| Matches a day | Commands a month | Shared isolate per bundle         | Isolate per match, in addition |
+| ------------- | ---------------- | --------------------------------- | ------------------------------ |
+| 100           | 0.3 million      | within what Workers Paid includes | $4                             |
+| 1,000         | 3 million        | about $0.30                       | $58                            |
+| 10,000        | 30 million       | about $90                         | $598                           |
+
+A per-match isolate is billed $0.002 for each match on each day, after 1,000 included a month. That is about 45 times what a marks match costs, and more than half of a whole Hearts match. **The isolate stays one per bundle.**
 
 ### Limits
 
@@ -96,7 +125,7 @@ The player sees that the move could not be made, the match stays at its last rev
 
 - The platform runs any game without trusting it, and without Node.js, a package manager or the game's source.
 - Locally, the Node provider runs the same contract, so a bundle that passes `bgs build` and the conformance suite behaves the same on a designer's computer and in the cloud.
-- A step costs one call and one copy of the saved session in each direction. Long matches cost more per step until the request stops carrying the history.
+- A step costs one call and one copy of the saved session in each direction. Long matches cost more per step until the request stops carrying the history: a Hearts step carries 150 KB each way by the end of the game.
 - Games cannot keep anything between steps except in the saved session. Any game written with the SDK already works this way.
 - The core gains one open package, `runtime-sandbox`, and stays free of Cloudflare.
 - Server agents must finish within the step's budget. The ISMCTS agent already stops at its time limit.
@@ -107,4 +136,4 @@ The player sees that the move could not be made, the match stays at its last rev
 - **Micro-VMs** (Firecracker) or containers for every match. The strongest isolation, but each start takes far longer than a step, and the cost per match is much higher.
 - **One call per rules function** (`transition`, `getPlayerView`, … each across the boundary). It needs no engine inside the isolate, but a step would cross the boundary many times, and the trusted side would run the engine on values that game code made.
 - **Running game code in the match actor** with only the build checks. Cheap, but one hostile bundle could read every match on the same machine.
-- **An isolate per match by default.** It closes the globals question completely, at the price of many more isolate creations. The benchmark decides whether it is needed.
+- **An isolate per match by default.** It closes the globals question completely, at the price of many more isolate creations. The benchmark showed that this costs many times more than the match itself, so it was not chosen.
