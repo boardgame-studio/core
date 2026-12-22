@@ -142,6 +142,7 @@ describe('a step inside the sandbox', () => {
     const repeated = await executeStep(modules, again);
     expect(repeated).toMatchObject({
       outcome: 'refused',
+      source: 'engine',
       code: 'DUPLICATE_COMMAND',
       revision: first.savedMatch.revision + 1,
     });
@@ -151,6 +152,15 @@ describe('a step inside the sandbox', () => {
     expect(await executeStep(modules, stale)).toMatchObject({
       outcome: 'refused',
       code: 'STALE_REVISION',
+    });
+
+    // The same cell again is taken: the rules refuse it, and the whole refusal comes back.
+    const taken = { ...again, commandId: 'c4' } as StepRequest;
+    expect(await executeStep(modules, taken)).toMatchObject({
+      outcome: 'refused',
+      source: 'rules',
+      code: 'CELL_OCCUPIED',
+      message: 'This cell is already taken.',
     });
 
     const illegal = { ...request, commandId: 'c3', command: { type: 'nonsense' } } as StepRequest;
@@ -273,12 +283,26 @@ describe('the checks of the trusted side', () => {
     );
     refuses(
       request,
-      { contractVersion: 1, outcome: 'refused', code: 'NOT_ACTIVE', message: '', revision: 5 },
+      {
+        contractVersion: 1,
+        outcome: 'refused',
+        source: 'rules',
+        code: 'NOT_ACTIVE',
+        message: '',
+        revision: 5,
+      },
       'INVALID_RESULT',
     );
     refuses(
       start(),
-      { contractVersion: 1, outcome: 'refused', code: 'NOT_ACTIVE', message: '', revision: 0 },
+      {
+        contractVersion: 1,
+        outcome: 'refused',
+        source: 'rules',
+        code: 'NOT_ACTIVE',
+        message: '',
+        revision: 0,
+      },
       'INVALID_RESULT',
     );
   });
