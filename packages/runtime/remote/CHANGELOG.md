@@ -1,0 +1,9 @@
+# @boardgame-studio/runtime-remote
+
+## 0.1.0-next.5
+
+### Patch Changes
+
+- [#77](https://github.com/boardgame-studio/core/pull/77) [`08d8d5e`](https://github.com/boardgame-studio/core/commit/08d8d5e1ffd9d24f5152f36451d0cf4a6cbb3349) Thanks [@maleksandar](https://github.com/maleksandar)! - A new package: `connectMatch` plays a hosted match in a browser, with the same renderer session as a local match, over a WebSocket. It reconnects with a new ticket, sends unanswered commands again with their IDs, and reports the connection status, which `showConnection` shows to the player.
+- Updated dependencies []:
+  - @boardgame-studio/renderer-protocol@0.1.0-next.5
