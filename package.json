@@ -10,6 +10,7 @@
   },
   "scripts": {
     "build": "tsc -b tsconfig.build.json && pnpm build:cli",
+    "build:watch": "tsc -b tsconfig.build.json --watch --preserveWatchOutput",
     "build:cli": "node tooling/scripts/copy-template.js && pnpm build:pages",
     "build:pages": "pnpm --filter @boardgame-studio/game-page --filter @boardgame-studio/studio build",
     "typecheck": "tsc -b",
