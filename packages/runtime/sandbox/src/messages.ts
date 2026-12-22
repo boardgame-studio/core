@@ -1,4 +1,4 @@
-import { z, type PlayerId } from '@boardgame-studio/sdk';
+import { z, type PlayerId, type TimeLimit } from '@boardgame-studio/sdk';
 import type { PlayerUpdate, SavedMatch } from '@boardgame-studio/core-engine';
 
 /** The version of this contract. A provider refuses a request of another version. */
@@ -6,6 +6,11 @@ export const SANDBOX_CONTRACT_VERSION = 1;
 
 const playerId = z.string().min(1).max(100);
 const revision = z.int().min(0);
+/** A time limit of the game, as `getTimeLimit` gives it (see the SDK's `TimeLimit`). */
+const timeLimit = z.strictObject({
+  id: z.string(),
+  seconds: z.int().min(1).max(2_000_000),
+});
 
 /** The seats that server agents play, each with the export name of its agent in `agents.js`. */
 const agentSeats = z.record(playerId, z.string().min(1).max(100));
@@ -89,7 +94,11 @@ export const stepResultSchema = z.discriminatedUnion('outcome', [
     outcome: z.literal('committed'),
     savedMatch: savedMatchResult,
     /** Each revision that the step made, in order, with one update for each player. */
-    revisions: z.array(z.strictObject({ revision, updates: z.array(update) })).min(1),
+    revisions: z
+      .array(
+        z.strictObject({ revision, timeLimit: timeLimit.nullable(), updates: z.array(update) }),
+      )
+      .min(1),
     agentMoves: z.int().min(0),
   }),
   z.strictObject({
@@ -106,6 +115,11 @@ export const stepResultSchema = z.discriminatedUnion('outcome', [
 /** One revision that a step made, as each player receives it. */
 export interface StepRevision {
   readonly revision: number;
+  /**
+   * The time limit that holds after this revision, or `null`. The host starts a timer for it and
+   * sends a `timeout` step with its ID when the time is over, as `MatchTimer` does locally.
+   */
+  readonly timeLimit: TimeLimit | null;
   readonly updates: readonly PlayerUpdate<unknown, unknown, unknown>[];
 }
 

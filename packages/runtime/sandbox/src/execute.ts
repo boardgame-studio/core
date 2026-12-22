@@ -174,6 +174,7 @@ function snapshot(
   const agents = agentSeatsOf(request);
   return {
     revision: session.revision,
+    timeLimit: session.timeLimit,
     updates: session.players.map((playerId) =>
       session.getPlayerUpdate(playerId, events, {
         names: request.names ?? {},
