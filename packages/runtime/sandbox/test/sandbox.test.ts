@@ -186,6 +186,67 @@ describe('a step inside the sandbox', () => {
     expect(checkStepResult(next, second, limits, expected).ok).toBe(true);
   });
 
+  it('takes back steps in a match that allows undo, and the agents wait', async () => {
+    const request: StepRequest = {
+      ...start({ boris: 'random' }),
+      kind: 'start',
+      setup: { ...setup, allowUndo: true },
+    };
+    const begun = committed(await executeStep(modules, request));
+    // Ana moves, and the agent answers in the same step: revisions 1 and 2.
+    const moved = committed(await executeStep(modules, commandOf(begun)));
+    expect(moved.savedMatch.revision).toBe(2);
+
+    const undo: StepRequest = {
+      contractVersion: SANDBOX_CONTRACT_VERSION,
+      kind: 'undo',
+      agents: { boris: 'random' },
+      savedMatch: moved.savedMatch,
+      steps: 2,
+    };
+    const undone = committed(await executeStep(modules, undo));
+    expect(undone.agentMoves).toBe(0);
+    expect(undone.revisions.map(({ revision }) => revision)).toEqual([3]);
+    expect(undone.savedMatch.history.at(-1)).toMatchObject({ kind: 'undo', revision: 3, to: 0 });
+    // Back at the start: Ana's turn again, with the same actions as at revision 0.
+    const ana = undone.revisions[0]?.updates.find(({ playerId }) => playerId === 'ana');
+    expect(ana?.activePlayers).toEqual(['ana']);
+    expect(ana?.actions).toEqual(
+      begun.revisions[0]?.updates.find(({ playerId }) => playerId === 'ana')?.actions,
+    );
+    expect(checkStepResult(undo, undone, DEFAULT_LIMITS, expected)).toMatchObject({ ok: true });
+
+    // More steps than there are: refused, and the match stays.
+    expect(
+      await executeStep(modules, { ...undo, savedMatch: undone.savedMatch, steps: 9 }),
+    ).toMatchObject({
+      outcome: 'refused',
+      source: 'engine',
+      code: 'INVALID_ARGUMENT',
+      revision: 3,
+    });
+    // The trusted side refuses an undo that let an agent move.
+    expect(
+      checkStepResult(undo, { ...undone, agentMoves: 1 }, DEFAULT_LIMITS, expected),
+    ).toMatchObject({ ok: false });
+  });
+
+  it('refuses an undo in a match that does not allow it', async () => {
+    const { result } = await started();
+    const moved = committed(await executeStep(modules, commandOf(result)));
+    const undo: StepRequest = {
+      contractVersion: SANDBOX_CONTRACT_VERSION,
+      kind: 'undo',
+      agents: { boris: 'random' },
+      savedMatch: moved.savedMatch,
+    };
+    expect(await executeStep(modules, undo)).toMatchObject({
+      outcome: 'refused',
+      code: 'UNDO_NOT_ALLOWED',
+      revision: moved.savedMatch.revision,
+    });
+  });
+
   it('turns an error of the game into EXECUTION_ERROR, without the state of the match', async () => {
     const broken = {
       agents: modules.agents,

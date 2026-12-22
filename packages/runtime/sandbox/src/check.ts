@@ -119,6 +119,15 @@ export function checkStepResult(
   if (request.kind !== 'start' && savedMatch.revision <= before) {
     return fail('INVALID_RESULT', 'The result does not move the match forward.');
   }
+  if (
+    request.kind === 'undo' &&
+    (revisions.length !== 1 || savedMatch.history.at(-1)?.kind !== 'undo' || agentMoves !== 0)
+  ) {
+    return fail(
+      'INVALID_RESULT',
+      'An undo makes one revision, ends the history with an undo, and lets no agent move.',
+    );
+  }
   for (const { revision, updates } of revisions) {
     const seats = updates.map(({ playerId }) => playerId);
     if (

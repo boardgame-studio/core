@@ -20,6 +20,8 @@ export interface ConformanceCase {
     readonly players: readonly PlayerId[];
     readonly seed: string;
     readonly options?: unknown;
+    /** With undo allowed, the probe's undo is committed rather than refused. */
+    readonly allowUndo?: boolean;
   };
   /**
    * The seats that server agents play, with the export name of the agent. The other seats play a
@@ -93,7 +95,7 @@ export async function checkConformance({
 /**
  * Plays one case on a provider: the start, the scripted commands and the server agents, and after
  * the first move three requests that must be refused (a stale revision, an unknown command, a
- * repeated command ID). Returns the transcript.
+ * repeated command ID) and an undo, refused unless the case allows undo. Returns the transcript.
  */
 export async function playCase(
   provider: GameExecutionProvider,
@@ -167,6 +169,8 @@ export async function playCase(
       // The same command again, on the new match, must be found in its history.
       const { savedMatch: after } = next;
       await run({ ...commandRequest, savedMatch: after, expectedRevision: after.revision });
+      // An undo on the side: the match goes on from `after`, whatever it gives.
+      await run({ ...base, kind: 'undo', savedMatch: after });
     }
   }
   return transcript;

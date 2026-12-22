@@ -88,10 +88,26 @@ export async function executeStep(
     const outcome = session.submitTimeout(request.limitId);
     if (!outcome.ok) return refused(outcome.error, session.revision);
     record(outcome.events);
+  } else if (request.kind === 'undo') {
+    try {
+      session.undo(request.steps ?? 1);
+    } catch (error) {
+      // Not allowed, too many steps, or a game that is not deterministic: the match stays.
+      if (error instanceof PlatformError) {
+        return refused(engine(error.code, error.message), session.revision);
+      }
+      throw error;
+    }
+    record([]);
   }
 
   let agentMoves = 0;
-  while (session.status === 'active' && agentMoves < limits.maxAgentMoves) {
+  // After an undo the agents wait, as in the Studio: they would play the same move again.
+  while (
+    request.kind !== 'undo' &&
+    session.status === 'active' &&
+    agentMoves < limits.maxAgentMoves
+  ) {
     const playerId = session.activePlayers.find((active) => agents.has(active));
     const agent = playerId === undefined ? undefined : agents.get(playerId);
     if (playerId === undefined || agent === undefined) break;

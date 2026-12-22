@@ -36,6 +36,11 @@ const bundleManifestSchema = z.strictObject({
   ),
   rules: bundlePath,
   agents: bundlePath.nullable(),
+  /**
+   * The export names of the agents in `agents.js`, in the order of the module, so that a host can
+   * offer them without running the game's code. Bundles from before this field leave it out.
+   */
+  agentNames: z.array(z.string().min(1)).optional(),
   clients: z.array(
     z.strictObject({
       name: z.string().trim().min(1),

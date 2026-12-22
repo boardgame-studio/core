@@ -38,6 +38,8 @@ The isolate holds `core-engine` together with the bundle's `rules.js` and `agent
 
 A step that gives turns to server agents runs them inside the same call, up to the limits below, so a match does not cross the boundary once per agent move.
 
+Besides `start` and `command`, the steps are `timeout` (a time limit ran out), `continue` (agents move on after a step that reached their move limit) and `undo` (core#82: takes back the last steps of a match that started with `allowUndo`, such as a designer's test match). After an undo, agents do not move until a `continue`, as in the Studio. New kinds are additive: a trusted side that does not know a kind never sends it.
+
 The trusted match actor (the Durable Object when hosted, `runtime-server` when self-hosted) never imports game code. Before it commits, it checks every result with `checkStepResult` (#57): the format version, a revision one higher than before, the sizes, and no unknown fields. A result that fails is not committed.
 
 ### The contract: `runtime-sandbox`
