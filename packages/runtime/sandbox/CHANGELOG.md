@@ -1,5 +1,14 @@
 # @boardgame-studio/runtime-sandbox
 
+## 0.1.0-next.4
+
+### Patch Changes
+
+- [#75](https://github.com/boardgame-studio/core/pull/75) [`0ef134c`](https://github.com/boardgame-studio/core/commit/0ef134c16f11431b540e039fd692e66c6a7d4702) Thanks [@maleksandar](https://github.com/maleksandar)! - A refused step gives the engine's whole refusal: `source` (`engine` or `rules`), `code`, `message`, and the game's `details`, so a host can pass it on as the renderer protocol's `Refusal`.
+- Updated dependencies []:
+  - @boardgame-studio/core-engine@0.1.0-next.4
+  - @boardgame-studio/sdk@0.1.0-next.4
+
 ## 0.1.0-next.3
 
 ### Patch Changes
