@@ -274,6 +274,13 @@ importers:
       vite:
         specifier: 8.4.4
         version: 8.4.4(@types/node@24.19.5)(yaml@2.9.1)
+    devDependencies:
+      '@boardgame-studio/runtime-sandbox':
+        specifier: workspace:*
+        version: link:../../runtime/sandbox
+      '@boardgame-studio/runtime-sandbox-node':
+        specifier: workspace:*
+        version: link:../../runtime/sandbox-node
 
   packages/studio/project:
     dependencies:

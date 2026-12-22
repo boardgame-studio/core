@@ -3,5 +3,11 @@
   "compilerOptions": { "rootDir": ".", "lib": ["ES2024", "DOM"] },
   "include": ["."],
   "exclude": [".tsbuild"],
-  "references": [{ "path": ".." }, { "path": "../../project" }, { "path": "../../project/test" }]
+  "references": [
+    { "path": ".." },
+    { "path": "../../project" },
+    { "path": "../../project/test" },
+    { "path": "../../../runtime/sandbox" },
+    { "path": "../../../runtime/sandbox-node" }
+  ]
 }

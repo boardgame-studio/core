@@ -30,6 +30,10 @@
     "@boardgame-studio/studio-protocol": "workspace:*",
     "vite": "8.4.4"
   },
+  "devDependencies": {
+    "@boardgame-studio/runtime-sandbox": "workspace:*",
+    "@boardgame-studio/runtime-sandbox-node": "workspace:*"
+  },
   "engines": {
     "node": ">=24"
   },

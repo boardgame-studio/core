@@ -1,4 +1,14 @@
 export { canonicalJson } from './canonical.js';
+export {
+  checkConformance,
+  createInProcessProvider,
+  playCase,
+  type ConformanceCase,
+  type ConformanceFailure,
+  type ConformanceOptions,
+  type ConformanceReport,
+  type Transcript,
+} from './conformance.js';
 export { checkStepRequest, checkStepResult, jsonBytes, type ExpectedGame } from './check.js';
 export { executeStep, executeStepSafely, type BundleModules } from './execute.js';
 export { DEFAULT_LIMITS, type ExecutionLimits } from './limits.js';
