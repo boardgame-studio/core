@@ -216,6 +216,12 @@ importers:
         specifier: workspace:*
         version: link:../../core/test-games
 
+  packages/runtime/remote:
+    dependencies:
+      '@boardgame-studio/renderer-protocol':
+        specifier: workspace:*
+        version: link:../../renderer/protocol
+
   packages/runtime/sandbox:
     dependencies:
       '@boardgame-studio/core-engine':

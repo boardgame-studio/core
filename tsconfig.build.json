@@ -6,6 +6,7 @@
     { "path": "packages/runtime/headless" },
     { "path": "packages/runtime/sandbox" },
     { "path": "packages/runtime/sandbox-node" },
+    { "path": "packages/runtime/remote" },
     { "path": "packages/core/testkit" },
     { "path": "packages/core/test-games" },
     { "path": "packages/runtime/local" },

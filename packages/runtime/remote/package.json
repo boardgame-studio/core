@@ -1,0 +1,31 @@
+{
+  "name": "@boardgame-studio/runtime-remote",
+  "version": "0.1.0-next.4",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/boardgame-studio/core.git",
+    "directory": "packages/runtime/remote"
+  },
+  "homepage": "https://github.com/boardgame-studio/core/blob/main/docs/PACKAGES.md",
+  "bugs": "https://github.com/boardgame-studio/core/issues",
+  "description": "Plays a hosted match in a browser: a renderer session over a WebSocket, with reconnect",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/.tsbuildinfo"
+  ],
+  "dependencies": {
+    "@boardgame-studio/renderer-protocol": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
