@@ -28,6 +28,8 @@ export const layers = {
     platform: ['sdk', 'core-engine', 'renderer-protocol'],
     npm: [],
   },
+  // Plays a hosted match in a browser: a renderer session over a WebSocket. Knows no server.
+  'runtime-remote': { platform: ['renderer-protocol'], npm: [] },
 
   // The messages between the parts of the Studio.
   // It also checks the modules of a game, and so knows the version of the renderer protocol.
