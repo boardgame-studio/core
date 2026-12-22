@@ -1,0 +1,13 @@
+# @boardgame-studio/runtime-sandbox-node
+
+## 0.1.0-next.2
+
+### Minor Changes
+
+- [#63](https://github.com/boardgame-studio/core/pull/63) [`35e5f76`](https://github.com/boardgame-studio/core/commit/35e5f7649cf0f1248392b6273d27fa44f57983b5) Thanks [@maleksandar](https://github.com/maleksandar)! - A new package that runs a game bundle's steps in Node.js worker threads (ADR 14): one worker per bundle or a fresh one per step, a deadline that stops it, size limits, and no imports, environment variables or network globals for the bundle.
+
+### Patch Changes
+
+- [#65](https://github.com/boardgame-studio/core/pull/65) [`a0320ec`](https://github.com/boardgame-studio/core/commit/a0320ec540c8e0200da75b048b4a203f568f5709) Thanks [@maleksandar](https://github.com/maleksandar)! - Tested against bundles that try to break the sandbox: endless loops, a blocked thread, huge or deep states, thousands of events, running out of memory, a throwing view, attempts to reach the network, files or process, and data kept in module globals.
+- Updated dependencies [[`3a57ee5`](https://github.com/boardgame-studio/core/commit/3a57ee5d398c9ac181bfef523080214e992106ac), [`da2d251`](https://github.com/boardgame-studio/core/commit/da2d2516cdc4ff278afaf870cba1eaeb21270a01)]:
+  - @boardgame-studio/runtime-sandbox@0.1.0-next.2

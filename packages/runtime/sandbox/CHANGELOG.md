@@ -1,0 +1,15 @@
+# @boardgame-studio/runtime-sandbox
+
+## 0.1.0-next.2
+
+### Minor Changes
+
+- [#62](https://github.com/boardgame-studio/core/pull/62) [`3a57ee5`](https://github.com/boardgame-studio/core/commit/3a57ee5d398c9ac181bfef523080214e992106ac) Thanks [@maleksandar](https://github.com/maleksandar)! - A new package with the contract for running a game bundle's steps in a sandbox (ADR 14): the step request and result, `ExecutionLimits`, `executeStep` for inside the sandbox, and `checkStepResult` for the trusted side.
+
+- [#64](https://github.com/boardgame-studio/core/pull/64) [`da2d251`](https://github.com/boardgame-studio/core/commit/da2d2516cdc4ff278afaf870cba1eaeb21270a01) Thanks [@maleksandar](https://github.com/maleksandar)! - `checkConformance` plays matches on a provider and on a reference, and fails when the bytes differ, when a second run on the same provider differs (data kept in module globals), or when a step fails `checkStepResult`. `createInProcessProvider` is the reference.
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @boardgame-studio/core-engine@0.1.0-next.2
+  - @boardgame-studio/sdk@0.1.0-next.2
