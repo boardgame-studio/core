@@ -1,5 +1,5 @@
 import marks, * as marksModule from '@boardgame-studio/core-test-games/marks';
-import { randomAgent } from '@boardgame-studio/sdk';
+import { accept, randomAgent } from '@boardgame-studio/sdk';
 import { describe, expect, it } from 'vitest';
 import {
   canonicalJson,
@@ -78,6 +78,46 @@ describe('a step inside the sandbox', () => {
     expect(boris?.actions).toEqual([]);
     expect(result.revisions[0]?.updates[0]?.commandId).toBe('c1');
     expect(checkStepResult(request, result, DEFAULT_LIMITS, expected).ok).toBe(true);
+  });
+
+  it('gives the time limit of each revision, and takes a timeout step for it', async () => {
+    const { result } = await started();
+    expect(result.revisions.map(({ timeLimit }) => timeLimit)).toEqual(
+      result.revisions.map(() => null),
+    );
+
+    // Marks with a limit of 30 seconds for each turn; at the end of the time, nothing happens.
+    const timed = {
+      rules: {
+        default: {
+          ...marks,
+          timer: {
+            getTimeLimit: ({ board }: { board: readonly unknown[] }) => ({
+              id: `turn-${String(board.filter((cell) => cell !== null).length)}`,
+              seconds: 30,
+            }),
+            onTimeout: (state: unknown) => accept(state, []),
+          },
+        },
+      },
+    };
+    const request = start();
+    const first = committed(await executeStep(timed, request));
+    expect(first.revisions[0]?.timeLimit).toEqual({ id: 'turn-0', seconds: 30 });
+    expect(checkStepResult(request, first, DEFAULT_LIMITS, expected).ok).toBe(true);
+
+    const timeout: StepRequest = {
+      contractVersion: SANDBOX_CONTRACT_VERSION,
+      kind: 'timeout',
+      agents: {},
+      savedMatch: first.savedMatch,
+      limitId: 'turn-0',
+    };
+    const after = committed(await executeStep(timed, timeout));
+    expect(after.revisions.map(({ revision, timeLimit }) => [revision, timeLimit])).toEqual([
+      [1, { id: 'turn-0', seconds: 30 }],
+    ]);
+    expect(checkStepResult(timeout, after, DEFAULT_LIMITS, expected).ok).toBe(true);
   });
 
   it('gives the same result every time, byte for byte', async () => {
