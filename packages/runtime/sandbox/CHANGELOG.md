@@ -1,5 +1,14 @@
 # @boardgame-studio/runtime-sandbox
 
+## 0.1.0-next.7
+
+### Patch Changes
+
+- [#86](https://github.com/boardgame-studio/core/pull/86) [`3fdfd8b`](https://github.com/boardgame-studio/core/commit/3fdfd8b64ad2fcaa32b138d504accf2da2b2aef0) Thanks [@maleksandar](https://github.com/maleksandar)! - A `continue` step may carry `fallback: true`. It plays one random legal move for the server agent whose turn it is, without running the agent's code, so that a host can go on after an agent crashed, took too long or chose an illegal move. `checkStepResult` checks that a fallback plays exactly one move. A game without `getAvailableActions` has no fallback, and the step fails with `NO_AVAILABLE_ACTIONS`.
+- Updated dependencies []:
+  - @boardgame-studio/core-engine@0.1.0-next.7
+  - @boardgame-studio/sdk@0.1.0-next.7
+
 ## 0.1.0-next.6
 
 ### Patch Changes

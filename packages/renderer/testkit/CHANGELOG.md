@@ -1,5 +1,12 @@
 # @boardgame-studio/renderer-testkit
 
+## 0.1.0-next.7
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @boardgame-studio/renderer-protocol@0.1.0-next.7
+
 ## 0.1.0-next.6
 
 ### Patch Changes
