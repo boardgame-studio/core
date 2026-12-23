@@ -26,6 +26,7 @@ import {
   type InstalledRenderer,
   type Project,
 } from '@boardgame-studio/studio-project';
+import { SourceFiles, writeBuildSource } from './build-source.js';
 import { gamePeers } from './game-peers.js';
 import { sandboxCheck } from './sandbox-check.js';
 import { checkGame, type LoadedGame } from '@boardgame-studio/studio-protocol';
@@ -51,31 +52,37 @@ export const BUNDLE_FOLDER = '.bgs/bundle';
 /**
  * Builds a game bundle (ADR 13): the rules and the bots as modules without imports, the clients,
  * the assets, and `manifest.json` with the hash of every file. Then it loads the bundle and plays a
- * match with it. The same sources give the same bytes. Throws a `Problem` that says what is wrong.
+ * match with it. The same sources give the same bytes. A build in the default folder also writes
+ * which source it used, in `.bgs/build-source.json`. Throws a `Problem` that says what is wrong.
  */
 export async function buildGame(folder: string, options: BuildOptions = {}): Promise<BuildResult> {
   const log = options.log ?? (() => undefined);
   const project = readProject(folder);
   const out = path.resolve(options.out ?? path.join(project.folder, BUNDLE_FOLDER));
   prepareFolder(out);
+  const source = new SourceFiles(project.folder);
+  source.add(path.join(project.folder, 'game.json'));
 
   log(`Building the rules${project.manifest.bots === undefined ? '' : ' and the bots'}…`);
-  await buildRules(project, out);
+  await buildRules(project, out, source);
   const clients = [];
   const folders = new Set<string>();
   for (const renderer of project.renderers) {
     const name = toFolderName(renderer.name, folders);
     log(`Building the client "${renderer.name}"…`);
-    await buildClient(project, renderer, path.join(out, 'clients', name));
+    await buildClient(project, renderer, path.join(out, 'clients', name), source);
     clients.push({ name: renderer.name, kind: renderer.kind, entry: `clients/${name}/index.js` });
   }
-  const assets = copyAssets(project, out);
+  const assets = copyAssets(project, out, source);
   const guides = project.manifest.guides.map(({ title, file }) => {
     const target = `assets/guides/${file}`;
     copyInto(path.join(project.folder, file), path.join(out, target));
+    source.add(path.join(project.folder, file));
     return { title, file: target };
   });
 
+  // Now, so that an edit during the match below does not look built.
+  const sourceFiles = source.hash();
   const files = sortRecord(
     Object.fromEntries(
       listBundleFiles(out).map((file) => [file, hashBytes(readFileSync(path.join(out, file)))]),
@@ -83,27 +90,27 @@ export async function buildGame(folder: string, options: BuildOptions = {}): Pro
   );
   // The rules know their version and how many players they need.
   const { game } = await loadRules(project, out);
-  const { manifest: source, plugins } = project;
+  const { manifest: gameManifest, plugins } = project;
   const manifest: BundleManifest = {
     bundleVersion: BUNDLE_VERSION,
     id: game.id,
     rulesVersion: game.version,
-    name: source.name,
-    description: source.description,
+    name: gameManifest.name,
+    description: gameManifest.description,
     players: { min: game.players.min, max: game.players.max },
-    platform: source.platform,
+    platform: gameManifest.platform,
     plugins: plugins.map(({ manifest: plugin, packageName, version }) => ({
       id: plugin.id,
       package: packageName,
       version,
     })),
     rules: 'rules.js',
-    bots: source.bots === undefined ? null : 'bots.js',
+    bots: gameManifest.bots === undefined ? null : 'bots.js',
     clients,
     assets,
     guides,
-    capabilities: source.capabilities,
-    tags: source.tags,
+    capabilities: gameManifest.capabilities,
+    tags: gameManifest.tags,
     files,
     contentHash: hashFiles(files),
   };
@@ -113,6 +120,14 @@ export async function buildGame(folder: string, options: BuildOptions = {}): Pro
   log('Playing a match with the bundle…');
   const loaded = await loadBundle(out);
   log(await playBundle(loaded.game, loaded.bots));
+  if (out === path.join(project.folder, BUNDLE_FOLDER)) {
+    writeBuildSource(project.folder, {
+      version: 1,
+      contentHash: manifest.contentHash,
+      files: sourceFiles,
+      folders: gameManifest.assets === undefined ? [] : [gameManifest.assets],
+    });
+  }
   return { folder: out, manifest, name: nameBundle(manifest) };
 }
 
@@ -156,7 +171,7 @@ function configure(project: Project, outDir: string, config: InlineConfig): Inli
   };
 }
 
-async function buildRules(project: Project, out: string): Promise<void> {
+async function buildRules(project: Project, out: string, source: SourceFiles): Promise<void> {
   const { folder, manifest } = project;
   const rules = path.join(folder, manifest.rules);
   const entry: Record<string, string> = { rules };
@@ -165,6 +180,7 @@ async function buildRules(project: Project, out: string): Promise<void> {
   const output = await runBuild(
     configure(project, out, {
       plugins: [
+        source.plugin(),
         sandboxCheck(folder),
         gamePeers(searchForWorkspaceRoot(folder), () => [rules]),
         ...(bots === null ? [] : [loadAfterRules(bots, rules)]),
@@ -215,6 +231,7 @@ async function buildClient(
   project: Project,
   renderer: InstalledRenderer,
   out: string,
+  source: SourceFiles,
 ): Promise<void> {
   const { folder } = project;
   const entry = renderer.specifier.startsWith('/')
@@ -225,7 +242,7 @@ async function buildClient(
   const anchors = [...(path.isAbsolute(entry) ? [entry] : []), path.join(folder, 'package.json')];
   const output = await runBuild(
     configure(project, out, {
-      plugins: [gamePeers(searchForWorkspaceRoot(folder), () => anchors)],
+      plugins: [source.plugin(), gamePeers(searchForWorkspaceRoot(folder), () => anchors)],
       build: {
         lib: {
           entry: { index: entry },
@@ -276,7 +293,7 @@ function refuseStyles(
 }
 
 /** Copies the assets of the game and of its plugins, each under its ID. */
-function copyAssets(project: Project, out: string): Record<string, string> {
+function copyAssets(project: Project, out: string, files: SourceFiles): Record<string, string> {
   const assets: Record<string, string> = {};
   for (const [id, file] of Object.entries(sortRecord(listAssets(project)))) {
     const source = path.join(file.plugin?.folder ?? project.folder, file.path);
@@ -286,6 +303,7 @@ function copyAssets(project: Project, out: string): Record<string, string> {
       throw new Problem(`Two assets would both be ${target} in the bundle. Rename one of them.`);
     }
     copyInto(source, path.join(out, target));
+    files.add(source);
     assets[id] = target;
   }
   return assets;

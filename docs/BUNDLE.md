@@ -57,6 +57,12 @@ Rules and bots run with only the globals of ECMAScript. The build refuses:
 
 The message names the file or the package that uses it. A module may use such a global when it checks it with `typeof` first, as libraries do that work in several hosts, because without the global it still runs. The rules and bots may not load code with `import()` either.
 
+## Which source a build came from
+
+A build in the default folder also writes `.bgs/build-source.json`, beside the bundle. It has the `contentHash` of the bundle, and in `files` the hash of each file of the game folder that the build used: `game.json`, the modules, the assets and guides, and each `package.json` and `tsconfig.json` that applies to them. Tests are not in it. A new file in one of its `folders` counts as a change too. A host that gets the whole game folder compares these hashes to tell whether the build is out of date, which file times cannot tell after a branch switch. When its `contentHash` is of another bundle, it says nothing.
+
+It is not a part of the bundle: sources that differ in a comment give the same bundle, and the names of the source files are not for players.
+
 ## Loading a bundle
 
 A host reads `manifest.json`, checks it and the hash of every file, refuses a file that the manifest does not list, imports `rules.js` and `bots.js`, and gives them to `checkGame` of `studio-protocol`, as the dev server does with a folder. `readBundle` of `studio-project` does the checks in Node.js.
