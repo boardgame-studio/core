@@ -129,6 +129,7 @@ export function toGameManifest({ manifest }: Bundle): GameManifest {
     id: manifest.id,
     name: manifest.name,
     description: manifest.description,
+    ...(manifest.version === undefined ? {} : { version: manifest.version }),
     platform: manifest.platform,
     rules: manifest.rules,
     clients: manifest.clients.map(({ name, kind, entry }) => ({ name, kind, module: entry })),

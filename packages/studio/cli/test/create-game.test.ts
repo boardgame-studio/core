@@ -33,6 +33,7 @@ describe('createGame', () => {
     expect(read(folder, 'core/src/rules/index.ts')).toContain("id: 'cudna-igra-2'");
     expect(JSON.parse(read(folder, 'game.json'))).toMatchObject({
       manifestVersion: 4,
+      version: '0.1.0',
       id: 'cudna-igra-2',
     });
     expect(read(folder, 'client/dom/src/board.ts')).toContain("from 'cudna-igra-2/rules'");

@@ -46,6 +46,8 @@ Each protocol and format has a whole number that grows only with a breaking chan
 
 A game's own `version` belongs to its designer. A saved match or a hosted match names the rules version that it started with, and only that version continues it, as today. The platform keeps the bundle of every rules version that a match or a saved match still needs.
 
+Since 2026-12-23 a game can also have a version for people, `version` in `game.json`, such as `1.2.0`. It names a build and says how large a change is. No program decides anything by it: whether a match can continue depends only on the version in the rules.
+
 ### Guarding the contracts
 
 - Each version constant lives in one place, and a test fails when the shape changes without the version changing. For formats, the test reads fixtures of each supported version.

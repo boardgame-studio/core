@@ -128,6 +128,11 @@ describe('parseManifest', () => {
       return other.ok ? '' : other.message;
     };
     expect(messageOf({ rules: undefined })).toContain('Expected the path of the rules');
+    expect(parseManifest({ ...short, version: '1.20.0' }).ok).toBe(true);
+    for (const version of ['1.2', '01.2.0', '1.2.0-beta', 'v1.2.0', 1]) {
+      expect(parseManifest({ ...short, version }).ok).toBe(false);
+    }
+    expect(messageOf({ version: '1.2.0' })).toContain('to 4 to use "version"');
     for (const field of ['defaultClient', 'cover', 'background']) {
       expect(messageOf({ [field]: 'a.png' })).toContain(
         `Set "manifestVersion" to 4 to use "${field}".`,
