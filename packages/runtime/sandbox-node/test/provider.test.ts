@@ -4,11 +4,13 @@ import { randomBot } from '@boardgame-studio/sdk';
 import {
   canonicalJson,
   checkDescription,
+  checkReport,
   checkStepResult,
   DEFAULT_LIMITS,
   executeStepSafely,
   SANDBOX_CONTRACT_VERSION,
   type BundleSource,
+  type ReportRequest,
   type StepOutcome,
   type StepRequest,
 } from '@boardgame-studio/runtime-sandbox';
@@ -57,6 +59,121 @@ function commandAfter(outcome: StepOutcome): StepRequest {
     expectedRevision: savedMatch.revision,
   };
 }
+
+const METRICS = `export default [{
+  id: 'cells', name: 'Cells', description: 'The cells of a player.', perPlayer: true,
+  best: 'highest', timeline: true,
+  measure: ({ state }, playerId) => state.board.filter((owner) => owner === playerId).length,
+}];`;
+const withMetrics = (name: string, metrics: string): BundleSource => ({
+  ...marks,
+  contentHash: `${marks.contentHash}-metrics-${name}`,
+  metrics,
+});
+const game = { id: 'marks', version: 1 };
+
+describe('the report of a match', () => {
+  let request: ReportRequest;
+  beforeAll(async () => {
+    const outcome = await provider.step(marks, start, DEFAULT_LIMITS);
+    const next = await provider.step(marks, commandAfter(outcome), DEFAULT_LIMITS);
+    if (!next.ok || next.result.outcome !== 'committed') throw new Error('Expected a commit.');
+    const { savedMatch } = next.result;
+    request = {
+      contractVersion: SANDBOX_CONTRACT_VERSION,
+      kind: 'report',
+      savedMatch,
+      bots: { boris: 'random' },
+      ending: 'abandoned',
+      times: Array.from({ length: savedMatch.revision + 1 }, (_item, index) => index * 1000),
+    };
+  });
+
+  it('has the times and the bots of the host, and the metrics of the game', async () => {
+    for (const one of [provider, fresh]) {
+      const outcome = await one.report(withMetrics('good', METRICS), request, DEFAULT_LIMITS);
+      if (!outcome.ok) throw new Error(outcome.failure.message);
+      expect(outcome.report).toMatchObject({
+        ending: 'abandoned',
+        commands: 2,
+        duration: 2000,
+        players: [
+          { bot: null, thinking: [1000] },
+          { bot: 'random', thinking: null },
+        ],
+        metrics: { cells: { version: 1, values: [1, 1] } },
+        problems: [],
+      });
+      expect(checkReport(request, outcome.report, DEFAULT_LIMITS, game)).toEqual(outcome);
+    }
+  });
+
+  it('is there without the metrics when their module breaks, and steps go on', async () => {
+    const broken = withMetrics('broken', "throw new Error('Oops.');");
+    expect((await provider.step(broken, start, DEFAULT_LIMITS)).ok).toBe(true);
+    const outcome = await provider.report(broken, request, DEFAULT_LIMITS);
+    if (!outcome.ok) throw new Error(outcome.failure.message);
+    expect(outcome.report).toMatchObject({
+      commands: 2,
+      metrics: {},
+      problems: [{ metric: 'metrics.js', message: 'ERROR: Oops.' }],
+    });
+    const described = await provider.describe(broken, DEFAULT_LIMITS);
+    expect(described.ok ? '' : described.failure.message).toBe('ERROR: Oops.');
+  });
+
+  it('cannot import anything or run forever', async () => {
+    const curious = withMetrics('curious', "import 'node:fs'; export default [];");
+    const outcome = await provider.report(curious, request, DEFAULT_LIMITS);
+    if (!outcome.ok) throw new Error(outcome.failure.message);
+    expect(outcome.report.problems[0]?.message).toContain('may not import');
+    const endless = withMetrics(
+      'endless',
+      METRICS.replace('state.board.filter((owner) => owner === playerId).length', '{ for (;;); }'),
+    );
+    const stopped = await provider.report(endless, request, { ...DEFAULT_LIMITS, cpuMs: 300 });
+    expect(stopped).toMatchObject({ ok: false, failure: { code: 'EXECUTION_TIMEOUT' } });
+  });
+
+  it('is refused by the trusted side when it does not follow from the match', async () => {
+    const outcome = await provider.report(marks, request, DEFAULT_LIMITS);
+    if (!outcome.ok) throw new Error(outcome.failure.message);
+    const { report } = outcome;
+    const check = (raw: unknown) => {
+      const checked = checkReport(request, raw, DEFAULT_LIMITS, game);
+      return checked.ok ? 'fine' : checked.failure.message;
+    };
+    const other = 'The report does not follow from the match.';
+    expect(check(report)).toBe('fine');
+    expect(check({ ...report, game: { id: 'chess', version: 1 } })).toContain('not of "marks"');
+    expect(check({ ...report, commands: 'many' })).toContain('does not fit its format');
+    expect(check({ ...report, commands: 99 })).toBe(other);
+    expect(check({ ...report, winners: [7] })).toBe(other);
+    expect(check({ ...report, players: report.players.slice(1) })).toBe(other);
+    // A bot that plays for a person would hide who made the moves.
+    expect(
+      check({ ...report, players: report.players.map((one) => ({ ...one, bot: null })) }),
+    ).toBe(other);
+  });
+
+  it('lists the metrics in the description', async () => {
+    const outcome = await provider.describe(withMetrics('good', METRICS), DEFAULT_LIMITS);
+    if (!outcome.ok) throw new Error(outcome.failure.message);
+    expect(outcome.description.metrics).toEqual([
+      {
+        id: 'cells',
+        name: 'Cells',
+        description: 'The cells of a player.',
+        version: 1,
+        kind: 'number',
+        perPlayer: true,
+        timeline: true,
+        best: 'highest',
+      },
+    ]);
+    expect(checkDescription(outcome.description, DEFAULT_LIMITS, game).ok).toBe(true);
+  });
+});
 
 describe('the Node provider', () => {
   it('describes the bots and the options of a game', async () => {

@@ -71,7 +71,7 @@ A host reads `manifest.json`, checks it and the hash of every file, refuses a fi
 
 Version 1 had `agents` and `agents.js` in place of `bots` and `bots.js`, and its bots were the exports of that module. `parseBundleManifest` turns such a manifest into version 2, and `findBots` reads both kinds of module.
 
-A host that must not run the code of a game itself asks a sandbox for its bots and options: `describe` of a `GameExecutionProvider`, checked with `checkDescription`.
+A host that must not run the code of a game itself asks a sandbox for its bots, options and metrics: `describe` of a `GameExecutionProvider`, checked with `checkDescription`. The report of a match comes from `report` in the same way, checked with `checkReport`.
 
 ## Playing a bundle in the Studio
 

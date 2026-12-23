@@ -1,4 +1,4 @@
-import type { GameMetric } from '@boardgame-studio/sdk';
+import type { MetricDescription } from '@boardgame-studio/sdk';
 
 /** What a report says about each of its metrics, so that its numbers stay readable later. */
 export interface MetricInfo {
@@ -90,7 +90,8 @@ export const PLATFORM_METRICS: readonly MetricInfo[] = [
 
 export const gameMetricId = (id: string): string => `game.${id}`;
 
-export function describeMetrics(metrics: readonly GameMetric<never, never>[] = []): MetricInfo[] {
+/** The metrics that a report shows: those of every game, and those that a game tracks. */
+export function describeMetrics(metrics: readonly MetricDescription[] = []): MetricInfo[] {
   return [
     ...PLATFORM_METRICS,
     ...metrics.map((metric): MetricInfo => ({
@@ -101,9 +102,9 @@ export function describeMetrics(metrics: readonly GameMetric<never, never>[] = [
       source: 'game',
       per: metric.perPlayer === true ? 'player' : 'match',
       kind: metric.kind ?? 'number',
-      ...(metric.kind === 'word' ? { words: [...metric.words] } : {}),
-      ...('timeline' in metric && metric.timeline ? { timeline: true } : {}),
-      ...('best' in metric ? { best: metric.best } : {}),
+      ...(metric.words ? { words: [...metric.words] } : {}),
+      ...(metric.timeline === true ? { timeline: true } : {}),
+      ...(metric.best ? { best: metric.best } : {}),
     })),
   ];
 }

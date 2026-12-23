@@ -6,6 +6,8 @@ import {
   type ExecutionLimits,
   type FailureCode,
   type GameExecutionProvider,
+  type ReportOutcome,
+  type ReportRequest,
   type StepFailure,
   type StepOutcome,
   type StepRequest,
@@ -26,6 +28,9 @@ export interface NodeExecutionProvider extends GameExecutionProvider {
   /** Stops every worker. Steps that are still running fail. */
   close(): Promise<void>;
 }
+
+/** A step, a report, or `null` for a description. */
+type Request = StepRequest | ReportRequest | null;
 
 /** An outcome of any call that failed. */
 interface Failed {
@@ -53,7 +58,7 @@ export function createNodeProvider(options: NodeProviderOptions = {}): NodeExecu
 
   const run = async <Outcome>(
     bundle: BundleSource,
-    request: StepRequest | null,
+    request: Request,
     limits: ExecutionLimits,
   ): Promise<Outcome | Failed> => {
     if (!reuse) {
@@ -72,17 +77,26 @@ export function createNodeProvider(options: NodeProviderOptions = {}): NodeExecu
     return sandbox.run<Outcome>(request, limits);
   };
 
+  /** Runs a request that is not too large. */
+  const send = async <Outcome>(
+    bundle: BundleSource,
+    request: StepRequest | ReportRequest,
+    limits: ExecutionLimits,
+  ): Promise<Outcome | Failed> => {
+    const size = jsonBytes(request);
+    if (size === null || size > limits.inputBytes) {
+      return fail(
+        'EXECUTION_LIMIT',
+        `The request has more than ${String(limits.inputBytes)} bytes.`,
+      );
+    }
+    return run<Outcome>(bundle, request, limits);
+  };
+
   return {
     name: 'node-worker',
-    step(bundle, request, limits) {
-      const size = jsonBytes(request);
-      if (size === null || size > limits.inputBytes) {
-        return Promise.resolve(
-          fail('EXECUTION_LIMIT', `The request has more than ${String(limits.inputBytes)} bytes.`),
-        );
-      }
-      return run<StepOutcome>(bundle, request, limits);
-    },
+    step: (bundle, request, limits) => send<StepOutcome>(bundle, request, limits),
+    report: (bundle, request, limits) => send<ReportOutcome>(bundle, request, limits),
     describe: (bundle, limits) => run<DescribeOutcome>(bundle, null, limits),
     async close() {
       const all = [...sandboxes.values()];
@@ -102,7 +116,11 @@ class Sandbox {
   #stopped = false;
 
   constructor(bundle: BundleSource, memoryMb: number) {
-    const workerData: WorkerData = { rules: bundle.rules, bots: bundle.bots };
+    const workerData: WorkerData = {
+      rules: bundle.rules,
+      bots: bundle.bots,
+      metrics: bundle.metrics ?? null,
+    };
     this.#worker = new Worker(WORKER_URL, {
       workerData,
       env: {},
@@ -138,7 +156,7 @@ class Sandbox {
     return this.#stopped;
   }
 
-  run<Outcome>(request: StepRequest | null, limits: ExecutionLimits): Promise<Outcome | Failed> {
+  run<Outcome>(request: Request, limits: ExecutionLimits): Promise<Outcome | Failed> {
     const turn = this.#queue.then(() => this.#runNow<Outcome>(request, limits));
     this.#queue = turn.catch(() => undefined);
     return turn;
@@ -149,10 +167,7 @@ class Sandbox {
     await this.#worker.terminate();
   }
 
-  #runNow<Outcome>(
-    request: StepRequest | null,
-    limits: ExecutionLimits,
-  ): Promise<Outcome | Failed> {
+  #runNow<Outcome>(request: Request, limits: ExecutionLimits): Promise<Outcome | Failed> {
     if (this.#stopped) {
       return Promise.resolve(fail('EXECUTION_ERROR', 'The sandbox stopped before the step.'));
     }

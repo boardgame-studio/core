@@ -17,6 +17,14 @@ export {
   type GameDescription,
 } from './describe.js';
 export { executeStep, executeStepSafely, type BundleModules } from './execute.js';
+export {
+  checkReport,
+  reportMatch,
+  reportRequestSchema,
+  type ReportOutcome,
+  type ReportRequest,
+} from './report.js';
+export { runInSandbox } from './run.js';
 export { DEFAULT_LIMITS, type ExecutionLimits } from './limits.js';
 export {
   SANDBOX_CONTRACT_VERSION,

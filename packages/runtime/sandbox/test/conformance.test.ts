@@ -86,6 +86,7 @@ describe('the conformance suite', () => {
     const tampering: GameExecutionProvider = {
       name: 'tampering',
       describe: (bundle, limits) => inner.describe(bundle, limits),
+      report: (bundle, request, limits) => inner.report(bundle, request, limits),
       async step(bundle, request, limits) {
         const outcome = await inner.step(bundle, request, limits);
         return outcome.ok && outcome.result.outcome === 'committed'
