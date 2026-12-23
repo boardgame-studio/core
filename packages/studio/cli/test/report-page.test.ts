@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import marks from '@boardgame-studio/core-test-games/marks';
+import marks, { type State } from '@boardgame-studio/core-test-games/marks';
 import {
   createReport,
   runBatch,
@@ -9,31 +9,37 @@ import {
   type MatchRecord,
   type SimulationReport,
 } from '@boardgame-studio/runtime-batch';
-import { defineGame } from '@boardgame-studio/sdk';
+import { defineMetrics } from '@boardgame-studio/sdk';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { renderReportPage } from '../src/simulate/report-page.js';
 import { ReportStore } from '../src/simulate/reports.js';
 
 const EVIL = '<img src=x onerror="alert(1)">';
-const game = defineGame({
-  ...marks,
-  metrics: [
-    {
-      id: 'cells',
-      name: `Cells ${EVIL}`,
-      description: `Held cells ${EVIL}`,
-      perPlayer: true,
-      best: 'highest',
-      timeline: true,
-      measure: ({ state }, playerId) => state.board.filter((owner) => owner === playerId).length,
-    },
-  ],
-});
+const metrics = defineMetrics<State, unknown>([
+  {
+    id: 'cells',
+    name: `Cells ${EVIL}`,
+    description: `Held cells ${EVIL}`,
+    perPlayer: true,
+    best: 'highest',
+    timeline: true,
+    measure: ({ state }, playerId) => state.board.filter((owner) => owner === playerId).length,
+  },
+  {
+    id: 'middle',
+    name: 'Has the middle',
+    description: 'Whether the player holds the middle cell.',
+    kind: 'flag',
+    perPlayer: true,
+    measure: ({ state }, playerId) => state.board[4] === playerId,
+  },
+]);
 
 async function create(changes: Partial<Experiment> = {}): Promise<SimulationReport> {
   const experiment = { seed: EVIL, matches: 40, bots: ['Random', 'Random'], ...changes };
   const records: MatchRecord[] = [];
-  for await (const record of runBatch({ game, bots: new Map() }, experiment)) records.push(record);
+  for await (const record of runBatch({ game: marks, bots: new Map(), metrics }, experiment))
+    records.push(record);
   return createReport(
     {
       game: {
@@ -46,7 +52,7 @@ async function create(changes: Partial<Experiment> = {}): Promise<SimulationRepo
       },
       experiment,
       botNames: [EVIL, EVIL],
-      metrics: game.metrics,
+      metrics,
       createdAt: new Date('2026-12-23T12:00:00Z'),
       duration: 1500,
     },
@@ -101,6 +107,7 @@ describe('the page of a report', () => {
         failures: { BOT_FAILED: 2 },
         distributions: [],
         timelines: [],
+        words: [],
         actions: [],
         events: [],
         choicesByPart: report.summary.choicesByPart.map(() => null),

@@ -113,7 +113,9 @@ export function renderReportPage(report: SimulationReport): string {
         .flatMap(({ id }) => [
           ...timelineCards(report, id, seatNames, mixed ? bots : null),
           distributionCard(report, id, seatNames, bots, mixed),
+          ...wordCards(report, id),
         ]),
+      metricProblems(report),
     ),
     section('Matches to look at', notable(report), failures(report)),
     definitions(report),
@@ -257,6 +259,60 @@ function distributionCard(
     info.description,
     histogram(info.name, info.name, { start, step, bins: all.bins }, all.median),
   );
+}
+
+function wordCards({ metrics, summary }: SimulationReport, id: string): string[] {
+  const info = metrics.find((metric) => metric.id === id);
+  const found = summary.words.find(({ metric }) => metric === id);
+  if (!info || !found) return [];
+  const what = info.per === 'player' ? 'player' : 'match';
+  const won = found.rows.flatMap(({ word, wins }) =>
+    wins && wins.played > 0 ? [{ word, ...wins }] : [],
+  );
+  return [
+    card(
+      info.name,
+      info.description,
+      shareBars(
+        info.name,
+        found.rows.map(({ word, count, share }) => ({
+          label: word,
+          share,
+          detail: plural(count, what, what === 'match' ? 'matches' : 'players'),
+        })),
+        { head: ['', 'Share', 'How often'] },
+      ),
+    ),
+    card(
+      `${info.name}: who wins?`,
+      'How often the players of each kind won. The thin line is the range that the real rate is in, with a confidence of 95%.',
+      won.length > 1 &&
+        shareBars(
+          `${info.name}: who wins?`,
+          won.map(({ word, rate, low, high, wins, played }) => ({
+            label: word,
+            share: rate,
+            range: [low, high],
+            detail: `${format(wins)} of ${format(played)}`,
+          })),
+          { head: ['', 'Win rate', 'Wins'] },
+        ),
+    ),
+  ];
+}
+
+function metricProblems({ metrics, summary }: SimulationReport): string {
+  if (summary.problems.length === 0) return '';
+  return `<article class="wide"><h3>Metrics that broke</h3><p>The other numbers do not need them.</p>${table(
+    {
+      head: ['Metric', 'Matches', 'Message'],
+      rows: summary.problems.map(({ metric, matches, message }) => [
+        metrics.find(({ id }) => id === metric)?.name ?? metric,
+        format(matches),
+        message.slice(0, 300),
+      ]),
+    },
+  )}</article>`;
 }
 
 const rowsOf = (names: readonly string[], groups: Distribution['seats']) =>

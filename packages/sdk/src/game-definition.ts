@@ -1,6 +1,5 @@
 import type { z } from 'zod';
 import { PlatformError } from './errors.js';
-import { findMetricProblem, type GameMetric } from './metrics.js';
 import type { PlayerId } from './player.js';
 import type { Random } from './random.js';
 import type { GameResult } from './result.js';
@@ -105,9 +104,6 @@ export interface GameDefinition<
 
   /** Returns the result when the match is over, and `null` while it continues. */
   getGameResult(state: State): GameResult | null;
-
-  /** Numbers of this game that simulations collect. They have no effect on a match. */
-  readonly metrics?: readonly GameMetric<NoInfer<State>, NoInfer<Event>>[];
 }
 
 /** The form of a game ID: lowercase words with hyphens, such as `tic-tac-toe`. */
@@ -131,15 +127,14 @@ export function defineGame<
 >(
   definition: GameDefinition<State, Command, Event, View, Options, PlayerEvent>,
 ): GameDefinition<State, Command, Event, View, Options, PlayerEvent> {
-  const { id, version, players, metrics = [] } = definition;
+  const { id, version, players } = definition;
   const problem =
     (!GAME_ID.test(id) && 'the ID must be lowercase words with hyphens, such as "tic-tac-toe"') ||
     (!(Number.isSafeInteger(version) && version >= 1) && 'the version must be an integer from 1') ||
     (!(Number.isSafeInteger(players.min) && players.min >= 1) &&
       'the minimum number of players must be an integer from 1') ||
     (!(Number.isSafeInteger(players.max) && players.max >= players.min) &&
-      'the maximum number of players must be an integer that is not below the minimum') ||
-    findMetricProblem(metrics);
+      'the maximum number of players must be an integer that is not below the minimum');
   if (problem) {
     throw new PlatformError(
       'INVALID_GAME_DEFINITION',

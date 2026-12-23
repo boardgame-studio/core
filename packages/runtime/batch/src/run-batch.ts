@@ -5,10 +5,9 @@ import {
   type GameCommand,
   type GameEvent,
   type GameResult,
-  type PlayerChoice,
 } from '@boardgame-studio/sdk';
 import { playMatch, type GameSession } from '@boardgame-studio/runtime-headless';
-import { Collector, type MatchData } from './collect.js';
+import { createMatchReport, type MatchReport } from '@boardgame-studio/core-engine';
 import {
   invalid,
   planMatch,
@@ -33,8 +32,8 @@ export interface MatchRecord extends MatchPlan {
   readonly result: GameResult | null;
   /** Why the match stopped before its end: a mistake in the rules or in a bot. */
   readonly failure: MatchFailure | null;
-  /** The numbers of the match, or `null` when it failed. */
-  readonly data: MatchData | null;
+  /** The report of the match, or `null` when it could not even start. */
+  readonly report: MatchReport | null;
 }
 
 export interface BatchOptions {
@@ -78,27 +77,36 @@ export async function* runBatch<
   }
   for (let index = from; index < from + count; index += 1) {
     const plan = planMatch(experiment, index);
-    const collector = new Collector<State, Event>(batchGame.game.metrics);
-    const played = await play(batchGame, bots, experiment, plan, (session, choice) => {
-      onTurn?.(index, session.revision);
-      collector.turn(session, choice.playerId, choice.actions.length);
-    });
-    const { session } = played;
-    let { failure } = played;
-    let data: MatchData | null = null;
-    if (session && !failure) {
-      try {
-        data = collector.finish(session);
-      } catch (error) {
-        failure = describe(error);
-      }
+    const { session, failure: broken } = await play(
+      batchGame,
+      bots,
+      experiment,
+      plan,
+      (running) => {
+        onTurn?.(index, running.revision);
+      },
+    );
+    let report: MatchReport | null = null;
+    let failure = broken;
+    try {
+      report =
+        session &&
+        createMatchReport(batchGame.game, session.save(), {
+          failure: broken,
+          metrics: batchGame.metrics ?? [],
+          bots: Object.fromEntries(plan.seats.map(({ playerId, bot }) => [playerId, bot])),
+        });
+      // Playing it again can show that the rules are not deterministic.
+      failure ??= report?.failure ?? null;
+    } catch (error) {
+      failure ??= describe(error);
     }
     yield {
       ...plan,
       commands: session?.revision ?? 0,
       result: failure ? null : (session?.result ?? null),
       failure,
-      data,
+      report,
     };
   }
 }
@@ -151,10 +159,7 @@ async function play<
   bots: ReadonlyMap<string, AnyBot>,
   { options, maxCommands }: Experiment,
   { seed, seats }: MatchPlan,
-  onChoice?: (
-    session: GameSession<State, Command, Event, View, Options, PlayerEvent>,
-    choice: PlayerChoice<View, Command>,
-  ) => void,
+  onChoice?: (session: GameSession<State, Command, Event, View, Options, PlayerEvent>) => void,
 ): Promise<Played<GameSession<State, Command, Event, View, Options, PlayerEvent>>> {
   const botOf = new Map(seats.map(({ playerId, bot }) => [playerId, bots.get(bot)]));
   let session: GameSession<State, Command, Event, View, Options, PlayerEvent> | null = null;
@@ -169,7 +174,7 @@ async function play<
         if (!onChoice) return bot;
         return {
           chooseCommand(choice) {
-            if (session) onChoice(session, choice);
+            if (session) onChoice(session);
             return bot.chooseCommand(choice);
           },
         };

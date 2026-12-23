@@ -76,7 +76,7 @@ export function readManifest(folder: string): GameManifest {
 }
 
 export function checkFiles(folder: string, manifest: GameManifest): void {
-  const missing = (['rules', 'bots', 'assets'] as const).flatMap((name) => {
+  const missing = (['rules', 'bots', 'metrics', 'assets'] as const).flatMap((name) => {
     const file = manifest[name];
     if (file === undefined) return [];
     const stats = statSync(path.join(folder, file), { throwIfNoEntry: false });

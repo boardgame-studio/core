@@ -1,7 +1,7 @@
 import marks, { type Command, type State } from '@boardgame-studio/core-test-games/marks';
 import swap from '@boardgame-studio/core-test-games/swap';
 import {
-  defineGame,
+  defineMetrics,
   findBots,
   type BotEntry,
   type GameMetric,
@@ -58,19 +58,32 @@ const owned: GameMetric<State> = {
   timeline: true,
   measure: ({ state }, playerId) => state.board.filter((owner) => owner === playerId).length,
 };
-const game = defineGame({
-  ...marks,
-  metrics: [
-    owned,
-    {
-      id: 'events',
-      name: 'Events',
-      description: 'All events of the match.',
-      version: 3,
-      measure: ({ events }) => events.length,
-    },
-  ],
-});
+const metrics = defineMetrics<State, { type: string }>([
+  owned,
+  {
+    id: 'events',
+    name: 'Events',
+    description: 'All events of the match.',
+    version: 3,
+    measure: ({ events }) => events.length,
+  },
+  {
+    id: 'middle',
+    name: 'Has the middle',
+    description: 'Whether the player holds the middle cell.',
+    kind: 'flag',
+    perPlayer: true,
+    measure: ({ state }, playerId) => state.board[4] === playerId,
+  },
+  {
+    id: 'size',
+    name: 'Size',
+    description: 'How full the board is.',
+    kind: 'word',
+    words: ['half', 'full'],
+    measure: ({ state }) => (state.board.includes(null) ? 'half' : 'full'),
+  },
+]);
 
 const info = {
   game: {
@@ -87,12 +100,13 @@ const info = {
 };
 async function report(
   changes: Partial<Experiment> = {},
-  tested: typeof game = game,
+  tested: typeof metrics = metrics,
 ): Promise<[SimulationReport, MatchRecord[]]> {
   const experiment = { seed: 'r', matches: 4, bots: ['row', 'low'], ...changes };
   const records: MatchRecord[] = [];
-  for await (const record of runBatch({ game: tested, bots }, experiment)) records.push(record);
-  return [createReport({ ...info, experiment, metrics: tested.metrics }, records), records];
+  for await (const record of runBatch({ game: marks, bots, metrics: tested }, experiment))
+    records.push(record);
+  return [createReport({ ...info, experiment, metrics: tested }, records), records];
 }
 const find = (list: SimulationReport['summary']['distributions'], metric: string) =>
   list.find((distribution) => distribution.metric === metric);
@@ -160,8 +174,11 @@ describe('a report', () => {
         description: 'The cells that a player holds.',
         source: 'game',
         per: 'player',
+        kind: 'number',
       },
       expect.objectContaining({ id: 'game.events', version: 3, per: 'match' }),
+      expect.objectContaining({ id: 'game.middle', kind: 'flag' }),
+      expect.objectContaining({ id: 'game.size', kind: 'word' }),
     ]);
     expect(find(summary.distributions, 'game.cells')?.seats.map((s) => s?.mean)).toEqual([3, 2]);
     expect(find(summary.distributions, 'game.events')).toMatchObject({
@@ -169,6 +186,17 @@ describe('a report', () => {
       seats: [],
     });
     expect(matches[0]).toMatchObject({ winners: [0], metrics: { cells: [3, 2], events: [5] } });
+    // The second player holds the middle in every match, and loses.
+    expect(summary.words).toMatchObject([
+      {
+        metric: 'game.middle',
+        rows: [
+          { word: 'Yes', count: 4, share: 0.5, seats: [0, 4], bots: [0, 4], wins: { wins: 0 } },
+          { word: 'No', count: 4, share: 0.5, seats: [4, 0], wins: { wins: 4, played: 4 } },
+        ],
+      },
+      { metric: 'game.size', rows: [{ word: 'half', count: 4, wins: null }, { count: 0 }] },
+    ]);
 
     const [timeline, ...others] = summary.timelines;
     expect(others).toEqual([]);
@@ -208,19 +236,23 @@ describe('a report', () => {
     expect(short.summary.endings).toEqual({ won: 0, withoutWinner: 0, unfinished: 4, failed: 0 });
   });
 
-  it('records a metric that breaks as a failure of the match', async () => {
+  it('leaves out a metric that breaks, and says so', async () => {
     const nan = { id: 'nan', name: 'N', description: 'Not a number.', measure: () => NaN };
-    const [{ matches }] = await report({ matches: 1 }, { ...game, metrics: [nan] });
-    expect(matches[0]?.failure).toEqual({
-      code: 'METRIC_FAILED',
-      message: 'The metric "nan" failed: it returned NaN',
-    });
+    const [{ matches, summary }] = await report({ matches: 2 }, [nan]);
+    expect(matches[0]).toMatchObject({ failure: null, winners: [0], metrics: {} });
+    expect(summary.problems).toEqual([
+      {
+        metric: 'game.nan',
+        message: 'The metric "nan" failed: it returned NaN',
+        matches: 2,
+      },
+    ]);
   });
 
   it('does not depend on the order of the records', async () => {
     const [ordered, records] = await report({ matches: 30, bots: ['Random', 'Random'] });
     const experiment = ordered.experiment as Experiment;
-    const other = { ...info, experiment, metrics: game.metrics };
+    const other = { ...info, experiment, metrics };
     expect(createReport(other, [...records].reverse())).toEqual(ordered);
   });
 

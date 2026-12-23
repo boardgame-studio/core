@@ -11,6 +11,8 @@ export interface MetricInfo {
   readonly source: 'platform' | 'game';
   /** What one number belongs to, or `share` for a rate over all matches. */
   readonly per: 'match' | 'player' | 'share';
+  /** Yes or no is a `flag`, and one of a list of words is a `word`. */
+  readonly kind: 'number' | 'flag' | 'word';
 }
 
 const platform = (
@@ -18,7 +20,7 @@ const platform = (
   per: MetricInfo['per'],
   name: string,
   description: string,
-): MetricInfo => ({ id, name, version: 1, description, source: 'platform', per });
+): MetricInfo => ({ id, name, version: 1, description, source: 'platform', per, kind: 'number' });
 
 /** Increase a version when the same matches would give other numbers. */
 export const PLATFORM_METRICS: readonly MetricInfo[] = [
@@ -85,13 +87,16 @@ export const gameMetricId = (id: string): string => `game.${id}`;
 export function describeMetrics(metrics: readonly GameMetric<never, never>[] = []): MetricInfo[] {
   return [
     ...PLATFORM_METRICS,
-    ...metrics.map(({ id, name, version = 1, description, perPlayer }): MetricInfo => ({
-      id: gameMetricId(id),
-      name,
-      version,
-      description,
-      source: 'game',
-      per: perPlayer === true ? 'player' : 'match',
-    })),
+    ...metrics.map(
+      ({ id, name, version = 1, description, perPlayer, kind = 'number' }): MetricInfo => ({
+        id: gameMetricId(id),
+        name,
+        version,
+        description,
+        source: 'game',
+        per: perPlayer === true ? 'player' : 'match',
+        kind,
+      }),
+    ),
   ];
 }

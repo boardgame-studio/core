@@ -22,6 +22,7 @@
   ],
   "dependencies": {
     "@anthropic-ai/sdk": "1.23.0",
+    "@boardgame-studio/core-engine": "workspace:*",
     "@boardgame-studio/renderer-protocol": "workspace:*",
     "@boardgame-studio/runtime-batch": "workspace:*",
     "@boardgame-studio/runtime-headless": "workspace:*",

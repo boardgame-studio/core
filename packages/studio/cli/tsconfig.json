@@ -8,6 +8,7 @@
   "include": ["src"],
   "references": [
     { "path": "../../sdk" },
+    { "path": "../../core/engine" },
     { "path": "../protocol" },
     { "path": "../project" },
     { "path": "../../renderer/protocol" },

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { runSimulation, type SimulationOptions } from '../src/simulate/run-simulation.js';
 
 const file = (name: string) => path.join(import.meta.dirname, 'games', name);
-const files = { rules: file('marks-rules.ts'), bots: file('marks-bots.ts') };
+const files = { rules: file('marks-rules.ts'), bots: file('marks-bots.ts'), metrics: null };
 const experiment: Experiment = { seed: 'night', matches: 60, bots: ['Random', 'Random'] };
 const run = (changes: Partial<Experiment> = {}, options: SimulationOptions = {}) =>
   runSimulation(files, { ...experiment, ...changes }, { workers: 3, ...options });
@@ -88,9 +88,9 @@ describe('a simulation in workers', { timeout: 30_000 }, () => {
   });
 
   it('refuses a game that does not load', async () => {
-    const missing = { rules: file('nothing.ts'), bots: null };
+    const missing = { rules: file('nothing.ts'), bots: null, metrics: null };
     await expect(runSimulation(missing, experiment)).rejects.toThrow(/does not load/);
-    const endless = { rules: file('endless-rules.ts'), bots: null };
+    const endless = { rules: file('endless-rules.ts'), bots: null, metrics: null };
     await expect(
       runSimulation(endless, experiment, { workers: 2, loadTimeout: 500 }),
     ).rejects.toThrow(/Loading the game took longer than 0.5 seconds/);

@@ -6,5 +6,5 @@
   },
   "include": [".", "../package.json"],
   "exclude": [".tsbuild"],
-  "references": [{ "path": ".." }, { "path": "../../../sdk" }]
+  "references": [{ "path": ".." }, { "path": "../../../sdk" }, { "path": "../../test-games" }]
 }

@@ -24,6 +24,37 @@ const importsOf = (file: string) =>
     .filter((line) => /^import\b/.test(line));
 
 describe('bgs build', () => {
+  it('builds the metrics of a game, and stops when one breaks', TIMEOUT, async () => {
+    const folder = createFolder();
+    copyGame('gem-rivals', folder);
+    const file = path.join(folder, 'game.json');
+    const json = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
+    writeFileSync(file, JSON.stringify({ ...json, metrics: 'core/src/metrics/index.ts' }));
+    mkdirSync(path.join(folder, 'core/src/metrics'));
+    const write = (measure: string) => {
+      writeFileSync(
+        path.join(folder, 'core/src/metrics/index.ts'),
+        `import { defineMetrics } from '@boardgame-studio/sdk';
+import { GOALS } from '../rules/index.js';
+export default defineMetrics([{ id: 'goal', name: 'Goal', description: 'The goal.', measure: () => ${measure} }]);`,
+      );
+    };
+    await expect(buildGame(folder)).rejects.toThrow(/"metrics" is "core\/src\/metrics/);
+    write('GOALS.points');
+    const built = await buildGame(folder);
+    expect(built.manifest.metrics).toBe('metrics.js');
+    // It holds its own copy of what it uses, so it runs without the other modules.
+    expect(importsOf(path.join(built.folder, 'metrics.js'))).toEqual([]);
+    const { metrics } = await loadBundle(built.folder);
+    expect(metrics.map(({ id }) => id)).toEqual(['goal']);
+
+    // Node.js keeps a module that it has loaded, so this build goes to another place.
+    write('NaN');
+    await expect(buildGame(folder, { out: path.join(folder, '.bgs/other') })).rejects.toThrow(
+      'The metric "goal" failed: it returned NaN',
+    );
+  });
+
   it('writes a bundle that a host can load and play', TIMEOUT, async () => {
     const folder = createFolder();
     copyGame('gem-rivals', folder);

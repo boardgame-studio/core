@@ -2,6 +2,14 @@ export type { CommandError } from './apply-command.js';
 export { findDifference, type Difference } from './compare.js';
 export { getEntryEvents, getValidRevisions } from './history.js';
 export type { CommandEntry, HistoryEntry, TimeoutEntry, UndoEntry } from './history.js';
+export {
+  createMatchReport,
+  parseMatchReport,
+  REPORT_PARTS,
+  REPORT_POINTS,
+  type MatchReport,
+  type MatchReportOptions,
+} from './match-report.js';
 export { MatchTimer, type Clock } from './match-timer.js';
 export {
   getPlayerUpdate,

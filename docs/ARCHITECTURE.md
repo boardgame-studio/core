@@ -169,5 +169,6 @@ Data that crosses a trust boundary is checked at run time with Zod. This include
 | [ADR 13](ADR/0013-game-bundle.md)              | The game bundle: what `bgs build` writes, and what a host runs       |
 | [ADR 14](ADR/0014-sandbox.md)                  | Game bundles run in a sandbox, one step per call, behind providers   |
 | [ADR 16](ADR/0016-compatibility.md)            | Compatibility of the contracts between repositories                  |
+| [ADR 21](ADR/0021-match-reports.md)            | One report for each match, real or simulated                         |
 
 To change a decision, add a new record that replaces the old one. The project owner approves a record by merging its pull request.

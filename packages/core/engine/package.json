@@ -26,6 +26,7 @@
     "@boardgame-studio/sdk": "workspace:*"
   },
   "devDependencies": {
+    "@boardgame-studio/core-test-games": "workspace:*",
     "fast-check": "5.0.1"
   },
   "engines": {

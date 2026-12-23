@@ -116,6 +116,9 @@ importers:
         specifier: workspace:*
         version: link:../../sdk
     devDependencies:
+      '@boardgame-studio/core-test-games':
+        specifier: workspace:*
+        version: link:../test-games
       fast-check:
         specifier: 5.0.1
         version: 5.0.1
@@ -275,6 +278,9 @@ importers:
       '@anthropic-ai/sdk':
         specifier: 1.23.0
         version: 1.23.0(zod@4.6.7)
+      '@boardgame-studio/core-engine':
+        specifier: workspace:*
+        version: link:../../core/engine
       '@boardgame-studio/renderer-protocol':
         specifier: workspace:*
         version: link:../../renderer/protocol

@@ -74,6 +74,8 @@ const manifestSchema = z
     renderers: z.never({ error: 'The field "renderers" is now called "clients".' }).optional(),
     /** The module whose default export is the list of bots from `defineBots`. */
     bots: projectPath.optional(),
+    /** The module whose default export is the list from `defineMetrics`: what reports track. */
+    metrics: projectPath.optional(),
     /** The name of `bots` before version 3. */
     agents: projectPath.optional(),
     /** The folder with images, sounds, and fonts. */
