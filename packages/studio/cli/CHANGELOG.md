@@ -1,5 +1,20 @@
 # @boardgame-studio/studio-cli
 
+## 0.1.0-next.16
+
+### Patch Changes
+
+- [#121](https://github.com/boardgame-studio/core/pull/121) [`830d1b6`](https://github.com/boardgame-studio/core/commit/830d1b638b1e16af16e634ee44435d8836d8e233) Thanks [@maleksandar](https://github.com/maleksandar)! - `bgs build` asks what the build changes, and writes the next version to `game.json`. `--patch`, `--minor`, `--major` and `--keep` answer without the question, and without a terminal the version stays. `bgs build --upload` sends the build and its source to the platform, where only its owner sees it until they release it.
+- Updated dependencies []:
+  - @boardgame-studio/core-engine@0.1.0-next.16
+  - @boardgame-studio/renderer-protocol@0.1.0-next.16
+  - @boardgame-studio/runtime-batch@0.1.0-next.16
+  - @boardgame-studio/runtime-headless@0.1.0-next.16
+  - @boardgame-studio/runtime-local@0.1.0-next.16
+  - @boardgame-studio/sdk@0.1.0-next.16
+  - @boardgame-studio/studio-project@0.1.0-next.16
+  - @boardgame-studio/studio-protocol@0.1.0-next.16
+
 ## 0.1.0-next.15
 
 ### Patch Changes
