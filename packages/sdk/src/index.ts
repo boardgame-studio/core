@@ -64,6 +64,7 @@ export {
   type BundleManifestResult,
 } from './bundle-manifest.js';
 export {
+  describeGameMetrics,
   defineMetrics,
   findMetrics,
   measureMetric,
@@ -71,6 +72,7 @@ export {
   type GameMetric,
   type MetricContext,
   type MetricValue,
+  type MetricDescription,
 } from './metrics.js';
 export { describeOptions, noOptions, type NoOptions } from './options.js';
 export { finishPhaseFor, isPhaseFinished, startPhase, type Phase } from './phases.js';

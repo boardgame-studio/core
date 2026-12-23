@@ -92,6 +92,34 @@ export function findMetrics(module: Readonly<Record<string, unknown>>): readonly
   return module.default;
 }
 
+/** A metric as plain data, without its code, for a program that only shows the values. */
+export interface MetricDescription {
+  readonly id: string;
+  readonly name: string;
+  readonly description: string;
+  readonly version?: number | undefined;
+  readonly kind?: 'number' | 'flag' | 'word' | undefined;
+  readonly perPlayer?: boolean | undefined;
+  readonly timeline?: boolean | undefined;
+  readonly best?: 'highest' | 'lowest' | undefined;
+  readonly words?: readonly string[] | undefined;
+}
+
+/** Describes the metrics of a game, in its order. */
+export function describeGameMetrics(metrics: readonly GameMetric[]): MetricDescription[] {
+  return metrics.map((metric) => ({
+    id: metric.id,
+    name: metric.name.trim(),
+    description: metric.description.trim(),
+    version: metric.version ?? 1,
+    kind: metric.kind ?? 'number',
+    perPlayer: metric.perPlayer === true,
+    ...('timeline' in metric && metric.timeline ? { timeline: true } : {}),
+    ...('best' in metric ? { best: metric.best } : {}),
+    ...(metric.kind === 'word' ? { words: [...metric.words] } : {}),
+  }));
+}
+
 const METRIC_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 
 function checkMetrics(list: unknown): asserts list is readonly GameMetric[] {

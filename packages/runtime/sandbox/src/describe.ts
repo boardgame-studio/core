@@ -1,14 +1,18 @@
 import {
   BOT_LIMITS,
   describeBots,
+  describeGameMetrics,
   describeOptions,
   findBots,
+  METRIC_LIMITS,
   z,
   type BotInfo,
+  type MetricDescription,
 } from '@boardgame-studio/sdk';
 import { checkSize, fail, type ExpectedGame } from './check.js';
 import { failureOf, gameOf, type BundleModules } from './execute.js';
 import type { ExecutionLimits } from './limits.js';
+import { metricsOf } from './report.js';
 import { SANDBOX_CONTRACT_VERSION, type StepFailure } from './messages.js';
 
 /** What a host needs to offer a match of a game, from the game's own code. */
@@ -17,6 +21,8 @@ export interface GameDescription {
   readonly game: ExpectedGame;
   /** The bots that a seat can name in `bots` of a step request, in the order of the game. */
   readonly bots: readonly BotInfo[];
+  /** What the reports of the game track, in its order. */
+  readonly metrics: readonly MetricDescription[];
   /** The options as JSON Schema, or `null` when the schema has no equivalent. */
   readonly optionsSchema: Readonly<Record<string, unknown>> | null;
 }
@@ -43,14 +49,32 @@ const descriptionSchema = z.strictObject({
     .refine((bots) => new Set(bots.map(({ id }) => id)).size === bots.length, {
       error: 'Each bot needs its own ID.',
     }),
+  metrics: z
+    .array(
+      z.strictObject({
+        id: text(METRIC_LIMITS.name).regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/),
+        name: text(METRIC_LIMITS.name),
+        description: text(METRIC_LIMITS.description),
+        version: z.int().min(1),
+        kind: z.enum(['number', 'flag', 'word']),
+        perPlayer: z.boolean(),
+        timeline: z.boolean().optional(),
+        best: z.enum(['highest', 'lowest']).optional(),
+        words: z.array(text(METRIC_LIMITS.word)).max(METRIC_LIMITS.words).optional(),
+      }),
+    )
+    .max(METRIC_LIMITS.count)
+    .refine((metrics) => new Set(metrics.map(({ id }) => id)).size === metrics.length, {
+      error: 'Each metric needs its own ID.',
+    }),
   optionsSchema: z.record(z.string(), z.unknown()).nullable(),
 });
 
 /**
- * Describes a game inside the sandbox: its bots and its options. It runs the game's modules, so it
+ * Describes a game inside the sandbox: its bots, its options and its metrics. It runs the game's modules, so it
  * belongs inside the sandbox only. An error of the game's code becomes an `EXECUTION_ERROR`.
  */
-export function describeBundle(modules: BundleModules): DescribeOutcome {
+export async function describeBundle(modules: BundleModules): Promise<DescribeOutcome> {
   try {
     const { id, version, optionsSchema } = gameOf(modules);
     return {
@@ -59,6 +83,7 @@ export function describeBundle(modules: BundleModules): DescribeOutcome {
         contractVersion: SANDBOX_CONTRACT_VERSION,
         game: { id, version },
         bots: describeBots(findBots(modules.bots ?? {})),
+        metrics: describeGameMetrics(await metricsOf(modules)),
         optionsSchema: describeOptions(optionsSchema),
       },
     };

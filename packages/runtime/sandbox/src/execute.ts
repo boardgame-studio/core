@@ -27,10 +27,12 @@ import {
   type StepRevision,
 } from './messages.js';
 
-/** The modules of a bundle, as the sandbox imported them: `rules.js` and, if any, `bots.js`. */
+/** The modules of a bundle in the sandbox: `rules.js` and, if any, `bots.js` and `metrics.js`. */
 export interface BundleModules {
   readonly rules: Readonly<Record<string, unknown>>;
   readonly bots?: Readonly<Record<string, unknown>> | undefined;
+  /** Imports `metrics.js`. Only a report and a description do, so it cannot break a step. */
+  readonly metrics?: (() => Promise<Readonly<Record<string, unknown>>>) | undefined;
 }
 
 type AnyGame = GameDefinition<unknown, GameCommand, GameEvent, unknown, unknown, GameEvent>;

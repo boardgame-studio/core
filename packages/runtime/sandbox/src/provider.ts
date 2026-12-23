@@ -1,9 +1,10 @@
 import type { ExecutionLimits } from './limits.js';
 import type { DescribeOutcome } from './describe.js';
+import type { ReportOutcome, ReportRequest } from './report.js';
 import type { StepOutcome, StepRequest } from './messages.js';
 
 /**
- * The code of a bundle that a provider runs: the text of `rules.js` and `bots.js`, as the bundle
+ * The code of a bundle that a provider runs: the text of its modules, as the bundle
  * holds them. The trusted side has checked the bundle's hashes before.
  */
 export interface BundleSource {
@@ -12,6 +13,8 @@ export interface BundleSource {
   readonly rules: string;
   /** `null` when the game has no bots. */
   readonly bots: string | null;
+  /** The text of `metrics.js`. Nothing when the game tracks nothing. */
+  readonly metrics?: string | null;
 }
 
 /**
@@ -26,8 +29,17 @@ export interface GameExecutionProvider {
   readonly name: string;
   step(bundle: BundleSource, request: StepRequest, limits: ExecutionLimits): Promise<StepOutcome>;
   /**
-   * Asks a bundle for its bots and options with `describeBundle`. The caller checks the result with
+   * Asks a bundle for its bots, options and metrics with `describeBundle`. The caller checks the result with
    * `checkDescription`. A bundle always gives the same description, so a host can keep it.
    */
   describe(bundle: BundleSource, limits: ExecutionLimits): Promise<DescribeOutcome>;
+  /**
+   * Makes the report of a match with `reportMatch`. The caller checks the result with
+   * `checkReport`. It plays the whole match again, so it can need more time than a step.
+   */
+  report(
+    bundle: BundleSource,
+    request: ReportRequest,
+    limits: ExecutionLimits,
+  ): Promise<ReportOutcome>;
 }

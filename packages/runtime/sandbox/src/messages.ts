@@ -16,7 +16,7 @@ const timeLimit = z.strictObject({
 });
 
 /** The seats that server bots play, each with the ID of its bot. */
-const botSeats = z.record(playerId, z.string().min(1).max(100));
+export const botSeats = z.record(playerId, z.string().min(1).max(100));
 const names = z.record(playerId, z.string().max(100));
 
 const base = {
@@ -30,9 +30,12 @@ const base = {
  * an object, so that the trusted side need not run the engine to send it.
  */
 const savedMatchShape = z.looseObject({ format: z.string(), revision });
-const savedMatch = z.custom<SavedMatch>((value) => savedMatchShape.safeParse(value).success, {
-  error: 'Expected a saved match.',
-});
+export const savedMatch = z.custom<SavedMatch>(
+  (value) => savedMatchShape.safeParse(value).success,
+  {
+    error: 'Expected a saved match.',
+  },
+);
 
 export const stepRequestSchema = z.discriminatedUnion('kind', [
   z.strictObject({

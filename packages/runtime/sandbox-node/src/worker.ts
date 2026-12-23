@@ -1,14 +1,13 @@
 /**
  * The entry of a sandbox worker. It loads one bundle, then runs the steps it receives, one at a
  * time. Before it loads the bundle, it takes away what the bundle must not reach: every import but
- * the bundle's own two modules, the environment, `process`, and the network globals. `Buffer`
+ * the bundle's own modules, the environment, `process`, and the network globals. `Buffer`
  * stays, because Node.js loads data URLs with it, and it reaches nothing outside the worker.
  */
 import { registerHooks } from 'node:module';
 import { parentPort, workerData } from 'node:worker_threads';
 import {
-  describeBundle,
-  executeStepSafely,
+  runInSandbox,
   type BundleModules,
   type ExecutionLimits,
 } from '@boardgame-studio/runtime-sandbox';
@@ -16,9 +15,10 @@ import {
 export interface WorkerData {
   readonly rules: string;
   readonly bots: string | null;
+  readonly metrics: string | null;
 }
 
-/** A step to run, or `null` to describe the game. */
+/** A step to run, a report to make, or `null` to describe the game. */
 export interface StepMessage {
   readonly request: unknown;
   readonly limits: ExecutionLimits;
@@ -26,7 +26,7 @@ export interface StepMessage {
 
 const port = parentPort;
 if (port === null) throw new Error('This module runs only as a worker.');
-const { rules, bots } = workerData as WorkerData;
+const { rules, bots, metrics } = workerData as WorkerData;
 
 const toUrl = (source: string) =>
   `data:text/javascript;base64,${Buffer.from(source, 'utf8').toString('base64')}`;
@@ -35,7 +35,8 @@ const rulesUrl = toUrl(rules);
 // gives the same module instance, so the bots and the step share the rules.
 const botsUrl =
   bots === null ? null : toUrl(bots.replaceAll(/(["'])\.\/rules\.js\1/g, JSON.stringify(rulesUrl)));
-const allowed = new Set([rulesUrl, ...(botsUrl === null ? [] : [botsUrl])]);
+const metricsUrl = metrics === null ? null : toUrl(metrics);
+const allowed = new Set([rulesUrl, botsUrl, metricsUrl].filter((url) => url !== null));
 
 // The worker's own imports are loaded by now, so from here on only the bundle imports.
 registerHooks({
@@ -73,6 +74,10 @@ let modules: Promise<BundleModules> | undefined;
 const load = async (): Promise<BundleModules> => ({
   rules: (await import(rulesUrl)) as Record<string, unknown>,
   bots: botsUrl === null ? undefined : ((await import(botsUrl)) as Record<string, unknown>),
+  metrics:
+    metricsUrl === null
+      ? undefined
+      : async () => (await import(metricsUrl)) as Record<string, unknown>,
 });
 
 port.on('message', ({ request, limits }: StepMessage) => {
@@ -80,11 +85,7 @@ port.on('message', ({ request, limits }: StepMessage) => {
     let text: string;
     try {
       modules ??= load();
-      const outcome =
-        request === null
-          ? describeBundle(await modules)
-          : await executeStepSafely(await modules, request, limits);
-      text = JSON.stringify(outcome);
+      text = JSON.stringify(await runInSandbox(await modules, request, limits));
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       text = JSON.stringify({

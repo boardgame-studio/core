@@ -1,7 +1,7 @@
 import type { PlayerId } from '@boardgame-studio/sdk';
 import { canonicalJson } from './canonical.js';
 import { checkStepResult, type ExpectedGame } from './check.js';
-import { checkDescription, describeBundle, type DescribeOutcome } from './describe.js';
+import { checkDescription, describeBundle } from './describe.js';
 import { executeStepSafely, type BundleModules } from './execute.js';
 import { DEFAULT_LIMITS, type ExecutionLimits } from './limits.js';
 import {
@@ -11,6 +11,7 @@ import {
   type StepResult,
 } from './messages.js';
 import type { BundleSource, GameExecutionProvider } from './provider.js';
+import { reportMatch } from './report.js';
 
 /** One match that every provider must play the same way. */
 export interface ConformanceCase {
@@ -201,15 +202,19 @@ export function createInProcessProvider(
   return {
     name: 'in-process',
     async describe(bundle) {
-      return JSON.parse(JSON.stringify(describeBundle(await modulesOf(bundle)))) as DescribeOutcome;
+      return throughJson(await describeBundle(await modulesOf(bundle)));
+    },
+    async report(bundle, request) {
+      return throughJson(await reportMatch(await modulesOf(bundle), request));
     },
     async step(bundle, request, limits) {
-      // Through JSON, as a real provider's result is.
-      const outcome = await executeStepSafely(await modulesOf(bundle), request, limits);
-      return JSON.parse(JSON.stringify(outcome)) as StepOutcome;
+      return throughJson(await executeStepSafely(await modulesOf(bundle), request, limits));
     },
   };
 }
+
+/** As a real provider's result, which leaves its sandbox as text. */
+const throughJson = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
 function committedOf(outcome: StepOutcome): Extract<StepResult, { outcome: 'committed' }> | null {
   return outcome.ok && outcome.result.outcome === 'committed' ? outcome.result : null;
