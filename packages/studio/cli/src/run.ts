@@ -18,6 +18,9 @@ import { createGame } from './create/create-game.js';
 import { playGame } from './play/play-game.js';
 import { buildGame } from './build/build-game.js';
 import { describeReport, simulateGame } from './simulate/simulate-game.js';
+import { keepUploadKey } from './upload/login.js';
+import { findPlatform } from './upload/platform.js';
+import { findReport, upload } from './upload/upload.js';
 
 const HELP = `Usage:
   bgs studio           Open the Studio with the list of all your games
@@ -33,6 +36,11 @@ const HELP = `Usage:
   bgs simulate [folder]
                        Build a game, let its bots play many matches, and write a report with
                        charts. The default is the current folder
+  bgs upload [report]  Send a report of bgs simulate to the Simulation Lab of the platform. Give the
+                       name of a report in the current folder, or a .json file. The default is
+                       the newest
+  bgs login --upload-key
+                       Keep the key for uploads on this computer. It asks for the key
 
 Options for studio and dev:
   --port <number>  The port of the local server. The default comes from the settings of the
@@ -64,6 +72,7 @@ Options for simulate:
   --again <name>   Run the experiment of this report again, and say whether it went the same
   --workers <number>  How many matches at the same time. The default is one for each processor core
   --timeout <seconds>  Stop a match after this time. The default is 300
+  --upload         Send the report to the Simulation Lab of the platform when the run ends
   It ends with the code 1 when a match failed
 
 Other options:
@@ -105,6 +114,13 @@ export async function run(args: readonly string[]): Promise<void> {
     console.log(`Built ${built.manifest.name} as ${built.name} in ${built.folder}`);
   } else if (command === 'simulate' && rest.length === 0) {
     await simulate(folder ?? '.', values);
+  } else if (command === 'upload' && rest.length === 0) {
+    const platform = findPlatform(new SettingsStore());
+    const { name, report } = await findReport('.', folder);
+    console.log(`Sending the report "${name}" of ${report.game.name}.`);
+    console.log(await upload(platform, report));
+  } else if (command === 'login' && folder === undefined && values['upload-key']) {
+    console.log(await keepUploadKey(new SettingsStore()));
   } else if (command === 'create' && folder !== undefined && rest.length === 0) {
     console.log(createGame(folder, { name: values.name, git: values.git, client: values.client }));
   } else {
@@ -124,6 +140,8 @@ async function simulate(folder: string, values: ReturnType<typeof parse>['values
       );
     }
   }
+  // Checked first: a missing key must not show up after a long run.
+  const platform = values.upload ? findPlatform(new SettingsStore()) : null;
   const stop = new AbortController();
   const cancel = () => {
     stop.abort();
@@ -133,8 +151,9 @@ async function simulate(folder: string, values: ReturnType<typeof parse>['values
   const clear = () => {
     if (live) process.stdout.write('\r\u001b[K');
   };
+  let result;
   try {
-    const { report, files } = await simulateGame(folder, {
+    result = await simulateGame(folder, {
       matches: parseCount('matches', values.matches),
       bots: values.bots?.split(',').map((id) => id.trim()),
       players: parseCount('players', values.players),
@@ -155,12 +174,26 @@ async function simulate(folder: string, values: ReturnType<typeof parse>['values
         if (live) process.stdout.write(`\r\u001b[K${text}`);
       },
     });
-    clear();
-    console.log(`\n${describeReport(report)}\n\nReport: ${files.page}\nData:   ${files.data}`);
-    if (report.summary.endings.failed > 0) process.exitCode = 1;
   } finally {
     clear();
     process.off('SIGINT', cancel);
+  }
+  const { report, name, files } = result;
+  console.log(`\n${describeReport(report)}\n\nReport: ${files.page}\nData:   ${files.data}`);
+  if (report.summary.endings.failed > 0) process.exitCode = 1;
+  if (platform === null) return;
+  if (report.matches.length === 0) {
+    console.log('Nothing was uploaded, because no match is over.');
+    return;
+  }
+  try {
+    console.log(await upload(platform, report));
+  } catch (error) {
+    if (!(error instanceof Problem)) throw error;
+    const again = path.resolve(folder) === process.cwd() ? name : files.data;
+    throw new Problem(
+      `The report was not uploaded. ${error.message}\nIt is still on your computer. To send it later: bgs upload "${again}"`,
+    );
   }
 }
 
@@ -247,6 +280,8 @@ function parse(args: readonly string[]) {
         again: { type: 'string' },
         workers: { type: 'string' },
         timeout: { type: 'string' },
+        upload: { type: 'boolean', default: false },
+        'upload-key': { type: 'boolean', default: false },
         version: { type: 'boolean', default: false },
         help: { type: 'boolean', default: false },
       },

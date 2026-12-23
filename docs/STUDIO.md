@@ -98,6 +98,27 @@ They are in `settings.json` in `.boardgame-studio` in your home folder.
 
 The page can also store your key for Anthropic. It goes to `.boardgame-studio/.env`, which only you can read, outside every game folder. The variable `ANTHROPIC_API_KEY` in the terminal that starts the Studio wins over the stored key. Without either, the server uses a sign-in of `ant auth login`. The Studio shows only where the key comes from, never the key itself. Only the local server calls Anthropic, with `POST /api/ai/messages`. A game page cannot reach the API of the server, so game code can never read or use the key.
 
+## Upload results
+
+`bgs simulate` can send its report to the Simulation Lab of the platform. Only you see it there, with a label that it comes from your computer, and you can compare it with other runs.
+
+1. Publish your game once, so that the platform knows it.
+2. Make an upload key on the settings page of the platform. It can only add results to your own games.
+3. Run `bgs login --upload-key` and paste the key. It goes to `~/.boardgame-studio/.env`.
+
+```sh
+bgs simulate --matches 5000 --upload
+bgs upload
+bgs upload "2026-12-23 17-05-09"
+```
+
+- `bgs upload` sends the newest report of the current folder, or the one that you name. The same report twice gives one result.
+- The build does not have to be published. The result then shows the git commit.
+- When an upload fails, the report stays on your computer, and the command ends with the code 1.
+- The platform takes a report of up to 5 MB, which is about 10,000 matches. A game that tracks many metrics reaches it earlier.
+- On a build server, set the key as the variable `BGS_UPLOAD_KEY` instead. It wins over the stored key.
+- `BGS_PLATFORM_URL`, in the environment or in the same file, sends the results to another platform.
+
 ## Play
 
 Choose the players, the options, and the seed, and start a match. A person or a computer player can sit in each seat. The same seed and settings always give the same start.
