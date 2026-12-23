@@ -97,6 +97,7 @@ flowchart BT
     CLI -->|reads game folders with| PROJECT[studio-project]
     PROJECT --> SDK
     CLI -->|bgs play| LOCAL
+    CLI -->|simulations in workers| BATCH
 ```
 
 A client imports only the types of the core, and its shared package. The kits need nothing of the platform.

@@ -8,7 +8,7 @@ export {
 export {
   replayBatchMatch,
   runBatch,
-  type BatchRange,
+  type BatchOptions,
   type MatchFailure,
   type MatchRecord,
 } from './run-batch.js';

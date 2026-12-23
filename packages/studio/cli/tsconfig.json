@@ -12,6 +12,7 @@
     { "path": "../project" },
     { "path": "../../renderer/protocol" },
     { "path": "../../runtime/local" },
-    { "path": "../../runtime/headless" }
+    { "path": "../../runtime/headless" },
+    { "path": "../../runtime/batch" }
   ]
 }

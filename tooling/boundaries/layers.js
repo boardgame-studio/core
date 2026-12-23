@@ -56,6 +56,7 @@ export const layers = {
       'renderer-protocol',
       'runtime-local',
       'runtime-headless',
+      'runtime-batch',
     ],
     // Only the local server calls Anthropic, so a key never reaches a page.
     npm: ['vite', '@anthropic-ai/sdk'],
