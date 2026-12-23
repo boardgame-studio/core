@@ -1,5 +1,20 @@
 # @boardgame-studio/studio-cli
 
+## 0.1.0-next.13
+
+### Patch Changes
+
+- [#114](https://github.com/boardgame-studio/core/pull/114) [`8c16e0f`](https://github.com/boardgame-studio/core/commit/8c16e0f9231b15f6d2682e8bb0a954b9bb7686ad) Thanks [@maleksandar](https://github.com/maleksandar)! - `bgs simulate --upload` sends its report to the Simulation Lab of the platform, and `bgs upload` sends an earlier one. `bgs login --upload-key` keeps the key for it in `~/.boardgame-studio/.env`.
+- Updated dependencies []:
+  - @boardgame-studio/core-engine@0.1.0-next.13
+  - @boardgame-studio/renderer-protocol@0.1.0-next.13
+  - @boardgame-studio/runtime-batch@0.1.0-next.13
+  - @boardgame-studio/runtime-headless@0.1.0-next.13
+  - @boardgame-studio/runtime-local@0.1.0-next.13
+  - @boardgame-studio/sdk@0.1.0-next.13
+  - @boardgame-studio/studio-project@0.1.0-next.13
+  - @boardgame-studio/studio-protocol@0.1.0-next.13
+
 ## 0.1.0-next.12
 
 ### Patch Changes
