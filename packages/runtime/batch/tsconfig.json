@@ -4,5 +4,9 @@
     "rootDir": "src"
   },
   "include": ["src"],
-  "references": [{ "path": "../../sdk" }, { "path": "../headless" }]
+  "references": [
+    { "path": "../../sdk" },
+    { "path": "../../core/engine" },
+    { "path": "../headless" }
+  ]
 }

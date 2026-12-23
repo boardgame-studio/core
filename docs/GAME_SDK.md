@@ -260,6 +260,41 @@ The `id` names the bot in settings and saved matches, so keep it when you change
 
 A computer player has 5 seconds for one move in the Studio and in `bgs play`. The choice it receives names the limit as `timeLimit`, so a bot that searches can stop in time. A bot that needs more sets its own `timeLimit`, in milliseconds. When a bot goes over its limit, the host plays a random listed command for it, and the Studio shows a notice. A game without `getAvailableActions` stops with an error instead. In the Studio, bots think in a worker, so the page stays responsive and a search over the limit is stopped. Their views, commands and results must be plain data. In `bgs play`, the bots run in the same thread, so a bot that never returns cannot be stopped there, and a late answer still counts.
 
+## Metrics
+
+Simulations measure wins, scores, the length of matches, choices and actions of every game. `metrics` adds numbers that only your game knows, such as rounds or resources:
+
+```js
+export default defineGame({
+  // …
+  metrics: [
+    {
+      id: 'rounds',
+      name: 'Rounds',
+      description: 'The number of rounds in the match.',
+      measure: ({ state }) => state.round,
+    },
+    {
+      id: 'gold',
+      name: 'Gold',
+      description: 'The gold that a player has.',
+      perPlayer: true,
+      best: 'highest',
+      timeline: true,
+      measure: ({ state }, playerId) => state.gold[playerId],
+    },
+  ],
+});
+```
+
+- `measure` gets the full state, all events so far, and the players. It returns a number, or `null` when there is nothing to measure. It must not change anything.
+- `perPlayer` measures each player, so that a report can compare seats and bots.
+- `timeline` measures after every command, and not only at the end. The report then shows how the number develops. Keep `measure` fast.
+- `best` says which player is ahead: the one with the `highest` or the `lowest` number. With `timeline`, the report shows how often the leader wins.
+- Raise `version` when you change what a metric means, so that nobody compares two different things.
+
+Metrics never reach players, and have no effect on a match.
+
 ## Time limits
 
 Rules never read a clock. A game with a time limit declares it, and the runtime measures the time.
@@ -400,6 +435,7 @@ for await (const record of runBatch({ game, bots: new Map() }, experiment)) {
 - Every match has a seed of its own, made from the seed of the experiment. The same experiment always gives the same matches.
 - A match that breaks is recorded with its `failure`, and the run goes on.
 - `replayBatchMatch` plays one match again and returns its session. `save()` gives the replay, also for a broken match: it ends at the last command that worked.
+- `createReport` turns the records into a report: a JSON object with the experiment, the versions, the summary, and a row for each match. `parseReport` checks a report from a file.
 
 ### Testing a client
 

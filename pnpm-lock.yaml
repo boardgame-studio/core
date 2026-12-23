@@ -189,6 +189,9 @@ importers:
 
   packages/runtime/batch:
     dependencies:
+      '@boardgame-studio/core-engine':
+        specifier: workspace:*
+        version: link:../../core/engine
       '@boardgame-studio/runtime-headless':
         specifier: workspace:*
         version: link:../headless

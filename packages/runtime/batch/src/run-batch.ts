@@ -5,8 +5,10 @@ import {
   type GameCommand,
   type GameEvent,
   type GameResult,
+  type PlayerChoice,
 } from '@boardgame-studio/sdk';
 import { playMatch, type GameSession } from '@boardgame-studio/runtime-headless';
+import { Collector, type MatchData } from './collect.js';
 import {
   invalid,
   planMatch,
@@ -31,6 +33,8 @@ export interface MatchRecord extends MatchPlan {
   readonly result: GameResult | null;
   /** Why the match stopped before its end: a mistake in the rules or in a bot. */
   readonly failure: MatchFailure | null;
+  /** The numbers of the match, or `null` when it failed. */
+  readonly data: MatchData | null;
 }
 
 export interface BatchOptions {
@@ -74,12 +78,27 @@ export async function* runBatch<
   }
   for (let index = from; index < from + count; index += 1) {
     const plan = planMatch(experiment, index);
-    const { session, failure } = await play(batchGame, bots, experiment, plan, onTurn);
+    const collector = new Collector<State, Event>(batchGame.game.metrics);
+    const played = await play(batchGame, bots, experiment, plan, (session, choice) => {
+      onTurn?.(index, session.revision);
+      collector.turn(session, choice.playerId, choice.actions.length);
+    });
+    const { session } = played;
+    let { failure } = played;
+    let data: MatchData | null = null;
+    if (session && !failure) {
+      try {
+        data = collector.finish(session);
+      } catch (error) {
+        failure = describe(error);
+      }
+    }
     yield {
       ...plan,
       commands: session?.revision ?? 0,
       result: failure ? null : (session?.result ?? null),
       failure,
+      data,
     };
   }
 }
@@ -89,8 +108,8 @@ export async function* runBatch<
  *
  * A match that failed ends at the last command that the game accepted. For a match that a host had
  * to stop, set `maxCommands` to the commands of its record, or it runs into the same problem.
- * Throws a `PlatformError`
- * when the experiment does not fit the game, or when the match cannot start.
+ * Throws a `PlatformError` when the experiment does not fit the game, or when the match cannot
+ * start.
  */
 export async function replayBatchMatch<
   State,
@@ -131,8 +150,11 @@ async function play<
   { game }: BatchGame<State, Command, Event, View, Options, PlayerEvent>,
   bots: ReadonlyMap<string, AnyBot>,
   { options, maxCommands }: Experiment,
-  { index, seed, seats }: MatchPlan,
-  onTurn?: BatchOptions['onTurn'],
+  { seed, seats }: MatchPlan,
+  onChoice?: (
+    session: GameSession<State, Command, Event, View, Options, PlayerEvent>,
+    choice: PlayerChoice<View, Command>,
+  ) => void,
 ): Promise<Played<GameSession<State, Command, Event, View, Options, PlayerEvent>>> {
   const botOf = new Map(seats.map(({ playerId, bot }) => [playerId, bots.get(bot)]));
   let session: GameSession<State, Command, Event, View, Options, PlayerEvent> | null = null;
@@ -144,10 +166,10 @@ async function play<
       ...(maxCommands === undefined ? {} : { maxCommands }),
       bots: (playerId) => {
         const bot = botOf.get(playerId) as Bot<View, Command>;
-        if (!onTurn) return bot;
+        if (!onChoice) return bot;
         return {
           chooseCommand(choice) {
-            onTurn(index, session?.revision ?? 0);
+            if (session) onChoice(session, choice);
             return bot.chooseCommand(choice);
           },
         };
