@@ -57,6 +57,26 @@ const summarySchema = z.object({
       bots: z.array(distributionSchema.nullable()),
     }),
   ),
+  /** The metrics whose values are words. Yes and no count as words here. */
+  words: z.array(
+    z.object({
+      metric: z.string(),
+      rows: z.array(
+        z.object({
+          word: z.string(),
+          count,
+          share,
+          /** Empty for a metric with one value for each match. */
+          seats: z.array(count),
+          bots: z.array(count),
+          /** How often the players with this word won, for a metric with one value for each player. */
+          wins: winsSchema.nullable(),
+        }),
+      ),
+    }),
+  ),
+  /** Metrics that broke, and in how many matches. */
+  problems: z.array(z.object({ metric: z.string(), message: z.string(), matches: count })),
   actions: z.array(
     z.object({
       type: z.string(),
@@ -98,8 +118,8 @@ const matchSchema = z.object({
   winners: z.array(count).nullable(),
   scores: z.array(nullable).nullable(),
   failure: z.object({ code: z.string(), message: z.string() }).nullable(),
-  /** The metrics of the game: one number, or one for each seat. */
-  metrics: z.record(z.string(), z.array(nullable)),
+  /** The metrics of the game: one value, or one for each seat. */
+  metrics: z.record(z.string(), z.array(z.union([z.number(), z.boolean(), z.string()]).nullable())),
 });
 
 const experimentSchema = z.object({
@@ -142,6 +162,7 @@ export const reportSchema = z.object({
       description: z.string(),
       source: z.enum(['platform', 'game']),
       per: z.enum(['match', 'player', 'share']),
+      kind: z.enum(['number', 'flag', 'word']),
     }),
   ),
   summary: summarySchema,

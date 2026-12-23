@@ -39,6 +39,8 @@ const bundleManifestSchema = z.strictObject({
   ),
   rules: bundlePath,
   bots: bundlePath.nullable(),
+  /** Only there when the game has metrics, so that older hosts still read the other games. */
+  metrics: bundlePath.optional(),
   clients: z.array(
     z.strictObject({
       name: z.string().trim().min(1),

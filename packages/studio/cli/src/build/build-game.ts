@@ -65,6 +65,10 @@ export async function buildGame(folder: string, options: BuildOptions = {}): Pro
 
   log(`Building the rules${project.manifest.bots === undefined ? '' : ' and the bots'}…`);
   await buildRules(project, out, source);
+  if (project.manifest.metrics !== undefined) {
+    log('Building the metrics…');
+    await buildMetrics(project, project.manifest.metrics, out, source);
+  }
   const clients = [];
   const folders = new Set<string>();
   for (const renderer of project.renderers) {
@@ -106,6 +110,7 @@ export async function buildGame(folder: string, options: BuildOptions = {}): Pro
     })),
     rules: 'rules.js',
     bots: gameManifest.bots === undefined ? null : 'bots.js',
+    ...(gameManifest.metrics === undefined ? {} : { metrics: 'metrics.js' }),
     clients,
     assets,
     guides,
@@ -119,7 +124,7 @@ export async function buildGame(folder: string, options: BuildOptions = {}): Pro
   // What a host does with the bundle: check it, load it and play.
   log('Playing a match with the bundle…');
   const loaded = await loadBundle(out);
-  log(await playBundle(loaded.game, loaded.bots));
+  log(await playBundle(loaded.game, loaded.bots, loaded.metrics));
   if (out === path.join(project.folder, BUNDLE_FOLDER)) {
     writeBuildSource(project.folder, {
       version: 1,
@@ -210,6 +215,35 @@ async function buildRules(project: Project, out: string, source: SourceFiles): P
     }
   }
   refuseStyles(output, 'The rules');
+}
+
+/**
+ * The metrics are a module of their own, with a copy of the code that they use from the rules. They
+ * only read a finished match, so nothing depends on sharing it.
+ */
+async function buildMetrics(
+  project: Project,
+  metrics: string,
+  out: string,
+  source: SourceFiles,
+): Promise<void> {
+  const { folder } = project;
+  const entry = path.join(folder, metrics);
+  const output = await runBuild(
+    configure(project, out, {
+      plugins: [
+        source.plugin(),
+        sandboxCheck(folder),
+        gamePeers(searchForWorkspaceRoot(folder), () => [entry]),
+      ],
+      build: {
+        minify: false,
+        lib: { entry: { metrics: entry }, formats: ['es'], fileName: () => 'metrics.js' },
+        rolldownOptions: { cwd: folder, output: { codeSplitting: false } },
+      },
+    }),
+  );
+  refuseStyles(output, 'The metrics');
 }
 
 /**

@@ -1,76 +1,174 @@
 import { PlatformError } from './errors.js';
 import type { PlayerId } from './player.js';
 
-/** What a metric can look at. It sees every secret, because no player sees the numbers. */
+/** What a metric can look at. It sees every secret, because no player sees the values. */
 export interface MetricContext<State, Event> {
   readonly state: State;
-  /** Every event since the start of the match. */
+  /** Every event since the start of the match, without those that were undone. */
   readonly events: readonly Event[];
   readonly players: readonly PlayerId[];
 }
 
+/** What a report keeps of a metric. `null` means that there was nothing to measure. */
+export type MetricValue = number | boolean | string | null;
+
 interface MetricBase {
   /** Lowercase words with hyphens, such as `cards-left`. */
   readonly id: string;
-  /** What a person reads above the numbers, such as `Cards left`. */
+  /** What a person reads above the values, such as `Cards left`. */
   readonly name: string;
-  /** Says exactly what is counted, so that two people read the numbers in the same way. */
+  /** Says exactly what is measured, so that two people read the values in the same way. */
   readonly description: string;
-  /** Increase it when the same match would give another number. The default is 1. */
+  /** Increase it when the same match would give another value. The default is 1. */
   readonly version?: number;
+}
+
+interface NumberMetric {
+  readonly kind?: 'number';
   /** Follows the number through the match, and not only at the end. */
   readonly timeline?: boolean;
 }
-
-/** One number for the whole match. */
-export interface MatchMetric<State, Event> extends MetricBase {
-  readonly perPlayer?: false;
-  /** Returns `null` when a match has no such number. */
-  measure(context: MetricContext<State, Event>): number | null;
+/** Yes or no. */
+interface FlagMetric {
+  readonly kind: 'flag';
+}
+interface WordMetric {
+  readonly kind: 'word';
+  /** Every word that `measure` can return. */
+  readonly words: readonly string[];
 }
 
-/** One number for each player. */
-export interface PlayerMetric<State, Event> extends MetricBase {
+/** One value for the whole match. */
+interface OfMatch<State, Event, Value> {
+  readonly perPlayer?: false;
+  measure(context: MetricContext<State, Event>): Value | null;
+}
+/** One value for each player. */
+interface OfPlayer<State, Event, Value> {
   readonly perPlayer: true;
+  measure(context: MetricContext<State, Event>, playerId: PlayerId): Value | null;
+}
+interface Best {
   /**
-   * Which number is good for a player. With `timeline`, a report then shows how often the player
-   * who is ahead also wins.
+   * Which number is good for a player. With `timeline`, reports then show how often the player who
+   * is ahead also wins.
    */
   readonly best?: 'highest' | 'lowest';
-  measure(context: MetricContext<State, Event>, playerId: PlayerId): number | null;
 }
 
-/** A number of the game that simulations collect, such as the cards that are left. */
-export type GameMetric<State = unknown, Event = unknown> =
-  MatchMetric<State, Event> | PlayerMetric<State, Event>;
+/** Something of the game that every match report keeps, such as the cards that are left. */
+export type GameMetric<State = unknown, Event = unknown> = MetricBase &
+  (
+    | (NumberMetric & OfMatch<State, Event, number>)
+    | (NumberMetric & Best & OfPlayer<State, Event, number>)
+    | (FlagMetric & (OfMatch<State, Event, boolean> | OfPlayer<State, Event, boolean>))
+    | (WordMetric & (OfMatch<State, Event, string> | OfPlayer<State, Event, string>))
+  );
+
+/** The limits of a list of metrics. Every match report holds all of them. */
+export const METRIC_LIMITS = {
+  count: 50,
+  words: 20,
+  name: 60,
+  description: 300,
+  word: 40,
+} as const;
+
+/**
+ * Lists what the reports of a game keep of its state. The module under `metrics` in `game.json` has
+ * this list as its default export. Throws a `PlatformError` with the code `INVALID_METRICS` when the
+ * list has a mistake.
+ */
+export function defineMetrics<State, Event>(
+  metrics: readonly GameMetric<State, Event>[],
+): readonly GameMetric<State, Event>[] {
+  checkMetrics(metrics);
+  return metrics;
+}
+
+/** The metrics of a game, from its metrics module. */
+export function findMetrics(module: Readonly<Record<string, unknown>>): readonly GameMetric[] {
+  checkMetrics(module.default);
+  return module.default;
+}
 
 const METRIC_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 
-/** Says what is wrong with the metrics of a game, or returns `null`. */
-export function findMetricProblem(metrics: readonly GameMetric<never, never>[]): string | null {
-  const ids = new Set<string>();
-  for (const { id, name, description, version = 1 } of metrics) {
-    if (!METRIC_ID.test(id)) return `the metric ID "${id}" must be lowercase words with hyphens`;
-    if (ids.has(id)) return `two metrics have the ID "${id}"`;
-    ids.add(id);
-    if (name.trim() === '' || description.trim() === '') {
-      return `the metric "${id}" needs a name and a description`;
-    }
-    if (!Number.isSafeInteger(version) || version < 1) {
-      return `the version of the metric "${id}" must be an integer from 1`;
-    }
+function checkMetrics(list: unknown): asserts list is readonly GameMetric[] {
+  if (!Array.isArray(list)) {
+    throw invalid('The metrics of a game must be a list from "defineMetrics".');
   }
-  return null;
+  if (list.length > METRIC_LIMITS.count) {
+    throw invalid(`A game can have at most ${String(METRIC_LIMITS.count)} metrics.`);
+  }
+  const ids = new Set<unknown>();
+  for (const [index, entry] of (list as readonly unknown[]).entries()) {
+    if (typeof entry !== 'object' || entry === null) {
+      throw invalid(`Metric ${String(index + 1)} must be an object.`);
+    }
+    const { id, name, description, version, kind, words, measure } = entry as Record<
+      string,
+      unknown
+    >;
+    if (typeof id !== 'string' || !METRIC_ID.test(id) || id.length > METRIC_LIMITS.name) {
+      throw invalid(
+        `Metric ${String(index + 1)} needs an "id" of lowercase words with hyphens, such as "cards-left".`,
+      );
+    }
+    if (ids.has(id)) throw invalid(`Two metrics have the ID "${id}".`);
+    ids.add(id);
+    const refuse = (problem: string) => invalid(`The metric "${id}" ${problem}.`);
+    if (!isText(name, METRIC_LIMITS.name)) {
+      throw refuse(`needs a "name" of at most ${String(METRIC_LIMITS.name)} characters`);
+    }
+    if (!isText(description, METRIC_LIMITS.description)) {
+      throw refuse(
+        `needs a "description" of at most ${String(METRIC_LIMITS.description)} characters`,
+      );
+    }
+    if (version !== undefined && !(Number.isSafeInteger(version) && Number(version) >= 1)) {
+      throw refuse('needs a "version" that is an integer from 1');
+    }
+    if (kind !== undefined && !['number', 'flag', 'word'].includes(kind as string)) {
+      throw refuse('has an unknown "kind". It can be "number", "flag" or "word"');
+    }
+    if (kind === 'word') {
+      const valid =
+        Array.isArray(words) &&
+        words.length > 0 &&
+        words.length <= METRIC_LIMITS.words &&
+        new Set(words).size === words.length &&
+        words.every((word) => isText(word, METRIC_LIMITS.word));
+      if (!valid) {
+        throw refuse(`needs "words": 1 to ${String(METRIC_LIMITS.words)} different short texts`);
+      }
+    }
+    if (typeof measure !== 'function') throw refuse('needs a "measure" function');
+  }
 }
 
-/** Measures a metric: one number, or one for each player. Throws a `PlatformError` on a mistake. */
+const isText = (value: unknown, length: number) =>
+  typeof value === 'string' && value.trim() !== '' && value.length <= length;
+
+function invalid(message: string): PlatformError {
+  return new PlatformError('INVALID_METRICS', message);
+}
+
+/** Measures a metric: one value, or one for each player. Throws a `PlatformError` on a mistake. */
 export function measureMetric<State, Event>(
   metric: GameMetric<State, Event>,
   context: MetricContext<State, Event>,
-): (number | null)[] {
-  const check = (value: number | null) => {
-    if (value === null || Number.isFinite(value)) return value;
-    throw new Error(`it returned ${String(value)}`);
+): MetricValue[] {
+  const check = (value: MetricValue): MetricValue => {
+    const fits =
+      value === null ||
+      (metric.kind === 'flag'
+        ? typeof value === 'boolean'
+        : metric.kind === 'word'
+          ? metric.words.includes(value as string)
+          : Number.isFinite(value));
+    if (fits) return value;
+    throw new Error(`it returned ${typeof value === 'string' ? `"${value}"` : String(value)}`);
   };
   try {
     return metric.perPlayer === true

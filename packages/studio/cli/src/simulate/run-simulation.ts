@@ -96,7 +96,7 @@ export async function runSimulation(
         commands,
         result: null,
         failure: { code, message },
-        data: null,
+        report: null,
       });
     }
   };

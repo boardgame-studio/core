@@ -7,6 +7,7 @@ import { parentPort, workerData } from 'node:worker_threads';
 import { runBatch } from '@boardgame-studio/runtime-batch';
 import {
   findBots,
+  findMetrics,
   PlatformError,
   type GameCommand,
   type GameDefinition,
@@ -31,6 +32,7 @@ async function work(): Promise<void> {
   try {
     const { default: game } = await load(files.rules);
     const bots = findBots(files.bots === null ? { default: [] } : await load(files.bots));
+    const metrics = files.metrics === null ? [] : findMetrics(await load(files.metrics));
     const onTurn = (_index: number, commands: number) => {
       Atomics.store(slots, SLOT.commands, commands);
     };
@@ -40,7 +42,11 @@ async function work(): Promise<void> {
       Atomics.store(slots, SLOT.commands, 0);
       Atomics.store(slots, SLOT.match, index);
       const options = { from: index, count: 1, onTurn };
-      for await (const record of runBatch({ game: game as AnyGame, bots }, experiment, options)) {
+      for await (const record of runBatch(
+        { game: game as AnyGame, bots, metrics },
+        experiment,
+        options,
+      )) {
         send({ type: 'record', record });
       }
     }

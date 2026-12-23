@@ -6,6 +6,7 @@ import {
   type GameCommand,
   type GameDefinition,
   type GameEvent,
+  type GameMetric,
   type PlayerId,
 } from '@boardgame-studio/sdk';
 import { createSession } from '@boardgame-studio/runtime-headless';
@@ -39,6 +40,8 @@ export interface BatchGame<
 > {
   readonly game: GameDefinition<State, Command, Event, View, Options, PlayerEvent>;
   readonly bots: ReadonlyMap<string, BotEntry>;
+  /** What the game tracks, as `findMetrics` returns it. */
+  readonly metrics?: readonly GameMetric<State, Event>[];
 }
 
 export interface BatchSeat {

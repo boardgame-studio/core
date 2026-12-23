@@ -262,38 +262,48 @@ A computer player has 5 seconds for one move in the Studio and in `bgs play`. Th
 
 ## Metrics
 
-Simulations measure wins, scores, the length of matches, choices and actions of every game. `metrics` adds numbers that only your game knows, such as rounds or resources:
+Every match gets a report when it ends, breaks or is left, whether people play it or a simulation. It always has the winners, scores, turns, actions and choices. Metrics add what only your game knows, such as rounds or resources. They are a list in a module of their own, which `metrics` in `game.json` names:
 
 ```js
-export default defineGame({
-  // …
-  metrics: [
-    {
-      id: 'rounds',
-      name: 'Rounds',
-      description: 'The number of rounds in the match.',
-      measure: ({ state }) => state.round,
-    },
-    {
-      id: 'gold',
-      name: 'Gold',
-      description: 'The gold that a player has.',
-      perPlayer: true,
-      best: 'highest',
-      timeline: true,
-      measure: ({ state }, playerId) => state.gold[playerId],
-    },
-  ],
-});
+// core/src/metrics/index.ts
+import { defineMetrics } from '@boardgame-studio/sdk';
+
+export default defineMetrics([
+  {
+    id: 'rounds',
+    name: 'Rounds',
+    description: 'The number of rounds in the match.',
+    measure: ({ state }) => state.round,
+  },
+  {
+    id: 'gold',
+    name: 'Gold',
+    description: 'The gold that a player has.',
+    perPlayer: true,
+    best: 'highest',
+    timeline: true,
+    measure: ({ state }, playerId) => state.gold[playerId],
+  },
+  {
+    id: 'won-by',
+    name: 'Won by',
+    description: 'How the winner won.',
+    kind: 'word',
+    words: ['points', 'crowns'],
+    measure: ({ state }) => state.reason,
+  },
+]);
 ```
 
-- `measure` gets the full state, all events so far, and the players. It returns a number, or `null` when there is nothing to measure. It must not change anything.
+- In TypeScript, write `defineMetrics<State, Event>([…])` with the types of your rules.
+- `measure` gets the full state, all events so far, and the players. It returns `null` when there is nothing to measure. It must not change anything.
+- `kind` is `number` unless you say otherwise. A `flag` is yes or no, and a `word` is one of `words`.
 - `perPlayer` measures each player, so that a report can compare seats and bots.
-- `timeline` measures after every command, and not only at the end. The report then shows how the number develops. Keep `measure` fast.
+- `timeline` also measures a number through the match, at 21 points from the start to the end.
 - `best` says which player is ahead: the one with the `highest` or the `lowest` number. With `timeline`, the report shows how often the leader wins.
 - Raise `version` when you change what a metric means, so that nobody compares two different things.
 
-Metrics never reach players, and have no effect on a match.
+`bgs build` measures a match, so a metric that breaks stops the build. In a real match, a metric that breaks is left out, and the rest of the report stays. Players never see a report, but you see values from hidden information if you track them. [ADR 21](ADR/0021-match-reports.md) explains the design.
 
 ## Time limits
 

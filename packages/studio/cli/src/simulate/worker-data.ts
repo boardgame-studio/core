@@ -6,6 +6,8 @@ export interface GameFiles {
   readonly rules: string;
   /** `null` when the game has no bots of its own. */
   readonly bots: string | null;
+  /** `null` when the game tracks nothing of its own. */
+  readonly metrics: string | null;
 }
 
 export interface WorkerData {

@@ -36,11 +36,11 @@ export function createReport(
     summary: summarize(experiment, metrics, records),
     matches: [...records]
       .sort((a, b) => a.index - b.index)
-      .map(({ index, seed, seats, commands, result, failure, data }) => ({
+      .map(({ index, seed, seats, commands, result, failure, report }) => ({
         index,
         seed,
         commands,
-        turns: data?.turns ?? null,
+        turns: report?.ending === 'finished' ? report.turns : null,
         winners:
           result && seats.flatMap((s, seat) => (result.winners.includes(s.playerId) ? [seat] : [])),
         scores: result?.scores
@@ -48,7 +48,7 @@ export function createReport(
           : null,
         failure,
         metrics: Object.fromEntries(
-          Object.entries(data?.metrics ?? {}).map(([id, { values }]) => [id, [...values]]),
+          Object.entries(report?.metrics ?? {}).map(([id, { values }]) => [id, values]),
         ),
       })),
   };

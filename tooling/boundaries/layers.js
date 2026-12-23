@@ -51,6 +51,7 @@ export const layers = {
     // It also runs a match in the terminal, with a renderer of the protocol.
     platform: [
       'sdk',
+      'core-engine',
       'studio-protocol',
       'studio-project',
       'renderer-protocol',
