@@ -1,5 +1,11 @@
 # @boardgame-studio/sdk
 
+## 0.1.0-next.15
+
+### Patch Changes
+
+- [#118](https://github.com/boardgame-studio/core/pull/118) [`8e91b21`](https://github.com/boardgame-studio/core/commit/8e91b211d5344f76d3df13c13edfbb9df5828f61) Thanks [@maleksandar](https://github.com/maleksandar)! - A game can have a version for people in `game.json`, such as `"version": "1.2.0"`. It is in the manifest of the build and in its name.
+
 ## 0.1.0-next.14
 
 ### Patch Changes

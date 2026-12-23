@@ -1,5 +1,12 @@
 # @boardgame-studio/core-engine
 
+## 0.1.0-next.15
+
+### Patch Changes
+
+- Updated dependencies [[`8e91b21`](https://github.com/boardgame-studio/core/commit/8e91b211d5344f76d3df13c13edfbb9df5828f61)]:
+  - @boardgame-studio/sdk@0.1.0-next.15
+
 ## 0.1.0-next.14
 
 ### Patch Changes

@@ -3,6 +3,6 @@
   "id": "board-graph",
   "name": "Board graph",
   "description": "Boards made of places, links and regions, with adjacency, connection, regions and paths.",
-  "platform": "^0.1.0-next.14",
+  "platform": "^0.1.0-next.15",
   "levels": ["core"]
 }

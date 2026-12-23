@@ -4,7 +4,7 @@ import { getValidRevisions, type HistoryEntry } from './history.js';
 import type { Position } from './position.js';
 
 /** The version of this package. A test compares it with package.json. */
-export const ENGINE_VERSION = '0.1.0-next.14';
+export const ENGINE_VERSION = '0.1.0-next.15';
 
 const FORMAT = 'boardgame-studio/match';
 const FORMAT_VERSION = 1;
