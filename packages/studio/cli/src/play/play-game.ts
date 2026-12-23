@@ -36,7 +36,7 @@ export async function playGame(folder: string, options: PlayOptions = {}): Promi
   if (!client) {
     throw new Problem(
       options.client === undefined
-        ? `${manifest.name} has no client for the terminal. Add one to "clients" in game.json, with "kind": "terminal".`
+        ? `${manifest.name} has no client for the terminal. Write one in client/terminal, or add one to "clients" in game.json with "kind": "terminal".`
         : `${manifest.name} has no client "${options.client}" for the terminal. Choose one of: ${terminals.map(({ name }) => name).join(', ') || 'none'}.`,
     );
   }

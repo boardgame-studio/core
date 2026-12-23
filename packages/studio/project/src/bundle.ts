@@ -3,6 +3,7 @@ import { existsSync, globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import {
   BUNDLE_MANIFEST,
+  contentOfBundle,
   nameBundle,
   parseBundleManifest,
   type BundleManifest,
@@ -21,11 +22,6 @@ export function sortRecord<Value>(record: Readonly<Record<string, Value>>): Reco
   return Object.fromEntries(
     Object.entries(record).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
   );
-}
-
-/** The hash that names a bundle: of its list of files, written as JSON with sorted keys. */
-export function hashFiles(files: Readonly<Record<string, string>>): string {
-  return hashBytes(JSON.stringify(sortRecord(files)));
 }
 
 /**
@@ -104,14 +100,16 @@ export function readBundle(givenFolder: string): Bundle {
       throw new Problem(`The file ${name} of the bundle has changed since it was built.`);
     }
   }
-  if (hashFiles(manifest.files) !== manifest.contentHash) {
-    throw new Problem(`The content hash of the bundle does not fit its files.`);
+  if (hashBytes(contentOfBundle(json)) !== manifest.contentHash) {
+    throw new Problem(`The content hash of the bundle does not fit its content.`);
   }
   const named = [
     manifest.rules,
     manifest.bots,
     manifest.metrics ?? null,
     ...manifest.clients.map(({ entry }) => entry),
+    manifest.cover,
+    manifest.background,
   ];
   for (const name of [...named, ...Object.values(manifest.assets)]) {
     if (name !== null && !listed.has(name)) {
@@ -137,6 +135,8 @@ export function toGameManifest({ manifest }: Bundle): GameManifest {
     ...(manifest.bots === null ? {} : { bots: manifest.bots }),
     ...(manifest.metrics === undefined ? {} : { metrics: manifest.metrics }),
     assets: 'assets',
+    ...(manifest.cover === null ? {} : { cover: manifest.cover }),
+    ...(manifest.background === null ? {} : { background: manifest.background }),
     plugins: manifest.plugins.map(({ package: name }) => name),
     guides: manifest.guides,
     capabilities: manifest.capabilities,

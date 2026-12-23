@@ -137,13 +137,13 @@ export default defineRenderer<View, Command, MarkPlaced, BrowserHost>({
 });
 ```
 
-List it in `game.json`, and the Studio offers it in the form for a new match:
+Save it as `client/dom/src/index.ts`, and the Studio offers it in the form for a new match. Every folder in `client` with a `src/index.ts` is a client, besides `shared` and `assets`.
 
-```json
-"clients": [{ "name": "Plain", "kind": "browser", "module": "client/dom/src/index.ts" }]
-```
+A client can also be an npm package, installed with `pnpm add`. Then list the clients in `game.json`:
 
-`module` is a file of the game folder. A client can also be an npm package: `{ "name": "Plain", "kind": "browser", "package": "tic-tac-toe-plain" }`, installed with `pnpm add`. A client of kind `terminal` runs with `bgs play`. [STUDIO.md](STUDIO.md) explains both.
+````json
+"clients": [{ "name": "Plain", "kind": "browser", "package": "tic-tac-toe-plain" }]
+``` A client of kind `terminal` runs with `bgs play`. [STUDIO.md](STUDIO.md) explains both.
 
 ## What a good client does
 
@@ -175,7 +175,7 @@ const harness = await startRenderer(renderer);
 await harness.update({ playerId: 'ana', view, actions, activePlayers: ['ana'] });
 await page.getByRole('button', { name: 'Cell 5: free' }).click();
 expect(await harness.nextCommand()).toEqual({ type: 'PLACE_MARK', cell: 4 });
-```
+````
 
 `startTerminalRenderer` does the same for a terminal client: `type(line)` types a line, and `output` holds what the client wrote. `checkRenderer` and `checkTerminalRenderer` run the checks of the protocol for a list of updates: every update is reported as shown, and the client survives a refused move and a jump back. `checkRenderer` also shows the last update with events again without them, and fails when the text of the picture differs. Announcements for screen readers (`aria-live`) may differ.
 

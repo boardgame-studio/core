@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isStandardPlace } from '@boardgame-studio/sdk';
 import { normalizePath, type Plugin, type ViteDevServer } from 'vite';
 import {
   listAssets,
@@ -48,13 +49,19 @@ export function createGamePlugin(project: OpenProject, api: StudioApi): Plugin {
   };
 
   /** Handles the files that Vite does not know, because no module imports them. */
-  const handleChange = (file: string) => {
+  const handleChange = (event: 'add' | 'change' | 'unlink', file: string) => {
     const { manifest, plugins } = project;
+    const own = normalizePath(path.relative(folder, file));
+    // A guide has its title in its text. For the other parts, only their place matters.
+    const isPlaced =
+      manifest.manifestVersion === 4 &&
+      (event === 'change' ? own.startsWith('docs/guides/') : isStandardPlace(own));
     const isPartOf = (place: string, manifestName: string, assets: string | undefined) => {
       const name = normalizePath(path.relative(place, file));
       return name === manifestName || (assets !== undefined && name.startsWith(`${assets}/`));
     };
     if (
+      isPlaced ||
       isPartOf(folder, MANIFEST, manifest.assets) ||
       plugins.some((plugin) => isPartOf(plugin.folder, PLUGIN_MANIFEST, plugin.manifest.assets))
     ) {
@@ -128,7 +135,9 @@ export function createGamePlugin(project: OpenProject, api: StudioApi): Plugin {
 
     configureServer(server) {
       for (const event of ['add', 'change', 'unlink'] as const) {
-        server.watcher.on(event, handleChange);
+        server.watcher.on(event, (file: string) => {
+          handleChange(event, file);
+        });
       }
       openPlugins(server);
       project.onChange(() => {

@@ -67,9 +67,12 @@ export function checkGame({ manifest, rules, bots }: GameModuleSet): LoadedGame 
   };
 }
 
-/** How to move `game.json` to version 3, which has an `id` and says `bots` for `agents`. */
+/**
+ * How to move `game.json` to version 3, which has an `id` and says `bots` for `agents`. Version 4
+ * only shortens the file, so a game of version 3 has nothing to do.
+ */
 function describeUpgrade({ manifestVersion, bots }: GameManifest, id: string): string[] {
-  if (manifestVersion === 3) return [];
+  if (manifestVersion >= 3) return [];
   const steps = [
     'Set "manifestVersion" to 3',
     ...(manifestVersion === 1 ? [`add "id": ${JSON.stringify(id)}`] : []),

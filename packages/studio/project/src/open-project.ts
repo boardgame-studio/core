@@ -2,7 +2,7 @@ import type { GameManifest } from '@boardgame-studio/sdk';
 import { listAssets } from './assets.js';
 import type { InstalledPlugin } from './plugins.js';
 import type { InstalledRenderer } from './renderers.js';
-import { checkFiles, readManifest, readParts, type Project } from './read-project.js';
+import { readManifest, readParts, type Project } from './read-project.js';
 
 /** How long the files must stay the same before they are read again, in milliseconds. */
 export const REFRESH_DELAY = 100;
@@ -52,7 +52,6 @@ export class OpenProject implements Project {
   refresh(): void {
     try {
       const manifest = readManifest(this.folder);
-      checkFiles(this.folder, manifest);
       const { coreFolder, plugins, renderers } = readParts(this.folder, manifest);
       listAssets({ folder: this.folder, manifest, plugins });
       this.#manifest = manifest;

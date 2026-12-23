@@ -26,7 +26,7 @@ The game has a **core** and a **client**. The core has the rules, and knows noth
 
 | Path                      | Purpose                                                          |
 | ------------------------- | ---------------------------------------------------------------- |
-| `game.json`               | Name, description, the rules, and the list of clients            |
+| `game.json`               | Name, description and tags                                       |
 | `core/src/rules/index.ts` | The rules. The default export is the game definition             |
 | `core/test/`              | Tests that play the game without a screen                        |
 | `client/assets/`          | Pictures and fonts. `client/assets/die-1.svg` has the ID `die-1` |
@@ -34,7 +34,16 @@ The game has a **core** and a **client**. The core has the rules, and knows noth
 | `client/dom/src/index.ts` | Connects the board to the Studio, through the renderer protocol  |
 | `client/dom/test/`        | Tests that run the client in a browser, without the Studio       |
 
-A game can have several clients. Each one is a package in `client/<name>`, listed in `clients` in `game.json`, and the first one is the default. `bgs create . --client pixi` adds a client that draws with Pixi.
+A game can have several clients. Each one is a package in `client/<name>`, and the Studio finds it there. `defaultClient` in `game.json` names the one that a match opens in, and without it that is the HTML client. `bgs create . --client pixi` adds a client that draws with Pixi.
+
+These parts are found in the same way, when you add them:
+
+| Path                        | Purpose                                                       |
+| --------------------------- | ------------------------------------------------------------- |
+| `core/src/bots/index.ts`    | Computer players                                              |
+| `core/src/metrics/index.ts` | What the reports of matches track                             |
+| `docs/guides/rules.md`      | The rules for the players. The first heading is the title     |
+| `client/assets/cover.png`   | The image of the game in lists. PNG, JPEG or WebP, up to 2 MB |
 
 The Studio saves matches in `.bgs/`. Git ignores this folder.
 

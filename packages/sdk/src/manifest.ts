@@ -46,9 +46,10 @@ const manifestSchema = z
     $schema: z.string().optional(),
     /**
      * The version of the manifest format. Version 2 adds `id`, and version 3 calls `agents` `bots`.
-     * The versions before still open, and the Studio says how to move to version 3.
+     * In version 4 a part that is left out is in its standard place (`completeManifest`, ADR 23).
+     * The versions before still open, and the Studio says how to move from 1 and 2.
      */
-    manifestVersion: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+    manifestVersion: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
     /** The ID of the game. It must equal the `id` in the game definition. Required from version 2. */
     id: z
       .string()
@@ -58,8 +59,8 @@ const manifestSchema = z
     description: z.string().trim().min(1),
     /** The platform versions that the game supports. */
     platform: versionRange,
-    /** The module whose default export is the game definition. */
-    rules: projectPath,
+    /** The module whose default export is the game definition. Required before version 4. */
+    rules: projectPath.optional(),
     /**
      * The clients of the game: the renderers in its `client` folder, or in packages. The first one is
      * the default. Without any, the Studio lists commands.
@@ -69,7 +70,9 @@ const manifestSchema = z
       .refine((list) => new Set(list.map(({ name }) => name)).size === list.length, {
         error: 'Each client needs its own name.',
       })
-      .default([]),
+      .optional(),
+    /** The name of the client that a match opens in, when it is not the first one. From version 4. */
+    defaultClient: z.string().trim().min(1).optional(),
     /** The old name of `clients`, refused with a message that says so. */
     renderers: z.never({ error: 'The field "renderers" is now called "clients".' }).optional(),
     /** The module whose default export is the list of bots from `defineBots`. */
@@ -80,6 +83,10 @@ const manifestSchema = z
     agents: projectPath.optional(),
     /** The folder with images, sounds, and fonts. */
     assets: projectPath.optional(),
+    /** An image of the game for lists and pages, in the folder of the assets. From version 4. */
+    cover: projectPath.optional(),
+    /** A wide image behind the page of the game, in the folder of the assets. From version 4. */
+    background: projectPath.optional(),
     /** The plugins of the game. Each one is also a dependency in `package.json`. */
     plugins: z
       .array(packageName)
@@ -100,19 +107,37 @@ const manifestSchema = z
           }),
         }),
       )
-      .default([]),
+      .optional(),
     capabilities: z.array(capability).default([]),
     tags: z.array(z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)).default([]),
   })
-  .superRefine(({ manifestVersion, id, bots, agents }, context) => {
-    if (manifestVersion === 3 && agents !== undefined) {
+  .superRefine((manifest, context) => {
+    const { manifestVersion, id, rules, bots, agents } = manifest;
+    if (manifestVersion !== 4) {
+      if (rules === undefined) {
+        context.addIssue({
+          code: 'custom',
+          path: ['rules'],
+          message: 'Expected the path of the rules, such as "core/src/rules/index.ts".',
+        });
+      }
+      for (const name of ['defaultClient', 'cover', 'background'] as const) {
+        if (manifest[name] === undefined) continue;
+        context.addIssue({
+          code: 'custom',
+          path: ['manifestVersion'],
+          message: `Set "manifestVersion" to 4 to use "${name}".`,
+        });
+      }
+    }
+    if (manifestVersion >= 3 && agents !== undefined) {
       context.addIssue({
         code: 'custom',
         path: ['agents'],
         message: 'The field "agents" is now called "bots".',
       });
     }
-    if (manifestVersion !== 3 && bots !== undefined) {
+    if (manifestVersion < 3 && bots !== undefined) {
       context.addIssue({
         code: 'custom',
         path: ['manifestVersion'],
@@ -137,26 +162,43 @@ const manifestSchema = z
   // Every reader sees one name, whatever the version of the file.
   .transform(({ agents, bots = agents, ...manifest }) => ({
     ...manifest,
+    // Before version 4, a game does not have what it does not name.
+    ...(manifest.manifestVersion === 4
+      ? {}
+      : { clients: manifest.clients ?? [], guides: manifest.guides ?? [] }),
     ...(bots === undefined ? {} : { bots }),
   }));
 
 /**
- * The content of `game.json`.
+ * The content of `game.json`, as it is written.
  *
  * From version 2 it names the game ID, which must equal the one in the game definition. The rules
  * version and the player range are only in the game definition.
  */
-export type GameManifest = z.infer<typeof manifestSchema>;
+export type WrittenManifest = z.infer<typeof manifestSchema>;
+
+/**
+ * What a game consists of: `game.json` with every part from its standard place filled in
+ * (`completeManifest`). The first client is the default.
+ */
+export type GameManifest = Omit<
+  WrittenManifest,
+  'rules' | 'clients' | 'guides' | 'defaultClient'
+> & {
+  rules: string;
+  clients: RendererEntry[];
+  guides: { title: string; file: string }[];
+};
 
 /** One renderer in `game.json`. */
 export type RendererEntry = z.infer<typeof rendererEntry>;
 
 export type ManifestResult =
-  | { readonly ok: true; readonly manifest: GameManifest }
+  | { readonly ok: true; readonly manifest: WrittenManifest }
   /** The message names every problem and the field that it is in. */
   | { readonly ok: false; readonly message: string };
 
-/** Checks the parsed JSON of a `game.json` file. */
+/** Checks the parsed JSON of a `game.json` file. `completeManifest` checks the folder. */
 export function parseManifest(json: unknown): ManifestResult {
   const result = manifestSchema.safeParse(json);
   return result.success

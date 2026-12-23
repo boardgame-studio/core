@@ -62,7 +62,7 @@ describe('parseManifest', () => {
     ['rules', 'C:\\game\\index.ts'],
     ['rules', 'https://example.com/rules.js'],
     ['name', '  '],
-    ['manifestVersion', 4],
+    ['manifestVersion', 5],
     ['id', 'Hearts'],
     ['clients', [{ name: 'Table', kind: 'browser' }]],
     ['clients', [{ name: 'Table', kind: 'browser', module: 'a.ts', package: 'a' }]],
@@ -113,6 +113,26 @@ describe('parseManifest', () => {
     expect(renamed.ok ? '' : renamed.message).toContain('The field "agents" is now called "bots".');
     const early = parseManifest({ ...minimal, bots: 'src/bots.ts' });
     expect(early.ok ? '' : early.message).toContain('Set "manifestVersion" to 3 to use "bots".');
+  });
+
+  it('lets version 4 leave out the parts, and keeps its new fields out of the others', () => {
+    const { rules, ...short } = { ...minimal, manifestVersion: 4, id: 'hearts' };
+    const result = parseManifest({ ...short, defaultClient: 'Pixi' });
+    expect(result).toEqual({
+      ok: true,
+      manifest: { ...short, defaultClient: 'Pixi', plugins: [], capabilities: [], tags: [] },
+    });
+    expect(parseManifest({ ...short, rules }).ok).toBe(true);
+    const messageOf = (changes: object) => {
+      const other = parseManifest({ ...minimal, manifestVersion: 3, id: 'hearts', ...changes });
+      return other.ok ? '' : other.message;
+    };
+    expect(messageOf({ rules: undefined })).toContain('Expected the path of the rules');
+    for (const field of ['defaultClient', 'cover', 'background']) {
+      expect(messageOf({ [field]: 'a.png' })).toContain(
+        `Set "manifestVersion" to 4 to use "${field}".`,
+      );
+    }
   });
 
   it('says that the old field "renderers" is now "clients"', () => {

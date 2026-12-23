@@ -1,7 +1,6 @@
 export { listAssets, type AssetFile } from './assets.js';
 export {
   hashBytes,
-  hashFiles,
   isBundle,
   listBundleFiles,
   readBundle,
@@ -20,7 +19,7 @@ export { PLUGIN_MANIFEST, readPlugins, type InstalledPlugin } from './plugins.js
 export { Problem } from './problem.js';
 export { readJsonFile } from './read-json.js';
 export {
-  checkFiles,
+  inspectFolder,
   MANIFEST,
   readManifest,
   readParts,
