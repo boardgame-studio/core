@@ -186,6 +186,75 @@ describe('a step inside the sandbox', () => {
     expect(checkStepResult(next, second, limits, expected).ok).toBe(true);
   });
 
+  it('plays one random legal move as a fallback, without the code of the agent', async () => {
+    let calls = 0;
+    const broken = {
+      rules: marksModule,
+      agents: {
+        broken: {
+          chooseCommand() {
+            calls += 1;
+            throw new Error('No idea.');
+          },
+        },
+      },
+    };
+    const agents = { ana: 'broken', boris: 'broken' };
+    const first = committed(
+      await executeStep(broken, start(agents), { ...DEFAULT_LIMITS, maxAgentMoves: 0 }),
+    );
+    const next: StepRequest = {
+      contractVersion: SANDBOX_CONTRACT_VERSION,
+      kind: 'continue',
+      agents,
+      savedMatch: first.savedMatch,
+    };
+    expect(await executeStepSafely(broken, next)).toMatchObject({
+      ok: false,
+      failure: { code: 'EXECUTION_ERROR' },
+    });
+    expect(calls).toBe(1);
+
+    const fallback: StepRequest = { ...next, fallback: true };
+    const moved = committed(await executeStep(broken, fallback));
+    expect(calls).toBe(1);
+    // One move only, although Boris is an agent too.
+    expect(moved.agentMoves).toBe(1);
+    expect(moved.savedMatch.revision).toBe(1);
+    expect(checkStepResult(fallback, moved, DEFAULT_LIMITS, expected).ok).toBe(true);
+    // The same match gives the same move.
+    expect(canonicalJson(await executeStep(broken, fallback))).toBe(canonicalJson(moved));
+
+    const two = { ...moved, agentMoves: 2 };
+    expect(checkStepResult(fallback, two, DEFAULT_LIMITS, expected)).toMatchObject({
+      ok: false,
+      failure: { code: 'INVALID_RESULT' },
+    });
+  });
+
+  it('has no fallback when no agent is to move, or when the game lists no moves', async () => {
+    const { result } = await started();
+    const next: StepRequest = {
+      contractVersion: SANDBOX_CONTRACT_VERSION,
+      kind: 'continue',
+      agents: { boris: 'random' },
+      savedMatch: result.savedMatch,
+      fallback: true,
+    };
+    expect(await executeStep(modules, next)).toMatchObject({
+      outcome: 'refused',
+      code: 'NOTHING_TO_DO',
+    });
+
+    const silent = { ...marks, getAvailableActions: undefined };
+    const outcome = await executeStepSafely(
+      { ...modules, rules: { default: silent } },
+      { ...next, agents: { ana: 'random' } },
+    );
+    expect(outcome).toMatchObject({ ok: false, failure: { code: 'EXECUTION_ERROR' } });
+    expect(outcome.ok ? '' : outcome.failure.message).toContain('NO_AVAILABLE_ACTIONS');
+  });
+
   it('takes back steps in a match that allows undo, and the agents wait', async () => {
     const request: StepRequest = {
       ...start({ boris: 'random' }),
