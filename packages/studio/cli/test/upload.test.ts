@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -155,8 +155,59 @@ describe('bgs upload', () => {
     expect(log.mock.lastCall?.[0]).toBe(`Uploaded: ${address()}${PAGE}`);
     answer = { status: 200, body: { page: PAGE, release: null, created: false } };
     await run(['upload', file]);
-    expect(log.mock.lastCall?.[0]).toMatch(/has this result already: .*\n.*not published/);
+    expect(log.mock.lastCall?.[0]).toMatch(
+      /has this result already: .*\n.*not have this build yet/,
+    );
     expect(JSON.stringify(log.mock.calls)).not.toContain(KEY);
+  });
+});
+
+describe('bgs build --upload', () => {
+  it('sends the build and its source, and nothing that is private', TIMEOUT, async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    const folder = createFolder();
+    copyGame('tic-tac-toe', folder);
+    const { id, name, description, platform } = JSON.parse(
+      readFileSync(path.join(folder, 'game.json'), 'utf8'),
+    ) as Record<string, unknown>;
+    writeFileSync(
+      path.join(folder, 'game.json'),
+      JSON.stringify({ manifestVersion: 4, id, name, description, platform }),
+    );
+    writeFileSync(path.join(folder, '.env'), 'SECRET=1');
+    symlinkSync(path.join(game, 'game.json'), path.join(folder, 'link.json'));
+    const page = '/ana/tic-tac-toe/builds';
+    answer = { status: 201, body: { page, build: { version: '1.0.0' }, created: true } };
+    await run(['build', folder, '--upload', '--major']);
+    expect(log.mock.lastCall?.[0]).toBe(
+      `Uploaded Tic-tac-toe 1.0.0: ${address()}${page}\nOnly you see it until you release it there.`,
+    );
+    expect(asked).toMatchObject([{ url: '/api/uploads/builds', authorization: `Bearer ${KEY}` }]);
+    const { files, source } = JSON.parse(asked[0]?.body ?? '') as Record<
+      'files' | 'source',
+      Record<string, string>
+    >;
+    const read = (text: string | undefined) =>
+      JSON.parse(Buffer.from(text ?? '', 'base64').toString()) as unknown;
+    expect(read(files['manifest.json'])).toMatchObject({ version: '1.0.0' });
+    expect(read(source['game.json'])).toMatchObject({ version: '1.0.0' });
+    expect(Object.keys(files)).toContain('rules.js');
+    expect(Object.keys(source)).toContain('core/src/rules/index.ts');
+    expect(Object.keys(source).filter((file) => /(^|\/)\.|node_modules|link/.test(file))).toEqual(
+      [],
+    );
+
+    answer = { status: 409, body: { error: 'Version 1.0.0 is here already.' } };
+    expect(await messageOf(run(['build', folder, '--upload', '--keep']))).toMatch(
+      /not uploaded\. .* says: Version 1\.0\.0 is here already\.\nIt is still on your computer/,
+    );
+  });
+
+  it('notices a missing key before it builds or changes the version', async () => {
+    vi.stubEnv('BGS_UPLOAD_KEY', '');
+    const before = readFileSync(path.join(game, 'game.json'), 'utf8');
+    await expect(run(['build', game, '--upload', '--patch'])).rejects.toThrow(/no upload key/);
+    expect(readFileSync(path.join(game, 'game.json'), 'utf8')).toBe(before);
   });
 });
 

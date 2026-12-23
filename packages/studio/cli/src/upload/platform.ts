@@ -2,16 +2,16 @@ import type { SimulationReport } from '@boardgame-studio/runtime-batch';
 import { z } from '@boardgame-studio/sdk';
 import { Problem, type SettingsStore } from '@boardgame-studio/studio-project';
 
-/** The variable with the secret key that may add results to the games of its owner. */
+/** The variable with the secret key that may add results and builds to the games of its owner. */
 export const UPLOAD_KEY = 'BGS_UPLOAD_KEY';
 /** The variable with the address of another platform, such as one for tests. */
 export const PLATFORM_URL = 'BGS_PLATFORM_URL';
 
 const DEFAULT_PLATFORM = 'https://cardboardgames.dev';
-/** In milliseconds. A report has a few megabytes at most. */
-const LONGEST_UPLOAD = 60_000;
+/** In milliseconds. A report has a few megabytes at most, and a build has all of its images. */
+const LONGEST = { report: 60_000, build: 300_000 };
 
-/** Where results go, and the key for it. */
+/** Where uploads go, and the key for it. */
 export interface Platform {
   readonly url: string;
   readonly key: string;
@@ -20,11 +20,16 @@ export interface Platform {
 const answerSchema = z.object({
   /** Where to read the result, from the root of the platform. */
   page: z.string().startsWith('/'),
-  /** `null` when the build is not published. */
+  /** The number of the build, or `null` when the platform does not have it. */
   release: z.number().nullable(),
   /** False when the platform has this result already. */
   created: z.boolean(),
 });
+const buildAnswerSchema = answerSchema
+  .pick({ page: true, created: true })
+  .extend({ build: z.object({ version: z.string() }) });
+export type BuildUpload = z.infer<typeof buildAnswerSchema>;
+
 const refusalSchema = z.object({ error: z.string() });
 
 export interface UploadResult {
@@ -68,27 +73,45 @@ export function addressOf(settings: SettingsStore): string {
 }
 
 /** Sends a report to the platform. Throws a `Problem`, which never contains the key. */
-export async function uploadReport(
+export function uploadReport(platform: Platform, report: SimulationReport): Promise<UploadResult> {
+  return send(platform, 'simulations', report, answerSchema, LONGEST.report);
+}
+
+/**
+ * Sends a build: the files of its bundle and of its source, each in base64 by its path. Throws a
+ * `Problem`, which never contains the key.
+ */
+export function sendBuild(
+  platform: Platform,
+  build: Readonly<Record<'files' | 'source', Readonly<Record<string, string>>>>,
+): Promise<BuildUpload> {
+  return send(platform, 'builds', build, buildAnswerSchema, LONGEST.build);
+}
+
+async function send<T extends { readonly page: string }>(
   { url, key }: Platform,
-  report: SimulationReport,
-): Promise<UploadResult> {
+  what: 'simulations' | 'builds',
+  content: unknown,
+  schema: z.ZodType<T>,
+  longest: number,
+): Promise<T> {
   let response;
   let body: unknown;
   try {
-    response = await fetch(`${url}/api/uploads/simulations`, {
+    response = await fetch(`${url}/api/uploads/${what}`, {
       method: 'POST',
       headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-      body: JSON.stringify(report),
+      body: JSON.stringify(content),
       // The key goes to this address and no other.
       redirect: 'manual',
-      signal: AbortSignal.timeout(LONGEST_UPLOAD),
+      signal: AbortSignal.timeout(longest),
     });
     body = await response.json().catch(() => null);
   } catch (error) {
     const timedOut = error instanceof Error && error.name === 'TimeoutError';
     throw new Problem(`${url} ${timedOut ? 'took too long to answer' : 'cannot be reached'}.`);
   }
-  const answer = answerSchema.safeParse(body);
+  const answer = schema.safeParse(body);
   if (response.ok && answer.success) {
     return { ...answer.data, page: `${url}${answer.data.page}` };
   }

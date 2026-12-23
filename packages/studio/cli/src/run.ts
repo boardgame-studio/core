@@ -17,9 +17,11 @@ import { startStudioServer } from './server/studio-server.js';
 import { createGame } from './create/create-game.js';
 import { playGame } from './play/play-game.js';
 import { buildGame } from './build/build-game.js';
+import { changeOf, chooseVersion, terminalQuestion } from './build/choose-version.js';
 import { describeReport, simulateGame } from './simulate/simulate-game.js';
 import { keepUploadKey } from './upload/login.js';
 import { findPlatform } from './upload/platform.js';
+import { uploadBuild } from './upload/upload-build.js';
 import { findReport, upload } from './upload/upload.js';
 
 const HELP = `Usage:
@@ -29,8 +31,8 @@ const HELP = `Usage:
                        bundle of bgs build
   bgs create <folder>  Create a folder with a small game to start from
   bgs build [folder]   Build the bundle of a game: its rules, bots, clients and assets, with the
-                       hash of every file. Then play a match with it. The default is the current
-                       folder
+                       hash of every file. Then play a match with it. It asks for the version of
+                       the build. The default is the current folder
   bgs play [folder]    Play a game in the terminal against the computer, with its client of kind
                        "terminal". The default is the current folder
   bgs simulate [folder]
@@ -55,6 +57,12 @@ Options for create:
 
 Options for build:
   --out <folder>   Where the bundle goes. The default is .bgs/bundle in the game folder
+  --patch, --minor, --major, --keep
+                   What the build changes, instead of the question: a repair, something new, a game
+                   that plays differently, or nothing. The new version goes to game.json. Without a
+                   terminal, the version stays
+  --upload         Send the build and its source to the platform. Only you see it there until you
+                   release it
 
 Options for play:
   --client <name>  The client to play with. The default is the first one for the terminal
@@ -105,13 +113,7 @@ export async function run(args: readonly string[]): Promise<void> {
   } else if (command === 'play' && rest.length === 0) {
     await playGame(folder ?? '.', { client: values.client, seed: values.seed });
   } else if (command === 'build' && rest.length === 0) {
-    const built = await buildGame(folder ?? '.', {
-      out: values.out,
-      log: (line) => {
-        console.log(line);
-      },
-    });
-    console.log(`Built ${built.manifest.name} as ${built.name} in ${built.folder}`);
+    await build(folder ?? '.', values);
   } else if (command === 'simulate' && rest.length === 0) {
     await simulate(folder ?? '.', values);
   } else if (command === 'upload' && rest.length === 0) {
@@ -125,6 +127,38 @@ export async function run(args: readonly string[]): Promise<void> {
     console.log(createGame(folder, { name: values.name, git: values.git, client: values.client }));
   } else {
     throw new Problem(`Unknown command: bgs ${positionals.join(' ')}\n\n${HELP}`);
+  }
+}
+
+/** Runs `bgs build`. A build that fails leaves the version as it was. */
+async function build(folder: string, values: ReturnType<typeof parse>['values']): Promise<void> {
+  const change = changeOf(values);
+  // Checked first: a missing key must not show up after the build.
+  const platform = values.upload ? findPlatform(new SettingsStore()) : null;
+  const { text, undo } = await chooseVersion(folder, change, terminalQuestion());
+  if (text !== null) console.log(text);
+  let built;
+  try {
+    built = await buildGame(folder, {
+      out: values.out,
+      log: (line) => {
+        console.log(line);
+      },
+    });
+  } catch (error) {
+    undo();
+    throw error;
+  }
+  console.log(`Built ${built.manifest.name} as ${built.name} in ${built.folder}`);
+  if (platform === null) return;
+  console.log(`Uploading it to ${platform.url}…`);
+  try {
+    console.log(await uploadBuild(platform, built, folder));
+  } catch (error) {
+    if (!(error instanceof Problem)) throw error;
+    throw new Problem(
+      `The build was not uploaded. ${error.message}\nIt is still on your computer.`,
+    );
   }
 }
 
@@ -280,6 +314,10 @@ function parse(args: readonly string[]) {
         again: { type: 'string' },
         workers: { type: 'string' },
         timeout: { type: 'string' },
+        patch: { type: 'boolean', default: false },
+        minor: { type: 'boolean', default: false },
+        major: { type: 'boolean', default: false },
+        keep: { type: 'boolean', default: false },
         upload: { type: 'boolean', default: false },
         'upload-key': { type: 'boolean', default: false },
         version: { type: 'boolean', default: false },

@@ -23,7 +23,7 @@ export async function keepUploadKey(
   settings.setKey(UPLOAD_KEY, key);
   return settings.getKey(UPLOAD_KEY)?.source === 'environment'
     ? `Saved. But ${UPLOAD_KEY} is also set in this terminal, and that one wins.`
-    : 'Saved. Now bgs simulate --upload sends its results to the platform.';
+    : 'Saved. Now bgs build --upload and bgs simulate --upload send to the platform.';
 }
 
 /** Reads a line without showing it. From a pipe, it reads everything. */
