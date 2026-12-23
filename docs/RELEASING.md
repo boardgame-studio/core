@@ -1,6 +1,6 @@
 # Releasing the core packages
 
-The core publishes 16 packages under `@boardgame-studio` to **npm**, which designers use, and to **GitHub Packages**. Both get the same names and versions. `tooling/packages.test.js` lists what each package must carry.
+The core publishes its packages under `@boardgame-studio` to **npm**, which designers use, and to **GitHub Packages**. Both get the same names and versions. `tooling/packages.test.js` lists what each package must carry.
 
 ## One version for all
 

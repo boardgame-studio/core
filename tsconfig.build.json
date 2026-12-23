@@ -4,6 +4,7 @@
     { "path": "packages/sdk" },
     { "path": "packages/core/engine" },
     { "path": "packages/runtime/headless" },
+    { "path": "packages/runtime/batch" },
     { "path": "packages/runtime/sandbox" },
     { "path": "packages/runtime/sandbox-node" },
     { "path": "packages/runtime/remote" },
