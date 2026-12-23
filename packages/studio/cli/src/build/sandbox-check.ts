@@ -4,7 +4,7 @@ import { parseSync, type Plugin } from 'vite';
 
 /**
  * Globals of a browser, of Node.js, of the network, and of the clock and timers of a host. Rules and
- * agents run with only the globals of ECMAScript (ADR 11, ADR 13).
+ * bots run with only the globals of ECMAScript (ADR 11, ADR 13).
  */
 const HOST_GLOBALS = new Set([
   'window',
@@ -43,7 +43,7 @@ const NODE_MODULES = new Set(builtinModules);
 const isNodeModule = (source: string) =>
   source.startsWith('node:') || NODE_MODULES.has(source.split('/')[0] ?? source);
 
-const RULE = 'Rules and agents run in a sandbox without Node.js, the DOM or the network.';
+const RULE = 'Rules and bots run in a sandbox without Node.js, the DOM or the network.';
 
 /** Names the file for the developer: in the game folder, or in a package. */
 function describe(root: string, id: string): string {
@@ -185,7 +185,7 @@ export function findHostGlobals(code: string): string[] {
 }
 
 /**
- * Refuses rules and agents that need a host: an import of Node.js, or a global of a browser, of
+ * Refuses rules and bots that need a host: an import of Node.js, or a global of a browser, of
  * Node.js or of the network. The message names the file.
  */
 export function sandboxCheck(root: string): Plugin {

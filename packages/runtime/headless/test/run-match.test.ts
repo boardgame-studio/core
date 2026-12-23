@@ -1,5 +1,5 @@
 import ticTacToe, { type Command, type View } from '@boardgame-studio/core-test-games/marks';
-import { randomAgent, type PlayerAgent, type PlayerChoice } from '@boardgame-studio/sdk';
+import { randomBot, type Bot, type PlayerChoice } from '@boardgame-studio/sdk';
 import { describe, expect, it } from 'vitest';
 import { createSession, playMatch, replayMatch, runMatch } from '../src/index.js';
 
@@ -86,37 +86,37 @@ describe('runMatch', () => {
 });
 
 describe('playMatch', () => {
-  it('plays Marks with random agents', async () => {
-    const play = () => playMatch(ticTacToe, { players, seed: 'agents', agents: () => randomAgent });
+  it('plays Marks with random bots', async () => {
+    const play = () => playMatch(ticTacToe, { players, seed: 'bots', bots: () => randomBot });
     const match = await play();
     expect(match.status).toBe('finished');
     expect((await play()).history).toEqual(match.history);
     // The same choices give the same match, whether or not the players can wait.
-    const choose = (choice: PlayerChoice<View, Command>) => randomAgent.chooseCommand(choice);
-    expect(runMatch(ticTacToe, { players, seed: 'agents', choose }).history).toEqual(match.history);
+    const choose = (choice: PlayerChoice<View, Command>) => randomBot.chooseCommand(choice);
+    expect(runMatch(ticTacToe, { players, seed: 'bots', choose }).history).toEqual(match.history);
   });
 
-  it('waits for agents, and gives each player their own agent', async () => {
+  it('waits for bots, and gives each player their own bot', async () => {
     const seen: PlayerChoice<View, Command>[] = [];
-    const slow: PlayerAgent<View, Command> = {
+    const slow: Bot<View, Command> = {
       chooseCommand: async (choice) => {
         await Promise.resolve();
         seen.push(choice);
         return chooseFirst(choice);
       },
     };
-    const agents = (playerId: string) => (playerId === 'ana' ? slow : randomAgent);
-    const match = await playMatch(ticTacToe, { players, seed: 'mixed', agents });
+    const bots = (playerId: string) => (playerId === 'ana' ? slow : randomBot);
+    const match = await playMatch(ticTacToe, { players, seed: 'mixed', bots });
     expect(match.status).toBe('finished');
     expect(new Set(seen.map(({ playerId }) => playerId))).toEqual(new Set(['ana']));
     expect(Object.keys(seen[0] ?? {}).sort()).toEqual(['actions', 'playerId', 'random', 'view']);
   });
 
-  it('explains that a random agent needs a list of commands', async () => {
+  it('explains that a random bot needs a list of commands', async () => {
     const unlisted = { ...ticTacToe };
     delete unlisted.getAvailableActions;
     await expect(
-      playMatch(unlisted, { players, seed: 'unlisted', agents: () => randomAgent }),
+      playMatch(unlisted, { players, seed: 'unlisted', bots: () => randomBot }),
     ).rejects.toThrow(/needs a game with "getAvailableActions"/);
   });
 });

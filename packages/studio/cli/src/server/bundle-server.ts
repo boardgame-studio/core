@@ -5,7 +5,7 @@ import { StudioApi } from './api.js';
 import type { DevServer, DevServerOptions } from './dev-server.js';
 import { GAME_SERVER_HOST } from './forward.js';
 import {
-  AGENT_WORKER,
+  BOT_WORKER,
   createHtml,
   GAME,
   GAME_PAGE_URL,
@@ -65,17 +65,17 @@ function createBundlePlugin(bundle: Bundle, api: StudioApi): Plugin {
     name: 'bgs:bundle',
 
     resolveId(id) {
-      return id === START || id === GAME || id === AGENT_WORKER ? `\0${id}` : null;
+      return id === START || id === GAME || id === BOT_WORKER ? `\0${id}` : null;
     },
 
     load(id) {
       if (id === `\0${START}`) return START_CODE;
-      if (id === `\0${AGENT_WORKER}`) {
+      if (id === `\0${BOT_WORKER}`) {
         return [
-          `import { serveAgents } from ${JSON.stringify(`/@fs/${PAGES}/game/agent-worker.js`)};`,
-          manifest.agents === null
-            ? 'serveAgents({}, self);'
-            : `import * as agents from ${url(manifest.agents)};\nserveAgents(agents, self);`,
+          `import { serveBots } from ${JSON.stringify(`/@fs/${PAGES}/game/bot-worker.js`)};`,
+          manifest.bots === null
+            ? 'serveBots({}, self);'
+            : `import * as bots from ${url(manifest.bots)};\nserveBots(bots, self);`,
         ].join('\n');
       }
       if (id !== `\0${GAME}`) return null;
@@ -89,9 +89,9 @@ function createBundlePlugin(bundle: Bundle, api: StudioApi): Plugin {
       return [
         `export * as rules from ${url(manifest.rules)};`,
         `export const renderers = [${renderers.join(', ')}];`,
-        manifest.agents === null
-          ? 'export const agents = null;'
-          : `export * as agents from ${url(manifest.agents)};\nexport const agentWorker = ${JSON.stringify(`/@id/__x00__${AGENT_WORKER}`)};`,
+        manifest.bots === null
+          ? 'export const bots = null;'
+          : `export * as bots from ${url(manifest.bots)};\nexport const botWorker = ${JSON.stringify(`/@id/__x00__${BOT_WORKER}`)};`,
         `export const manifest = ${JSON.stringify(toGameManifest(bundle))};`,
         `export const assets = ${JSON.stringify(assets)};`,
       ].join('\n');

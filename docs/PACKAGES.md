@@ -6,7 +6,7 @@ Every package of the platform has the scope `@boardgame-studio` and a name of th
 
 | Package                 | Folder                           | What it is for                                                                     |
 | ----------------------- | -------------------------------- | ---------------------------------------------------------------------------------- |
-| `sdk`                   | `packages/sdk`                   | Everything the rules of a game need: `defineGame`, schemas, randomness, agents     |
+| `sdk`                   | `packages/sdk`                   | Everything the rules of a game need: `defineGame`, schemas, randomness, bots       |
 | `core-testkit`          | `packages/core/testkit`          | Tests of rules: test matches, generated matches, privacy, replays, player updates  |
 | `renderer-protocol`     | `packages/renderer/protocol`     | The messages between the core and a client, `defineRenderer`, and the hosts        |
 | `renderer-kit-dom`      | `packages/renderer/kit-dom`      | Optional parts for clients in HTML: elements, panels, drag and drop, announcements |
@@ -22,7 +22,7 @@ Every package of the platform has the scope `@boardgame-studio` and a name of th
 | `core-engine`          | `packages/core/engine`          | Runs the rules: sessions, history, undo, time limits, saved matches, replays                                                                                                                                       |
 | `core-test-games`      | `packages/core/test-games`      | Tiny games for the tests of the platform. Never published                                                                                                                                                          |
 | `runtime-headless`     | `packages/runtime/headless`     | Plays whole matches without a client, for tests and computer players                                                                                                                                               |
-| `runtime-local`        | `packages/runtime/local`        | A match on one device with a client: the game page and `bgs play` use it. Its `MatchLoop` (agents, time limits, the wait for `shown`) knows no screen                                                              |
+| `runtime-local`        | `packages/runtime/local`        | A match on one device with a client: the game page and `bgs play` use it. Its `MatchLoop` (bots, time limits, the wait for `shown`) knows no screen                                                                |
 | `runtime-sandbox`      | `packages/runtime/sandbox`      | The contract for running a bundle's steps in a sandbox: requests, results, limits, the code that runs inside, `checkStepResult` for the trusted side, and `checkConformance`, which every provider passes (ADR 14) |
 | `runtime-sandbox-node` | `packages/runtime/sandbox-node` | Runs a bundle's steps in Node.js worker threads, with a deadline and no imports, environment or network, for local and self-hosted servers                                                                         |
 | `runtime-remote`       | `packages/runtime/remote`       | Plays a hosted match in a browser: a renderer session over a WebSocket, with reconnect and the connection status                                                                                                   |

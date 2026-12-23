@@ -5,7 +5,7 @@ describe('messages', () => {
   it('arrive as they were sent', () => {
     const message: ToGame = {
       type: 'start',
-      settings: { seats: [{ name: 'Ana', agent: null }], options: {}, seed: 's' },
+      settings: { seats: [{ name: 'Ana', bot: null }], options: {}, seed: 's' },
       from: null,
       viewer: null,
       isPaused: false,

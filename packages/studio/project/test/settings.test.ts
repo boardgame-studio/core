@@ -9,12 +9,26 @@ describe('SettingsStore', () => {
     const home = createFolder();
     const settings = new SettingsStore(home, {});
     expect(settings.read()).toEqual(DEFAULT_SETTINGS);
-    settings.change({ agentTimeLimit: 8000 });
+    settings.change({ botTimeLimit: 8000 });
     expect(new SettingsStore(home, {}).read()).toEqual({
       ...DEFAULT_SETTINGS,
-      agentTimeLimit: 8000,
+      botTimeLimit: 8000,
     });
     expect(() => settings.change({ port: 0 })).toThrow();
+  });
+
+  it('reads the time limit of the bots under its old name', () => {
+    const home = createFolder();
+    const file = path.join(home, 'settings.json');
+    writeFileSync(file, '{ "agentTimeLimit": 9000 }');
+    const settings = new SettingsStore(home, {});
+    expect(settings.read().botTimeLimit).toBe(9000);
+    settings.change({ port: 4800 });
+    expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual({
+      ...DEFAULT_SETTINGS,
+      botTimeLimit: 9000,
+      port: 4800,
+    });
   });
 
   it('explains a damaged file', () => {

@@ -107,7 +107,7 @@ export function readBundle(givenFolder: string): Bundle {
   if (hashFiles(manifest.files) !== manifest.contentHash) {
     throw new Problem(`The content hash of the bundle does not fit its files.`);
   }
-  const named = [manifest.rules, manifest.agents, ...manifest.clients.map(({ entry }) => entry)];
+  const named = [manifest.rules, manifest.bots, ...manifest.clients.map(({ entry }) => entry)];
   for (const name of [...named, ...Object.values(manifest.assets)]) {
     if (name !== null && !listed.has(name)) {
       throw new Problem(`The manifest of the bundle names ${name}, which is not in "files".`);
@@ -122,14 +122,14 @@ export function readBundle(givenFolder: string): Bundle {
  */
 export function toGameManifest({ manifest }: Bundle): GameManifest {
   return {
-    manifestVersion: 2,
+    manifestVersion: 3,
     id: manifest.id,
     name: manifest.name,
     description: manifest.description,
     platform: manifest.platform,
     rules: manifest.rules,
     clients: manifest.clients.map(({ name, kind, entry }) => ({ name, kind, module: entry })),
-    ...(manifest.agents === null ? {} : { agents: manifest.agents }),
+    ...(manifest.bots === null ? {} : { bots: manifest.bots }),
     assets: 'assets',
     plugins: manifest.plugins.map(({ package: name }) => name),
     guides: manifest.guides,

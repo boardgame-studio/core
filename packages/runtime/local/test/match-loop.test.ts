@@ -1,5 +1,5 @@
 import game from '@boardgame-studio/core-test-games/marks';
-import { PlatformError, randomAgent } from '@boardgame-studio/sdk';
+import { PlatformError, randomBot } from '@boardgame-studio/sdk';
 import { describe, expect, it, vi } from 'vitest';
 import { MatchLoop } from '../src/index.js';
 import { FakeClock, settle } from './fakes.js';
@@ -7,13 +7,13 @@ import { FakeClock, settle } from './fakes.js';
 const setup = { players: ['ana', 'boris'], seed: 'loop' };
 
 /** A loop without a screen: each change is shown at once, or waits when `isSlow`. */
-function prepare(options: { isSlow?: boolean; agents?: 'both' | 'boris' } = {}) {
+function prepare(options: { isSlow?: boolean; bots?: 'both' | 'boris' } = {}) {
   const clock = new FakeClock();
   const onError = vi.fn();
-  const agents =
-    options.agents === 'both' ? { ana: randomAgent, boris: randomAgent } : { boris: randomAgent };
+  const bots =
+    options.bots === 'both' ? { ana: randomBot, boris: randomBot } : { boris: randomBot };
   const create = (show: () => Promise<void> | null) =>
-    new MatchLoop({ game, setup, agents, clock, onError, show });
+    new MatchLoop({ game, setup, bots, clock, onError, show });
   const loop = create(() => {
     const { revision } = loop.session;
     const wait = loop.waitUntilShown(revision);
@@ -25,7 +25,7 @@ function prepare(options: { isSlow?: boolean; agents?: 'both' | 'boris' } = {}) 
 
 describe('MatchLoop', () => {
   it('lets computer players play a match to the end, with no screen', async () => {
-    const { loop, clock, onError } = prepare({ agents: 'both' });
+    const { loop, clock, onError } = prepare({ bots: 'both' });
     loop.start(() => undefined);
     for (let move = 0; move < 9 && loop.session.status === 'active'; move++) {
       await clock.advance(600);
@@ -71,7 +71,7 @@ describe('MatchLoop', () => {
       clock,
       onError,
       onNotice,
-      agents: { ana: { chooseCommand: () => new Promise<never>(() => undefined), cancel } },
+      bots: { ana: { chooseCommand: () => new Promise<never>(() => undefined), cancel } },
       show: () => null,
     });
     loop.start(() => undefined);
@@ -90,7 +90,7 @@ describe('MatchLoop', () => {
     expect(onError).not.toHaveBeenCalled();
   });
 
-  it('gives an agent the time that it names, and tells the agent its limit', async () => {
+  it('gives a bot the time that it names, and tells the bot its limit', async () => {
     const clock = new FakeClock();
     const limits: (number | undefined)[] = [];
     const loop = new MatchLoop({
@@ -98,8 +98,8 @@ describe('MatchLoop', () => {
       setup,
       clock,
       onError: vi.fn(),
-      agentTimeLimit: 1000,
-      agents: {
+      botTimeLimit: 1000,
+      bots: {
         ana: {
           timeLimit: 8000,
           chooseCommand: ({ timeLimit }) => {
@@ -123,7 +123,7 @@ describe('MatchLoop', () => {
     expect(loop.session.revision).toBe(1);
   });
 
-  it('stops when an agent chooses a command that the game refuses', async () => {
+  it('stops when a bot chooses a command that the game refuses', async () => {
     const clock = new FakeClock();
     const onError = vi.fn();
     const loop = new MatchLoop({
@@ -131,7 +131,7 @@ describe('MatchLoop', () => {
       setup,
       clock,
       onError,
-      agents: { ana: { chooseCommand: () => ({ type: 'PLACE_MARK', cell: 99 }) } },
+      bots: { ana: { chooseCommand: () => ({ type: 'PLACE_MARK', cell: 99 }) } },
       show: () => null,
     });
     loop.start(() => undefined);
@@ -141,12 +141,12 @@ describe('MatchLoop', () => {
     expect(loop.state).toBe('stopped');
   });
 
-  it('refuses an agent for a seat that the match does not have', () => {
+  it('refuses a bot for a seat that the match does not have', () => {
     const create = () =>
       new MatchLoop({
         game,
         setup,
-        agents: { ceca: randomAgent },
+        bots: { ceca: randomBot },
         onError: vi.fn(),
         show: () => null,
       });

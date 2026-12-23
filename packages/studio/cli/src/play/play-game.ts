@@ -2,7 +2,7 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import type { Readable, Writable } from 'node:stream';
 import { runnerImport } from 'vite';
-import { PlatformError, randomAgent, type AnyAgent, type PlayerId } from '@boardgame-studio/sdk';
+import { PlatformError, randomBot, type AnyBot, type PlayerId } from '@boardgame-studio/sdk';
 import type { TerminalHost } from '@boardgame-studio/renderer-protocol';
 import { checkGame, checkRenderer } from '@boardgame-studio/studio-protocol';
 import { startLocalMatch } from '@boardgame-studio/runtime-local';
@@ -15,7 +15,7 @@ export interface PlayOptions {
   /** The same seed and moves give the same match. The default is new every time. */
   readonly seed?: string | undefined;
   /** How long a computer player waits before a move, in milliseconds. */
-  readonly agentDelay?: number;
+  readonly botDelay?: number;
   readonly input?: Readable;
   readonly output?: Writable & { readonly columns?: number };
 }
@@ -25,7 +25,7 @@ export interface PlayOptions {
  * `terminal`. Resolves when the match ends or the input ends.
  */
 export async function playGame(folder: string, options: PlayOptions = {}): Promise<void> {
-  const { input = process.stdin, output = process.stdout, agentDelay = 500 } = options;
+  const { input = process.stdin, output = process.stdout, botDelay = 500 } = options;
   const project = readProject(folder);
   const { manifest } = project;
   const terminals = manifest.clients.filter(({ kind }) => kind === 'terminal');
@@ -54,22 +54,22 @@ export async function playGame(folder: string, options: PlayOptions = {}): Promi
         logLevel: 'error',
       })
     ).module;
-  const { game, agents, notices } = await toProblem(async () =>
+  const { game, bots, notices } = await toProblem(async () =>
     checkGame({
       manifest,
       rules: await load(manifest.rules),
-      agents: manifest.agents === undefined ? null : await load(manifest.agents),
+      bots: manifest.bots === undefined ? null : await load(manifest.bots),
     }),
   );
   const { module } = client;
   const renderer = await toProblem(async () =>
     checkRenderer<TerminalHost>(client.name, await load(module)),
   );
-  // The first agent that the agents module exports plays every computer seat.
-  const [agent = null] = agents.values();
-  if (!agent && !game.getAvailableActions) {
+  // The first bot of the game plays every computer seat.
+  const bot = bots.values().next().value?.bot ?? null;
+  if (!bot && !game.getAvailableActions) {
     throw new Problem(
-      `${manifest.name} has no agents and no "getAvailableActions", so the computer cannot play it.`,
+      `${manifest.name} has no bots and no "getAvailableActions", so the computer cannot play it.`,
     );
   }
 
@@ -96,8 +96,8 @@ export async function playGame(folder: string, options: PlayOptions = {}): Promi
       game,
       setup: { players, seed },
       names,
-      agents: Object.fromEntries(computers.map((id) => [id, agent ?? (randomAgent as AnyAgent)])),
-      agentDelay,
+      bots: Object.fromEntries(computers.map((id) => [id, bot ?? (randomBot as AnyBot)])),
+      botDelay,
       hidesBetweenPlayers: false,
       onChange: () => {
         // The client has shown the end already, because updates arrive before the change.

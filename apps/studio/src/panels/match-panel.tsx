@@ -1,4 +1,4 @@
-import type { MatchReport, MatchSettings } from '@boardgame-studio/studio-protocol';
+import type { GameInfo, MatchReport, MatchSettings } from '@boardgame-studio/studio-protocol';
 import { getPlayerName } from './players.js';
 
 /** Each option of the match on its own line, so that long options are never cut off. */
@@ -26,9 +26,18 @@ function OptionList({ options }: { options: unknown }) {
 }
 
 /** Says who plays, whose turn it is, and how the match ended. */
-export function MatchPanel({ settings, match }: { settings: MatchSettings; match: MatchReport }) {
+export function MatchPanel({
+  bots,
+  settings,
+  match,
+}: {
+  bots: GameInfo['bots'];
+  settings: MatchSettings;
+  match: MatchReport;
+}) {
   const { saved, revision, activePlayers, result } = match;
   const getName = (id: string) => getPlayerName(settings, match, id);
+  const getBotName = (id: string) => bots.find((bot) => bot.id === id)?.name ?? id;
   const winners = result?.winners.map(getName) ?? [];
   return (
     <div className="match-panel">
@@ -45,12 +54,12 @@ export function MatchPanel({ settings, match }: { settings: MatchSettings; match
           </tr>
         </thead>
         <tbody>
-          {settings.seats.map(({ name, agent }, index) => {
+          {settings.seats.map(({ name, bot }, index) => {
             const isActive = activePlayers.includes(saved.players[index] ?? '');
             return (
               <tr key={index} className={isActive ? 'active' : undefined}>
                 <th scope="row">{name}</th>
-                <td>{agent === null ? 'Person' : `Computer: ${agent}`}</td>
+                <td>{bot === null ? 'Person' : `Computer: ${getBotName(bot)}`}</td>
               </tr>
             );
           })}

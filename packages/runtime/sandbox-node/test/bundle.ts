@@ -3,13 +3,13 @@ import { build, type Rolldown } from 'vite';
 import type { BundleSource } from '@boardgame-studio/runtime-sandbox';
 
 /**
- * Builds the rules and the agents of a test game into two modules without imports, except the
- * agents' import of `./rules.js`, as `bgs build` does. The packages come from their builds, as the
+ * Builds the rules and the bots of a test game into two modules without imports, except the
+ * bots' import of `./rules.js`, as `bgs build` does. The packages come from their builds, as the
  * worker does.
  */
-export async function bundleGame(rules: string, agents?: string): Promise<BundleSource> {
+export async function bundleGame(rules: string, bots?: string): Promise<BundleSource> {
   const entry: Record<string, string> = { rules };
-  if (agents !== undefined) entry.agents = agents;
+  if (bots !== undefined) entry.bots = bots;
   const output = (await build({
     configFile: false,
     logLevel: 'silent',
@@ -31,15 +31,11 @@ export async function bundleGame(rules: string, agents?: string): Promise<Bundle
   return {
     contentHash: `test-${path.basename(rules)}-${String(rulesCode.length)}`,
     rules: rulesCode,
-    agents: code('agents.js'),
+    bots: code('bots.js'),
   };
 }
 
 /** A bundle written by hand, for the fixtures that try to break the sandbox. */
-export function handBundle(
-  name: string,
-  rules: string,
-  agents: string | null = null,
-): BundleSource {
-  return { contentHash: `hand-${name}`, rules, agents };
+export function handBundle(name: string, rules: string, bots: string | null = null): BundleSource {
+  return { contentHash: `hand-${name}`, rules, bots };
 }

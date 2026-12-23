@@ -54,22 +54,8 @@ export function checkStepResult(
   limits: ExecutionLimits,
   game: ExpectedGame,
 ): StepOutcome {
-  // Depth first: a value nested deeply enough makes JSON.stringify itself overflow.
-  const depth = depthOf(raw, limits.maxDepth);
-  if (depth > limits.maxDepth) {
-    return fail(
-      'EXECUTION_LIMIT',
-      `The result nests deeper than ${String(limits.maxDepth)} levels.`,
-    );
-  }
-  const size = jsonBytes(raw);
-  if (size === null) return fail('INVALID_RESULT', 'The result is not plain JSON data.');
-  if (size > limits.outputBytes) {
-    return fail(
-      'EXECUTION_LIMIT',
-      `The result has ${String(size)} bytes, above ${String(limits.outputBytes)}.`,
-    );
-  }
+  const tooLarge = checkSize(raw, limits);
+  if (tooLarge !== null) return tooLarge;
   const parsed = stepResultSchema.safeParse(raw);
   if (!parsed.success) {
     return fail(
@@ -93,7 +79,7 @@ export function checkStepResult(
     return { ok: true, result: result as StepResult };
   }
 
-  const { savedMatch, revisions, agentMoves } = result;
+  const { savedMatch, revisions, botMoves } = result;
   if (savedMatch.game.id !== game.id || savedMatch.game.version !== game.version) {
     return fail(
       'INVALID_RESULT',
@@ -121,17 +107,17 @@ export function checkStepResult(
   }
   if (
     request.kind === 'undo' &&
-    (revisions.length !== 1 || savedMatch.history.at(-1)?.kind !== 'undo' || agentMoves !== 0)
+    (revisions.length !== 1 || savedMatch.history.at(-1)?.kind !== 'undo' || botMoves !== 0)
   ) {
     return fail(
       'INVALID_RESULT',
-      'An undo makes one revision, ends the history with an undo, and lets no agent move.',
+      'An undo makes one revision, ends the history with an undo, and lets no bot move.',
     );
   }
   if (
     request.kind === 'continue' &&
     request.fallback === true &&
-    (revisions.length !== 1 || agentMoves !== 1)
+    (revisions.length !== 1 || botMoves !== 1)
   ) {
     return fail('INVALID_RESULT', 'A fallback plays exactly one move.');
   }
@@ -156,15 +142,38 @@ export function checkStepResult(
       `The step made ${String(events)} events, above ${String(limits.maxEvents)}.`,
     );
   }
-  if (agentMoves > limits.maxAgentMoves) {
+  if (botMoves > limits.maxBotMoves) {
     return fail(
       'EXECUTION_LIMIT',
-      `Server agents made ${String(agentMoves)} moves, above ${String(limits.maxAgentMoves)}.`,
+      `Server bots made ${String(botMoves)} moves, above ${String(limits.maxBotMoves)}.`,
     );
   }
   // The saved match is checked here only as far as the trusted side needs it. The engine checks all
   // of it inside the sandbox, when the next step restores it.
   return { ok: true, result: result as unknown as StepResult };
+}
+
+/** The failure of a result that is too deep, too large, or not JSON; `null` when it is none. */
+export function checkSize(
+  raw: unknown,
+  limits: ExecutionLimits,
+): { readonly ok: false; readonly failure: StepFailure } | null {
+  // Depth first: a value nested deeply enough makes JSON.stringify itself overflow.
+  if (depthOf(raw, limits.maxDepth) > limits.maxDepth) {
+    return fail(
+      'EXECUTION_LIMIT',
+      `The result nests deeper than ${String(limits.maxDepth)} levels.`,
+    );
+  }
+  const size = jsonBytes(raw);
+  if (size === null) return fail('INVALID_RESULT', 'The result is not plain JSON data.');
+  if (size > limits.outputBytes) {
+    return fail(
+      'EXECUTION_LIMIT',
+      `The result has ${String(size)} bytes, above ${String(limits.outputBytes)}.`,
+    );
+  }
+  return null;
 }
 
 /**
@@ -210,7 +219,7 @@ function depthOf(value: unknown, stopAt: number): number {
 const sameList = (a: readonly string[], b: readonly string[]) =>
   a.length === b.length && a.every((item, index) => item === b[index]);
 
-function fail(
+export function fail(
   code: StepFailure['code'],
   message: string,
 ): { readonly ok: false; readonly failure: StepFailure } {

@@ -3,7 +3,7 @@ import {
   type GameCommand,
   type GameDefinition,
   type GameEvent,
-  type PlayerAgent,
+  type Bot,
   type PlayerId,
 } from '@boardgame-studio/sdk';
 import type {
@@ -39,11 +39,11 @@ export interface LocalRuntimeOptions<
   /** The default name of a player is their ID. */
   readonly names?: Readonly<Record<PlayerId, string>>;
   /** The seats of computer players. People play all other seats on this device. */
-  readonly agents?: Readonly<Record<PlayerId, PlayerAgent<View, Command>>>;
+  readonly bots?: Readonly<Record<PlayerId, Bot<View, Command>>>;
   /** How long a computer player waits before a move, so that people can follow. The default is 600. */
-  readonly agentDelay?: number;
+  readonly botDelay?: number;
   /** How long a computer player may think about one move. See `MatchLoopOptions`. */
-  readonly agentTimeLimit?: number;
+  readonly botTimeLimit?: number;
   /**
    * How long computer players wait for a renderer that does not report `shown`, in milliseconds.
    * The default is 10 000.
@@ -61,7 +61,7 @@ export interface LocalRuntimeOptions<
   readonly onRefused?: (error: CommandError) => void;
   /** Receives what the developer should know, such as a computer player that was too slow. */
   readonly onNotice?: (message: string) => void;
-  /** Receives a bug in the game or an agent. The runtime has stopped then. */
+  /** Receives a bug in the game or a bot. The runtime has stopped then. */
   readonly onError: (error: unknown) => void;
 }
 
@@ -87,17 +87,17 @@ export class LocalRuntime<
   #fixedViewer: PlayerId | null = null;
   #nextViewer: PlayerId | null = null;
 
-  /** Creates the match. Throws a `PlatformError` when the setup or the agents do not fit. */
+  /** Creates the match. Throws a `PlatformError` when the setup or the bots do not fit. */
   constructor(options: LocalRuntimeOptions<State, Command, Event, View, Options, PlayerEvent>) {
     this.#options = options;
-    const { game, setup, agents, agentDelay, agentTimeLimit, shownTimeout, clock } = options;
+    const { game, setup, bots, botDelay, botTimeLimit, shownTimeout, clock } = options;
     const { onChange, onNotice, onError } = options;
     this.#loop = new MatchLoop({
       game,
       setup,
-      ...(agents && { agents }),
-      ...(agentDelay !== undefined && { agentDelay }),
-      ...(agentTimeLimit !== undefined && { agentTimeLimit }),
+      ...(bots && { bots }),
+      ...(botDelay !== undefined && { botDelay }),
+      ...(botTimeLimit !== undefined && { botTimeLimit }),
       ...(shownTimeout !== undefined && { shownTimeout }),
       ...(clock && { clock }),
       // Behind the cover, the renderer gets nothing until the person is ready.
@@ -111,7 +111,7 @@ export class LocalRuntime<
     });
 
     const { players, activePlayers } = this.#loop.session;
-    const people = players.filter((id) => !this.#loop.isAgent(id));
+    const people = players.filter((id) => !this.#loop.isBot(id));
     // With only computer players, the picture of the first one is shown.
     this.#viewer = people.find((id) => activePlayers.includes(id)) ?? people[0] ?? players[0] ?? '';
     if (people.length > 1 && this.#hides) this.#nextViewer = this.#viewer;
@@ -196,7 +196,7 @@ export class LocalRuntime<
       throw new PlatformError('UNKNOWN_PLAYER', `"${playerId}" does not take part in this match.`);
     }
     this.#fixedViewer = playerId;
-    const waiting = activePlayers.filter((id) => !this.#loop.isAgent(id));
+    const waiting = activePlayers.filter((id) => !this.#loop.isBot(id));
     const next = playerId ?? (waiting.includes(this.#viewer) ? this.#viewer : waiting[0]);
     if (next === undefined || (next === this.#viewer && this.#nextViewer === null)) return;
     if (this.#loop.state === 'new') {
@@ -247,7 +247,7 @@ export class LocalRuntime<
     const { session } = this.#loop;
     return session.getPlayerUpdate(playerId, events, {
       names: Object.fromEntries(session.players.map((id) => [id, this.#getName(id)])),
-      canAct: !this.#loop.isAgent(playerId),
+      canAct: !this.#loop.isBot(playerId),
       remainingMs: this.#loop.remainingMs,
     });
   }
@@ -274,7 +274,7 @@ export class LocalRuntime<
   #followTurns(): void {
     if (this.#fixedViewer !== null) return;
     const current = this.#nextViewer ?? this.#viewer;
-    const waiting = this.#loop.session.activePlayers.filter((id) => !this.#loop.isAgent(id));
+    const waiting = this.#loop.session.activePlayers.filter((id) => !this.#loop.isBot(id));
     if (waiting.includes(current)) return;
     const [next] = waiting;
     if (next === undefined) return;

@@ -40,22 +40,22 @@ describe('bgs build', () => {
       id: 'gem-rivals',
       players: { min: 2, max: 2 },
       rules: 'rules.js',
-      agents: 'agents.js',
+      bots: 'bots.js',
       clients: [
         { name: 'HTML', kind: 'browser', entry: 'clients/html/index.js' },
         { name: 'Pixi', kind: 'browser', entry: 'clients/pixi/index.js' },
       ],
     });
     expect(manifest.assets.board).toBe('assets/board.svg');
-    // The rules hold everything, and the agents share them.
+    // The rules hold everything, and the bots share them.
     expect(importsOf(path.join(built.folder, 'rules.js'))).toEqual([]);
-    expect(importsOf(path.join(built.folder, 'agents.js'))).toEqual([
+    expect(importsOf(path.join(built.folder, 'bots.js'))).toEqual([
       expect.stringMatching(/ from "\.\/rules\.js";$/),
     ]);
 
     const loaded = await loadBundle(built.folder);
     expect(loaded.game.id).toBe('gem-rivals');
-    expect([...loaded.agents.keys()].length).toBeGreaterThan(0);
+    expect([...loaded.bots.keys()].length).toBeGreaterThan(0);
   });
 
   it('gives the same bytes for the same sources', TIMEOUT, async () => {
@@ -125,7 +125,7 @@ describe('bgs build', () => {
       '\nexport const send = () => fetch("https://example.com");\n',
     );
     await expect(buildGame(folder)).rejects.toThrow(
-      /"core\/src\/rules\/index\.ts" uses "fetch"\. Rules and agents run in a sandbox/,
+      /"core\/src\/rules\/index\.ts" uses "fetch"\. Rules and bots run in a sandbox/,
     );
   });
 

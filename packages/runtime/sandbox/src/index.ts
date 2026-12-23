@@ -10,6 +10,12 @@ export {
   type Transcript,
 } from './conformance.js';
 export { checkStepRequest, checkStepResult, jsonBytes, type ExpectedGame } from './check.js';
+export {
+  checkDescription,
+  describeBundle,
+  type DescribeOutcome,
+  type GameDescription,
+} from './describe.js';
 export { executeStep, executeStepSafely, type BundleModules } from './execute.js';
 export { DEFAULT_LIMITS, type ExecutionLimits } from './limits.js';
 export {

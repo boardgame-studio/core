@@ -36,6 +36,12 @@ export {
   type ServerEvent,
 } from './api.js';
 export {
+  createOptionForm,
+  type OptionChoice,
+  type OptionField,
+  type OptionForm,
+} from './option-form.js';
+export {
   matchSettingsSchema,
   MESSAGE_VERSION,
   readMessageFromGame,

@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-20
+- Updated: 2026-12-23. Bundle version 2 says `bots` where this record says `agents` (core#88)
 - Changes: [ADR 5](0005-game-projects.md)
 
 ## Context

@@ -6,14 +6,24 @@ import type { SavedMatch } from '@boardgame-studio/core-engine';
  *
  * Increase the version when one side can no longer understand the other one.
  */
-export const MESSAGE_VERSION = 1;
+export const MESSAGE_VERSION = 2;
 
-const seatSchema = z.object({
-  name: z.string().trim().min(1).max(40),
-  /** The computer player in this seat, or `null` for a person. */
-  agent: z.string().nullable(),
-});
+const seatSchema = z.preprocess(
+  renameAgent,
+  z.object({
+    name: z.string().trim().min(1).max(40),
+    /** The ID of the bot in this seat, or `null` for a person. */
+    bot: z.string().nullable(),
+  }),
+);
 export type Seat = z.infer<typeof seatSchema>;
+
+/** Saved matches and settings from before the word "bot" say `agent` for `bot`. */
+function renameAgent(seat: unknown): unknown {
+  if (typeof seat !== 'object' || seat === null || !('agent' in seat) || 'bot' in seat) return seat;
+  const { agent: bot, ...rest } = seat;
+  return { ...rest, bot };
+}
 
 /** Everything that decides how a match starts. The same settings always give the same start. */
 export const matchSettingsSchema = z.object({
@@ -59,7 +69,7 @@ const toGameSchema = z.discriminatedUnion('type', [
     viewer: viewerSchema,
     isPaused: z.boolean(),
     /** How long a computer player may think about one move, from the settings of the developer. */
-    agentTimeLimit: z.int().min(100).max(600_000).optional(),
+    botTimeLimit: z.int().min(100).max(600_000).optional(),
     renderer: rendererSchema,
   }),
   /** Opens a recorded match to watch it. The answer is `started` or `refused`. */
@@ -97,8 +107,8 @@ const gameInfoSchema = z.object({
   players: z.object({ min: z.int(), max: z.int() }),
   /** The options as JSON Schema, or `null` when the schema has no equivalent. */
   optionsSchema: z.record(z.string(), z.unknown()).nullable(),
-  /** The names of the computer players. */
-  agents: z.array(z.string()),
+  /** The bots that a seat can have, in the order of the game. */
+  bots: z.array(z.object({ id: z.string(), name: z.string(), description: z.string().nullable() })),
   /** The renderers from `game.json`. The first one that runs in a browser is the default. */
   renderers: z.array(z.object({ name: z.string(), kind: z.enum(['browser', 'terminal']) })),
 });

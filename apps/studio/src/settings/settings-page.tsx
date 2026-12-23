@@ -96,13 +96,13 @@ function SettingsForm({
   save: (change: Partial<LocalSettings>) => Promise<void>;
 }) {
   const [port, setPort] = useState(String(settings.port));
-  const [seconds, setSeconds] = useState(String(settings.agentTimeLimit / 1000));
+  const [seconds, setSeconds] = useState(String(settings.botTimeLimit / 1000));
   const [aiModel, setAiModel] = useState(settings.aiModel);
   const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     void save({
       port: Number(port),
-      agentTimeLimit: Math.round(Number(seconds) * 1000),
+      botTimeLimit: Math.round(Number(seconds) * 1000),
       aiModel: aiModel.trim(),
     });
   };

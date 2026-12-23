@@ -44,14 +44,14 @@ describe('the settings of the local server', () => {
     const { request } = await start(answer);
     const first = await request('GET', 'settings');
     expect(first.body).toEqual({
-      settings: { port: 4700, agentTimeLimit: 5000, aiModel: 'claude-opus-5-5' },
+      settings: { port: 4700, botTimeLimit: 5000, aiModel: 'claude-opus-5-5' },
       keys: { anthropic: 'none' },
     } satisfies SettingsInfo);
-    const changed = await request('PUT', 'settings', { agentTimeLimit: 2500 });
-    expect((changed.body as SettingsInfo).settings.agentTimeLimit).toBe(2500);
-    const refused = await request('PUT', 'settings', { agentTimeLimit: 5 });
+    const changed = await request('PUT', 'settings', { botTimeLimit: 2500 });
+    expect((changed.body as SettingsInfo).settings.botTimeLimit).toBe(2500);
+    const refused = await request('PUT', 'settings', { botTimeLimit: 5 });
     expect(refused.status).toBe(400);
-    expect((refused.body as { message: string }).message).toContain('agentTimeLimit');
+    expect((refused.body as { message: string }).message).toContain('botTimeLimit');
   });
 
   it('stores a key that no answer contains', async () => {

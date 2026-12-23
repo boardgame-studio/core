@@ -1,8 +1,11 @@
 import { z, type JsonValue, type PlayerId, type TimeLimit } from '@boardgame-studio/sdk';
 import type { PlayerUpdate, SavedMatch } from '@boardgame-studio/core-engine';
 
-/** The version of this contract. A provider refuses a request of another version. */
-export const SANDBOX_CONTRACT_VERSION = 1;
+/**
+ * The version of this contract. A provider refuses a request of another version. Version 2 says
+ * `bots` where version 1 said `agents`.
+ */
+export const SANDBOX_CONTRACT_VERSION = 2;
 
 const playerId = z.string().min(1).max(100);
 const revision = z.int().min(0);
@@ -12,13 +15,13 @@ const timeLimit = z.strictObject({
   seconds: z.int().min(1).max(2_000_000),
 });
 
-/** The seats that server agents play, each with the export name of its agent in `agents.js`. */
-const agentSeats = z.record(playerId, z.string().min(1).max(100));
+/** The seats that server bots play, each with the ID of its bot. */
+const botSeats = z.record(playerId, z.string().min(1).max(100));
 const names = z.record(playerId, z.string().max(100));
 
 const base = {
   contractVersion: z.literal(SANDBOX_CONTRACT_VERSION),
-  agents: agentSeats,
+  bots: botSeats,
   names: names.optional(),
 };
 
@@ -53,9 +56,9 @@ export const stepRequestSchema = z.discriminatedUnion('kind', [
   }),
   z.strictObject({ ...base, kind: z.literal('timeout'), savedMatch, limitId: z.string().min(1) }),
   /**
-   * Lets server agents move on, after a step that reached `maxAgentMoves`. With `fallback`, one
-   * random legal move is played for the agent whose turn it is, and no agent's code runs: for an
-   * agent that crashed, took too long or chose an illegal move.
+   * Lets server bots move on, after a step that reached `maxBotMoves`. With `fallback`, one
+   * random legal move is played for the bot whose turn it is, and no bot's code runs: for an
+   * bot that crashed, took too long or chose an illegal move.
    */
   z.strictObject({
     ...base,
@@ -65,7 +68,7 @@ export const stepRequestSchema = z.discriminatedUnion('kind', [
   }),
   /**
    * Takes back the last `steps` commands and timeouts (one by default), in a match that started
-   * with `allowUndo`. Server agents do not move after it, or they would play the same move again;
+   * with `allowUndo`. Server bots do not move after it, or they would play the same move again;
    * a `continue` step lets them.
    */
   z.strictObject({
@@ -119,7 +122,7 @@ export const stepResultSchema = z.discriminatedUnion('outcome', [
         z.strictObject({ revision, timeLimit: timeLimit.nullable(), updates: z.array(update) }),
       )
       .min(1),
-    agentMoves: z.int().min(0),
+    botMoves: z.int().min(0),
   }),
   z.strictObject({
     contractVersion: z.literal(SANDBOX_CONTRACT_VERSION),
@@ -154,7 +157,7 @@ export type StepResult =
       readonly outcome: 'committed';
       readonly savedMatch: SavedMatch;
       readonly revisions: readonly StepRevision[];
-      readonly agentMoves: number;
+      readonly botMoves: number;
     }
   | {
       readonly contractVersion: typeof SANDBOX_CONTRACT_VERSION;
@@ -171,7 +174,7 @@ export type StepResult =
 export type FailureCode =
   /** The CPU deadline passed, and the sandbox was stopped. */
   | 'EXECUTION_TIMEOUT'
-  /** A size, depth, event or agent limit was passed. */
+  /** A size, depth, event or bot limit was passed. */
   | 'EXECUTION_LIMIT'
   /** The game's code threw, or the bundle could not be loaded. */
   | 'EXECUTION_ERROR'
@@ -189,6 +192,6 @@ export type StepOutcome =
   | { readonly ok: true; readonly result: StepResult }
   | { readonly ok: false; readonly failure: StepFailure };
 
-/** The seats of a request that server agents play. */
-export const agentSeatsOf = (request: StepRequest): ReadonlyMap<PlayerId, string> =>
-  new Map(Object.entries(request.agents));
+/** The seats of a request that server bots play. */
+export const botSeatsOf = (request: StepRequest): ReadonlyMap<PlayerId, string> =>
+  new Map(Object.entries(request.bots));

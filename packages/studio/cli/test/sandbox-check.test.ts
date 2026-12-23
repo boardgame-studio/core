@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { findHostGlobals } from '../src/build/sandbox-check.js';
 
-describe('the globals that rules and agents may not use', () => {
+describe('the globals that rules and bots may not use', () => {
   it('finds globals of a browser, of Node.js and of the network', () => {
     expect(
       findHostGlobals('export const load = () => fetch("/x").then(() => document.title);'),

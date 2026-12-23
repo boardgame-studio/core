@@ -1,6 +1,7 @@
 import type { PlayerId } from '@boardgame-studio/sdk';
 import { canonicalJson } from './canonical.js';
 import { checkStepResult, type ExpectedGame } from './check.js';
+import { checkDescription, describeBundle, type DescribeOutcome } from './describe.js';
 import { executeStepSafely, type BundleModules } from './execute.js';
 import { DEFAULT_LIMITS, type ExecutionLimits } from './limits.js';
 import {
@@ -24,10 +25,10 @@ export interface ConformanceCase {
     readonly allowUndo?: boolean;
   };
   /**
-   * The seats that server agents play, with the export name of the agent. The other seats play a
+   * The seats that server bots play, with the ID of the bot. The other seats play a
    * fixed script: at each revision, the action at `revision % actions.length`.
    */
-  readonly agents: Readonly<Record<PlayerId, string>>;
+  readonly bots: Readonly<Record<PlayerId, string>>;
   /** Stops a match that does not end. The default is 300 steps. */
   readonly maxSteps?: number;
 }
@@ -69,6 +70,14 @@ export async function checkConformance({
   const failures: ConformanceFailure[] = [];
   const first = new Map<string, Transcript>();
   for (const item of cases) {
+    const described = await provider.describe(item.bundle, limits);
+    const known = await reference.describe(item.bundle, limits);
+    if (canonicalJson(described) !== canonicalJson(known)) {
+      failures.push({ case: item.name, message: 'It describes the game in another way.' });
+    } else if (described.ok) {
+      const checked = checkDescription(described.description, limits, item.game);
+      if (!checked.ok) failures.push({ case: item.name, message: checked.failure.message });
+    }
     const expected = await playCase(reference, item, limits);
     const actual = await playCase(provider, item, limits, (message) =>
       failures.push({ case: item.name, message }),
@@ -93,7 +102,7 @@ export async function checkConformance({
 }
 
 /**
- * Plays one case on a provider: the start, the scripted commands and the server agents, and after
+ * Plays one case on a provider: the start, the scripted commands and the server bots, and after
  * the first move three requests that must be refused (a stale revision, an unknown command, a
  * repeated command ID) and an undo, refused unless the case allows undo. Returns the transcript.
  */
@@ -104,8 +113,8 @@ export async function playCase(
   report: (message: string) => void = () => undefined,
 ): Promise<Transcript> {
   const transcript: string[] = [];
-  const { agents, setup, bundle, game, maxSteps = 300 } = item;
-  const base = { contractVersion: SANDBOX_CONTRACT_VERSION, agents: { ...agents } } as const;
+  const { bots, setup, bundle, game, maxSteps = 300 } = item;
+  const base = { contractVersion: SANDBOX_CONTRACT_VERSION, bots: { ...bots } } as const;
   const run = async (request: StepRequest): Promise<StepOutcome> => {
     const outcome = await provider.step(bundle, request, limits);
     transcript.push(canonicalJson(outcome));
@@ -129,7 +138,7 @@ export async function playCase(
     const last = committed.revisions.at(-1)?.updates[0];
     if (last?.result !== null) break;
     const { savedMatch } = committed;
-    const seat = last.activePlayers.find((playerId) => !(playerId in agents));
+    const seat = last.activePlayers.find((playerId) => !(playerId in bots));
     if (seat === undefined) {
       request = { ...base, kind: 'continue', savedMatch };
       outcome = await run(request);
@@ -184,16 +193,19 @@ export function createInProcessProvider(
   load: (bundle: BundleSource) => Promise<BundleModules>,
 ): GameExecutionProvider {
   const loaded = new Map<string, Promise<BundleModules>>();
+  const modulesOf = (bundle: BundleSource) => {
+    const modules = loaded.get(bundle.contentHash) ?? load(bundle);
+    loaded.set(bundle.contentHash, modules);
+    return modules;
+  };
   return {
     name: 'in-process',
+    async describe(bundle) {
+      return JSON.parse(JSON.stringify(describeBundle(await modulesOf(bundle)))) as DescribeOutcome;
+    },
     async step(bundle, request, limits) {
-      let modules = loaded.get(bundle.contentHash);
-      if (modules === undefined) {
-        modules = load(bundle);
-        loaded.set(bundle.contentHash, modules);
-      }
       // Through JSON, as a real provider's result is.
-      const outcome = await executeStepSafely(await modules, request, limits);
+      const outcome = await executeStepSafely(await modulesOf(bundle), request, limits);
       return JSON.parse(JSON.stringify(outcome)) as StepOutcome;
     },
   };

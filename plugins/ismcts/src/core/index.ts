@@ -2,7 +2,7 @@ import type {
   GameCommand,
   GameDefinition,
   GameEvent,
-  PlayerAgent,
+  Bot,
   PlayerChoice,
   PlayerId,
   Random,
@@ -71,10 +71,10 @@ interface SearchNode<Command> {
  * learns which of its moves win most. It gives the same answer for the same choice, because it uses
  * only the random numbers of the player and a fixed number of simulations.
  */
-export function createSearchAgent<State, Command extends GameCommand, View>(
+export function createSearchBot<State, Command extends GameCommand, View>(
   model: SearchModel<State, Command, View>,
   settings: SearchSettings,
-): PlayerAgent<View, Command> {
+): Bot<View, Command> {
   return {
     async chooseCommand(choice) {
       // It thinks in a worker of the page, so it needs no pauses, and uses no timers (ADR 13).

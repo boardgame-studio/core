@@ -11,12 +11,12 @@ function createGame(): string {
   const folder = createFolder();
   copyGame('tic-tac-toe', folder);
   writeFileSync(
-    path.join(folder, 'core/src/agents.ts'),
+    path.join(folder, 'core/src/bots.ts'),
     'export const stuck = { chooseCommand: () => new Promise(() => undefined) };\n',
   );
   const manifestFile = path.join(folder, 'game.json');
   const manifest = JSON.parse(readFileSync(manifestFile, 'utf8')) as Record<string, unknown>;
-  writeFileSync(manifestFile, JSON.stringify({ ...manifest, agents: 'core/src/agents.ts' }));
+  writeFileSync(manifestFile, JSON.stringify({ ...manifest, bots: 'core/src/bots.ts' }));
   return folder;
 }
 

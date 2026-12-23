@@ -4,7 +4,7 @@ import { nameBundle, parseBundleManifest, type BundleManifest } from '../src/ind
 const HASH = `sha256-${'A'.repeat(43)}=`;
 
 const manifest: BundleManifest = {
-  bundleVersion: 1,
+  bundleVersion: 2,
   id: 'hearts',
   rulesVersion: 3,
   name: 'Hearts',
@@ -15,7 +15,7 @@ const manifest: BundleManifest = {
     { id: 'playing-cards', package: '@boardgame-studio/plugin-playing-cards', version: '0.4.0' },
   ],
   rules: 'rules.js',
-  agents: null,
+  bots: null,
   clients: [{ name: 'Pixi', kind: 'browser', entry: 'clients/pixi/index.js' }],
   assets: { 'playing-cards:back': 'assets/playing-cards/back.svg' },
   guides: [{ title: 'Rules', file: 'assets/guides/docs/rules.md' }],
@@ -26,23 +26,27 @@ const manifest: BundleManifest = {
 };
 
 describe('the manifest of a bundle', () => {
-  it('accepts a manifest of version 1', () => {
+  it('accepts a manifest of version 2', () => {
     expect(parseBundleManifest(manifest)).toEqual({ ok: true, manifest });
   });
 
-  it('reads the names of the agents, and bundles from before them', () => {
-    const named = { ...manifest, agents: 'agents.js', agentNames: ['greedy', 'random'] };
-    expect(parseBundleManifest(named)).toEqual({ ok: true, manifest: named });
-    expect(parseBundleManifest({ ...manifest, agents: 'agents.js' }).ok).toBe(true);
-    expect(parseBundleManifest({ ...manifest, agentNames: [''] }).ok).toBe(false);
+  it('turns version 1, which says `agents`, into version 2', () => {
+    const { bots, ...rest } = manifest;
+    expect(bots).toBeNull();
+    const first = { ...rest, bundleVersion: 1, agents: 'agents.js' };
+    const expected = { ok: true, manifest: { ...manifest, bots: 'agents.js' } };
+    expect(parseBundleManifest(first)).toEqual(expected);
+    expect(parseBundleManifest({ ...first, agentNames: ['greedy'] })).toEqual(expected);
+    expect(parseBundleManifest({ ...first, agents: null })).toEqual({ ok: true, manifest });
+    expect(parseBundleManifest({ ...manifest, agents: 'agents.js' }).ok).toBe(false);
   });
 
   it('refuses a version that it does not know, and names both', () => {
-    const result = parseBundleManifest({ ...manifest, bundleVersion: 2 });
+    const result = parseBundleManifest({ ...manifest, bundleVersion: 3 });
     expect(result).toEqual({
       ok: false,
       message:
-        'The bundle has version 2, and this platform reads version 1. Build the game again with this platform.',
+        'The bundle has version 3, and this platform reads versions 1 to 2. Build the game again with this platform.',
     });
   });
 

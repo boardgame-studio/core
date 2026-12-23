@@ -2,9 +2,10 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import {
   PlatformError,
-  randomAgent,
-  type AnyAgent,
-  type PlayerAgent,
+  randomBot,
+  type AnyBot,
+  type Bot,
+  type BotEntry,
   type PlayerId,
 } from '@boardgame-studio/sdk';
 import { playMatch } from '@boardgame-studio/runtime-headless';
@@ -28,18 +29,18 @@ export async function toProblem<Result>(load: () => Result | Promise<Result>): P
 
 /**
  * Loads a game bundle in Node.js, as a host does: checks its manifest and its hashes, imports the
- * rules and the agents, and checks them with `checkGame`. Throws a `Problem`.
+ * rules and the bots, and checks them with `checkGame`. Throws a `Problem`.
  */
 export async function loadBundle(
   folder: string,
 ): Promise<LoadedGame & { readonly bundle: Bundle }> {
   const bundle = readBundle(folder);
-  const { rules, agents } = bundle.manifest;
+  const { rules, bots } = bundle.manifest;
   const loaded = await toProblem(async () =>
     checkGame({
       manifest: toGameManifest(bundle),
       rules: await importModule(path.join(bundle.folder, rules)),
-      agents: agents === null ? null : await importModule(path.join(bundle.folder, agents)),
+      bots: bots === null ? null : await importModule(path.join(bundle.folder, bots)),
     }),
   );
   return { ...loaded, bundle };
@@ -50,25 +51,25 @@ const SEED = 'bgs build';
 const MAX_COMMANDS = 5000;
 
 /**
- * Plays one match with a game, to show that its rules and agents run where they are. Each agent
+ * Plays one match with a game, to show that its rules and bots run where they are. Each bot
  * makes one of the first moves, and random moves play the rest, so that the match is quick. A game
- * that does not list its moves is played by its first agent.
+ * that does not list its moves is played by its first bot.
  */
 export async function playBundle(
   game: AnyGame,
-  agents: ReadonlyMap<string, AnyAgent>,
+  bots: ReadonlyMap<string, BotEntry>,
 ): Promise<string> {
-  const list = [...agents.values()];
-  const fallback = game.getAvailableActions ? (randomAgent as AnyAgent) : list[0];
+  const list = [...bots.values()].map(({ bot }) => bot);
+  const fallback = game.getAvailableActions ? (randomBot as AnyBot) : list[0];
   if (!fallback) {
-    return 'The game has no agents and does not list its moves, so no match was played.';
+    return 'The game has no bots and does not list its moves, so no match was played.';
   }
   let moves = 0;
-  const agent: PlayerAgent<unknown, never> = {
+  const bot: Bot<unknown, never> = {
     chooseCommand: (choice) => {
       const chosen = list[moves] ?? fallback;
       moves += 1;
-      return (chosen as PlayerAgent<unknown, never>).chooseCommand(choice);
+      return (chosen as Bot<unknown, never>).chooseCommand(choice);
     },
   };
   const players: PlayerId[] = Array.from(
@@ -79,7 +80,7 @@ export async function playBundle(
     const session = await playMatch(game, {
       players,
       seed: SEED,
-      agents: () => agent,
+      bots: () => bot,
       maxCommands: MAX_COMMANDS,
     });
     const count = session.revision;

@@ -1,6 +1,6 @@
 import {
   createRandom,
-  randomAgent,
+  randomBot,
   type GameCommand,
   type GameDefinition,
   type GameEvent,
@@ -66,7 +66,7 @@ export function* generateSteps<
     seed: baseSeed = 'check',
     options,
     maxCommands = 10_000,
-    choose = (choice) => randomAgent.chooseCommand(choice),
+    choose = (choice) => randomBot.chooseCommand(choice),
   }: GeneratedMatches<View, Command> = {},
 ): Generator<Step<State, Command, Event, View, Options, PlayerEvent>, void> {
   const { min, max } = game.players;

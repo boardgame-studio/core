@@ -8,7 +8,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import path from 'node:path';
-import { build, searchForWorkspaceRoot, type InlineConfig, type Rolldown } from 'vite';
+import { build, searchForWorkspaceRoot, type InlineConfig, type Plugin, type Rolldown } from 'vite';
 import {
   BUNDLE_MANIFEST,
   BUNDLE_VERSION,
@@ -49,7 +49,7 @@ export interface BuildResult {
 export const BUNDLE_FOLDER = '.bgs/bundle';
 
 /**
- * Builds a game bundle (ADR 13): the rules and the agents as modules without imports, the clients,
+ * Builds a game bundle (ADR 13): the rules and the bots as modules without imports, the clients,
  * the assets, and `manifest.json` with the hash of every file. Then it loads the bundle and plays a
  * match with it. The same sources give the same bytes. Throws a `Problem` that says what is wrong.
  */
@@ -59,7 +59,7 @@ export async function buildGame(folder: string, options: BuildOptions = {}): Pro
   const out = path.resolve(options.out ?? path.join(project.folder, BUNDLE_FOLDER));
   prepareFolder(out);
 
-  log(`Building the rules${project.manifest.agents === undefined ? '' : ' and the agents'}…`);
+  log(`Building the rules${project.manifest.bots === undefined ? '' : ' and the bots'}…`);
   await buildRules(project, out);
   const clients = [];
   const folders = new Set<string>();
@@ -98,7 +98,7 @@ export async function buildGame(folder: string, options: BuildOptions = {}): Pro
       version,
     })),
     rules: 'rules.js',
-    agents: source.agents === undefined ? null : 'agents.js',
+    bots: source.bots === undefined ? null : 'bots.js',
     clients,
     assets,
     guides,
@@ -112,12 +112,8 @@ export async function buildGame(folder: string, options: BuildOptions = {}): Pro
   // What a host does with the bundle: check it, load it and play.
   log('Playing a match with the bundle…');
   const loaded = await loadBundle(out);
-  // The agents' names, as loading found them, for hosts that never run the code. The manifest is
-  // not one of the hashed files, so the content hash stays.
-  const named: BundleManifest = { ...manifest, agentNames: [...loaded.agents.keys()] };
-  writeFileSync(path.join(out, BUNDLE_MANIFEST), `${JSON.stringify(named, null, 2)}\n`);
-  log(await playBundle(loaded.game, loaded.agents));
-  return { folder: out, manifest: named, name: nameBundle(named) };
+  log(await playBundle(loaded.game, loaded.bots));
+  return { folder: out, manifest, name: nameBundle(manifest) };
 }
 
 /**
@@ -164,15 +160,20 @@ async function buildRules(project: Project, out: string): Promise<void> {
   const { folder, manifest } = project;
   const rules = path.join(folder, manifest.rules);
   const entry: Record<string, string> = { rules };
-  if (manifest.agents !== undefined) entry.agents = path.join(folder, manifest.agents);
+  const bots = manifest.bots === undefined ? null : path.join(folder, manifest.bots);
+  if (bots !== null) entry.bots = bots;
   const output = await runBuild(
     configure(project, out, {
-      plugins: [sandboxCheck(folder), gamePeers(searchForWorkspaceRoot(folder), () => [rules])],
+      plugins: [
+        sandboxCheck(folder),
+        gamePeers(searchForWorkspaceRoot(folder), () => [rules]),
+        ...(bots === null ? [] : [loadAfterRules(bots, rules)]),
+      ],
       build: {
         minify: false,
         lib: { entry, formats: ['es'], fileName: (_format, name) => `${name}.js` },
         rolldownOptions: {
-          // The agents import the rules, so the code that both use stays in `rules.js`.
+          // The bots import the rules, so the code that both use stays in `rules.js`.
           preserveEntrySignatures: 'allow-extension',
           // Module comments name paths from here, so the bytes do not depend on the shell.
           cwd: folder,
@@ -182,17 +183,32 @@ async function buildRules(project: Project, out: string): Promise<void> {
   );
   for (const chunk of output) {
     if (chunk.type !== 'chunk') continue;
-    const allowed = chunk.fileName === 'agents.js' ? ['rules.js'] : [];
+    const allowed = chunk.fileName === 'bots.js' ? ['rules.js'] : [];
     const extra = [...chunk.imports, ...chunk.dynamicImports].filter(
       (name) => !allowed.includes(name),
     );
-    if (!['rules.js', 'agents.js'].includes(chunk.fileName) || extra.length > 0) {
+    if (!['rules.js', 'bots.js'].includes(chunk.fileName) || extra.length > 0) {
       throw new Problem(
-        `The rules or the agents load code with import(), and a bundle holds them as single modules. Import the code at the top of the module instead.`,
+        `The rules or the bots load code with import(), and a bundle holds them as single modules. Import the code at the top of the module instead.`,
       );
     }
   }
   refuseStyles(output, 'The rules');
+}
+
+/**
+ * Makes the bots import the rules, also when their code does not. Otherwise code that both use, such
+ * as the SDK, could not stay in `rules.js`, and the bundle would get a third module.
+ */
+function loadAfterRules(bots: string, rules: string): Plugin {
+  const isFile = (id: string, file: string) => path.normalize(id.replace(/\?.*$/, '')) === file;
+  return {
+    name: 'bgs:load-after-rules',
+    transform(code, id) {
+      if (isFile(id, bots)) return { code: `${code}\nimport ${JSON.stringify(rules)};`, map: null };
+      return isFile(id, rules) ? { code, map: null, moduleSideEffects: true } : null;
+    },
+  };
 }
 
 async function buildClient(
@@ -298,6 +314,6 @@ function toFolderName(name: string, used: Set<string>): string {
 async function loadRules(project: Project, out: string): Promise<LoadedGame> {
   const rules = await importModule(path.join(out, 'rules.js'));
   return toProblem(() =>
-    checkGame({ manifest: { ...project.manifest, rules: 'rules.js' }, rules, agents: null }),
+    checkGame({ manifest: { ...project.manifest, rules: 'rules.js' }, rules, bots: null }),
   );
 }

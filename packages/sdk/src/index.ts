@@ -1,12 +1,17 @@
 export { z } from 'zod';
 export {
-  findAgents,
-  isAgent,
-  randomAgent,
-  type AnyAgent,
-  type PlayerAgent,
+  BOT_LIMITS,
+  defineBots,
+  describeBots,
+  findBots,
+  isBot,
+  randomBot,
+  type AnyBot,
+  type Bot,
+  type BotEntry,
+  type BotInfo,
   type PlayerChoice,
-} from './agent.js';
+} from './bot.js';
 export { findAssets } from './assets.js';
 export {
   dealCards,
@@ -58,7 +63,7 @@ export {
   type BundleManifest,
   type BundleManifestResult,
 } from './bundle-manifest.js';
-export { noOptions, type NoOptions } from './options.js';
+export { describeOptions, noOptions, type NoOptions } from './options.js';
 export { finishPhaseFor, isPhaseFinished, startPhase, type Phase } from './phases.js';
 export {
   parsePluginManifest,

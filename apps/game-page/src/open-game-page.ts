@@ -1,7 +1,7 @@
-import { PlatformError, z } from '@boardgame-studio/sdk';
+import { describeBots, describeOptions, PlatformError, type BotInfo } from '@boardgame-studio/sdk';
 import { checkGame, type GameInfo, type ToGame } from '@boardgame-studio/studio-protocol';
-import { getAgents } from './agents.js';
-import { startWorker } from './worker-agents.js';
+import { getBots } from './bots.js';
+import { startWorker } from './worker-bots.js';
 import { loadRenderer, type AnyGame, type GameModules } from './game-modules.js';
 import {
   openMatchTable,
@@ -109,15 +109,15 @@ export async function openGamePage(options: GamePageOptions): Promise<void> {
     const modules = await load();
     const loaded = checkGame(modules);
     const { game, describeEvent } = loaded;
-    const { agentWorker } = modules;
-    const agents = getAgents(loaded, agentWorker ? () => startWorker(agentWorker) : null);
+    const { botWorker } = modules;
+    const bots = getBots(loaded, botWorker ? () => startWorker(botWorker) : null);
     const baseOptions: Omit<MatchTableOptions, 'renderer'> = {
       stage,
       label: modules.manifest.name,
       commit,
       game,
       describeEvent,
-      agents,
+      bots,
       assets: modules.assets,
       onChange: (match) => {
         link.send({ type: 'match', match });
@@ -167,7 +167,7 @@ export async function openGamePage(options: GamePageOptions): Promise<void> {
         table = await openMatchTable(tableOptions, prepared, message);
       };
     };
-    link.send({ type: 'ready', game: describeGame(game, [...agents.keys()], modules) });
+    link.send({ type: 'ready', game: describeGame(game, describeBots(bots), modules) });
     for (const notice of loaded.notices) link.send({ type: 'notice', message: notice });
   } catch (error) {
     // The browser says only that a module is missing. The message of the server can come later.
@@ -176,24 +176,14 @@ export async function openGamePage(options: GamePageOptions): Promise<void> {
   }
 }
 
-function describeGame(game: AnyGame, agents: string[], { renderers }: GameModules): GameInfo {
+function describeGame(game: AnyGame, bots: BotInfo[], { renderers }: GameModules): GameInfo {
   const { id, version, players, optionsSchema } = game;
   return {
     id,
     version,
     players,
-    optionsSchema: toJsonSchema(optionsSchema),
-    agents,
+    optionsSchema: describeOptions(optionsSchema),
+    bots,
     renderers: renderers.map(({ name, kind }) => ({ name, kind })),
   };
-}
-
-function toJsonSchema(schema: z.ZodType): GameInfo['optionsSchema'] {
-  try {
-    // A function in the schema cannot be sent to another page, so only plain JSON stays.
-    const json = JSON.stringify(z.toJSONSchema(schema, { io: 'input' }));
-    return JSON.parse(json) as Record<string, unknown>;
-  } catch {
-    return null;
-  }
 }

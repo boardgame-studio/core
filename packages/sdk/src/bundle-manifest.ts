@@ -2,8 +2,11 @@ import { z } from 'zod';
 import { GAME_ID } from './game-definition.js';
 import { capability, versionRange } from './manifest.js';
 
-/** The version of the bundle format (ADR 13). A host refuses a version that it does not know. */
-export const BUNDLE_VERSION = 1;
+/**
+ * The version of the bundle format (ADR 13). Version 2 calls `agents` `bots`. A host also reads
+ * every version before, and refuses a version that it does not know (ADR 16).
+ */
+export const BUNDLE_VERSION = 2;
 
 /** The name of the manifest in a bundle. */
 export const BUNDLE_MANIFEST = 'manifest.json';
@@ -35,12 +38,7 @@ const bundleManifestSchema = z.strictObject({
     }),
   ),
   rules: bundlePath,
-  agents: bundlePath.nullable(),
-  /**
-   * The export names of the agents in `agents.js`, in the order of the module, so that a host can
-   * offer them without running the game's code. Bundles from before this field leave it out.
-   */
-  agentNames: z.array(z.string().min(1)).optional(),
+  bots: bundlePath.nullable(),
   clients: z.array(
     z.strictObject({
       name: z.string().trim().min(1),
@@ -59,6 +57,20 @@ const bundleManifestSchema = z.strictObject({
   contentHash: hash,
 });
 
+/** Version 1, from before "bot" was the word for a computer player. */
+const firstBundleManifestSchema = bundleManifestSchema
+  .omit({ bots: true })
+  .extend({
+    bundleVersion: z.literal(1),
+    agents: bundlePath.nullable(),
+    agentNames: z.array(z.string().min(1)).optional(),
+  })
+  .transform(({ agents, ...first }): BundleManifest => {
+    // A host asks the game for the names of its bots now.
+    delete first.agentNames;
+    return { ...first, bundleVersion: BUNDLE_VERSION, bots: agents };
+  });
+
 /**
  * The manifest of a game bundle: what `bgs build` writes, and what a host reads first (ADR 13).
  * Everything else in the bundle is listed in `files` with its hash.
@@ -69,16 +81,20 @@ export type BundleManifestResult =
   | { readonly ok: true; readonly manifest: BundleManifest }
   | { readonly ok: false; readonly message: string };
 
-/** Checks the parsed JSON of a bundle manifest. A version that this SDK does not know is refused. */
+/**
+ * Checks the parsed JSON of a bundle manifest, and turns an older version into the current one. A
+ * version that this SDK does not know is refused.
+ */
 export function parseBundleManifest(json: unknown): BundleManifestResult {
   const version = (json as { bundleVersion?: unknown } | null)?.bundleVersion;
-  if (typeof version === 'number' && version !== BUNDLE_VERSION) {
+  if (typeof version === 'number' && version !== 1 && version !== BUNDLE_VERSION) {
     return {
       ok: false,
-      message: `The bundle has version ${String(version)}, and this platform reads version ${String(BUNDLE_VERSION)}. Build the game again with this platform.`,
+      message: `The bundle has version ${String(version)}, and this platform reads versions 1 to ${String(BUNDLE_VERSION)}. Build the game again with this platform.`,
     };
   }
-  const result = bundleManifestSchema.safeParse(json);
+  const schema = version === 1 ? firstBundleManifestSchema : bundleManifestSchema;
+  const result = schema.safeParse(json);
   return result.success
     ? { ok: true, manifest: result.data }
     : { ok: false, message: z.prettifyError(result.error) };

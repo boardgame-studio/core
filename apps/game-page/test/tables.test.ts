@@ -1,13 +1,12 @@
 import game from '@boardgame-studio/core-test-games/marks';
 import { createSession } from '@boardgame-studio/core-engine';
-import { PlatformError, randomAgent, reject } from '@boardgame-studio/sdk';
+import { PlatformError, randomBot, reject } from '@boardgame-studio/sdk';
 import {
   RENDERER_PROTOCOL_VERSION,
   type RendererUpdate,
 } from '@boardgame-studio/renderer-protocol';
 import type { MatchReport, MatchSettings } from '@boardgame-studio/studio-protocol';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { AnyAgent } from '../src/agents.js';
 import type { AnyGame, AnyRenderer } from '../src/game-modules.js';
 import { openMatchTable, prepareMatch, type MatchTableOptions } from '../src/match-table.js';
 import { openReplayTable, prepareReplay } from '../src/replay-table.js';
@@ -15,8 +14,8 @@ import { openReplayTable, prepareReplay } from '../src/replay-table.js';
 const anyGame = game as unknown as AnyGame;
 const settings: MatchSettings = {
   seats: [
-    { name: 'Ana', agent: null },
-    { name: 'Boris', agent: null },
+    { name: 'Ana', bot: null },
+    { name: 'Boris', bot: null },
   ],
   options: {},
   seed: 'tables',
@@ -63,7 +62,7 @@ function prepare(gameOfTable: AnyGame = anyGame) {
     game: gameOfTable,
     renderer,
     describeEvent: null,
-    agents: new Map<string, AnyAgent>([['Random', randomAgent]]),
+    bots: new Map([['Random', { id: 'Random', name: 'Random', bot: randomBot }]]),
     assets: {},
     onChange: (report) => reports.push(report),
     onNotice: () => undefined,
@@ -141,7 +140,7 @@ describe('the match table', () => {
 
   it('pauses the computer players when the developer takes back a move', async () => {
     const table = prepare();
-    const seats = [settings.seats[0], { name: 'Bot', agent: 'Random' }];
+    const seats = [settings.seats[0], { name: 'Bot', bot: 'Random' }];
     const { match } = await openMatch(table, { settings: { ...settings, seats } as MatchSettings });
     match.submit('player-1', { type: 'PLACE_MARK', cell: 0 });
     match.undo();
@@ -152,14 +151,14 @@ describe('the match table', () => {
 
   it('refuses a seat with a computer player that the game does not have', () => {
     const table = prepare();
-    const seats = [{ name: 'Bot', agent: 'Clever' }, settings.seats[1]];
+    const seats = [{ name: 'Bot', bot: 'Clever' }, settings.seats[1]];
     const start = () =>
       prepareMatch(table.options, {
         settings: { ...settings, seats } as MatchSettings,
         from: null,
       });
     expect(start).toThrow(PlatformError);
-    expect(start).toThrow(/no computer player "Clever"/);
+    expect(start).toThrow(/no bot with the ID "Clever"/);
   });
 
   it('continues a saved match exactly where it was', async () => {

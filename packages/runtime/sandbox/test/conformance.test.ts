@@ -1,5 +1,5 @@
 import marks, * as marksModule from '@boardgame-studio/core-test-games/marks';
-import { randomAgent, type GameDefinition } from '@boardgame-studio/sdk';
+import { randomBot, type GameDefinition } from '@boardgame-studio/sdk';
 import { describe, expect, it } from 'vitest';
 import {
   checkConformance,
@@ -10,29 +10,29 @@ import {
   type GameExecutionProvider,
 } from '../src/index.js';
 
-const honest: BundleModules = { rules: marksModule, agents: { random: randomAgent } };
+const honest: BundleModules = { rules: marksModule, bots: { random: randomBot } };
 
 const cases: ConformanceCase[] = [
   {
-    name: 'marks with one agent',
-    bundle: { contentHash: 'marks', rules: '', agents: '' },
+    name: 'marks with one bot',
+    bundle: { contentHash: 'marks', rules: '', bots: '' },
     game: { id: marks.id, version: marks.version },
     setup: { players: ['ana', 'boris'], seed: 'one' },
-    agents: { boris: 'random' },
+    bots: { boris: 'random' },
   },
   {
-    name: 'marks with two agents',
-    bundle: { contentHash: 'marks', rules: '', agents: '' },
+    name: 'marks with two bots',
+    bundle: { contentHash: 'marks', rules: '', bots: '' },
     game: { id: marks.id, version: marks.version },
     setup: { players: ['ana', 'boris'], seed: 'two' },
-    agents: { ana: 'random', boris: 'random' },
+    bots: { ana: 'random', boris: 'random' },
   },
   {
     name: 'marks with undo',
-    bundle: { contentHash: 'marks', rules: '', agents: '' },
+    bundle: { contentHash: 'marks', rules: '', bots: '' },
     game: { id: marks.id, version: marks.version },
     setup: { players: ['ana', 'boris'], seed: 'three', allowUndo: true },
-    agents: { boris: 'random' },
+    bots: { boris: 'random' },
   },
 ];
 
@@ -52,7 +52,7 @@ function leaky(): BundleModules {
         }),
       },
     },
-    agents: honest.agents,
+    bots: honest.bots,
   };
 }
 
@@ -85,10 +85,11 @@ describe('the conformance suite', () => {
     const inner = reference();
     const tampering: GameExecutionProvider = {
       name: 'tampering',
+      describe: (bundle, limits) => inner.describe(bundle, limits),
       async step(bundle, request, limits) {
         const outcome = await inner.step(bundle, request, limits);
         return outcome.ok && outcome.result.outcome === 'committed'
-          ? { ...outcome, result: { ...outcome.result, agentMoves: outcome.result.agentMoves + 1 } }
+          ? { ...outcome, result: { ...outcome.result, botMoves: outcome.result.botMoves + 1 } }
           : outcome;
       },
     };

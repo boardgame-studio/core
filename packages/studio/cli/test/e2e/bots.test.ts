@@ -6,7 +6,7 @@ import { startMatch, startStudio, useBrowser } from './studio.js';
 
 const open = useBrowser();
 
-const AGENTS = `
+const BOTS = `
 /** Never answers, so the page must stop it. */
 export const stuck = {
   timeLimit: 500,
@@ -18,14 +18,14 @@ export const stuck = {
 };
 `;
 
-describe('the agents of a game', () => {
+describe('the bots of a game', () => {
   it('think in a worker, and get a random move when they are over their time', async () => {
     const folder = createFolder();
     copyGame('tic-tac-toe', folder);
-    writeFileSync(path.join(folder, 'core/src/agents.ts'), AGENTS);
+    writeFileSync(path.join(folder, 'core/src/bots.ts'), BOTS);
     const manifestFile = path.join(folder, 'game.json');
     const manifest = JSON.parse(readFileSync(manifestFile, 'utf8')) as Record<string, unknown>;
-    writeFileSync(manifestFile, JSON.stringify({ ...manifest, agents: 'core/src/agents.ts' }));
+    writeFileSync(manifestFile, JSON.stringify({ ...manifest, bots: 'core/src/bots.ts' }));
 
     const studio = await open(await startStudio(folder));
     const { page, game } = studio;
@@ -33,7 +33,7 @@ describe('the agents of a game', () => {
     await startMatch(studio);
     await game.getByText('Your turn. You play X.').waitFor({ state: 'attached' });
     await game.locator('[data-cell="4"]').press('Enter');
-    // The page stays responsive while the agent thinks, and goes on with a random move.
+    // The page stays responsive while the bot thinks, and goes on with a random move.
     await page
       .getByRole('status')
       .getByText(

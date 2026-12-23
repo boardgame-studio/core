@@ -1,5 +1,5 @@
 import marks, * as marksModule from '@boardgame-studio/core-test-games/marks';
-import { accept, randomAgent } from '@boardgame-studio/sdk';
+import { accept, randomBot } from '@boardgame-studio/sdk';
 import { describe, expect, it } from 'vitest';
 import {
   canonicalJson,
@@ -14,14 +14,14 @@ import {
   type StepResult,
 } from '../src/index.js';
 
-const modules = { rules: marksModule, agents: { random: randomAgent } };
+const modules = { rules: marksModule, bots: { random: randomBot } };
 const expected = { id: marks.id, version: marks.version };
 const setup = { players: ['ana', 'boris'], seed: 'sandbox' };
 
-const start = (agents: Record<string, string> = {}): StepRequest => ({
+const start = (bots: Record<string, string> = {}): StepRequest => ({
   contractVersion: SANDBOX_CONTRACT_VERSION,
   kind: 'start',
-  agents,
+  bots,
   setup,
 });
 
@@ -30,7 +30,7 @@ function committed(result: StepResult) {
   return result;
 }
 
-/** A started match where Ana plays by hand and Boris is a server agent. */
+/** A started match where Ana plays by hand and Boris is a server bot. */
 async function started() {
   const request = start({ boris: 'random' });
   const result = committed(await executeStep(modules, request));
@@ -44,7 +44,7 @@ function commandOf(result: Extract<StepResult, { outcome: 'committed' }>, comman
   return {
     contractVersion: SANDBOX_CONTRACT_VERSION,
     kind: 'command',
-    agents: { boris: 'random' },
+    bots: { boris: 'random' },
     savedMatch: result.savedMatch,
     playerId: 'ana',
     command,
@@ -64,7 +64,7 @@ describe('a step inside the sandbox', () => {
     });
   });
 
-  it('applies a command, then lets the server agent answer, in one step', async () => {
+  it('applies a command, then lets the server bot answer, in one step', async () => {
     const { result: first } = await started();
     const request = commandOf(first);
     const result = committed(await executeStep(modules, request));
@@ -72,8 +72,8 @@ describe('a step inside the sandbox', () => {
       first.savedMatch.revision + 1,
       first.savedMatch.revision + 2,
     ]);
-    expect(result.agentMoves).toBe(1);
-    // The agent's seat chooses no commands on a screen.
+    expect(result.botMoves).toBe(1);
+    // The bot's seat chooses no commands on a screen.
     const boris = result.revisions[0]?.updates.find(({ playerId }) => playerId === 'boris');
     expect(boris?.actions).toEqual([]);
     expect(result.revisions[0]?.updates[0]?.commandId).toBe('c1');
@@ -109,7 +109,7 @@ describe('a step inside the sandbox', () => {
     const timeout: StepRequest = {
       contractVersion: SANDBOX_CONTRACT_VERSION,
       kind: 'timeout',
-      agents: {},
+      bots: {},
       savedMatch: first.savedMatch,
       limitId: 'turn-0',
     };
@@ -169,16 +169,16 @@ describe('a step inside the sandbox', () => {
     expect(checkStepResult(illegal, refused, DEFAULT_LIMITS, expected).ok).toBe(true);
   });
 
-  it('stops agents at the move limit, and a continue step goes on from there', async () => {
-    const limits = { ...DEFAULT_LIMITS, maxAgentMoves: 3 };
+  it('stops bots at the move limit, and a continue step goes on from there', async () => {
+    const limits = { ...DEFAULT_LIMITS, maxBotMoves: 3 };
     const request = start({ ana: 'random', boris: 'random' });
     const first = committed(await executeStep(modules, request, limits));
-    expect(first.agentMoves).toBe(3);
+    expect(first.botMoves).toBe(3);
     expect(first.savedMatch.revision).toBe(3);
     const next: StepRequest = {
       contractVersion: SANDBOX_CONTRACT_VERSION,
       kind: 'continue',
-      agents: { ana: 'random', boris: 'random' },
+      bots: { ana: 'random', boris: 'random' },
       savedMatch: first.savedMatch,
     };
     const second = committed(await executeStep(modules, next, limits));
@@ -186,11 +186,11 @@ describe('a step inside the sandbox', () => {
     expect(checkStepResult(next, second, limits, expected).ok).toBe(true);
   });
 
-  it('plays one random legal move as a fallback, without the code of the agent', async () => {
+  it('plays one random legal move as a fallback, without the code of the bot', async () => {
     let calls = 0;
     const broken = {
       rules: marksModule,
-      agents: {
+      bots: {
         broken: {
           chooseCommand() {
             calls += 1;
@@ -199,14 +199,14 @@ describe('a step inside the sandbox', () => {
         },
       },
     };
-    const agents = { ana: 'broken', boris: 'broken' };
+    const bots = { ana: 'broken', boris: 'broken' };
     const first = committed(
-      await executeStep(broken, start(agents), { ...DEFAULT_LIMITS, maxAgentMoves: 0 }),
+      await executeStep(broken, start(bots), { ...DEFAULT_LIMITS, maxBotMoves: 0 }),
     );
     const next: StepRequest = {
       contractVersion: SANDBOX_CONTRACT_VERSION,
       kind: 'continue',
-      agents,
+      bots,
       savedMatch: first.savedMatch,
     };
     expect(await executeStepSafely(broken, next)).toMatchObject({
@@ -218,26 +218,26 @@ describe('a step inside the sandbox', () => {
     const fallback: StepRequest = { ...next, fallback: true };
     const moved = committed(await executeStep(broken, fallback));
     expect(calls).toBe(1);
-    // One move only, although Boris is an agent too.
-    expect(moved.agentMoves).toBe(1);
+    // One move only, although Boris is a bot too.
+    expect(moved.botMoves).toBe(1);
     expect(moved.savedMatch.revision).toBe(1);
     expect(checkStepResult(fallback, moved, DEFAULT_LIMITS, expected).ok).toBe(true);
     // The same match gives the same move.
     expect(canonicalJson(await executeStep(broken, fallback))).toBe(canonicalJson(moved));
 
-    const two = { ...moved, agentMoves: 2 };
+    const two = { ...moved, botMoves: 2 };
     expect(checkStepResult(fallback, two, DEFAULT_LIMITS, expected)).toMatchObject({
       ok: false,
       failure: { code: 'INVALID_RESULT' },
     });
   });
 
-  it('has no fallback when no agent is to move, or when the game lists no moves', async () => {
+  it('has no fallback when no bot is to move, or when the game lists no moves', async () => {
     const { result } = await started();
     const next: StepRequest = {
       contractVersion: SANDBOX_CONTRACT_VERSION,
       kind: 'continue',
-      agents: { boris: 'random' },
+      bots: { boris: 'random' },
       savedMatch: result.savedMatch,
       fallback: true,
     };
@@ -249,32 +249,32 @@ describe('a step inside the sandbox', () => {
     const silent = { ...marks, getAvailableActions: undefined };
     const outcome = await executeStepSafely(
       { ...modules, rules: { default: silent } },
-      { ...next, agents: { ana: 'random' } },
+      { ...next, bots: { ana: 'random' } },
     );
     expect(outcome).toMatchObject({ ok: false, failure: { code: 'EXECUTION_ERROR' } });
     expect(outcome.ok ? '' : outcome.failure.message).toContain('NO_AVAILABLE_ACTIONS');
   });
 
-  it('takes back steps in a match that allows undo, and the agents wait', async () => {
+  it('takes back steps in a match that allows undo, and the bots wait', async () => {
     const request: StepRequest = {
       ...start({ boris: 'random' }),
       kind: 'start',
       setup: { ...setup, allowUndo: true },
     };
     const begun = committed(await executeStep(modules, request));
-    // Ana moves, and the agent answers in the same step: revisions 1 and 2.
+    // Ana moves, and the bot answers in the same step: revisions 1 and 2.
     const moved = committed(await executeStep(modules, commandOf(begun)));
     expect(moved.savedMatch.revision).toBe(2);
 
     const undo: StepRequest = {
       contractVersion: SANDBOX_CONTRACT_VERSION,
       kind: 'undo',
-      agents: { boris: 'random' },
+      bots: { boris: 'random' },
       savedMatch: moved.savedMatch,
       steps: 2,
     };
     const undone = committed(await executeStep(modules, undo));
-    expect(undone.agentMoves).toBe(0);
+    expect(undone.botMoves).toBe(0);
     expect(undone.revisions.map(({ revision }) => revision)).toEqual([3]);
     expect(undone.savedMatch.history.at(-1)).toMatchObject({ kind: 'undo', revision: 3, to: 0 });
     // Back at the start: Ana's turn again, with the same actions as at revision 0.
@@ -294,9 +294,9 @@ describe('a step inside the sandbox', () => {
       code: 'INVALID_ARGUMENT',
       revision: 3,
     });
-    // The trusted side refuses an undo that let an agent move.
+    // The trusted side refuses an undo that let a bot move.
     expect(
-      checkStepResult(undo, { ...undone, agentMoves: 1 }, DEFAULT_LIMITS, expected),
+      checkStepResult(undo, { ...undone, botMoves: 1 }, DEFAULT_LIMITS, expected),
     ).toMatchObject({ ok: false });
   });
 
@@ -306,7 +306,7 @@ describe('a step inside the sandbox', () => {
     const undo: StepRequest = {
       contractVersion: SANDBOX_CONTRACT_VERSION,
       kind: 'undo',
-      agents: { boris: 'random' },
+      bots: { boris: 'random' },
       savedMatch: moved.savedMatch,
     };
     expect(await executeStep(modules, undo)).toMatchObject({
@@ -318,7 +318,7 @@ describe('a step inside the sandbox', () => {
 
   it('turns an error of the game into EXECUTION_ERROR, without the state of the match', async () => {
     const broken = {
-      agents: modules.agents,
+      bots: modules.bots,
       rules: {
         default: {
           ...marks,
@@ -334,11 +334,11 @@ describe('a step inside the sandbox', () => {
     if (!outcome.ok) expect(outcome.failure.message).toContain('Out of cheese.');
   });
 
-  it('fails a bundle without a game, or a seat whose agent does not exist', async () => {
+  it('fails a bundle without a game, or a seat whose bot does not exist', async () => {
     const noGame = await executeStepSafely({ rules: {} }, start());
     expect(noGame.ok ? '' : noGame.failure.message).toMatch(/^INVALID_BUNDLE/);
-    const noAgent = await executeStepSafely(modules, start({ boris: 'genius' }));
-    expect(noAgent.ok ? '' : noAgent.failure.message).toMatch(/^UNKNOWN_AGENT/);
+    const noBot = await executeStepSafely(modules, start({ boris: 'genius' }));
+    expect(noBot.ok ? '' : noBot.failure.message).toMatch(/^UNKNOWN_BOT/);
   });
 });
 
@@ -363,7 +363,7 @@ describe('the checks of the trusted side', () => {
   it('refuses results that do not have the shape of the contract', async () => {
     const { request, result, r0, r1 } = await good();
     refuses(request, { ...result, extra: true }, 'INVALID_RESULT');
-    refuses(request, { ...result, contractVersion: 2 }, 'INVALID_RESULT');
+    refuses(request, { ...result, contractVersion: 1 }, 'INVALID_RESULT');
     refuses(request, { ...result, outcome: 'maybe' }, 'INVALID_RESULT');
     refuses(request, null, 'INVALID_RESULT');
     refuses(request, { toJSON: () => undefined }, 'INVALID_RESULT');
@@ -442,7 +442,7 @@ describe('the checks of the trusted side', () => {
     refuses(request, result, 'EXECUTION_LIMIT', { ...DEFAULT_LIMITS, outputBytes: 100 });
     refuses(request, result, 'EXECUTION_LIMIT', { ...DEFAULT_LIMITS, maxDepth: 3 });
     refuses(request, result, 'EXECUTION_LIMIT', { ...DEFAULT_LIMITS, maxEvents: 0 });
-    refuses(request, result, 'EXECUTION_LIMIT', { ...DEFAULT_LIMITS, maxAgentMoves: 0 });
+    refuses(request, result, 'EXECUTION_LIMIT', { ...DEFAULT_LIMITS, maxBotMoves: 0 });
     let deep: unknown = 1;
     for (let level = 0; level < 10_000; level++) deep = [deep];
     refuses(request, { ...result, deep }, 'EXECUTION_LIMIT');

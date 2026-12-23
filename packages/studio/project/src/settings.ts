@@ -10,7 +10,7 @@ export const ANTHROPIC_KEY = 'ANTHROPIC_API_KEY';
 
 export const DEFAULT_SETTINGS: LocalSettings = {
   port: 4700,
-  agentTimeLimit: 5000,
+  botTimeLimit: 5000,
   aiModel: 'claude-opus-5-5',
 };
 
@@ -45,7 +45,10 @@ export class SettingsStore {
       const saved = z
         .record(z.string(), z.unknown())
         .parse(JSON.parse(readFileSync(this.#file, 'utf8')));
-      return localSettingsSchema.parse({ ...DEFAULT_SETTINGS, ...saved });
+      // Files from before the word "bot" call the limit `agentTimeLimit`.
+      const { agentTimeLimit, ...rest } = saved;
+      const old = agentTimeLimit === undefined ? {} : { botTimeLimit: agentTimeLimit };
+      return localSettingsSchema.parse({ ...DEFAULT_SETTINGS, ...old, ...rest });
     } catch {
       throw new Problem(
         `The settings in ${this.#file} are damaged. Correct the file, or delete it to use the defaults.`,
