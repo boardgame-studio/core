@@ -46,10 +46,13 @@ So a whole `game.json` can be:
   "id": "hearts",
   "name": "Hearts",
   "description": "Avoid the hearts, or take them all.",
+  "version": "0.1.0",
   "platform": "^0.1.0",
   "tags": ["cards"]
 }
 ```
+
+`version` is the version of the game for people: three numbers, such as `1.2.0`. It names the build (`hearts@1.2.0+taA5U5MG9qHs`). You choose when to increase it. A common way is the last number for a repair, the middle one for something new, and the first one for a game that plays differently. The whole number `version` in the rules is another one: it says whether a saved match still fits.
 
 A part can be somewhere else when `game.json` names its path, in `rules`, `bots`, `metrics`, `clients`, `assets`, `cover`, `background` or `guides`. A part has one place: the build stops when `game.json` names one and the standard place has another. It also stops when a standard folder has no `index.ts`, a path does not exist, a guide has no heading, or an image has another type or is too large. The message names the file and what to do.
 

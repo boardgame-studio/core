@@ -89,7 +89,10 @@ describe('the manifest of a bundle', () => {
     );
   });
 
-  it('names a bundle by its game, rules version and content hash', () => {
+  it('names a bundle by its game, version and content hash', () => {
     expect(nameBundle(manifest)).toBe('hearts@3+abcccccccccc');
+    expect(nameBundle({ ...manifest, version: '1.2.0' })).toBe('hearts@1.2.0+abcccccccccc');
+    expect(parseBundleManifest({ ...manifest, version: '1.2.0' }).ok).toBe(true);
+    expect(parseBundleManifest({ ...manifest, version: '1.2' }).ok).toBe(false);
   });
 });

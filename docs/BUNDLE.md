@@ -38,6 +38,7 @@ bundle/
 | Field                             | What it holds                                                                        |
 | --------------------------------- | ------------------------------------------------------------------------------------ |
 | `bundleVersion`                   | `3`. A host also reads versions 1 and 2, and refuses a version that it does not know |
+| `version`                         | From `game.json`, such as `1.2.0`. The field is only there when the game has it      |
 | `id`, `rulesVersion`, `players`   | From the game definition                                                             |
 | `name`, `description`, `platform` | From `game.json`                                                                     |
 | `plugins`                         | The `id`, `package` and installed `version` of each plugin                           |
@@ -51,7 +52,7 @@ bundle/
 
 The content hash covers the whole manifest, so a new description gives a new build, also when no file has changed. `contentOfBundle` of the SDK gives the text to hash. In versions 1 and 2 the hash covers only `files`.
 
-`parseBundleManifest` of the SDK checks a manifest. `nameBundle` names a bundle by its game, rules version and content hash, such as `hearts@1+taA5U5MG9qHs`.
+`parseBundleManifest` of the SDK checks a manifest. `nameBundle` names a bundle by its game, version and content hash, such as `hearts@1.2.0+taA5U5MG9qHs`. A game without a `version` has its rules version there: `hearts@1+taA5U5MG9qHs`.
 
 ## The sandbox
 

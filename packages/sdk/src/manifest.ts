@@ -5,6 +5,11 @@ export const projectPath = z.string().regex(/^(?!.*(?:^|\/)\.\.?(?:\/|$))[^/\\:]
   error: 'Expected a path inside the project, such as "src/rules/index.ts".',
 });
 
+/** Three numbers, such as `1.2.0`. */
+export const gameVersion = z.string().regex(/^(?:0|[1-9]\d{0,5})(?:\.(?:0|[1-9]\d{0,5})){2}$/, {
+  error: 'Expected three numbers, such as "1.2.0".',
+});
+
 const version = String.raw`(?:\^|~|[<>]=?|=)?\d+(?:\.(?:\d+|x)){0,2}(?:-[0-9A-Za-z.-]+)?`;
 export const versionRange = z
   .string()
@@ -57,6 +62,11 @@ const manifestSchema = z
       .optional(),
     name: z.string().trim().min(1),
     description: z.string().trim().min(1),
+    /**
+     * The version of the game for people, such as `1.2.0`. From version 4. The whole number in the
+     * rules is another one: it says whether a saved match still fits.
+     */
+    version: gameVersion.optional(),
     /** The platform versions that the game supports. */
     platform: versionRange,
     /** The module whose default export is the game definition. Required before version 4. */
@@ -121,7 +131,7 @@ const manifestSchema = z
           message: 'Expected the path of the rules, such as "core/src/rules/index.ts".',
         });
       }
-      for (const name of ['defaultClient', 'cover', 'background'] as const) {
+      for (const name of ['version', 'defaultClient', 'cover', 'background'] as const) {
         if (manifest[name] === undefined) continue;
         context.addIssue({
           code: 'custom',

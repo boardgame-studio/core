@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { GAME_ID } from './game-definition.js';
-import { capability, versionRange } from './manifest.js';
+import { capability, versionRange, gameVersion } from './manifest.js';
 
 /**
  * The version of the bundle format (ADR 13). Version 2 calls `agents` `bots`. Version 3 adds the
@@ -25,6 +25,8 @@ const hash = z.string().regex(/^sha256-[A-Za-z0-9+/]{43}=$/, {
 const bundleManifestSchema = z.strictObject({
   bundleVersion: z.literal(BUNDLE_VERSION),
   id: z.string().regex(GAME_ID),
+  /** From `game.json`. Only there when the game has one, so that older hosts still read the others. */
+  version: gameVersion.optional(),
   rulesVersion: z.int().min(1),
   name: z.string().trim().min(1),
   description: z.string().trim().min(1),
@@ -153,8 +155,11 @@ function sortKeys(value: unknown): unknown {
   );
 }
 
-/** The name of a bundle: the game, its rules version, and the start of its content hash. */
-export function nameBundle({ id, rulesVersion, contentHash }: BundleManifest): string {
+/**
+ * The name of a bundle: the game, its version, and the start of its content hash. A game without a
+ * version has the one of its rules there.
+ */
+export function nameBundle({ id, version, rulesVersion, contentHash }: BundleManifest): string {
   const digest = contentHash.slice('sha256-'.length).replace(/[+/=]/g, '').slice(0, 12);
-  return `${id}@${String(rulesVersion)}+${digest}`;
+  return `${id}@${version ?? String(rulesVersion)}+${digest}`;
 }

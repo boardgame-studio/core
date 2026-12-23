@@ -66,6 +66,9 @@ export async function buildGame(folder: string, options: BuildOptions = {}): Pro
   prepareFolder(out);
   log(describeParts(project.manifest));
   for (const note of inspectFolder(project.folder).notes) log(`Note: ${note}`);
+  if (project.manifest.manifestVersion === 4 && project.manifest.version === undefined) {
+    log('Note: The game has no version. Add one to game.json, such as "version": "0.1.0".');
+  }
   const source = new SourceFiles(project.folder);
   source.add(path.join(project.folder, 'game.json'));
 
@@ -111,6 +114,7 @@ export async function buildGame(folder: string, options: BuildOptions = {}): Pro
   const content: Omit<BundleManifest, 'contentHash'> = {
     bundleVersion: BUNDLE_VERSION,
     id: game.id,
+    ...(gameManifest.version === undefined ? {} : { version: gameManifest.version }),
     rulesVersion: game.version,
     name: gameManifest.name,
     description: gameManifest.description,

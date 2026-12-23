@@ -51,6 +51,7 @@ The Studio saves matches in `.bgs/`. Git ignores this folder.
 
 1. Change the description in `game.json`.
 2. Change the rules and the client, and keep the tests up to date.
-3. After you share the game, increase `version` in the rules when the same moves could end differently.
+3. Increase `version` in `game.json` when you share a new build. It is the version for people, such as `0.2.0`.
+4. After you share the game, increase `version` in the rules when the same moves could end differently. It says whether a saved match still fits.
 
 Rules must be deterministic. Use `context.random` instead of `Math.random()`, and never read the clock.

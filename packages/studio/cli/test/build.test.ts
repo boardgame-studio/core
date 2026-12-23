@@ -16,6 +16,7 @@ import {
   isBundle,
   isGame,
   readBundle,
+  toGameManifest,
 } from '@boardgame-studio/studio-project';
 import { buildGame } from '../src/build/build-game.js';
 import { BUILD_SOURCE, type BuildSource } from '../src/build/build-source.js';
@@ -147,8 +148,11 @@ export default defineMetrics([{ id: 'goal', name: 'Goal', description: 'The goal
     expect(source.folders).toEqual(expect.arrayContaining(['client/assets', 'docs/guides']));
 
     // The same files with another description are another build.
-    write({ description: 'Another text.' });
+    expect(lines).toContainEqual(expect.stringContaining('The game has no version.'));
+    write({ description: 'Another text.', version: '1.2.0' });
     const other = await buildGame(folder, { out: path.join(createFolder(), 'bundle') });
+    expect(other.name).toMatch(/^three-fronts@1\.2\.0\+/);
+    expect(toGameManifest(readBundle(other.folder)).version).toBe('1.2.0');
     expect(other.manifest.files).toEqual(built.manifest.files);
     expect(other.manifest.contentHash).not.toBe(built.manifest.contentHash);
 

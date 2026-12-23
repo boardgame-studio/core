@@ -3,6 +3,7 @@
   "id": "pig",
   "name": "Pig",
   "description": "Roll the die as often as you dare, but a 1 loses the points of your turn.",
+  "version": "0.1.0",
   "platform": "^0.0.0",
   "capabilities": ["randomness"],
   "tags": ["dice", "push-your-luck"]
