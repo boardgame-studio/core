@@ -305,6 +305,56 @@ export default defineMetrics([
 
 `bgs build` measures a match, so a metric that breaks stops the build. In a real match, a metric that breaks is left out, and the rest of the report stays. Players never see a report, but you see values from hidden information if you track them. [ADR 21](ADR/0021-match-reports.md) explains the design.
 
+## Simulations and their charts
+
+`bgs simulate` builds the game, lets its bots play many matches, and writes a report with charts to `.bgs/reports`. The page needs no server and no internet.
+
+```sh
+bgs simulate --matches 5000 --bots easy,hard
+bgs simulate --again "2026-12-23 17-05-09"
+```
+
+- The bots move one seat on after each match, so that a strong seat does not look like a strong bot. `--no-rotate` keeps them where they are.
+- `--again` runs the experiment of a report once more, and says whether every match went the same.
+- Ctrl+C stops the run and keeps the matches that are over. The command ends with the code 1 when a match failed.
+
+An optional `analytics.json` in the folder of the game chooses what a report shows:
+
+```json
+{
+  "version": 1,
+  "sections": [
+    {
+      "title": "Does gold win?",
+      "show": [
+        { "metric": "game.gold", "chart": "leader", "title": "The richest player wins" },
+        { "metric": "game.gold", "chart": "timeline", "by": "bot" },
+        "turns"
+      ]
+    }
+  ],
+  "hide": ["forced"]
+}
+```
+
+- `show` has the ID of a metric for all its usual charts, or an object for one of them, with your own `title` and `description` if you like. The metrics of your game start with `game.`.
+- `by` is `all`, `seat` or `bot`.
+- What no section names comes after them. `hide` leaves out a metric, and `"others": false` leaves out all of them.
+
+| Metric                        | Charts                                                                                                     |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `win-rate`                    | `bars`, `grid`, `timeline`                                                                                 |
+| `endings`                     | `bars`                                                                                                     |
+| `turns`, `commands`, `margin` | `histogram`                                                                                                |
+| `score`, `forced`             | `spread`, `histogram`                                                                                      |
+| `choices`                     | `timeline`, `spread`, `histogram`                                                                          |
+| `actions`                     | `bars`, `timeline`, `winners`                                                                              |
+| `events`                      | `table`                                                                                                    |
+| A number of the game          | `histogram`, for each player also `spread`, with `timeline` also `timeline`, and with `best` also `leader` |
+| A flag or a word of the game  | `bars`, and for each player also `winners`                                                                 |
+
+It holds settings only, so a change to it needs no new release. `bgs build` checks it.
+
 ## Time limits
 
 Rules never read a clock. A game with a time limit declares it, and the runtime measures the time.

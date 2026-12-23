@@ -1,48 +1,66 @@
-import type { GameMetric } from '@boardgame-studio/sdk';
 import {
   REPORT_PARTS as PARTS,
   REPORT_POINTS as POINTS,
   type MatchReport,
 } from '@boardgame-studio/core-engine';
-import type { Experiment } from './experiment.js';
-import { gameMetricId } from './metrics.js';
+import { gameMetricId, type MetricInfo } from './metrics.js';
 import type { Group, Summary, Wins } from './format.js';
-import type { MatchRecord } from './run-batch.js';
 import { binsFor, distributionOf, meanOf, percentile, shareRange } from './statistics.js';
 
 /** A finished match, with everything by seat. */
 interface Finished {
   readonly data: MatchReport;
-  /** The bot in each seat, as its place in `Experiment.bots`. */
+  /** The bot in each seat, as its place in the groups. */
   readonly entries: readonly number[];
   readonly won: readonly boolean[];
   readonly scores: readonly (number | null)[];
 }
 
-/** Turns the records of an experiment into its numbers. The order of the records has no effect. */
-export function summarize(
-  { bots }: Experiment,
-  metrics: readonly GameMetric<never, never>[],
-  records: readonly MatchRecord[],
+/** One match of many, with who sat where. */
+export interface CombinedMatch {
+  /** `null` for a match that could not even start, or that a host had to stop. */
+  readonly report: MatchReport | null;
+  /** Why the match broke. The default is what the report says. */
+  readonly failure?: { readonly code: string } | null;
+  /** For each seat, the group of its player, from 0: a bot of an experiment, or for example people. */
+  readonly entries: readonly number[];
+}
+
+/** What to combine, besides the matches. */
+export interface CombineOptions {
+  /** The number of seats, or the highest one when matches differ. */
+  readonly seats: number;
+  /** The number of groups that `entries` can name. */
+  readonly groups: number;
+  readonly metrics: readonly MetricInfo[];
+}
+
+/** Combines the reports of many matches, real or simulated, into numbers. */
+export function combineReports(
+  all: readonly CombinedMatch[],
+  { seats, groups: groupCount, metrics }: CombineOptions,
 ): Summary {
-  // Adding in another order could change the last digit of a sum.
-  const ordered = [...records].sort((a, b) => a.index - b.index);
-  const matches = ordered.flatMap(({ seats, report }): Finished[] =>
+  const matches = all.flatMap(({ report, entries }): Finished[] =>
     report?.ending !== 'finished'
       ? []
       : [
           {
             data: report,
-            entries: seats.map(({ entry }) => entry),
-            won: seats.map((_seat, seat) => report.winners?.includes(seat) === true),
-            scores: seats.map((_seat, seat) => report.scores?.[seat] ?? null),
+            entries,
+            won: report.players.map((_player, seat) => report.winners?.includes(seat) === true),
+            scores: report.players.map((_player, seat) => report.scores?.[seat] ?? null),
           },
         ],
   );
-  const places = bots.map((_bot, place) => place);
+  const places = Array.from({ length: seats }, (_item, place) => place);
+  const kinds = Array.from({ length: groupCount }, (_item, place) => place);
+  const own = metrics.filter(({ source }) => source === 'game');
   const failures: Record<string, number> = {};
-  for (const { failure } of ordered) {
-    if (failure) failures[failure.code] = (failures[failure.code] ?? 0) + 1;
+  let failed = 0;
+  for (const { report, failure = report?.failure } of all) {
+    if (!failure) continue;
+    failed += 1;
+    failures[failure.code] = (failures[failure.code] ?? 0) + 1;
   }
 
   const winsWhere = (belongs: (match: Finished, seat: number) => boolean) => {
@@ -59,9 +77,12 @@ export function summarize(
   };
 
   /** Splits the numbers of a metric by seat and by bot. */
-  const spread = (metric: string, valuesOf: (match: Finished) => readonly (number | null)[]) => {
+  const spread = (
+    metric: string,
+    valuesOf: (match: Finished) => readonly (number | null)[],
+    perPlayer = true,
+  ) => {
     const found = matches.map((match) => ({ match, values: valuesOf(match) }));
-    const perPlayer = found.some(({ values }) => values.length > 1);
     const pick = (belongs: (match: Finished, seat: number) => boolean) =>
       found.flatMap(({ match, values }) =>
         values.filter((value, seat): value is number => value !== null && belongs(match, seat)),
@@ -69,9 +90,12 @@ export function summarize(
     const all = pick(() => true);
     if (all.length === 0) return [];
     const bins = binsFor(all);
-    const groups = (belongs: (match: Finished, seat: number, place: number) => boolean) =>
+    const groups = (
+      list: readonly number[],
+      belongs: (match: Finished, seat: number, place: number) => boolean,
+    ) =>
       perPlayer
-        ? places.map((place) =>
+        ? list.map((place) =>
             distributionOf(
               pick((match, seat) => belongs(match, seat, place)),
               bins,
@@ -84,27 +108,26 @@ export function summarize(
         start: bins.start,
         step: bins.step,
         all: distributionOf(all, bins),
-        seats: groups((_match, seat, place) => seat === place),
-        bots: groups((match, seat, place) => match.entries[seat] === place),
+        seats: groups(places, (_match, seat, place) => seat === place),
+        bots: groups(kinds, (match, seat, place) => match.entries[seat] === place),
       },
     ];
   };
   const single = (metric: string, valueOf: (match: Finished) => number | null) =>
-    spread(metric, (match) => [valueOf(match)]);
+    spread(metric, (match) => [valueOf(match)], false);
 
   return {
-    matches: ordered.length,
+    matches: all.length,
     endings: {
       won: matches.filter(({ won }) => won.includes(true)).length,
       withoutWinner: matches.filter(({ won }) => !won.includes(true)).length,
-      unfinished: ordered.filter(({ result, failure }) => result === null && failure === null)
-        .length,
-      failed: ordered.filter(({ failure }) => failure !== null).length,
+      unfinished: all.length - matches.length - failed,
+      failed,
     },
     failures,
     seats: places.map((place) => winsWhere((_match, seat) => seat === place)),
-    bots: places.map((place) => winsWhere((match, seat) => match.entries[seat] === place)),
-    botsBySeat: places.map((entry) =>
+    bots: kinds.map((place) => winsWhere((match, seat) => match.entries[seat] === place)),
+    botsBySeat: kinds.map((entry) =>
       places.map((place) =>
         winsWhere((match, seat) => seat === place && match.entries[seat] === entry),
       ),
@@ -122,18 +145,19 @@ export function summarize(
           decisions ? (100 * forced) / decisions : null,
         ),
       ),
-      ...metrics.flatMap(({ id, kind = 'number' }) =>
+      ...own.flatMap(({ id, kind, per }) =>
         kind === 'number'
           ? spread(
-              gameMetricId(id),
-              ({ data }) => (data.metrics[id]?.values ?? []) as (number | null)[],
+              id,
+              ({ data }) => (valuesOf(data, id)?.values ?? []) as (number | null)[],
+              per === 'player',
             )
           : [],
       ),
     ],
-    words: metrics.flatMap((metric) => summarizeWords(metric, matches, places)),
-    problems: summarizeProblems(ordered),
-    actions: summarizeActions(matches, places),
+    words: own.flatMap((metric) => summarizeWords(metric, matches, places, kinds)),
+    problems: summarizeProblems(all),
+    actions: summarizeActions(matches, places, kinds),
     choicesByPart: Array.from({ length: PARTS }, (_item, part) => {
       const counts = matches.map(({ data }) => data.choices[part]);
       const decisions = counts.reduce((sum, count) => sum + (count?.decisions ?? 0), 0);
@@ -141,9 +165,12 @@ export function summarize(
       return decisions === 0 ? null : choices / decisions;
     }),
     events: summarizeEvents(matches),
-    timelines: metrics.flatMap((metric) => summarizeTimeline(metric, matches, places)),
+    timelines: own.flatMap((metric) => summarizeTimeline(metric, matches, places, kinds)),
   };
 }
+
+/** The values of a metric of the game, whose ID in a report has no `game.`. */
+const valuesOf = (data: MatchReport, id: string) => data.metrics[id.slice(gameMetricId('').length)];
 
 function winsOf(wins: number, played: number): Wins {
   const [low, high] = shareRange(wins, played);
@@ -151,50 +178,53 @@ function winsOf(wins: number, played: number): Wins {
 }
 
 function summarizeWords(
-  metric: GameMetric<never, never>,
+  metric: MetricInfo,
   matches: readonly Finished[],
   places: readonly number[],
+  kinds: readonly number[],
 ): Summary['words'] {
-  const { id, kind, perPlayer } = metric;
-  if (kind !== 'flag' && kind !== 'word') return [];
+  const { id, kind } = metric;
+  if (kind === 'number') return [];
+  const perPlayer = metric.per === 'player';
   const found = matches.flatMap(({ data, won, entries }) =>
-    (data.metrics[id]?.values ?? []).flatMap((value, seat) =>
+    (valuesOf(data, id)?.values ?? []).flatMap((value, seat) =>
       value === null ? [] : [{ value, seat, entry: entries[seat], won: won[seat] === true }],
     ),
   );
   if (found.length === 0) return [];
   const words: readonly (readonly [word: string, value: string | boolean])[] =
     kind === 'word'
-      ? metric.words.map((word) => [word, word])
+      ? (metric.words ?? []).map((word) => [word, word])
       : [
           ['Yes', true],
           ['No', false],
         ];
   return [
     {
-      metric: gameMetricId(id),
+      metric: id,
       rows: words.map(([word, value]) => {
         const own = found.filter((item) => item.value === value);
-        const by = (belongs: (item: (typeof own)[number], place: number) => boolean) =>
-          perPlayer === true
-            ? places.map((place) => own.filter((item) => belongs(item, place)).length)
-            : [];
+        const by = (
+          list: readonly number[],
+          belongs: (item: (typeof own)[number], place: number) => boolean,
+        ) =>
+          perPlayer ? list.map((place) => own.filter((item) => belongs(item, place)).length) : [];
         return {
           word,
           count: own.length,
           share: own.length / found.length,
-          seats: by(({ seat }, place) => seat === place),
-          bots: by(({ entry }, place) => entry === place),
-          wins: perPlayer === true ? winsOf(own.filter(({ won }) => won).length, own.length) : null,
+          seats: by(places, ({ seat }, place) => seat === place),
+          bots: by(kinds, ({ entry }, place) => entry === place),
+          wins: perPlayer ? winsOf(own.filter(({ won }) => won).length, own.length) : null,
         };
       }),
     },
   ];
 }
 
-function summarizeProblems(records: readonly MatchRecord[]): Summary['problems'] {
+function summarizeProblems(matches: readonly CombinedMatch[]): Summary['problems'] {
   const problems = new Map<string, Summary['problems'][number]>();
-  for (const { report } of records) {
+  for (const { report } of matches) {
     for (const { metric, message } of report?.problems ?? []) {
       // One example is enough: the message can have other numbers in each match.
       const known = problems.get(metric) ?? { metric: gameMetricId(metric), message, matches: 0 };
@@ -215,6 +245,7 @@ function marginOf({ scores, won }: Finished): number | null {
 function summarizeActions(
   matches: readonly Finished[],
   places: readonly number[],
+  kinds: readonly number[],
 ): Summary['actions'] {
   const types = new Set(matches.flatMap(({ data }) => data.actions.map(({ type }) => type)));
   const totals = { all: 0, winners: 0, others: 0 };
@@ -224,7 +255,7 @@ function summarizeActions(
       count: 0,
       matches: 0,
       seats: places.map(() => 0),
-      bots: places.map(() => 0),
+      bots: kinds.map(() => 0),
       winners: 0,
       others: 0,
       parts: Array<number>(PARTS).fill(0),
@@ -272,14 +303,15 @@ function summarizeEvents(matches: readonly Finished[]): Summary['events'] {
 }
 
 function summarizeTimeline(
-  metric: GameMetric<never, never>,
+  metric: MetricInfo,
   matches: readonly Finished[],
   places: readonly number[],
+  kinds: readonly number[],
 ): Summary['timelines'] {
-  if (metric.kind === 'flag' || metric.kind === 'word' || !metric.timeline) return [];
+  if (metric.kind !== 'number' || metric.timeline !== true) return [];
   const points = Array.from({ length: POINTS }, (_item, point) => point);
   const valuesAt = ({ data }: Finished, point: number) =>
-    data.metrics[metric.id]?.timeline?.[point] ?? [];
+    valuesOf(data, metric.id)?.timeline?.[point] ?? [];
   const curve = (belongs: (match: Finished, seat: number) => boolean): Group => {
     const sorted = points.map((point) =>
       matches
@@ -299,7 +331,7 @@ function summarizeTimeline(
     };
   };
 
-  const best = metric.perPlayer === true ? metric.best : undefined;
+  const { best } = metric;
   const leaderWins = points.map((point) => {
     if (best === undefined) return null;
     const leaders = matches.flatMap((match) => {
@@ -316,13 +348,13 @@ function summarizeTimeline(
       ? null
       : { matches: leaders.length, rate: leaders.filter(Boolean).length / leaders.length };
   });
-  const perPlayer = metric.perPlayer === true;
+  const perPlayer = metric.per === 'player';
   return [
     {
-      metric: gameMetricId(metric.id),
+      metric: metric.id,
       all: curve(() => true),
       seats: perPlayer ? places.map((place) => curve((_match, seat) => seat === place)) : [],
-      bots: perPlayer ? places.map((place) => curve((m, seat) => m.entries[seat] === place)) : [],
+      bots: perPlayer ? kinds.map((place) => curve((m, seat) => m.entries[seat] === place)) : [],
       leaderWins: best === undefined ? null : leaderWins,
     },
   ];

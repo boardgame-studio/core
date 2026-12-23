@@ -1,14 +1,20 @@
+import { rm, writeFile } from 'node:fs/promises';
+import path from 'node:path';
 import { parseReport, type SimulationReport } from '@boardgame-studio/runtime-batch';
 import { Problem } from '@boardgame-studio/studio-project';
-import type { SaveInfo } from '@boardgame-studio/studio-protocol';
+import { saveNameSchema, type SaveInfo } from '@boardgame-studio/studio-protocol';
 import { SaveStore } from '../server/saves.js';
+
+const REPORTS = '.bgs/reports';
 
 /** Keeps the simulation reports of a game as JSON files in `.bgs/reports` of its folder. */
 export class ReportStore {
   readonly #files: SaveStore;
+  readonly #folder: string;
 
   constructor(gameFolder: string) {
-    this.#files = new SaveStore(gameFolder, '.bgs/reports');
+    this.#files = new SaveStore(gameFolder, REPORTS);
+    this.#folder = path.join(gameFolder, REPORTS);
   }
 
   /** The newest first. */
@@ -33,7 +39,29 @@ export class ReportStore {
     return this.#files.write(name, `${JSON.stringify(report)}\n`);
   }
 
-  delete(name: string): Promise<void> {
-    return this.#files.delete(name);
+  /** Keeps the page of a report beside it, and returns its file. */
+  async writePage(name: string, html: string): Promise<string> {
+    // Writing the report has checked the folder and the name.
+    const file = this.#pageOf(name);
+    await writeFile(file, html);
+    return file;
+  }
+
+  async delete(name: string): Promise<void> {
+    await this.#files.delete(name);
+    await rm(this.#pageOf(name), { force: true });
+  }
+
+  isName(name: string): boolean {
+    return saveNameSchema.safeParse(name).success;
+  }
+
+  /** The file of a report. */
+  fileOf(name: string): string {
+    return path.join(this.#folder, `${name}.json`);
+  }
+
+  #pageOf(name: string): string {
+    return path.join(this.#folder, `${name}.html`);
   }
 }

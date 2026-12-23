@@ -1,0 +1,114 @@
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { run } from '../src/run.js';
+import { describeReport, simulateGame } from '../src/simulate/simulate-game.js';
+import { copyGame, createFolder } from '../../project/test/game-folder.js';
+
+const TIMEOUT = { timeout: 60_000 };
+
+describe('bgs simulate', () => {
+  let folder: string;
+  beforeEach(() => {
+    folder = createFolder();
+    copyGame('tic-tac-toe', folder);
+  });
+  afterEach(() => {
+    process.exitCode = undefined;
+    vi.restoreAllMocks();
+  });
+
+  it('plays the matches, and keeps a report and its page', TIMEOUT, async () => {
+    const progress = vi.fn();
+    const { report, files } = await simulateGame(folder, {
+      matches: 40,
+      seed: 'cli',
+      name: 'first',
+      progress,
+    });
+    expect(report).toMatchObject({
+      game: { id: 'tic-tac-toe', contentHash: expect.stringMatching(/^sha256-/) as string },
+      experiment: { seed: 'cli', matches: 40, bots: ['Random', 'Random'], rotateSeats: true },
+      summary: { matches: 40, endings: { failed: 0 } },
+    });
+    expect(progress).toHaveBeenLastCalledWith('40 of 40 matches, 100%');
+    expect(files.data).toBe(path.join(folder, '.bgs/reports/first.json'));
+    expect(readFileSync(files.page, 'utf8')).toContain('Wins by seat');
+    expect(describeReport(report)).toMatch(
+      /^40 matches in \d+ seconds?\nWins by seat, with the range of the real rate:\n {2}Seat 1 +\d+%/,
+    );
+
+    const lines: string[] = [];
+    const again = await simulateGame(folder, { again: 'first', log: (line) => lines.push(line) });
+    expect(lines.at(-1)).toBe('Every match went as before.');
+    expect(again.report.matches).toEqual(report.matches);
+  });
+
+  it('shows what analytics.json says', TIMEOUT, async () => {
+    const file = path.join(folder, 'analytics.json');
+    const write = (json: object) => {
+      writeFileSync(file, JSON.stringify({ version: 1, ...json }));
+    };
+    write({ sections: [{ title: 'My section', show: ['turns'] }], others: false });
+    const { files } = await simulateGame(folder, { matches: 5, name: 'chosen' });
+    const page = readFileSync(files.page, 'utf8');
+    expect(page).toContain('My section');
+    expect(page).not.toContain('Wins by seat');
+    write({ hide: ['gold'] });
+    await expect(simulateGame(folder, { matches: 5 })).rejects.toThrow('no metric "gold"');
+    writeFileSync(file, JSON.stringify({ version: 1 }));
+  });
+
+  it('says what is wrong before it plays', TIMEOUT, async () => {
+    const wrong = (options: Parameters<typeof simulateGame>[1]) => simulateGame(folder, options);
+    await expect(wrong({ name: '../out' })).rejects.toThrow(/Use letters/);
+    await expect(wrong({ again: 'nothing' })).rejects.toThrow('There is no report "nothing"');
+    await expect(wrong({ bots: ['hard'] })).rejects.toThrow('no bot "hard". Choose from: Random.');
+    await expect(wrong({ players: 5 })).rejects.toThrow('needs 2 players, but this is 5');
+    await expect(run(['simulate', folder, '--matches', 'many'])).rejects.toThrow(
+      '--matches needs a whole number from 1, but got "many".',
+    );
+    await expect(run(['simulate', folder, '--options', '{'])).rejects.toThrow(/needs JSON/);
+    await expect(run(['simulate', folder, '--again', 'a', '--seed', 'b'])).rejects.toThrow(
+      'it does not go with --seed',
+    );
+  });
+
+  it('keeps the matches that are over when it is stopped', TIMEOUT, async () => {
+    const stop = new AbortController();
+    const { report, files } = await simulateGame(folder, {
+      matches: 100_000,
+      name: 'stopped',
+      signal: stop.signal,
+      progress: () => {
+        stop.abort();
+      },
+    });
+    expect(report.cancelled).toBe(true);
+    expect(report.summary.matches).toBeGreaterThan(0);
+    expect(existsSync(files.data)).toBe(true);
+    expect(describeReport(report)).toContain('stopped early: 100,000 were planned');
+  });
+
+  it('prints a summary, and ends with 1 when a match failed', TIMEOUT, async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    await run(['simulate', folder, '--matches', '4', '--name', 'fine', '--workers', '1']);
+    expect(log.mock.lastCall?.[0]).toContain('Report: ');
+    expect(process.exitCode).toBeUndefined();
+
+    const rules = path.join(folder, 'core/src/rules/index.ts');
+    const code = readFileSync(rules, 'utf8');
+    const mistake =
+      "if (state.board[0] === 'p2' && state.board[8] === 'p1') throw new Error('Oops.');";
+    writeFileSync(
+      rules,
+      code.replace('  if (state.board[cell]', `  ${mistake}\n  if (state.board[cell]`),
+    );
+    await run(['simulate', folder, '--matches', '100', '--seed', 'f', '--workers', '2']);
+    expect(process.exitCode).toBe(1);
+    expect(log.mock.lastCall?.[0]).toMatch(
+      /Failed: \d+\n {2}Game code failed, \d+ matches\. The first is number \d+: .*Oops\./,
+    );
+    writeFileSync(rules, code);
+  });
+});

@@ -1,7 +1,7 @@
 /**
- * Small charts as SVG text, for the page of a report. They need no library and no script. Every
- * mark has its exact values in `data-tip`, which the page shows on hover and on focus, and every
- * chart comes with a table of the same numbers.
+ * Small charts as SVG text. They need no library and no script. Every mark has its exact values in
+ * `data-tip`, which a page can show on hover and on focus, and every chart comes with a table of the
+ * same numbers. The colors come from the classes: `fill-1` to `fill-8`, `heat-0` to `heat-6`, and so on.
  */
 
 export const escape = (text: string): string =>
@@ -18,7 +18,7 @@ export const percent = (share: number): string =>
   `${(share * 100).toFixed(share > 0 && share < 0.1 ? 1 : 0)}%`;
 
 export interface Chart {
-  readonly svg: string;
+  readonly svg: string | null;
   /** The names of the series with their colors, from 1. Empty for a single series. */
   readonly legend?: readonly { readonly name: string; readonly color: number }[];
   readonly table: {
@@ -74,6 +74,82 @@ const barUp = (x: number, base: number, width: number, height: number, kind: str
   return `<path d="M${at(x)} ${at(base)}v${at(r - height)}q0 ${-r} ${r} ${-r}h${at(width - 2 * r)}q${r} 0 ${r} ${r}v${at(height - r)}z" class="${kind}" ${attr}/>`;
 };
 
+/** A chart as plain data, so that another program can draw it in its own way. */
+export type ChartSpec =
+  | {
+      readonly type: 'bars';
+      readonly rows: readonly ShareRow[];
+      /** The share of everyone if all were the same. */
+      readonly even?: number;
+      /** The heads of the table: the row, the share, and the detail. */
+      readonly head?: readonly string[];
+    }
+  | {
+      readonly type: 'histogram';
+      readonly unit: string;
+      readonly start: number;
+      readonly step: number;
+      readonly bins: readonly number[];
+      readonly median: number;
+    }
+  | { readonly type: 'spread'; readonly rows: readonly Spread[] }
+  | ({
+      readonly type: 'lines';
+      readonly series: readonly Series[];
+      readonly points: readonly string[];
+      /** The values are shares from 0 to 1. */
+      readonly percent?: boolean;
+    } & LineOptions)
+  | {
+      readonly type: 'stacked';
+      readonly series: readonly { readonly name: string; readonly counts: readonly number[] }[];
+      readonly columns: readonly string[];
+      readonly axis: string;
+    }
+  | {
+      readonly type: 'pairs';
+      readonly names: readonly [string, string];
+      readonly rows: readonly { readonly label: string; readonly a: number; readonly b: number }[];
+    }
+  | {
+      readonly type: 'grid';
+      readonly columns: readonly string[];
+      readonly rows: readonly {
+        readonly label: string;
+        readonly cells: readonly { readonly share: number; readonly detail: string }[];
+      }[];
+    }
+  | {
+      readonly type: 'table';
+      readonly head: readonly string[];
+      readonly rows: readonly (readonly string[])[];
+    };
+
+/** Draws a chart. A table has no picture. */
+export function drawChart(name: string, spec: ChartSpec): Chart {
+  switch (spec.type) {
+    case 'bars':
+      return shareBars(name, spec.rows, spec);
+    case 'histogram':
+      return histogram(name, spec.unit, spec, spec.median);
+    case 'spread':
+      return spreads(name, spec.rows);
+    case 'lines':
+      return lines(name, spec.series, spec.points, {
+        ...spec,
+        write: spec.percent === true ? percent : format,
+      });
+    case 'stacked':
+      return stackedShares(name, spec.series, spec.columns, spec.axis);
+    case 'pairs':
+      return pairs(name, spec.names, spec.rows);
+    case 'grid':
+      return heatmap(name, spec.columns, spec.rows);
+    case 'table':
+      return { svg: null, table: { head: spec.head, rows: spec.rows } };
+  }
+}
+
 export interface ShareRow {
   readonly label: string;
   readonly share: number;
@@ -83,7 +159,7 @@ export interface ShareRow {
 }
 
 /** Shares as bars, each with its range, and a line for what would be even. */
-export function shareBars(
+function shareBars(
   name: string,
   rows: readonly ShareRow[],
   { even, head = ['', 'Share', ''] }: { even?: number; head?: readonly string[] } = {},
@@ -140,7 +216,7 @@ export function shareBars(
 }
 
 /** How often each size happens. `marks` are named lines, such as the median. */
-export function histogram(
+function histogram(
   name: string,
   unit: string,
   { start, step, bins }: { start: number; step: number; bins: readonly number[] },
@@ -223,7 +299,7 @@ export interface Spread {
 }
 
 /** Where the numbers of each group are: most of them, the middle half, and the median. */
-export function spreads(name: string, rows: readonly Spread[]): Chart {
+function spreads(name: string, rows: readonly Spread[]): Chart {
   const ticks = ticksOf(
     Math.min(...rows.map(({ p5 }) => p5)),
     Math.max(...rows.map(({ p95 }) => p95)),
@@ -273,27 +349,29 @@ export interface Series {
   readonly band?: readonly [low: readonly (number | null)[], high: readonly (number | null)[]];
 }
 
+interface LineOptions {
+  readonly from?: number;
+  readonly to?: number;
+  readonly reference?: { readonly name: string; readonly value: number };
+  /** How many matches each point comes from, for the hover and the table. */
+  readonly matches?: readonly (number | null)[];
+  /** What the points are. */
+  readonly axis: string;
+}
+
 /** Lines over the course of something. One hover shows every line at that point. */
-export function lines(
+function lines(
   name: string,
   series: readonly Series[],
   points: readonly string[],
   {
-    write = format,
+    write,
     from,
     to,
     reference,
     matches,
     axis,
-  }: {
-    write?: (value: number) => string;
-    from?: number;
-    to?: number;
-    reference?: { readonly name: string; readonly value: number };
-    /** How many matches each point comes from, for the hover and the table. */
-    matches?: readonly (number | null)[];
-    axis: string;
-  },
+  }: LineOptions & { readonly write: (value: number) => string },
 ): Chart {
   const known = series
     .flatMap(({ values, band }) => [...values, ...(band?.[0] ?? []), ...(band?.[1] ?? [])])
@@ -400,7 +478,7 @@ export function lines(
 }
 
 /** What each part of something is made of. The columns all have the same height. */
-export function stackedShares(
+function stackedShares(
   name: string,
   series: readonly { readonly name: string; readonly counts: readonly number[] }[],
   columns: readonly string[],
@@ -460,7 +538,7 @@ export function stackedShares(
 }
 
 /** Two shares of the same thing, joined by a line. */
-export function pairs(
+function pairs(
   name: string,
   [first, second]: readonly [string, string],
   rows: readonly { readonly label: string; readonly a: number; readonly b: number }[],
@@ -503,7 +581,7 @@ export function pairs(
 }
 
 /** A grid of shares, darker where the share is higher. */
-export function heatmap(
+function heatmap(
   name: string,
   columns: readonly string[],
   rows: readonly {
