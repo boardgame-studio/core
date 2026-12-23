@@ -26,6 +26,14 @@ export interface PlayOptions<View, Command> extends Limits {
   readonly bots: (playerId: PlayerId) => Bot<View, Command>;
 }
 
+export interface StartOptions<Session> {
+  /**
+   * Gets the session before the first move. When the match breaks and `playMatch` throws, the
+   * session still has everything up to the last command that worked.
+   */
+  readonly onStart?: (session: Session) => void;
+}
+
 /**
  * Plays a match to the end.
  *
@@ -61,10 +69,15 @@ export async function playMatch<
   PlayerEvent extends GameEvent,
 >(
   game: GameDefinition<State, Command, Event, View, Options, PlayerEvent>,
-  { bots, ...limits }: PlayOptions<View, Command>,
+  {
+    bots,
+    onStart,
+    ...limits
+  }: PlayOptions<View, Command> &
+    StartOptions<GameSession<State, Command, Event, View, Options, PlayerEvent>>,
 ): Promise<GameSession<State, Command, Event, View, Options, PlayerEvent>> {
   const botOf = new Map<PlayerId, Bot<View, Command>>();
-  const choices = playByChoices(game, limits);
+  const choices = playByChoices(game, limits, onStart);
   let step = choices.next();
   while (!step.done) {
     const { playerId } = step.value;
@@ -86,6 +99,7 @@ function* playByChoices<
 >(
   game: GameDefinition<State, Command, Event, View, Options, PlayerEvent>,
   { maxCommands = 10_000, ...setup }: Limits,
+  onStart?: (session: GameSession<State, Command, Event, View, Options, PlayerEvent>) => void,
 ): Generator<
   PlayerChoice<View, Command>,
   GameSession<State, Command, Event, View, Options, PlayerEvent>,
@@ -98,6 +112,7 @@ function* playByChoices<
     );
   }
   const session = createSession(game, setup);
+  onStart?.(session);
   const generators = new Map<PlayerId, SeededRandom>(
     session.players.map((playerId) => [
       playerId,

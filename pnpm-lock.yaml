@@ -187,6 +187,19 @@ importers:
         specifier: workspace:*
         version: link:../../core/testkit
 
+  packages/runtime/batch:
+    dependencies:
+      '@boardgame-studio/runtime-headless':
+        specifier: workspace:*
+        version: link:../headless
+      '@boardgame-studio/sdk':
+        specifier: workspace:*
+        version: link:../../sdk
+    devDependencies:
+      '@boardgame-studio/core-test-games':
+        specifier: workspace:*
+        version: link:../../core/test-games
+
   packages/runtime/headless:
     dependencies:
       '@boardgame-studio/core-engine':

@@ -9,6 +9,8 @@
     { "path": "packages/core/engine/test" },
     { "path": "packages/runtime/headless" },
     { "path": "packages/runtime/headless/test" },
+    { "path": "packages/runtime/batch" },
+    { "path": "packages/runtime/batch/test" },
     { "path": "packages/runtime/sandbox" },
     { "path": "packages/runtime/sandbox/test" },
     { "path": "packages/runtime/sandbox-node" },

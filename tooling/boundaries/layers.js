@@ -11,6 +11,8 @@ export const layers = {
   sdk: { platform: [], npm: ['zod'] },
   'core-engine': { platform: ['sdk'], npm: ['zod'] },
   'runtime-headless': { platform: ['sdk', 'core-engine'], npm: [] },
+  // Many matches of one experiment. No Node.js, so that a sandbox can run it too.
+  'runtime-batch': { platform: ['sdk', 'runtime-headless'], npm: [] },
   // The contract for running a bundle's steps in a sandbox (ADR 14). No Cloudflare, no Node.js.
   'runtime-sandbox': { platform: ['sdk', 'core-engine'], npm: [] },
   // Runs bundles in Node.js worker threads, for local and self-hosted servers.

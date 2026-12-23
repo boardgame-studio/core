@@ -1,0 +1,38 @@
+{
+  "name": "@boardgame-studio/runtime-batch",
+  "version": "0.1.0-next.9",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/boardgame-studio/core.git",
+    "directory": "packages/runtime/batch"
+  },
+  "homepage": "https://github.com/boardgame-studio/core/blob/main/docs/PACKAGES.md",
+  "bugs": "https://github.com/boardgame-studio/core/issues",
+  "description": "Plays many matches of one experiment with bots, and any of them again",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/.tsbuildinfo"
+  ],
+  "dependencies": {
+    "@boardgame-studio/sdk": "workspace:*",
+    "@boardgame-studio/runtime-headless": "workspace:*"
+  },
+  "devDependencies": {
+    "@boardgame-studio/core-test-games": "workspace:*"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

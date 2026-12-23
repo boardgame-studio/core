@@ -382,6 +382,25 @@ Cover at least setup, legal moves, illegal moves, the end of the game, and what 
 
 `playMatch` from `@boardgame-studio/runtime-headless` plays a complete match with computer players. `expectReplay` plays a saved match again and checks that it still ends in the same way.
 
+`runBatch` from `@boardgame-studio/runtime-batch` plays many matches of one experiment, one after the other:
+
+```js
+import { runBatch } from '@boardgame-studio/runtime-batch';
+
+const experiment = { seed: 'night-1', matches: 100, bots: ['Random', 'Random'] };
+const records = [];
+// A game with bots gives them as `findBots(botsModule)`.
+for await (const record of runBatch({ game, bots: new Map() }, experiment)) {
+  records.push(record);
+}
+```
+
+- `bots` has one bot ID for each seat. `Random` is there for every game that lists its actions.
+- With `rotateSeats`, each bot plays each seat in turn, so that a strong seat does not look like a strong bot. Use a number of matches that the number of seats divides.
+- Every match has a seed of its own, made from the seed of the experiment. The same experiment always gives the same matches.
+- A match that breaks is recorded with its `failure`, and the run goes on.
+- `replayBatchMatch` plays one match again and returns its session. `save()` gives the replay, also for a broken match: it ends at the last command that worked.
+
 ### Testing a client
 
 [CLIENTS.md](CLIENTS.md) explains how to write a client. In short:
