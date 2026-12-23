@@ -1,5 +1,11 @@
 # @boardgame-studio/sdk
 
+## 0.1.0-next.11
+
+### Patch Changes
+
+- [#108](https://github.com/boardgame-studio/core/pull/108) [`7be6454`](https://github.com/boardgame-studio/core/commit/7be6454db478cdce899066bc4d82bd60ca593af0) Thanks [@maleksandar](https://github.com/maleksandar)! - A sandbox makes the report of a match: `report` of a `GameExecutionProvider`, checked with `checkReport`. A bundle source can have `metrics`, and the description of a game lists them. A provider answers every call with `runInSandbox`.
+
 ## 0.1.0-next.10
 
 ### Patch Changes
