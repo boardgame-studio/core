@@ -1,9 +1,9 @@
 import { ENGINE_VERSION } from '@boardgame-studio/core-engine';
-import { findNonJson, PlatformError, z, type GameMetric } from '@boardgame-studio/sdk';
+import { findNonJson, PlatformError, z, type MetricDescription } from '@boardgame-studio/sdk';
 import type { Experiment } from './experiment.js';
 import { FORMAT, FORMAT_VERSION, reportSchema, type SimulationReport } from './format.js';
 import { describeMetrics } from './metrics.js';
-import type { MatchRecord } from './run-batch.js';
+import type { SimulatedMatch } from './play.js';
 import { combineReports } from './summarize.js';
 
 /** What a report needs besides the matches. */
@@ -11,8 +11,8 @@ export interface ReportInfo {
   readonly game: SimulationReport['game'];
   readonly experiment: Experiment;
   readonly botNames: readonly string[];
-  /** The metrics of the game definition. */
-  readonly metrics?: readonly GameMetric<never, never>[] | undefined;
+  /** What the game tracks. */
+  readonly metrics?: readonly MetricDescription[] | undefined;
   readonly cancelled?: boolean;
   readonly createdAt: Date;
   readonly duration: number;
@@ -20,7 +20,7 @@ export interface ReportInfo {
 
 export function createReport(
   { game, experiment, botNames, metrics = [], cancelled = false, createdAt, duration }: ReportInfo,
-  records: readonly MatchRecord[],
+  records: readonly SimulatedMatch[],
 ): SimulationReport {
   const infos = describeMetrics(metrics);
   const ordered = [...records].sort((a, b) => a.index - b.index);
@@ -44,16 +44,13 @@ export function createReport(
       })),
       { seats: experiment.bots.length, groups: experiment.bots.length, metrics: infos },
     ),
-    matches: ordered.map(({ index, seed, seats, commands, result, failure, report }) => ({
+    matches: ordered.map(({ index, seed, commands, failure, report }) => ({
       index,
       seed,
       commands,
       turns: report?.ending === 'finished' ? report.turns : null,
-      winners:
-        result && seats.flatMap((s, seat) => (result.winners.includes(s.playerId) ? [seat] : [])),
-      scores: result?.scores
-        ? seats.map(({ playerId }) => result.scores?.[playerId] ?? null)
-        : null,
+      winners: report?.winners ?? null,
+      scores: report?.scores ?? null,
       failure,
       metrics: Object.fromEntries(
         Object.entries(report?.metrics ?? {}).map(([id, { values }]) => [id, values]),

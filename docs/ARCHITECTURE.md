@@ -87,6 +87,7 @@ flowchart BT
     RKIT[renderer-testkit] --> PROTOCOL
     HEADLESS[runtime-headless] --> ENGINE
     BATCH[runtime-batch] --> HEADLESS
+    BATCH --> SANDBOX[runtime-sandbox]
     LOCAL[runtime-local] --> ENGINE
     LOCAL --> PROTOCOL
     GAMEPAGE[Game page] --> LOCAL

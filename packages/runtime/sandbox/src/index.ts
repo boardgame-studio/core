@@ -9,16 +9,30 @@ export {
   type ConformanceReport,
   type Transcript,
 } from './conformance.js';
-export { checkStepRequest, checkStepResult, jsonBytes, type ExpectedGame } from './check.js';
+export {
+  checkSize,
+  checkStepRequest,
+  checkStepResult,
+  jsonBytes,
+  type ExpectedGame,
+} from './check.js';
 export {
   checkDescription,
   describeBundle,
   type DescribeOutcome,
   type GameDescription,
 } from './describe.js';
-export { executeStep, executeStepSafely, type BundleModules } from './execute.js';
 export {
+  executeStep,
+  executeStepSafely,
+  failureOf,
+  gameOf,
+  type BundleModules,
+} from './execute.js';
+export {
+  checkMatchReport,
   checkReport,
+  metricsOf,
   reportMatch,
   reportRequestSchema,
   type ReportOutcome,

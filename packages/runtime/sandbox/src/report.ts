@@ -83,6 +83,21 @@ export function checkReport(
 ): ReportOutcome {
   const tooLarge = checkSize(raw, limits);
   if (tooLarge !== null) return tooLarge;
+  const { players, revision } = request.savedMatch;
+  const bots = players.map((player) => request.bots[player] ?? null);
+  return checkMatchReport(raw, { bots, maxCommands: revision }, game);
+}
+
+/** The same without a saved match, for a host that knows only who played. It checks no size. */
+export function checkMatchReport(
+  raw: unknown,
+  /** The bot of each seat, or `null` for a person, and the most commands that there can be. */
+  {
+    bots,
+    maxCommands,
+  }: { readonly bots: readonly (string | null)[]; readonly maxCommands: number },
+  game: ExpectedGame,
+): ReportOutcome {
   let report: MatchReport;
   try {
     report = parseMatchReport(raw);
@@ -99,14 +114,12 @@ export function checkReport(
       `The report is of "${id}" version ${String(version)}, not of "${game.id}" version ${String(game.version)}.`,
     );
   }
-  const seats = request.savedMatch.players;
-  const bots = seats.map((player) => request.bots[player] ?? null);
-  const count = seats.length;
+  const count = bots.length;
   const isSeat = (seat: number) => seat < count;
   const fits =
     report.players.length === count &&
     report.players.every(({ bot }, seat) => bot === bots[seat]) &&
-    report.commands <= request.savedMatch.revision &&
+    report.commands <= maxCommands &&
     (report.winners ?? []).every(isSeat) &&
     (report.scores === null || report.scores.length === count) &&
     report.actions.every(({ seat }) => isSeat(seat)) &&

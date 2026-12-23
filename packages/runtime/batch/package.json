@@ -25,6 +25,7 @@
   "dependencies": {
     "@boardgame-studio/core-engine": "workspace:*",
     "@boardgame-studio/runtime-headless": "workspace:*",
+    "@boardgame-studio/runtime-sandbox": "workspace:*",
     "@boardgame-studio/sdk": "workspace:*"
   },
   "devDependencies": {
