@@ -1,5 +1,24 @@
 # @boardgame-studio/studio-cli
 
+## 0.1.0-next.10
+
+### Patch Changes
+
+- [#98](https://github.com/boardgame-studio/core/pull/98) [`2c371e5`](https://github.com/boardgame-studio/core/commit/2c371e58eef54d20904043ce883980f7bd5b8315) Thanks [@maleksandar](https://github.com/maleksandar)! - Simulations can run in several workers. A match that hangs, stalls, crashes or needs too much memory is stopped and recorded with its seed, and the others go on. A run reports its progress and can be cancelled. `runBatch` has `onTurn`, which says how far a match is.
+
+- [#106](https://github.com/boardgame-studio/core/pull/106) [`e66fb68`](https://github.com/boardgame-studio/core/commit/e66fb68a778d37b4c0dcadb0b7acf25556d3906b) Thanks [@maleksandar](https://github.com/maleksandar)! - `bgs simulate` builds a game, lets its bots play many matches, and writes a report with charts. It can run the experiment of a report again. An optional `analytics.json` in the game folder chooses which numbers a report shows, in what order and with which charts. `combineReports`, `createView` and `drawChart` do the same for the reports of real matches.
+
+- [#100](https://github.com/boardgame-studio/core/pull/100) [`c059f3e`](https://github.com/boardgame-studio/core/commit/c059f3e872a0f18442d96ee0dc0c6f6a5a8b89bf) Thanks [@maleksandar](https://github.com/maleksandar)! - Every match can get a report: how it ended, winners, scores, turns, actions, choices, and how long people thought. `createMatchReport` makes it from a saved match, so real and simulated matches give the same one. A game lists what else to track with `defineMetrics`, in the module that `metrics` in `game.json` names. A batch of matches becomes a simulation report, which can be shown as one HTML page with charts.
+- Updated dependencies [[`2c371e5`](https://github.com/boardgame-studio/core/commit/2c371e58eef54d20904043ce883980f7bd5b8315), [`b46b5f0`](https://github.com/boardgame-studio/core/commit/b46b5f096ee0ae7668e78875c38dfc0137655cf7), [`e66fb68`](https://github.com/boardgame-studio/core/commit/e66fb68a778d37b4c0dcadb0b7acf25556d3906b), [`c059f3e`](https://github.com/boardgame-studio/core/commit/c059f3e872a0f18442d96ee0dc0c6f6a5a8b89bf)]:
+  - @boardgame-studio/runtime-batch@0.1.0-next.10
+  - @boardgame-studio/runtime-headless@0.1.0-next.10
+  - @boardgame-studio/sdk@0.1.0-next.10
+  - @boardgame-studio/core-engine@0.1.0-next.10
+  - @boardgame-studio/renderer-protocol@0.1.0-next.10
+  - @boardgame-studio/runtime-local@0.1.0-next.10
+  - @boardgame-studio/studio-project@0.1.0-next.10
+  - @boardgame-studio/studio-protocol@0.1.0-next.10
+
 ## 0.1.0-next.9
 
 ### Patch Changes

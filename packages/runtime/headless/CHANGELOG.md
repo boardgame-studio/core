@@ -1,5 +1,14 @@
 # @boardgame-studio/runtime-headless
 
+## 0.1.0-next.10
+
+### Patch Changes
+
+- [#96](https://github.com/boardgame-studio/core/pull/96) [`b46b5f0`](https://github.com/boardgame-studio/core/commit/b46b5f096ee0ae7668e78875c38dfc0137655cf7) Thanks [@maleksandar](https://github.com/maleksandar)! - The new package `runtime-batch` plays many matches of one experiment with bots. The experiment says the bots for the seats, whether they rotate, the options, the number of matches and the seed. A match that breaks is recorded and the run goes on, and `replayBatchMatch` gives any match as a replay. `playMatch` has `onStart`, which hands over the session before the first move.
+- Updated dependencies [[`c059f3e`](https://github.com/boardgame-studio/core/commit/c059f3e872a0f18442d96ee0dc0c6f6a5a8b89bf)]:
+  - @boardgame-studio/sdk@0.1.0-next.10
+  - @boardgame-studio/core-engine@0.1.0-next.10
+
 ## 0.1.0-next.9
 
 ### Patch Changes
