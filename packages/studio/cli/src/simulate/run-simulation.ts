@@ -16,6 +16,8 @@ export interface SimulationOptions {
   readonly workers?: number;
   /** Stops a match after this time, in milliseconds. The default is 5 minutes. */
   readonly matchTimeout?: number;
+  /** Stops the run when the game does not load in this time, in milliseconds. The default is 1 minute. */
+  readonly loadTimeout?: number;
   /** Cancels the run. The matches that are over stay in the result. */
   readonly signal?: AbortSignal;
   /** Called after each match, with the number of matches that are over. */
@@ -29,6 +31,7 @@ export interface SimulationRun {
 }
 
 const MATCH_TIMEOUT = 5 * 60_000;
+const LOAD_TIMEOUT = 60_000;
 /** The heap of one worker. A match that needs more is recorded as a failure. */
 const MEMORY_MB = 512;
 
@@ -51,18 +54,19 @@ export async function runSimulation(
   {
     workers = availableParallelism(),
     matchTimeout = MATCH_TIMEOUT,
+    loadTimeout = LOAD_TIMEOUT,
     signal,
     onProgress,
   }: SimulationOptions = {},
 ): Promise<SimulationRun> {
-  for (const [name, value] of Object.entries({ workers, matchTimeout })) {
+  for (const [name, value] of Object.entries({ workers, matchTimeout, loadTimeout })) {
     if (!Number.isSafeInteger(value) || value < 1) {
       throw new Problem(`Expected "${name}" from 1, but got ${String(value)}.`);
     }
   }
   const { matches } = experiment;
-  if (!Number.isSafeInteger(matches) || matches < 1 || matches > 1_000_000) {
-    throw new Problem(`Expected 1 to 1,000,000 matches, but got ${String(matches)}.`);
+  if (!Number.isSafeInteger(matches) || matches < 1 || matches > 100_000) {
+    throw new Problem(`Expected 1 to 100,000 matches, but got ${String(matches)}.`);
   }
 
   const records = new Map<number, MatchRecord>();
@@ -78,11 +82,22 @@ export async function runSimulation(
 
   const keepWorking = async () => {
     while (!stop.aborted && Atomics.load(next, 0) < matches) {
-      const end = await runWorker({ files, experiment, next }, matchTimeout, stop, add);
+      const end = await runWorker(
+        { files, experiment, next },
+        { matchTimeout, loadTimeout },
+        stop,
+        add,
+      );
       if (end === null) continue;
       const { index, commands, code, message } = end;
       if (index === LOADING) throw new Problem(message);
-      add({ ...planMatch(experiment, index), commands, result: null, failure: { code, message } });
+      add({
+        ...planMatch(experiment, index),
+        commands,
+        result: null,
+        failure: { code, message },
+        data: null,
+      });
     }
   };
   await Promise.all(
@@ -110,7 +125,7 @@ interface EarlyEnd {
 /** Runs one worker until no match is left, or until it has to stop. */
 async function runWorker(
   data: Omit<WorkerData, 'slots'>,
-  matchTimeout: number,
+  { matchTimeout, loadTimeout }: { matchTimeout: number; loadTimeout: number },
   signal: AbortSignal,
   add: (record: MatchRecord) => void,
 ): Promise<EarlyEnd | null> {
@@ -158,17 +173,18 @@ async function runWorker(
   const watch = setInterval(
     () => {
       const index = Atomics.load(slots, SLOT.match);
+      const limit = index === LOADING ? loadTimeout : matchTimeout;
       if (index !== seen) {
         seen = index;
         since = performance.now();
-      } else if (performance.now() - since > matchTimeout) {
+      } else if (performance.now() - since > limit) {
         const what = index === LOADING ? 'Loading the game' : 'The match';
-        const message = `${what} took longer than ${matchTimeout / 1000} seconds.`;
+        const message = `${what} took longer than ${limit / 1000} seconds.`;
         end ??= { code: 'MATCH_TIMEOUT', message };
         void worker.terminate();
       }
     },
-    Math.min(100, matchTimeout),
+    Math.min(100, matchTimeout, loadTimeout),
   );
   const cancel = () => void worker.terminate();
   signal.addEventListener('abort', cancel, { once: true });

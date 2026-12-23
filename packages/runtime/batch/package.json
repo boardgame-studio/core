@@ -23,8 +23,9 @@
     "!dist/.tsbuildinfo"
   ],
   "dependencies": {
-    "@boardgame-studio/sdk": "workspace:*",
-    "@boardgame-studio/runtime-headless": "workspace:*"
+    "@boardgame-studio/core-engine": "workspace:*",
+    "@boardgame-studio/runtime-headless": "workspace:*",
+    "@boardgame-studio/sdk": "workspace:*"
   },
   "devDependencies": {
     "@boardgame-studio/core-test-games": "workspace:*"

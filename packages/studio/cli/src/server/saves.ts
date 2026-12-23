@@ -3,14 +3,16 @@ import path from 'node:path';
 import { saveNameSchema, type SaveInfo } from '@boardgame-studio/studio-protocol';
 import { Problem } from '@boardgame-studio/studio-project';
 
-/** Keeps named JSON files in `.bgs/saves` of the game folder. */
+/** Keeps named JSON files in a folder of the game, `.bgs/saves` unless it says another. */
 export class SaveStore {
   readonly #folder: string;
   readonly #root: string;
+  readonly #place: string;
 
-  constructor(gameFolder: string) {
+  constructor(gameFolder: string, place = '.bgs/saves') {
     this.#root = gameFolder;
-    this.#folder = path.join(gameFolder, '.bgs/saves');
+    this.#place = place;
+    this.#folder = path.join(gameFolder, place);
   }
 
   /** The newest first. */
@@ -63,7 +65,7 @@ export class SaveStore {
   /** A link could lead out of the game folder. */
   async #checkFolder(): Promise<void> {
     const real = await realpath(this.#folder).catch(ignoreMissing);
-    const expected = path.join(await realpath(this.#root), '.bgs/saves');
+    const expected = path.join(await realpath(this.#root), this.#place);
     if (real !== null && real !== expected) {
       throw new Problem(`${this.#folder} must be a normal folder, and not a link.`);
     }

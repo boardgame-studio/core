@@ -83,7 +83,7 @@ describe('a simulation in workers', { timeout: 30_000 }, () => {
   it('refuses an experiment that does not fit the game', async () => {
     await expect(run({ bots: ['Random', 'expert'] })).rejects.toThrow(/no bot "expert"/);
     await expect(run({ bots: ['Random'] })).rejects.toThrow(/needs 2 players/);
-    await expect(run({ matches: 0 })).rejects.toThrow(/1 to 1,000,000 matches/);
+    await expect(run({ matches: 0 })).rejects.toThrow(/1 to 100,000 matches/);
     await expect(run({}, { workers: 0 })).rejects.toThrow(/"workers" from 1/);
   });
 
@@ -92,7 +92,7 @@ describe('a simulation in workers', { timeout: 30_000 }, () => {
     await expect(runSimulation(missing, experiment)).rejects.toThrow(/does not load/);
     const endless = { rules: file('endless-rules.ts'), bots: null };
     await expect(
-      runSimulation(endless, experiment, { workers: 2, matchTimeout: 500 }),
+      runSimulation(endless, experiment, { workers: 2, loadTimeout: 500 }),
     ).rejects.toThrow(/Loading the game took longer than 0.5 seconds/);
   });
 });
