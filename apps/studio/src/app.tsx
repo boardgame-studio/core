@@ -186,7 +186,7 @@ export function App({ connection }: { connection: GameConnection }) {
               {match && <LogPanel settings={settings} match={match} onOpen={openMove} />}
             </Tabs.Content>
             <Tabs.Content value="match">
-              {match && <MatchPanel settings={settings} match={match} />}
+              {match && <MatchPanel bots={game?.bots ?? []} settings={settings} match={match} />}
             </Tabs.Content>
             <Tabs.Content value="commands">
               {match && (

@@ -1,5 +1,7 @@
 import {
   PlatformError,
+  type AnyBot,
+  type BotEntry,
   type DescribeEvent,
   type GameCommand,
   type GameEvent,
@@ -20,7 +22,6 @@ import type {
   MatchSettings,
   ToGame,
 } from '@boardgame-studio/studio-protocol';
-import type { AnyAgent } from './agents.js';
 import type { AnyGame, AnyRenderer } from './game-modules.js';
 import { MoveLog } from './move-log.js';
 import { SightFinder } from './sights.js';
@@ -34,7 +35,7 @@ export interface MatchTableOptions {
   readonly renderer: AnyRenderer;
   /** The words of the game for the log of moves, or `null` for the default words. */
   readonly describeEvent: DescribeEvent | null;
-  readonly agents: ReadonlyMap<string, AnyAgent>;
+  readonly bots: ReadonlyMap<string, BotEntry>;
   readonly assets: Readonly<Record<string, string>>;
   readonly onChange: (report: MatchReport) => void;
   /** Receives what the developer should know, such as a broken asset. */
@@ -63,14 +64,14 @@ type AnySession = GameSession<unknown, GameCommand, GameEvent, unknown, unknown,
 export interface PreparedMatch {
   readonly session: AnySession;
   readonly names: Readonly<Record<string, string>>;
-  readonly agents: Readonly<Record<string, AnyAgent>>;
+  readonly bots: Readonly<Record<string, AnyBot>>;
   /** What the developer should know about the match. */
   readonly notice: string | null;
 }
 
 /** Throws a `PlatformError` when the settings or the saved match do not fit the game. */
 export function prepareMatch(
-  options: Pick<MatchTableOptions, 'game' | 'commit' | 'agents'>,
+  options: Pick<MatchTableOptions, 'game' | 'commit' | 'bots'>,
   { settings, from }: Pick<StartMessage, 'settings' | 'from'>,
 ): PreparedMatch {
   const { session, notice } = createMatch(options, settings, from);
@@ -79,9 +80,9 @@ export function prepareMatch(
     session,
     notice,
     names: Object.fromEntries(seats.map(([id, seat]) => [id, seat?.name ?? id])),
-    agents: Object.fromEntries(
+    bots: Object.fromEntries(
       seats.flatMap(([id, seat]) =>
-        seat?.agent == null ? [] : [[id, findAgent(options.agents, seat.agent)] as const],
+        seat?.bot == null ? [] : [[id, findBot(options.bots, seat.bot)] as const],
       ),
     ),
   };
@@ -100,12 +101,8 @@ export async function openMatchTable(
     onNotice,
     onError,
   }: MatchTableOptions,
-  { session, names, agents }: PreparedMatch,
-  {
-    viewer,
-    isPaused,
-    agentTimeLimit,
-  }: Pick<StartMessage, 'viewer' | 'isPaused' | 'agentTimeLimit'>,
+  { session, names, bots }: PreparedMatch,
+  { viewer, isPaused, botTimeLimit }: Pick<StartMessage, 'viewer' | 'isPaused' | 'botTimeLimit'>,
 ): Promise<MatchTable> {
   const { players } = session;
   const track = createTracker(session);
@@ -125,8 +122,8 @@ export async function openMatchTable(
       game,
       setup: session,
       names,
-      agents,
-      ...(agentTimeLimit !== undefined && { agentTimeLimit }),
+      bots,
+      ...(botTimeLimit !== undefined && { botTimeLimit }),
       // One developer plays all seats, so nothing must be hidden from them.
       hidesBetweenPlayers: false,
       onChange: () => {
@@ -237,10 +234,10 @@ function explain(
   return `The rules have changed, so the same commands give another match. The first difference is at revision ${revision}, in "${path}": ${JSON.stringify(expected)} is now ${JSON.stringify(actual)}.`;
 }
 
-function findAgent(agents: ReadonlyMap<string, AnyAgent>, name: string): AnyAgent {
-  const agent = agents.get(name);
-  if (!agent) {
-    throw new PlatformError('UNKNOWN_AGENT', `The game has no computer player "${name}".`);
+function findBot(bots: ReadonlyMap<string, BotEntry>, id: string): AnyBot {
+  const entry = bots.get(id);
+  if (!entry) {
+    throw new PlatformError('UNKNOWN_BOT', `The game has no bot with the ID "${id}".`);
   }
-  return agent;
+  return entry.bot;
 }

@@ -45,10 +45,10 @@ const manifestSchema = z
   .strictObject({
     $schema: z.string().optional(),
     /**
-     * The version of the manifest format. Version 2 adds `id`. Version 1 still opens, and the Studio
-     * says how to move to version 2.
+     * The version of the manifest format. Version 2 adds `id`, and version 3 calls `agents` `bots`.
+     * The versions before still open, and the Studio says how to move to version 3.
      */
-    manifestVersion: z.union([z.literal(1), z.literal(2)]),
+    manifestVersion: z.union([z.literal(1), z.literal(2), z.literal(3)]),
     /** The ID of the game. It must equal the `id` in the game definition. Required from version 2. */
     id: z
       .string()
@@ -72,7 +72,9 @@ const manifestSchema = z
       .default([]),
     /** The old name of `clients`, refused with a message that says so. */
     renderers: z.never({ error: 'The field "renderers" is now called "clients".' }).optional(),
-    /** The module that exports the computer players. */
+    /** The module whose default export is the list of bots from `defineBots`. */
+    bots: projectPath.optional(),
+    /** The name of `bots` before version 3. */
     agents: projectPath.optional(),
     /** The folder with images, sounds, and fonts. */
     assets: projectPath.optional(),
@@ -100,22 +102,41 @@ const manifestSchema = z
     capabilities: z.array(capability).default([]),
     tags: z.array(z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)).default([]),
   })
-  .superRefine(({ manifestVersion, id }, context) => {
-    if (manifestVersion === 2 && id === undefined) {
+  .superRefine(({ manifestVersion, id, bots, agents }, context) => {
+    if (manifestVersion === 3 && agents !== undefined) {
+      context.addIssue({
+        code: 'custom',
+        path: ['agents'],
+        message: 'The field "agents" is now called "bots".',
+      });
+    }
+    if (manifestVersion !== 3 && bots !== undefined) {
+      context.addIssue({
+        code: 'custom',
+        path: ['manifestVersion'],
+        message: 'Set "manifestVersion" to 3 to use "bots".',
+      });
+    }
+    if (manifestVersion !== 1 && id === undefined) {
       context.addIssue({
         code: 'custom',
         path: ['id'],
-        message: 'Version 2 of game.json needs "id", the ID of the game in its rules.',
+        message: 'This version of game.json needs "id", the ID of the game in its rules.',
       });
     }
     if (manifestVersion === 1 && id !== undefined) {
       context.addIssue({
         code: 'custom',
         path: ['manifestVersion'],
-        message: 'Set "manifestVersion" to 2 to give the game an "id".',
+        message: 'Set "manifestVersion" to 3 to give the game an "id".',
       });
     }
-  });
+  })
+  // Every reader sees one name, whatever the version of the file.
+  .transform(({ agents, bots = agents, ...manifest }) => ({
+    ...manifest,
+    ...(bots === undefined ? {} : { bots }),
+  }));
 
 /**
  * The content of `game.json`.

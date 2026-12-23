@@ -1,6 +1,6 @@
 import swap from '@boardgame-studio/core-test-games/swap';
 import game, { type Command, type MarkPlaced } from '@boardgame-studio/core-test-games/marks';
-import { accept, randomAgent } from '@boardgame-studio/sdk';
+import { accept, randomBot } from '@boardgame-studio/sdk';
 import { hostMessageSchema, type RendererMessage } from '@boardgame-studio/renderer-protocol';
 import { describe, expect, it, vi } from 'vitest';
 import { LocalRuntime } from '../src/index.js';
@@ -61,10 +61,7 @@ describe('the tools for developers', () => {
 
   it('can pause computer players', async () => {
     const { renderer, clock, base } = prepare();
-    const runtime = connect(
-      renderer,
-      new LocalRuntime({ ...base, agents: { boris: randomAgent } }),
-    );
+    const runtime = connect(renderer, new LocalRuntime({ ...base, bots: { boris: randomBot } }));
     runtime.start();
     runtime.submit('ana', { type: 'PLACE_MARK', cell: 0 });
     await settle();
@@ -216,10 +213,7 @@ describe('a match of two people', () => {
 describe('updates', () => {
   it('tell each player what that player may know', async () => {
     const { base, renderer } = prepareSwap();
-    const runtime = connect(
-      renderer,
-      new LocalRuntime({ ...base, agents: { dejan: randomAgent } }),
-    );
+    const runtime = connect(renderer, new LocalRuntime({ ...base, bots: { dejan: randomBot } }));
     runtime.start();
     await settle();
     const ana = runtime.createUpdate('ana');
@@ -259,8 +253,8 @@ describe('updates', () => {
 describe('handing over the device', () => {
   it('sends nothing until the next person is ready', async () => {
     const { renderer, base } = prepareSwap();
-    const agents = { ceca: randomAgent, dejan: randomAgent };
-    const runtime = connect(renderer, new LocalRuntime({ ...base, agents }));
+    const bots = { ceca: randomBot, dejan: randomBot };
+    const runtime = connect(renderer, new LocalRuntime({ ...base, bots }));
     runtime.start();
     expect(runtime.nextViewer).toBe('ana');
     expect(renderer.updates).toEqual([]);
@@ -283,8 +277,8 @@ describe('handing over the device', () => {
 
   it('stays covered while computer players act', async () => {
     const { renderer, clock, base } = prepareSwap();
-    const agents = { ceca: randomAgent, dejan: randomAgent };
-    const runtime = connect(renderer, new LocalRuntime({ ...base, agents }));
+    const bots = { ceca: randomBot, dejan: randomBot };
+    const runtime = connect(renderer, new LocalRuntime({ ...base, bots }));
     runtime.start();
     await clock.advance(5000);
     expect(runtime.session.revision).toBe(2);
@@ -293,8 +287,8 @@ describe('handing over the device', () => {
 
   it('does not happen with one person', () => {
     const { renderer, base } = prepareSwap();
-    const agents = { boris: randomAgent, ceca: randomAgent, dejan: randomAgent };
-    const runtime = connect(renderer, new LocalRuntime({ ...base, agents }));
+    const bots = { boris: randomBot, ceca: randomBot, dejan: randomBot };
+    const runtime = connect(renderer, new LocalRuntime({ ...base, bots }));
     runtime.start();
     expect(runtime.nextViewer).toBeNull();
     expect(renderer.update.playerId).toBe('ana');
@@ -307,7 +301,7 @@ describe('computer players', () => {
     renderer.isSlow = true;
     const runtime = connect(
       renderer,
-      new LocalRuntime({ ...base, agents: { boris: randomAgent }, agentDelay: 500 }),
+      new LocalRuntime({ ...base, bots: { boris: randomBot }, botDelay: 500 }),
     );
     runtime.start();
     renderer.play({ type: 'PLACE_MARK', cell: 0 });
@@ -326,7 +320,7 @@ describe('computer players', () => {
     renderer.isSlow = true;
     const runtime = connect(
       renderer,
-      new LocalRuntime({ ...base, agents: { boris: randomAgent }, shownTimeout: 3000 }),
+      new LocalRuntime({ ...base, bots: { boris: randomBot }, shownTimeout: 3000 }),
     );
     runtime.start();
     renderer.play({ type: 'PLACE_MARK', cell: 0 });
@@ -338,8 +332,8 @@ describe('computer players', () => {
 
   it('can play a whole match', async () => {
     const { renderer, clock, base, onError } = prepareSwap();
-    const agents = { ana: randomAgent, boris: randomAgent, ceca: randomAgent, dejan: randomAgent };
-    const runtime = connect(renderer, new LocalRuntime({ ...base, agents }));
+    const bots = { ana: randomBot, boris: randomBot, ceca: randomBot, dejan: randomBot };
+    const runtime = connect(renderer, new LocalRuntime({ ...base, bots }));
     runtime.start();
     await clock.advance(1_000_000);
     expect(onError).not.toHaveBeenCalled();
@@ -353,10 +347,10 @@ describe('computer players', () => {
     const { renderer, clock, base, onError } = prepareSwap();
     let answer: (() => void) | null = null;
     const views: unknown[] = [];
-    const slow: typeof randomAgent = {
+    const slow: typeof randomBot = {
       chooseCommand(choice) {
         views.push(choice.view);
-        const command = randomAgent.chooseCommand(choice);
+        const command = randomBot.chooseCommand(choice);
         if (views.length > 1) return command;
         return new Promise((resolve) => {
           answer = () => {
@@ -365,8 +359,8 @@ describe('computer players', () => {
         }) as never;
       },
     };
-    const agents = { boris: slow, ceca: randomAgent, dejan: randomAgent };
-    const runtime = connect(renderer, new LocalRuntime({ ...base, agents }));
+    const bots = { boris: slow, ceca: randomBot, dejan: randomBot };
+    const runtime = connect(renderer, new LocalRuntime({ ...base, bots }));
     runtime.start();
     runtime.takeDevice();
     await clock.advance(1000);
@@ -382,7 +376,7 @@ describe('computer players', () => {
 
   it('need a seat', () => {
     const { base } = prepare();
-    expect(() => new LocalRuntime({ ...base, agents: { zoran: randomAgent } })).toThrow(
+    expect(() => new LocalRuntime({ ...base, bots: { zoran: randomBot } })).toThrow(
       /no seat "zoran"/,
     );
   });
@@ -390,7 +384,7 @@ describe('computer players', () => {
   it('stop the match with an illegal command', async () => {
     const { renderer, clock, base, onError } = prepare();
     const illegal = { chooseCommand: (): Command => ({ type: 'PLACE_MARK', cell: 99 }) };
-    const runtime = connect(renderer, new LocalRuntime({ ...base, agents: { ana: illegal } }));
+    const runtime = connect(renderer, new LocalRuntime({ ...base, bots: { ana: illegal } }));
     runtime.start();
     await clock.advance(10_000);
     expect(onError).toHaveBeenCalledExactlyOnceWith(
@@ -440,7 +434,7 @@ describe('the time limit', () => {
 describe('the runtime', () => {
   it('leaves nothing behind when it stops', async () => {
     const { renderer, clock, base } = prepare();
-    const runtime = connect(renderer, new LocalRuntime({ ...base, agents: { ana: randomAgent } }));
+    const runtime = connect(renderer, new LocalRuntime({ ...base, bots: { ana: randomBot } }));
     runtime.start();
     expect(clock.jobs).toBeGreaterThan(0);
     runtime.stop();

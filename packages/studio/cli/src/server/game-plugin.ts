@@ -18,8 +18,8 @@ const SDK = '@boardgame-studio/sdk';
 export const START = 'virtual:bgs/start';
 /** Everything from the game folder. */
 export const GAME = 'virtual:bgs/game';
-/** The worker in which the agents of the game think. */
-export const AGENT_WORKER = 'virtual:bgs/agent-worker';
+/** The worker in which the bots of the game think. */
+export const BOT_WORKER = 'virtual:bgs/bot-worker';
 /** Vite finds virtual modules at this address. */
 const START_URL = `/@id/__x00__${START}`;
 
@@ -84,7 +84,7 @@ export function createGamePlugin(project: OpenProject, api: StudioApi): Plugin {
     name: 'bgs:game',
 
     resolveId(id, importer) {
-      if (id === START || id === GAME || id === AGENT_WORKER) return `\0${id}`;
+      if (id === START || id === GAME || id === BOT_WORKER) return `\0${id}`;
       // The game and the page must use the same copy of the SDK.
       if (id === SDK && importer !== undefined && normalizePath(importer).startsWith(PAGES)) {
         return this.resolve(id, path.join(project.coreFolder, 'package.json'), { skipSelf: true });
@@ -94,13 +94,13 @@ export function createGamePlugin(project: OpenProject, api: StudioApi): Plugin {
 
     load(id) {
       if (id === `\0${START}`) return START_CODE;
-      if (id === `\0${AGENT_WORKER}`) {
-        const { agents } = project.manifest;
+      if (id === `\0${BOT_WORKER}`) {
+        const { bots } = project.manifest;
         return [
-          `import { serveAgents } from ${JSON.stringify(`/@fs/${PAGES}/game/agent-worker.js`)};`,
-          agents === undefined
-            ? 'serveAgents({}, self);'
-            : `import * as agents from ${JSON.stringify(`/${agents}`)};\nserveAgents(agents, self);`,
+          `import { serveBots } from ${JSON.stringify(`/@fs/${PAGES}/game/bot-worker.js`)};`,
+          bots === undefined
+            ? 'serveBots({}, self);'
+            : `import * as bots from ${JSON.stringify(`/${bots}`)};\nserveBots(bots, self);`,
         ].join('\n');
       }
       if (id !== `\0${GAME}`) return null;
@@ -109,7 +109,7 @@ export function createGamePlugin(project: OpenProject, api: StudioApi): Plugin {
         getAssetUrl(file),
       ]);
       const { manifest, renderers } = project;
-      const { rules, agents } = manifest;
+      const { rules, bots } = manifest;
       // A renderer loads only when the page uses it.
       const list = renderers.map(
         ({ name, kind, specifier }) =>
@@ -118,9 +118,9 @@ export function createGamePlugin(project: OpenProject, api: StudioApi): Plugin {
       return [
         `export * as rules from ${JSON.stringify(`/${rules}`)};`,
         `export const renderers = [${list.join(', ')}];`,
-        agents === undefined
-          ? 'export const agents = null;'
-          : `export * as agents from ${JSON.stringify(`/${agents}`)};\nexport const agentWorker = ${JSON.stringify(`/@id/__x00__${AGENT_WORKER}`)};`,
+        bots === undefined
+          ? 'export const bots = null;'
+          : `export * as bots from ${JSON.stringify(`/${bots}`)};\nexport const botWorker = ${JSON.stringify(`/@id/__x00__${BOT_WORKER}`)};`,
         `export const manifest = ${JSON.stringify(manifest)};`,
         `export const assets = ${JSON.stringify(Object.fromEntries(assets))};`,
       ].join('\n');

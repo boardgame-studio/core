@@ -23,7 +23,7 @@ describe('bgs play', () => {
     const output = createOutput();
     // The client asks again for a taken cell, so the cells in order always finish the match.
     input.write('1\n2\n3\n4\n5\n6\n7\n8\n9\n');
-    await playGame(folder, { input, output, seed: 'play', agentDelay: 0 });
+    await playGame(folder, { input, output, seed: 'play', botDelay: 0 });
     expect(output.text()).toContain('Tic-tac-toe, against the computer. Seed: play');
     expect(output.text()).toContain('Your turn. You play X.');
     expect(output.text()).toMatch(/(You win!|Computer wins\.|A draw\.)\n$/);
@@ -35,7 +35,7 @@ describe('bgs play', () => {
     const input = new PassThrough();
     const output = createOutput();
     input.end('5\n');
-    await playGame(folder, { input, output, seed: 'play', agentDelay: 0 });
+    await playGame(folder, { input, output, seed: 'play', botDelay: 0 });
     expect(output.text()).toContain(' 4 | X | 6');
     expect(output.text()).not.toMatch(/win|draw/i);
   });

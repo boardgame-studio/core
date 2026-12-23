@@ -4,7 +4,7 @@ import {
   type GameCommand,
   type GameDefinition,
   type GameEvent,
-  type PlayerAgent,
+  type Bot,
   type PlayerId,
   type SeededRandom,
 } from '@boardgame-studio/sdk';
@@ -31,14 +31,14 @@ export interface MatchLoopOptions<
   /** A new match, or a session to continue. */
   readonly setup: MatchSetup | GameSession<State, Command, Event, View, Options, PlayerEvent>;
   /** The seats of computer players. */
-  readonly agents?: Readonly<Record<PlayerId, CancellableAgent<View, Command>>>;
+  readonly bots?: Readonly<Record<PlayerId, CancellableBot<View, Command>>>;
   /** How long a computer player waits before a move, so that people can follow. The default is 600. */
-  readonly agentDelay?: number;
+  readonly botDelay?: number;
   /**
-   * How long a computer player may think about one move, in milliseconds, unless the agent names its
+   * How long a computer player may think about one move, in milliseconds, unless the bot names its
    * own `timeLimit`. After that the loop plays a random legal move for it. The default is 5000.
    */
-  readonly agentTimeLimit?: number;
+  readonly botTimeLimit?: number;
   /** How long the loop waits for a change to be shown, in milliseconds. The default is 10 000. */
   readonly shownTimeout?: number;
   readonly clock?: Clock;
@@ -47,24 +47,24 @@ export interface MatchLoopOptions<
    * picture is sent, or `null` when nobody looks now. The match goes on when the promise resolves.
    */
   readonly show: (events: readonly Event[]) => Promise<void> | null;
-  /** Called when a change has been shown and the agents were asked, and after a pause ends. */
+  /** Called when a change has been shown and the bots were asked, and after a pause ends. */
   readonly onSettled?: () => void;
   /** Called after every change of the match, and after a pause starts or ends. */
   readonly onChange?: () => void;
   /** Receives what the developer should know, such as a computer player that was too slow. */
   readonly onNotice?: (message: string) => void;
-  /** Receives a bug in the game or an agent. The loop has stopped then. */
+  /** Receives a bug in the game or a bot. The loop has stopped then. */
   readonly onError: (error: unknown) => void;
 }
 
 /** The time a computer player may think about one move, unless it or the host says otherwise. */
-export const DEFAULT_AGENT_TIME_LIMIT = 5000;
+export const DEFAULT_BOT_TIME_LIMIT = 5000;
 
 /**
- * An agent of a host can have `cancel`, which the loop calls with the player whose time is over, for
+ * A bot of a host can have `cancel`, which the loop calls with the player whose time is over, for
  * example to stop a worker that still searches.
  */
-export interface CancellableAgent<View, Command> extends PlayerAgent<View, Command> {
+export interface CancellableBot<View, Command> extends Bot<View, Command> {
   cancel?(playerId: PlayerId): void;
 }
 
@@ -91,7 +91,7 @@ export class MatchLoop<
 > {
   readonly #options: MatchLoopOptions<State, Command, Event, View, Options, PlayerEvent>;
   readonly #session: GameSession<State, Command, Event, View, Options, PlayerEvent>;
-  readonly #agents: ReadonlyMap<PlayerId, CancellableAgent<View, Command>>;
+  readonly #bots: ReadonlyMap<PlayerId, CancellableBot<View, Command>>;
   readonly #startRevision: number;
   readonly #randoms = new Map<PlayerId, SeededRandom>();
   readonly #clock: Clock;
@@ -102,13 +102,13 @@ export class MatchLoop<
   #isPaused = false;
   #waiting: Waiting[] = [];
 
-  /** Creates the match. Throws a `PlatformError` when the setup or the agents do not fit. */
+  /** Creates the match. Throws a `PlatformError` when the setup or the bots do not fit. */
   constructor(options: MatchLoopOptions<State, Command, Event, View, Options, PlayerEvent>) {
-    const { game, setup, agents = {}, clock = systemClock } = options;
+    const { game, setup, bots = {}, clock = systemClock } = options;
     this.#options = options;
     this.#session = setup instanceof GameSession ? setup : createSession(game, setup);
     this.#startRevision = this.#session.revision;
-    this.#agents = new Map(Object.entries(agents));
+    this.#bots = new Map(Object.entries(bots));
     this.#clock = {
       now: () => clock.now(),
       schedule: (callback, milliseconds) =>
@@ -116,9 +116,9 @@ export class MatchLoop<
           this.guard(callback);
         }, milliseconds),
     };
-    const stranger = [...this.#agents.keys()].find((id) => !this.#session.players.includes(id));
+    const stranger = [...this.#bots.keys()].find((id) => !this.#session.players.includes(id));
     if (stranger !== undefined) {
-      throw new PlatformError('UNKNOWN_PLAYER', `There is no seat "${stranger}" for an agent.`);
+      throw new PlatformError('UNKNOWN_PLAYER', `There is no seat "${stranger}" for a bot.`);
     }
   }
 
@@ -132,8 +132,8 @@ export class MatchLoop<
   }
 
   /** Says whether a computer player plays this seat. */
-  isAgent(playerId: PlayerId): boolean {
-    return this.#agents.has(playerId);
+  isBot(playerId: PlayerId): boolean {
+    return this.#bots.has(playerId);
   }
 
   /** When the time of the active players is over, in the time of the clock, or `null`. */
@@ -291,16 +291,16 @@ export class MatchLoop<
   /** Lets a computer player act, and tells the host that the match has settled. */
   #continue(): void {
     const { activePlayers, revision } = this.#session;
-    const agent = activePlayers.find((id) => this.#agents.has(id));
-    if (agent !== undefined && !this.#isPaused) {
+    const bot = activePlayers.find((id) => this.#bots.has(id));
+    if (bot !== undefined && !this.#isPaused) {
       this.#schedule(() => {
-        if (revision === this.#session.revision) this.#askAgent(agent);
-      }, this.#options.agentDelay ?? 600);
+        if (revision === this.#session.revision) this.#askBot(bot);
+      }, this.#options.botDelay ?? 600);
     }
     this.#options.onSettled?.();
   }
 
-  #askAgent(playerId: PlayerId): void {
+  #askBot(playerId: PlayerId): void {
     if (this.#isPaused) return;
     const { revision } = this.#session;
     const random =
@@ -310,13 +310,13 @@ export class MatchLoop<
         JSON.stringify(['player', this.#session.seed, playerId, this.#startRevision]),
       );
     this.#randoms.set(playerId, random);
-    const agent = this.#agents.get(playerId);
-    if (!agent) return;
-    const timeLimit = agent.timeLimit ?? this.#options.agentTimeLimit ?? DEFAULT_AGENT_TIME_LIMIT;
+    const bot = this.#bots.get(playerId);
+    if (!bot) return;
+    const timeLimit = bot.timeLimit ?? this.#options.botTimeLimit ?? DEFAULT_BOT_TIME_LIMIT;
     const actions = this.#session.getAvailableActions(playerId);
     const view = this.#session.getPlayerView(playerId);
     const choice = Promise.resolve().then(() =>
-      agent.chooseCommand({ playerId, view, actions, random, timeLimit }),
+      bot.chooseCommand({ playerId, view, actions, random, timeLimit }),
     );
     let cancelTimer = (): void => undefined;
     const timedOut = new Promise<typeof TIMED_OUT>((resolve) => {
@@ -324,22 +324,22 @@ export class MatchLoop<
         resolve(TIMED_OUT);
       }, timeLimit);
     });
-    // An agent that blocks the thread cannot be stopped, so its late answer still counts. Agents in a
+    // A bot that blocks the thread cannot be stopped, so its late answer still counts. Bots in a
     // worker can always be stopped.
     void choice.then(cancelTimer, cancelTimer);
     this.after(Promise.race([choice, timedOut]), (outcome) => {
-      // Somebody else has acted in between, so the agent is asked again with the new view.
+      // Somebody else has acted in between, so the bot is asked again with the new view.
       if (revision !== this.#session.revision || this.#isPaused) {
-        if (outcome === TIMED_OUT) agent.cancel?.(playerId);
+        if (outcome === TIMED_OUT) bot.cancel?.(playerId);
         return;
       }
       let command: Command = outcome as Command;
       if (outcome === TIMED_OUT) {
-        agent.cancel?.(playerId);
+        bot.cancel?.(playerId);
         if (actions.length === 0) {
           throw new PlatformError(
-            'AGENT_TOO_SLOW',
-            `The agent of "${playerId}" did not choose a command within ${String(timeLimit)} ms, and the game lists no commands to choose one at random.`,
+            'BOT_TOO_SLOW',
+            `The bot of "${playerId}" did not choose a command within ${String(timeLimit)} ms, and the game lists no commands to choose one at random.`,
           );
         }
         command = random.pick(actions);
@@ -351,7 +351,7 @@ export class MatchLoop<
       if (!result.ok) {
         throw new PlatformError(
           'COMMAND_REFUSED',
-          `The agent of "${playerId}" chose ${JSON.stringify(command)}, which the game refuses: ${result.error.message}`,
+          `The bot of "${playerId}" chose ${JSON.stringify(command)}, which the game refuses: ${result.error.message}`,
         );
       }
       this.showChange(result.events);

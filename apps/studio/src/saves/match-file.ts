@@ -34,9 +34,9 @@ export function readMatchFile(
   return {
     settings: {
       seats: Array.from({ length: Math.max(count, 1) }, (_item, index) => {
-        const { name = `Player ${index + 1}`, agent = null } = given[index] ?? {};
+        const { name = `Player ${index + 1}`, bot = null } = given[index] ?? {};
         // The computer player may be gone since then.
-        return { name, agent: agent !== null && game.agents.includes(agent) ? agent : null };
+        return { name, bot: bot !== null && game.bots.some(({ id }) => id === bot) ? bot : null };
       }),
       options,
       seed: typeof seed === 'string' && seed !== '' ? seed : 'unknown',

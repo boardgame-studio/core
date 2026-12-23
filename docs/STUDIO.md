@@ -44,7 +44,7 @@ The default export is a renderer from `defineRenderer`. [CLIENTS.md](CLIENTS.md)
 bgs build games/hearts
 ```
 
-`bgs build` writes the bundle of a game to `.bgs/bundle` in its folder, or to the folder of `--out`: the rules and the agents as modules without imports, the built clients, the assets, and a manifest with the hash of every file. Then it loads the bundle and plays a match with it. `bgs dev .bgs/bundle` opens the bundle in the Studio. [BUNDLE.md](BUNDLE.md) describes the format.
+`bgs build` writes the bundle of a game to `.bgs/bundle` in its folder, or to the folder of `--out`: the rules and the bots as modules without imports, the built clients, the assets, and a manifest with the hash of every file. Then it loads the bundle and plays a match with it. `bgs dev .bgs/bundle` opens the bundle in the Studio. [BUNDLE.md](BUNDLE.md) describes the format.
 
 ## Play in the terminal
 
@@ -52,7 +52,7 @@ bgs build games/hearts
 bgs play games/three-fronts
 ```
 
-`bgs play` runs a match in the terminal: you against computer players, with the first client of kind `terminal` in `game.json`. The computer players are the first agent that the game exports, or a random player. `--client <name>` chooses another client for the terminal, and `--seed <text>` plays the match of that seed again. The match ends with its result, or when the input ends, for example with Ctrl+D.
+`bgs play` runs a match in the terminal: you against computer players, with the first client of kind `terminal` in `game.json`. The computer players are the first bot of the game, or a random player. `--client <name>` chooses another client for the terminal, and `--seed <text>` plays the match of that seed again. The match ends with its result, or when the input ends, for example with Ctrl+D.
 
 A client for the terminal gets a `TerminalHost` instead of an element: it writes text, and reads the lines that the player types. The terminal kit, `@boardgame-studio/renderer-kit-terminal`, has a numbered list of answers, a question that asks again until the answer is good, text that wraps, and tables. Tic-tac-toe and Three Fronts have one, in `client/terminal`. `startTerminalRenderer` of the renderer testkit tests such a client without a terminal: it types lines and keeps what the client writes.
 
@@ -113,7 +113,7 @@ Choose the players, the options, and the seed, and start a match. A person or a 
 
 When the game has rules or a player aid, a button for each one is next to its name. It opens the text in a drawer next to the table. The [SDK guide](GAME_SDK.md#rules-for-the-players) explains how a game adds them.
 
-A game can have its own computer players. The file under `agents` in `game.json` exports each one as a `PlayerAgent`, and the Studio shows the name of the export. Any exported object with a `chooseCommand` method counts as an agent; `findAgents` of the SDK finds them the same way for the Studio and for `bgs play`. A game with `getAvailableActions` also has a computer player that plays at random. The exported agents think in a worker of the game page, which imports the `agents` file again, so they keep no state shared with the page.
+A game can have its own computer players. The file under `bots` in `game.json` lists them with [`defineBots`](GAME_SDK.md), and the Studio shows their names. A module without that list offers each exported object with a `chooseCommand` method, under the name of the export. `findBots` of the SDK reads both the same way for every host. A game with `getAvailableActions` also has a computer player that plays at random. The bots of the game think in a worker of the game page, which imports the `bots` file again, so they keep no state shared with the page.
 
 ## Change the game
 

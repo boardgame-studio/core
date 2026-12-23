@@ -27,13 +27,15 @@ describe('parseManifest', () => {
   it('accepts every field', () => {
     const complete = {
       ...minimal,
+      manifestVersion: 3,
+      id: 'hearts',
       $schema: 'https://example.com/schema.json',
       clients: [
         { name: 'HTML', kind: 'browser', module: 'client/dom/src/index.ts' },
         { name: 'Cards', kind: 'browser', package: '@my-game/cards' },
         { name: 'Terminal', kind: 'terminal', package: 'my-game-terminal' },
       ],
-      agents: 'src/agents/index.ts',
+      bots: 'src/bots/index.ts',
       assets: 'assets',
       plugins: ['@boardgame-studio/plugin-playing-cards', 'my-dice'],
       guides: [{ title: 'Rules', file: 'docs/rules.md' }],
@@ -60,7 +62,7 @@ describe('parseManifest', () => {
     ['rules', 'C:\\game\\index.ts'],
     ['rules', 'https://example.com/rules.js'],
     ['name', '  '],
-    ['manifestVersion', 3],
+    ['manifestVersion', 4],
     ['id', 'Hearts'],
     ['clients', [{ name: 'Table', kind: 'browser' }]],
     ['clients', [{ name: 'Table', kind: 'browser', module: 'a.ts', package: 'a' }]],
@@ -86,19 +88,31 @@ describe('parseManifest', () => {
     expect(result.ok ? '' : result.message).toContain(`at ${field}`);
   });
 
-  it('accepts version 2 with the ID of the game', () => {
-    const result = parseManifest({ ...minimal, manifestVersion: 2, id: 'hearts' });
-    expect(result).toMatchObject({ ok: true, manifest: { manifestVersion: 2, id: 'hearts' } });
+  it.each([2, 3])('accepts version %i with the ID of the game', (manifestVersion) => {
+    const result = parseManifest({ ...minimal, manifestVersion, id: 'hearts' });
+    expect(result).toMatchObject({ ok: true, manifest: { manifestVersion, id: 'hearts' } });
   });
 
-  it('needs the ID in version 2', () => {
-    const result = parseManifest({ ...minimal, manifestVersion: 2 });
-    expect(result.ok ? '' : result.message).toContain('Version 2 of game.json needs "id"');
+  it.each([2, 3])('needs the ID in version %i', (manifestVersion) => {
+    const result = parseManifest({ ...minimal, manifestVersion });
+    expect(result.ok ? '' : result.message).toContain('This version of game.json needs "id"');
   });
 
-  it('asks for version 2 when version 1 has an ID', () => {
+  it('asks for version 3 when version 1 has an ID', () => {
     const result = parseManifest({ ...minimal, id: 'hearts' });
-    expect(result.ok ? '' : result.message).toContain('Set "manifestVersion" to 2');
+    expect(result.ok ? '' : result.message).toContain('Set "manifestVersion" to 3');
+  });
+
+  it('reads `agents` of the versions before 3 as `bots`', () => {
+    const old = { ...minimal, manifestVersion: 2, id: 'hearts', agents: 'src/agents.ts' };
+    const result = parseManifest(old);
+    expect(result).toMatchObject({ ok: true, manifest: { bots: 'src/agents.ts' } });
+    expect(result.ok && 'agents' in result.manifest).toBe(false);
+
+    const renamed = parseManifest({ ...old, manifestVersion: 3 });
+    expect(renamed.ok ? '' : renamed.message).toContain('The field "agents" is now called "bots".');
+    const early = parseManifest({ ...minimal, bots: 'src/bots.ts' });
+    expect(early.ok ? '' : early.message).toContain('Set "manifestVersion" to 3 to use "bots".');
   });
 
   it('says that the old field "renderers" is now "clients"', () => {

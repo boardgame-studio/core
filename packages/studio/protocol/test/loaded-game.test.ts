@@ -1,15 +1,16 @@
-import { parseManifest, PlatformError, randomAgent } from '@boardgame-studio/sdk';
+import { parseManifest, PlatformError, randomBot } from '@boardgame-studio/sdk';
 import { RENDERER_PROTOCOL_VERSION } from '@boardgame-studio/renderer-protocol';
 import { describe, expect, it } from 'vitest';
 import { checkGame, checkRenderer } from '../src/index.js';
 
 const parsed = parseManifest({
-  manifestVersion: 1,
+  manifestVersion: 2,
+  id: 'marks',
   name: 'Marks',
   description: 'A test game.',
   platform: '^0.0.0',
   rules: 'core/src/rules.ts',
-  agents: 'core/src/agents.ts',
+  agents: 'core/src/bots.ts',
 });
 if (!parsed.ok) throw new Error(parsed.message);
 const { manifest } = parsed;
@@ -17,45 +18,49 @@ const game = { id: 'marks', setup: () => ({}) };
 const describeEvent = () => 'Something happened.';
 
 describe('checkGame', () => {
-  it('describes the game, its agents and its words for the log', () => {
+  it('describes the game, its bots and its words for the log', () => {
     const careful = { chooseCommand: () => ({ type: 'WAIT' }) };
     const loaded = checkGame({
       manifest,
       rules: { default: game, describeEvent },
-      agents: { careful, randomAgent, VERSION: 1 },
+      bots: { careful, randomBot, VERSION: 1 },
     });
     expect(loaded.manifest).toBe(manifest);
     expect(loaded.game).toBe(game);
-    expect([...loaded.agents.keys()]).toEqual(['careful', 'randomAgent']);
+    expect([...loaded.bots.keys()]).toEqual(['careful', 'randomBot']);
     expect(loaded.describeEvent).toBe(describeEvent);
   });
 
-  it('asks a game.json of version 1 to move to version 2', () => {
-    const { notices } = checkGame({ manifest, rules: { default: game }, agents: null });
-    expect(notices).toEqual([
-      'game.json uses version 1. Set "manifestVersion" to 2, and add "id": "marks".',
+  it('says how to move an older game.json to version 3', () => {
+    const noticesOf = (changes: Partial<typeof manifest>) =>
+      checkGame({ manifest: { ...manifest, ...changes }, rules: { default: game }, bots: null })
+        .notices;
+    expect(noticesOf({})).toEqual([
+      'game.json uses version 2. Set "manifestVersion" to 3 and rename "agents" to "bots".',
     ]);
+    expect(noticesOf({ manifestVersion: 1, id: undefined })).toEqual([
+      'game.json uses version 1. Set "manifestVersion" to 3, add "id": "marks" and rename "agents" to "bots".',
+    ]);
+    expect(noticesOf({ manifestVersion: 3 })).toEqual([]);
   });
 
   it('needs the same ID in game.json and in the rules', () => {
-    const named = (id: string) => ({ ...manifest, manifestVersion: 2 as const, id });
-    const ok = checkGame({ manifest: named('marks'), rules: { default: game }, agents: null });
-    expect(ok.notices).toEqual([]);
+    const named = (id: string) => ({ ...manifest, id });
     expect(() =>
-      checkGame({ manifest: named('crosses'), rules: { default: game }, agents: null }),
+      checkGame({ manifest: named('crosses'), rules: { default: game }, bots: null }),
     ).toThrow('game.json names the game "crosses", and its rules name it "marks".');
   });
 
-  it('has no agents and the default words when the game has none', () => {
-    const loaded = checkGame({ manifest, rules: { default: game }, agents: null });
-    expect(loaded.agents.size).toBe(0);
+  it('has no bots and the default words when the game has none', () => {
+    const loaded = checkGame({ manifest, rules: { default: game }, bots: null });
+    expect(loaded.bots.size).toBe(0);
     expect(loaded.describeEvent).toBeNull();
   });
 
   it.each([{}, { default: null }, { default: { id: 'marks' } }])(
     'refuses rules without a game definition: %o',
     (rules) => {
-      const check = () => checkGame({ manifest, rules, agents: null });
+      const check = () => checkGame({ manifest, rules, bots: null });
       expect(check).toThrow(PlatformError);
       expect(check).toThrow(
         'The default export of "core/src/rules.ts" must be the game definition',

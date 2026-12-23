@@ -4,7 +4,7 @@ import {
   type GameCommand,
   type GameDefinition,
   type GameEvent,
-  type PlayerAgent,
+  type Bot,
   type PlayerChoice,
   type PlayerId,
   type SeededRandom,
@@ -23,7 +23,7 @@ export interface RunOptions<View, Command> extends Limits {
 
 export interface PlayOptions<View, Command> extends Limits {
   /** Returns the computer player for a seat. It is called once for each player. */
-  readonly agents: (playerId: PlayerId) => PlayerAgent<View, Command>;
+  readonly bots: (playerId: PlayerId) => Bot<View, Command>;
 }
 
 /**
@@ -61,16 +61,16 @@ export async function playMatch<
   PlayerEvent extends GameEvent,
 >(
   game: GameDefinition<State, Command, Event, View, Options, PlayerEvent>,
-  { agents, ...limits }: PlayOptions<View, Command>,
+  { bots, ...limits }: PlayOptions<View, Command>,
 ): Promise<GameSession<State, Command, Event, View, Options, PlayerEvent>> {
-  const agentOf = new Map<PlayerId, PlayerAgent<View, Command>>();
+  const botOf = new Map<PlayerId, Bot<View, Command>>();
   const choices = playByChoices(game, limits);
   let step = choices.next();
   while (!step.done) {
     const { playerId } = step.value;
-    const agent = agentOf.get(playerId) ?? agents(playerId);
-    agentOf.set(playerId, agent);
-    step = choices.next(await agent.chooseCommand(step.value));
+    const bot = botOf.get(playerId) ?? bots(playerId);
+    botOf.set(playerId, bot);
+    step = choices.next(await bot.chooseCommand(step.value));
   }
   return step.value;
 }

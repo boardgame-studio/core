@@ -1,7 +1,7 @@
 import {
-  findAgents,
+  findBots,
   PlatformError,
-  type AnyAgent,
+  type BotEntry,
   type DescribeEvent,
   type GameCommand,
   type GameDefinition,
@@ -21,16 +21,16 @@ export interface GameModuleSet {
   readonly manifest: GameManifest;
   /** The module of `rules` in `game.json`. */
   readonly rules: Module;
-  /** The module of `agents` in `game.json`, or `null` when the game has none. */
-  readonly agents: Module | null;
+  /** The module of `bots` in `game.json`, or `null` when the game has none. */
+  readonly bots: Module | null;
 }
 
 /** A game that is ready to play: every loader gives the same description. */
 export interface LoadedGame {
   readonly manifest: GameManifest;
   readonly game: AnyGame;
-  /** The exported computer players, by their export names. */
-  readonly agents: ReadonlyMap<string, AnyAgent>;
+  /** The bots that the game offers, by their IDs. */
+  readonly bots: ReadonlyMap<string, BotEntry>;
   /** The words of the game for the log of moves, or `null` for the default words. */
   readonly describeEvent: DescribeEvent | null;
   /** What the developer should know, such as how to move to a newer `game.json`. */
@@ -43,7 +43,7 @@ export interface LoadedGame {
  *
  * Throws a `PlatformError` with the code `INVALID_MODULE` that names the file and what it lacks.
  */
-export function checkGame({ manifest, rules, agents }: GameModuleSet): LoadedGame {
+export function checkGame({ manifest, rules, bots }: GameModuleSet): LoadedGame {
   const game = rules.default;
   if (!isObject(game) || typeof game.setup !== 'function') {
     throw invalid(
@@ -56,20 +56,28 @@ export function checkGame({ manifest, rules, agents }: GameModuleSet): LoadedGam
       `game.json names the game "${manifest.id}", and its rules name it "${id}". Make them the same.`,
     );
   }
-  const notices =
-    manifest.manifestVersion === 1
-      ? [
-          `game.json uses version 1. Set "manifestVersion" to 2, and add "id": ${JSON.stringify(id)}.`,
-        ]
-      : [];
+  const notices = describeUpgrade(manifest, id);
   const { describeEvent } = rules;
   return {
     manifest,
     game: game as unknown as AnyGame,
     notices,
-    agents: findAgents(agents ?? {}),
+    bots: findBots(bots ?? {}),
     describeEvent: typeof describeEvent === 'function' ? (describeEvent as DescribeEvent) : null,
   };
+}
+
+/** How to move `game.json` to version 3, which has an `id` and says `bots` for `agents`. */
+function describeUpgrade({ manifestVersion, bots }: GameManifest, id: string): string[] {
+  if (manifestVersion === 3) return [];
+  const steps = [
+    'Set "manifestVersion" to 3',
+    ...(manifestVersion === 1 ? [`add "id": ${JSON.stringify(id)}`] : []),
+    ...(bots === undefined ? [] : ['rename "agents" to "bots"']),
+  ];
+  const last = steps.pop() ?? '';
+  const list = steps.length === 0 ? last : `${steps.join(', ')} and ${last}`;
+  return [`game.json uses version ${String(manifestVersion)}. ${list}.`];
 }
 
 /**

@@ -10,8 +10,8 @@ export default defineConfig({
     target: 'es2024',
     minify: false,
     lib: {
-      // The worker of the agents is a page of its own, without the DOM.
-      entry: { 'game-page': 'src/index.ts', 'agent-worker': 'src/agent-worker.ts' },
+      // The worker of the bots is a page of its own, without the DOM.
+      entry: { 'game-page': 'src/index.ts', 'bot-worker': 'src/bot-worker.ts' },
       formats: ['es'],
       fileName: (_format, name) => `${name}.js`,
     },

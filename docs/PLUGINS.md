@@ -67,11 +67,11 @@ my-cards/
 
 A plugin is split into levels, so that the core of a game never loads a picture:
 
-| Level  | Holds                                                  | May import                 |
-| ------ | ------------------------------------------------------ | -------------------------- |
-| `core` | The mechanics and the agents. It must be deterministic | `@boardgame-studio/sdk`    |
-| `dom`  | Parts for clients in HTML                              | `core`, `renderer-kit-dom` |
-| `pixi` | Parts for clients written with Pixi                    | `core`, `pixi.js`          |
+| Level  | Holds                                                | May import                 |
+| ------ | ---------------------------------------------------- | -------------------------- |
+| `core` | The mechanics and the bots. It must be deterministic | `@boardgame-studio/sdk`    |
+| `dom`  | Parts for clients in HTML                            | `core`, `renderer-kit-dom` |
+| `pixi` | Parts for clients written with Pixi                  | `core`, `pixi.js`          |
 
 The core of a game may import only `core`. A client may also import the level of its own technology. Each package of a game declares what it imports, so pnpm keeps the core of a game away from the libraries for pictures. The boundaries of this repository also check the levels of our own plugins. `bgs dev` checks that `package.json` exports each level.
 
@@ -186,15 +186,18 @@ Test each board of a game with `findBoardProblems`, so that a mistake in the dat
 The game gives the rules and one function, `determinize`, which builds a complete state that fits what the player knows. A good guess uses everything that the view tells, such as cards that are already revealed:
 
 ```text
-import { createSearchAgent } from '@boardgame-studio/plugin-ismcts/core';
+import { defineBots } from '@boardgame-studio/sdk';
+import { createSearchBot } from '@boardgame-studio/plugin-ismcts/core';
 
 const model = { game, determinize: (view, playerId, random) => guessState(view, playerId, random) };
 
-export const Medium = createSearchAgent(model, { iterations: 300 });
-export const Hard = createSearchAgent(model, { iterations: 1500 });
+export default defineBots([
+  { id: 'medium', name: 'Medium', bot: createSearchBot(model, { iterations: 300 }) },
+  { id: 'hard', name: 'Hard', bot: createSearchBot(model, { iterations: 1500 }) },
+]);
 ```
 
-Each agent that a game exports from its `src/agents` is one choice in "Who plays as" in the Studio, so levels are agents with different names, such as `Easy` for the game's own greedy player.
+Each bot in the list is one choice in "Who plays as" in the Studio, so levels are bots with different names, such as `Easy` for the game's own greedy player.
 
 - `iterations` is the number of simulations for each move. More is stronger and slower. Choose it so that a move takes at most about two seconds.
 - `playout` chooses the moves of the quick matches. A policy that is better than random makes the search stronger with fewer simulations.

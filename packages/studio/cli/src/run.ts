@@ -24,7 +24,7 @@ const HELP = `Usage:
                        current folder. The folder can also contain several games, or be a
                        bundle of bgs build
   bgs create <folder>  Create a folder with a small game to start from
-  bgs build [folder]   Build the bundle of a game: its rules, agents, clients and assets, with the
+  bgs build [folder]   Build the bundle of a game: its rules, bots, clients and assets, with the
                        hash of every file. Then play a match with it. The default is the current
                        folder
   bgs play [folder]    Play a game in the terminal against the computer, with its client of kind

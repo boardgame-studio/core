@@ -1,4 +1,4 @@
-// An agents module that thinks forever.
+// A bots module that thinks forever.
 export const looping = {
   chooseCommand(): never {
     for (;;) {

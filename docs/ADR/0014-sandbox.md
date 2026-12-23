@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-21
-- Updated: 2026-12-22, with the numbers of the benchmark (platform#1); 2026-12-23, with the fallback move of a server agent (core#85)
+- Updated: 2026-12-22, with the numbers of the benchmark (platform#1); 2026-12-23, with the fallback move of a server agent (core#85), and with contract version 2, which says `bots` where this record says `agents` and adds `describe` for the bots and options of a game (core#88)
 - Builds on: [ADR 11](0011-open-core.md), [ADR 13](0013-game-bundle.md)
 
 ## Context

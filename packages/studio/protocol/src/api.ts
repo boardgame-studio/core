@@ -182,7 +182,7 @@ export const localSettingsSchema = z.strictObject({
   /** The port of the local server, when `--port` does not name one. It applies at the next start. */
   port: z.int().min(1).max(65_535),
   /** How long a computer player may think about one move, in milliseconds. */
-  agentTimeLimit: z.int().min(100).max(600_000),
+  botTimeLimit: z.int().min(100).max(600_000),
   /** The model that `ai/messages` asks. */
   aiModel: z.string().trim().min(1).max(100),
 });

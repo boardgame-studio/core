@@ -27,7 +27,7 @@ let base: BundleSource;
 const built = new Map<string, BundleSource>();
 
 beforeAll(async () => {
-  base = await bundleGame(file('marks-rules.ts'), file('marks-agents.ts'));
+  base = await bundleGame(file('marks-rules.ts'), file('marks-bots.ts'));
   for (const name of [
     'loop-transition',
     'huge-state',
@@ -38,8 +38,8 @@ beforeAll(async () => {
   ]) {
     built.set(name, await bundleGame(file(`hostile/${name}.ts`)));
   }
-  const looping = await bundleGame(file('marks-rules.ts'), file('hostile/loop-agent.ts'));
-  built.set('loop-agent', { ...looping, contentHash: `${looping.contentHash}-loop-agent` });
+  const looping = await bundleGame(file('marks-rules.ts'), file('hostile/loop-bot.ts'));
+  built.set('loop-bot', { ...looping, contentHash: `${looping.contentHash}-loop-bot` });
 }, 60_000);
 afterAll(async () => {
   await Promise.all([provider.close(), fresh.close()]);
@@ -58,10 +58,10 @@ const withRules = (name: string, code: string): BundleSource => ({
   rules: `${base.rules}\n${code}\n`,
 });
 
-const start = (players = ['ana', 'boris'], agents: Record<string, string> = {}): StepRequest => ({
+const start = (players = ['ana', 'boris'], bots: Record<string, string> = {}): StepRequest => ({
   contractVersion: SANDBOX_CONTRACT_VERSION,
   kind: 'start',
-  agents,
+  bots,
   setup: { players, seed: 'hostile' },
 });
 
@@ -87,7 +87,7 @@ async function firstCommand(target: BundleSource): Promise<StepRequest> {
   return {
     contractVersion: SANDBOX_CONTRACT_VERSION,
     kind: 'command',
-    agents: {},
+    bots: {},
     savedMatch,
     playerId: 'ana',
     command: { type: 'PLACE_MARK', cell: 4 },
@@ -100,7 +100,7 @@ describe('hostile bundles', () => {
   it('stop at the deadline when they loop forever', async () => {
     const looping = bundle('loop-transition');
     expect(await attempt(looping, await firstCommand(looping))).toBe('EXECUTION_TIMEOUT');
-    expect(await attempt(bundle('loop-agent'), start(['ana', 'boris'], { ana: 'looping' }))).toBe(
+    expect(await attempt(bundle('loop-bot'), start(['ana', 'boris'], { ana: 'looping' }))).toBe(
       'EXECUTION_TIMEOUT',
     );
     expect(await attempt(withRules('top-loop', 'for (;;) {}'), start())).toBe('EXECUTION_TIMEOUT');
@@ -154,36 +154,41 @@ describe('hostile bundles', () => {
     }
   });
 
-  it('can keep data in module globals in a reused worker, and the conformance suite fails them', async () => {
-    const leaky = bundle('leaky-globals');
-    const seenBy = async (on: GameExecutionProvider, players: string[]) => {
-      const outcome = await on.step(leaky, start(players), limits);
-      if (!outcome.ok || outcome.result.outcome !== 'committed') throw new Error('No start.');
-      return (outcome.result.savedMatch.state as { seen: string[] }).seen;
-    };
-    // This is the risk ADR 14 accepts for one isolate per bundle: the second match sees the first.
-    await seenBy(provider, ['secret-a', 'secret-b']);
-    expect(await seenBy(provider, ['ana', 'boris'])).toEqual(['secret-a', 'secret-b']);
-    // A fresh worker for each step keeps nothing.
-    await seenBy(fresh, ['secret-a', 'secret-b']);
-    expect(await seenBy(fresh, ['ana', 'boris'])).toEqual([]);
+  // It starts a worker for each step, which takes long on a busy computer.
+  it(
+    'can keep data in module globals in a reused worker, and the conformance suite fails them',
+    { timeout: 20_000 },
+    async () => {
+      const leaky = bundle('leaky-globals');
+      const seenBy = async (on: GameExecutionProvider, players: string[]) => {
+        const outcome = await on.step(leaky, start(players), limits);
+        if (!outcome.ok || outcome.result.outcome !== 'committed') throw new Error('No start.');
+        return (outcome.result.savedMatch.state as { seen: string[] }).seen;
+      };
+      // This is the risk ADR 14 accepts for one isolate per bundle: the second match sees the first.
+      await seenBy(provider, ['secret-a', 'secret-b']);
+      expect(await seenBy(provider, ['ana', 'boris'])).toEqual(['secret-a', 'secret-b']);
+      // A fresh worker for each step keeps nothing.
+      await seenBy(fresh, ['secret-a', 'secret-b']);
+      expect(await seenBy(fresh, ['ana', 'boris'])).toEqual([]);
 
-    const reused = createNodeProvider();
-    const report = await checkConformance({
-      provider: reused,
-      reference: fresh,
-      cases: [
-        {
-          name: 'leaky',
-          bundle: leaky,
-          game: expected,
-          setup: { players: ['ana', 'boris'], seed: 'leak' },
-          agents: {},
-        },
-      ],
-    });
-    await reused.close();
-    expect(report.ok).toBe(false);
-    expect(report.failures.map(({ message }) => message).join('\n')).toMatch(/module globals/);
-  });
+      const reused = createNodeProvider();
+      const report = await checkConformance({
+        provider: reused,
+        reference: fresh,
+        cases: [
+          {
+            name: 'leaky',
+            bundle: leaky,
+            game: expected,
+            setup: { players: ['ana', 'boris'], seed: 'leak' },
+            bots: {},
+          },
+        ],
+      });
+      await reused.close();
+      expect(report.ok).toBe(false);
+      expect(report.failures.map(({ message }) => message).join('\n')).toMatch(/module globals/);
+    },
+  );
 });

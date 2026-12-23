@@ -1,6 +1,10 @@
-import type { GameInfo, MatchSettings, Seat } from '@boardgame-studio/studio-protocol';
+import {
+  createOptionForm,
+  type GameInfo,
+  type MatchSettings,
+  type Seat,
+} from '@boardgame-studio/studio-protocol';
 import { useId, useMemo, useState } from 'react';
-import { createOptionForm } from './option-fields.js';
 import { JsonOptions, OptionInput } from './option-input.js';
 import { RendererSelect } from './renderer-select.js';
 import { createSeed, resizeSeats, restoreSettings } from './settings.js';
@@ -80,7 +84,7 @@ export function MatchSetup({
       )}
       <fieldset>
         <legend>Seats</legend>
-        {seats.map(({ name, agent }, index) => (
+        {seats.map(({ name, bot }, index) => (
           <div key={index} className="seat">
             <input
               aria-label={`Name of player ${index + 1}`}
@@ -94,15 +98,15 @@ export function MatchSetup({
             />
             <select
               aria-label={`Who plays as player ${index + 1}`}
-              value={agent ?? PERSON}
+              value={bot ?? PERSON}
               onChange={({ target }) => {
-                changeSeat(index, { agent: target.value === PERSON ? null : target.value });
+                changeSeat(index, { bot: target.value === PERSON ? null : target.value });
               }}
             >
               <option value={PERSON}>Person</option>
-              {game.agents.map((option) => (
-                <option key={option} value={option}>
-                  Computer: {option}
+              {game.bots.map(({ id, name: botName, description }) => (
+                <option key={id} value={id} title={description ?? undefined}>
+                  Computer: {botName}
                 </option>
               ))}
             </select>

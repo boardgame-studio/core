@@ -11,8 +11,8 @@ export function createSeed(): string {
 }
 
 /** The first seat is for the developer, and the others are for computer players, if possible. */
-export function createSeat({ agents }: GameInfo, index: number): Seat {
-  return { name: `Player ${index + 1}`, agent: index === 0 ? null : (agents[0] ?? null) };
+export function createSeat({ bots }: GameInfo, index: number): Seat {
+  return { name: `Player ${index + 1}`, bot: index === 0 ? null : (bots[0]?.id ?? null) };
 }
 
 /** Adds or removes seats at the end. */
@@ -34,7 +34,9 @@ export function restoreSettings(
   const last = parsed.success ? parsed.data : null;
   const count = Math.min(Math.max(last?.seats.length ?? min, min), max);
   const seats = resizeSeats(game, last?.seats ?? [], count).map((seat) =>
-    seat.agent === null || game.agents.includes(seat.agent) ? seat : { ...seat, agent: null },
+    seat.bot === null || game.bots.some(({ id }) => id === seat.bot)
+      ? seat
+      : { ...seat, bot: null },
   );
   const options = last?.options;
   const known =

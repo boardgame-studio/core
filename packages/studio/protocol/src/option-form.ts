@@ -1,4 +1,4 @@
-import type { GameInfo } from '@boardgame-studio/studio-protocol';
+import type { GameInfo } from './messages.js';
 
 /** One choice of a list, with the name that a person reads. */
 export interface OptionChoice {

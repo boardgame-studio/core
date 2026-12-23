@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import type { OptionField } from './option-fields.js';
+import type { OptionField } from '@boardgame-studio/studio-protocol';
 
 /** One option of the game. */
 export function OptionInput({

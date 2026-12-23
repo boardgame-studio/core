@@ -1,8 +1,9 @@
 import { fileURLToPath } from 'node:url';
 import * as marksModule from '@boardgame-studio/core-test-games/marks';
-import { randomAgent } from '@boardgame-studio/sdk';
+import { randomBot } from '@boardgame-studio/sdk';
 import {
   canonicalJson,
+  checkDescription,
   checkStepResult,
   DEFAULT_LIMITS,
   executeStepSafely,
@@ -21,7 +22,7 @@ const fresh = createNodeProvider({ reuse: false });
 let marks: BundleSource;
 
 beforeAll(async () => {
-  marks = await bundleGame(file('marks-rules.ts'), file('marks-agents.ts'));
+  marks = await bundleGame(file('marks-rules.ts'), file('marks-bots.ts'));
 });
 afterAll(async () => {
   await Promise.all([provider.close(), fresh.close()]);
@@ -30,7 +31,7 @@ afterAll(async () => {
 const start: StepRequest = {
   contractVersion: SANDBOX_CONTRACT_VERSION,
   kind: 'start',
-  agents: { boris: 'random' },
+  bots: { boris: 'random' },
   setup: { players: ['ana', 'boris'], seed: 'node' },
 };
 
@@ -48,7 +49,7 @@ function commandAfter(outcome: StepOutcome): StepRequest {
   return {
     contractVersion: SANDBOX_CONTRACT_VERSION,
     kind: 'command',
-    agents: { boris: 'random' },
+    bots: { boris: 'random' },
     savedMatch,
     playerId: 'ana',
     command: ana?.actions[0],
@@ -58,6 +59,42 @@ function commandAfter(outcome: StepOutcome): StepRequest {
 }
 
 describe('the Node provider', () => {
+  it('describes the bots and the options of a game', async () => {
+    const outcome = await provider.describe(marks, DEFAULT_LIMITS);
+    if (!outcome.ok) throw new Error(outcome.failure.message);
+    const { description } = outcome;
+    expect(description.bots).toEqual([
+      { id: 'random', name: 'Random', description: 'Plays any legal move.' },
+    ]);
+    expect(description.optionsSchema).toMatchObject({ type: 'object' });
+    const game = { id: 'marks', version: 1 };
+    expect(checkDescription(description, DEFAULT_LIMITS, game).ok).toBe(true);
+    const other = checkDescription(description, DEFAULT_LIMITS, { id: 'chess', version: 1 });
+    expect(other.ok ? '' : other.failure.message).toContain('not of "chess"');
+    const twice = { ...description, bots: [...description.bots, ...description.bots] };
+    expect(checkDescription(twice, DEFAULT_LIMITS, game).ok).toBe(false);
+  });
+
+  it('describes and plays a bundle from before defineBots, whose bots are exports', async () => {
+    const old: BundleSource = {
+      ...marks,
+      contentHash: 'old-marks',
+      bots: `export const first = { chooseCommand: ({ actions }) => actions[0] };\nexport const VERSION = 1;`,
+    };
+    const outcome = await provider.describe(old, DEFAULT_LIMITS);
+    expect(outcome.ok && outcome.description.bots).toEqual([
+      { id: 'first', name: 'first', description: null },
+    ]);
+    const played = await provider.step(old, { ...start, bots: { ana: 'first' } }, DEFAULT_LIMITS);
+    expect(played.ok && played.result.outcome === 'committed' && played.result.botMoves).toBe(1);
+  });
+
+  it('stops a game that never finishes loading when it is described', async () => {
+    const stuck = withRules('stuck', 'for (;;);');
+    const outcome = await provider.describe(stuck, { ...DEFAULT_LIMITS, cpuMs: 300 });
+    expect(outcome.ok ? '' : outcome.failure.code).toBe('EXECUTION_TIMEOUT');
+  });
+
   it('plays a match to the end, with results that pass the checks', async () => {
     const expected = { id: 'marks', version: 1 };
     let request: StepRequest = start;
@@ -89,18 +126,18 @@ describe('the Node provider', () => {
     const undo: StepRequest = {
       contractVersion: SANDBOX_CONTRACT_VERSION,
       kind: 'undo',
-      agents: { boris: 'random' },
+      bots: { boris: 'random' },
       savedMatch: moved.result.savedMatch,
     };
     const undone = await provider.step(marks, undo, DEFAULT_LIMITS);
     if (!undone.ok) throw new Error(undone.failure.message);
     expect(checkStepResult(undo, undone.result, DEFAULT_LIMITS, expected).ok).toBe(true);
-    expect(undone.result).toMatchObject({ outcome: 'committed', agentMoves: 0 });
+    expect(undone.result).toMatchObject({ outcome: 'committed', botMoves: 0 });
   });
 
   it('gives the same bytes as the same step in this process, in a reused and a fresh worker', async () => {
     const here = await executeStepSafely(
-      { rules: marksModule, agents: { random: randomAgent } },
+      { rules: marksModule, bots: { random: randomBot } },
       start,
     );
     const reused = await provider.step(marks, start, DEFAULT_LIMITS);

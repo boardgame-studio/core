@@ -243,9 +243,22 @@ const boardOption = z
 
 Other options, such as lists or objects, get an editor for JSON.
 
-A computer player implements `PlayerAgent`: it receives the view, the available actions, and its own random numbers, and returns a command. `randomAgent` picks any listed command.
+A computer player is a **bot**. It implements `Bot`: it receives the view, the available actions, and its own random numbers, and returns a command. `randomBot` picks any listed command.
 
-A computer player has 5 seconds for one move in the Studio and in `bgs play`. The choice it receives names the limit as `timeLimit`, so an agent that searches can stop in time. An agent that needs more sets its own `timeLimit`, in milliseconds. When an agent goes over its limit, the host plays a random listed command for it, and the Studio shows a notice. A game without `getAvailableActions` stops with an error instead. In the Studio, agents think in a worker, so the page stays responsive and a search over the limit is stopped. Their views, commands and results must be plain data. In `bgs play`, the agents run in the same thread, so an agent that never returns cannot be stopped there, and a late answer still counts.
+`defineBots` lists the bots that a game offers. The list is the default export of the module under `bots` in `game.json`, and every host shows it in this order when a person chooses who plays:
+
+```js
+import { defineBots } from '@boardgame-studio/sdk';
+
+export default defineBots([
+  { id: 'easy', name: 'Easy', bot: easy },
+  { id: 'hard', name: 'Hard', description: 'Looks further ahead, and takes longer.', bot: hard },
+]);
+```
+
+The `id` names the bot in settings and saved matches, so keep it when you change the `name`.
+
+A computer player has 5 seconds for one move in the Studio and in `bgs play`. The choice it receives names the limit as `timeLimit`, so a bot that searches can stop in time. A bot that needs more sets its own `timeLimit`, in milliseconds. When a bot goes over its limit, the host plays a random listed command for it, and the Studio shows a notice. A game without `getAvailableActions` stops with an error instead. In the Studio, bots think in a worker, so the page stays responsive and a search over the limit is stopped. Their views, commands and results must be plain data. In `bgs play`, the bots run in the same thread, so a bot that never returns cannot be stopped there, and a late answer still counts.
 
 ## Time limits
 

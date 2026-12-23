@@ -4,7 +4,7 @@ import {
   defineGame,
   noOptions,
   parsePluginManifest,
-  randomAgent,
+  randomBot,
   reject,
   z,
   type GameCommand,
@@ -12,13 +12,13 @@ import {
   type GameEvent,
   type GameResult,
   type NoOptions,
-  type PlayerAgent,
+  type Bot,
   type PlayerId,
   type Random,
 } from '@boardgame-studio/sdk';
 import { describe, expect, it } from 'vitest';
 import manifest from '../plugin.json' with { type: 'json' };
-import { createSearchAgent, searchCommand, type SearchModel } from '../src/core/index.js';
+import { createSearchBot, searchCommand, type SearchModel } from '../src/core/index.js';
 
 /** Players take 1 to 3 sticks in turn. Whoever takes the last stick wins. */
 interface NimState {
@@ -188,10 +188,10 @@ type PlayableGame<State, Command extends GameCommand, View> = Pick<
   | 'transition'
 >;
 
-/** Plays one match between two agents, and returns the winner. */
+/** Plays one match between two bots, and returns the winner. */
 async function play<State, Command extends GameCommand, View>(
   game: PlayableGame<State, Command, View>,
-  agents: Readonly<Record<PlayerId, PlayerAgent<View, Command>>>,
+  bots: Readonly<Record<PlayerId, Bot<View, Command>>>,
   seed: string,
 ): Promise<PlayerId> {
   const players = ['a', 'b'];
@@ -202,9 +202,9 @@ async function play<State, Command extends GameCommand, View>(
     if (result) return result.winners[0] ?? '';
     const actor = game.getActivePlayers(state)[0] ?? '';
     const view = game.getPlayerView(state, actor);
-    const agent = agents[actor];
-    if (!agent) throw new Error(`Nobody plays as "${actor}".`);
-    const command = await agent.chooseCommand({
+    const bot = bots[actor];
+    if (!bot) throw new Error(`Nobody plays as "${actor}".`);
+    const command = await bot.chooseCommand({
       playerId: actor,
       view,
       actions: game.getAvailableActions?.(view, actor) ?? [],
@@ -241,13 +241,13 @@ describe('the ISMCTS plugin', () => {
   });
 
   it('makes the same choice with the same random numbers', async () => {
-    const agent = createSearchAgent(duelModel, { iterations: 200 });
+    const bot = createSearchBot(duelModel, { iterations: 200 });
     const view = duel.getPlayerView(
       duel.setup({ players: ['a', 'b'], options: {}, random: createRandom('same') }),
       'a',
     );
     const choose = () =>
-      agent.chooseCommand({
+      bot.chooseCommand({
         playerId: 'a',
         view,
         actions: view.hand.map((card) => ({ type: 'PLAY', card })),
@@ -257,13 +257,13 @@ describe('the ISMCTS plugin', () => {
   });
 
   it('beats a random player in a game of skill', async () => {
-    const search = createSearchAgent(nimModel, { iterations: 300 });
+    const search = createSearchBot(nimModel, { iterations: 300 });
     let wins = 0;
     for (let match = 0; match < 20; match++) {
       const [searcher, random] = match % 2 === 0 ? ['a', 'b'] : ['b', 'a'];
       const winner = await play(
         nim,
-        { [searcher]: search, [random]: randomAgent },
+        { [searcher]: search, [random]: randomBot },
         `nim-${String(match)}`,
       );
       if (winner === searcher) wins++;
@@ -272,7 +272,7 @@ describe('the ISMCTS plugin', () => {
   });
 
   it('wins most matches with hidden cards against a random player', async () => {
-    const search = createSearchAgent(duelModel, { iterations: 100 });
+    const search = createSearchBot(duelModel, { iterations: 100 });
     let wins = 0;
     const matches = 100;
     for (let match = 0; match < matches; match++) {
@@ -280,7 +280,7 @@ describe('the ISMCTS plugin', () => {
       const [searcher, random] = match % 2 === 0 ? ['a', 'b'] : ['b', 'a'];
       const winner = await play(
         duel,
-        { [searcher]: search, [random]: randomAgent },
+        { [searcher]: search, [random]: randomBot },
         `duel-${String(match)}`,
       );
       if (winner === searcher) wins++;

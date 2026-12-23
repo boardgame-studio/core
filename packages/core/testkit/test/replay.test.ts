@@ -1,5 +1,5 @@
 import ticTacToe from '@boardgame-studio/core-test-games/marks';
-import { randomAgent, reject } from '@boardgame-studio/sdk';
+import { randomBot, reject } from '@boardgame-studio/sdk';
 import { playMatch } from '@boardgame-studio/runtime-headless';
 import { describe, expect, it } from 'vitest';
 import { expectReplay } from '../src/index.js';
@@ -9,7 +9,7 @@ describe('expectReplay', () => {
     const match = await playMatch(ticTacToe, {
       players: ['ana', 'boris'],
       seed: 'replay',
-      agents: () => randomAgent,
+      bots: () => randomBot,
     });
     const saved: unknown = JSON.parse(JSON.stringify(match.save()));
     expectReplay(ticTacToe, saved);

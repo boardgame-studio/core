@@ -1,40 +1,41 @@
 import {
   createRandom,
-  type AnyAgent,
+  type BotEntry,
   type PlayerChoice,
   type Random,
   type RandomState,
   type SeededRandom,
 } from '@boardgame-studio/sdk';
-import type { CancellableAgent } from '@boardgame-studio/runtime-local';
-import type { AgentRequest, AgentResponse } from './agent-messages.js';
+import type { CancellableBot as LoopBot } from '@boardgame-studio/runtime-local';
+import type { BotRequest, BotResponse } from './bot-messages.js';
 
 /** The part of a `Worker` that the page uses. */
-export interface AgentWorker {
-  onmessage: ((event: { readonly data: AgentResponse }) => void) | null;
+export interface BotWorker {
+  onmessage: ((event: { readonly data: BotResponse }) => void) | null;
   onerror: ((event: { readonly message?: string }) => void) | null;
-  postMessage(message: AgentRequest): void;
+  postMessage(message: BotRequest): void;
   terminate(): void;
 }
 
-type Choice = PlayerChoice<unknown, AgentRequest['actions'][number]>;
+type CancellableBot = LoopBot<unknown, BotRequest['actions'][number]>;
+type Choice = PlayerChoice<unknown, BotRequest['actions'][number]>;
 
 interface Pending {
-  readonly worker: AgentWorker;
-  readonly resolve: (response: AgentResponse) => void;
+  readonly worker: BotWorker;
+  readonly resolve: (response: BotResponse) => void;
   readonly reject: (error: Error) => void;
 }
 
 /**
- * Lets the agents of a game think in workers, so that the page stays responsive, and so that an
- * agent over its time limit can be stopped. Each agent here stands for the one with the same name
- * in the workers; their `timeLimit` comes from the agents of the page.
+ * Lets the bots of a game think in workers, so that the page stays responsive, and so that a
+ * bot over its time limit can be stopped. Each bot here stands for the one with the same ID in the
+ * workers; their `timeLimit` comes from the bots of the page.
  */
 export function moveToWorkers(
-  agents: ReadonlyMap<string, AnyAgent>,
-  createWorker: () => AgentWorker,
-): Map<string, CancellableAgent<unknown, Choice['actions'][number]>> {
-  const idle: AgentWorker[] = [];
+  bots: ReadonlyMap<string, BotEntry>,
+  createWorker: () => BotWorker,
+): Map<string, BotEntry & { readonly bot: CancellableBot }> {
+  const idle: BotWorker[] = [];
   const pending = new Map<number, Pending>();
   /** The request that each player waits for. */
   const thinking = new Map<string, number>();
@@ -42,7 +43,7 @@ export function moveToWorkers(
   const states = new WeakMap<Random, RandomState>();
   let nextId = 1;
 
-  const take = (): AgentWorker => {
+  const take = (): BotWorker => {
     const worker = idle.pop() ?? createWorker();
     worker.onmessage = ({ data }) => {
       const request = pending.get(data.id);
@@ -56,7 +57,7 @@ export function moveToWorkers(
       for (const [id, request] of pending) {
         if (request.worker !== worker) continue;
         pending.delete(id);
-        request.reject(new Error(event.message ?? 'The worker of the agents could not start.'));
+        request.reject(new Error(event.message ?? 'The worker of the bots could not start.'));
       }
     };
     return worker;
@@ -68,16 +69,16 @@ export function moveToWorkers(
       ? (random as SeededRandom).getState()
       : createRandom(String(Math.random())).getState());
 
-  const ask = (name: string, choice: Choice): Promise<Choice['actions'][number]> => {
+  const ask = (botId: string, choice: Choice): Promise<Choice['actions'][number]> => {
     const id = nextId++;
     const worker = take();
     thinking.set(choice.playerId, id);
-    const answer = new Promise<AgentResponse>((resolve, reject) => {
+    const answer = new Promise<BotResponse>((resolve, reject) => {
       pending.set(id, { worker, resolve, reject });
     });
     worker.postMessage({
       id,
-      agent: name,
+      bot: botId,
       playerId: choice.playerId,
       view: choice.view,
       actions: choice.actions,
@@ -108,21 +109,24 @@ export function moveToWorkers(
   };
 
   return new Map(
-    [...agents].map(([name, agent]) => [
-      name,
+    [...bots].map(([botId, entry]) => [
+      botId,
       {
-        ...(agent.timeLimit !== undefined && { timeLimit: agent.timeLimit }),
-        chooseCommand: (choice: Choice) => ask(name, choice),
-        cancel,
+        ...entry,
+        bot: {
+          ...(entry.bot.timeLimit !== undefined && { timeLimit: entry.bot.timeLimit }),
+          chooseCommand: (choice: Choice) => ask(botId, choice),
+          cancel,
+        },
       },
     ]),
   );
 }
 
 /** Starts a module worker in the browser, which runs the module at the address. */
-export function startWorker(url: string): AgentWorker {
-  const worker = new Worker(url, { type: 'module', name: 'agents' });
-  const agentWorker: AgentWorker = {
+export function startWorker(url: string): BotWorker {
+  const worker = new Worker(url, { type: 'module', name: 'bots' });
+  const botWorker: BotWorker = {
     onmessage: null,
     onerror: null,
     postMessage: (message) => {
@@ -132,11 +136,11 @@ export function startWorker(url: string): AgentWorker {
       worker.terminate();
     },
   };
-  worker.onmessage = (event: MessageEvent<AgentResponse>) => {
-    agentWorker.onmessage?.(event);
+  worker.onmessage = (event: MessageEvent<BotResponse>) => {
+    botWorker.onmessage?.(event);
   };
   worker.onerror = (event) => {
-    agentWorker.onerror?.(event);
+    botWorker.onerror?.(event);
   };
-  return agentWorker;
+  return botWorker;
 }

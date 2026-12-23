@@ -69,15 +69,15 @@ export class GameConnection {
   readonly #waiting = new Map<number, (problem: CommandProblem | null) => void>();
   #lastCommand = 0;
   /** From the settings of the local server. The game page has a default without it. */
-  #agentTimeLimit: number | null = null;
+  #botTimeLimit: number | null = null;
 
   /** Applies to the next match. */
-  setAgentTimeLimit(milliseconds: number): void {
-    this.#agentTimeLimit = milliseconds;
+  setBotTimeLimit(milliseconds: number): void {
+    this.#botTimeLimit = milliseconds;
   }
 
-  #limits(): { agentTimeLimit?: number } {
-    return this.#agentTimeLimit === null ? {} : { agentTimeLimit: this.#agentTimeLimit };
+  #limits(): { botTimeLimit?: number } {
+    return this.#botTimeLimit === null ? {} : { botTimeLimit: this.#botTimeLimit };
   }
 
   /** `port` is the port of the Studio, and `id` names the game. */

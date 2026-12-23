@@ -12,7 +12,7 @@ export function GameView({ id }: { id: string }) {
     // Without the settings, the game page uses its default limit.
     settingsApi.read().then(
       ({ settings }) => {
-        connection.setAgentTimeLimit(settings.agentTimeLimit);
+        connection.setBotTimeLimit(settings.botTimeLimit);
       },
       () => undefined,
     );

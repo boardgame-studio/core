@@ -3,7 +3,7 @@
  * trusted side, so a provider that forgets a limit still cannot get a result committed.
  */
 export interface ExecutionLimits {
-  /** CPU time for the whole step, the rules and the server agents together, in milliseconds. */
+  /** CPU time for the whole step, the rules and the server bots together, in milliseconds. */
   readonly cpuMs: number;
   /** The size of the request as UTF-8 JSON: mostly the saved match. */
   readonly inputBytes: number;
@@ -14,10 +14,10 @@ export interface ExecutionLimits {
   /** Events of all revisions that the step makes, with all secrets. */
   readonly maxEvents: number;
   /**
-   * Moves that server agents may make in one step. After that the step ends, and the trusted side
-   * sends a `continue` step when an agent still has to move.
+   * Moves that server bots may make in one step. After that the step ends, and the trusted side
+   * sends a `continue` step when a bot still has to move.
    */
-  readonly maxAgentMoves: number;
+  readonly maxBotMoves: number;
 }
 
 /** Defaults that suit the reference games. The platform may set lower ceilings. */
@@ -27,5 +27,5 @@ export const DEFAULT_LIMITS: ExecutionLimits = Object.freeze({
   outputBytes: 4 * 1024 * 1024,
   maxDepth: 64,
   maxEvents: 1_000,
-  maxAgentMoves: 50,
+  maxBotMoves: 50,
 });
