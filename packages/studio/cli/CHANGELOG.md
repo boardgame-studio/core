@@ -1,5 +1,18 @@
 # @boardgame-studio/studio-cli
 
+## 0.1.0-next.9
+
+### Patch Changes
+
+- [#94](https://github.com/boardgame-studio/core/pull/94) [`f4e4ace`](https://github.com/boardgame-studio/core/commit/f4e4ace6da52d20adb22579f059bc60ca9631846) Thanks [@maleksandar](https://github.com/maleksandar)! - `bgs build` writes `.bgs/build-source.json` beside the bundle: the hash of each source file that it used. A host can tell from it whether a build is out of date.
+- Updated dependencies []:
+  - @boardgame-studio/renderer-protocol@0.1.0-next.9
+  - @boardgame-studio/runtime-headless@0.1.0-next.9
+  - @boardgame-studio/runtime-local@0.1.0-next.9
+  - @boardgame-studio/sdk@0.1.0-next.9
+  - @boardgame-studio/studio-project@0.1.0-next.9
+  - @boardgame-studio/studio-protocol@0.1.0-next.9
+
 ## 0.1.0-next.8
 
 ### Patch Changes
