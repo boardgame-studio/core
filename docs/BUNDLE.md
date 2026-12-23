@@ -5,6 +5,7 @@
 ```sh
 bgs build games/hearts                # writes games/hearts/.bgs/bundle
 bgs build games/hearts --out bundle   # writes ./bundle
+bgs build games/hearts --minor        # with the next minor version, without the question
 ```
 
 The build checks the game as `bgs dev` does, builds it, and then does what a host does: it reads the bundle, checks every hash, loads the rules and the bots, and plays one match. Each bot makes one of the first moves, and random moves play the rest. A game that does not list its moves is played by its first bot. The same sources and the same version of the tools give the same bytes.

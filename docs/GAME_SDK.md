@@ -317,7 +317,7 @@ bgs simulate --again "2026-12-23 17-05-09"
 - The bots move one seat on after each match, so that a strong seat does not look like a strong bot. `--no-rotate` keeps them where they are.
 - `--again` runs the experiment of a report once more, and says whether every match went the same.
 - Ctrl+C stops the run and keeps the matches that are over. The command ends with the code 1 when a match failed.
-- `--upload` also sends the report to the Simulation Lab of the platform, where only you see it. `bgs upload` sends an earlier one. [Upload results](STUDIO.md#upload-results) says how to set it up.
+- `--upload` also sends the report to the Simulation Lab of the platform, where only you see it. `bgs upload` sends an earlier one. [Upload builds and results](STUDIO.md#upload-builds-and-results) says how to set it up.
 
 An optional `analytics.json` in the folder of the game chooses what a report shows:
 

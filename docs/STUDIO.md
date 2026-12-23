@@ -52,7 +52,7 @@ So a whole `game.json` can be:
 }
 ```
 
-`version` is the version of the game for people: three numbers, such as `1.2.0`. It names the build (`hearts@1.2.0+taA5U5MG9qHs`). You choose when to increase it. A common way is the last number for a repair, the middle one for something new, and the first one for a game that plays differently. The whole number `version` in the rules is another one: it says whether a saved match still fits.
+`version` is the version of the game for people: three numbers, such as `1.2.0`. It names the build (`hearts@1.2.0+taA5U5MG9qHs`). `bgs build` asks what a build changes and writes the next one here, or you change it yourself. A common way is the last number for a repair, the middle one for something new, and the first one for a game that plays differently. The whole number `version` in the rules is another one: it says whether a saved match still fits.
 
 A part can be somewhere else when `game.json` names its path, in `rules`, `bots`, `metrics`, `clients`, `assets`, `cover`, `background` or `guides`. A part has one place: the build stops when `game.json` names one and the standard place has another. It also stops when a standard folder has no `index.ts`, a path does not exist, a guide has no heading, or an image has another type or is too large. The message names the file and what to do.
 
@@ -84,6 +84,23 @@ bgs build games/hearts
 ```
 
 `bgs build` writes the bundle of a game to `.bgs/bundle` in its folder, or to the folder of `--out`: the rules and the bots as modules without imports, the built clients, the assets, and a manifest with the hash of every file. Then it loads the bundle and plays a match with it. `bgs dev .bgs/bundle` opens the bundle in the Studio. [BUNDLE.md](BUNDLE.md) describes the format.
+
+First it asks what the build changes, and writes the next version to `game.json`:
+
+```text
+The version is 0.3.0. What does this build change?
+  1  patch  0.3.1     a repair
+  2  minor  0.4.0     something new
+  3  major  1.0.0     the game plays differently
+  4  keep   0.3.0     the same version
+Choose 1 to 4, or press Enter to keep it:
+```
+
+- `--patch`, `--minor`, `--major` and `--keep` answer the question.
+- Without a terminal, as in a script, the version stays.
+- When the build fails, `game.json` gets its version from before back.
+- `bgs dev` and `bgs simulate` never ask, and never change the version.
+- A game in version 1 to 3 of `game.json` has no version, so there is no question.
 
 ## Play in the terminal
 
@@ -137,13 +154,18 @@ They are in `settings.json` in `.boardgame-studio` in your home folder.
 
 The page can also store your key for Anthropic. It goes to `.boardgame-studio/.env`, which only you can read, outside every game folder. The variable `ANTHROPIC_API_KEY` in the terminal that starts the Studio wins over the stored key. Without either, the server uses a sign-in of `ant auth login`. The Studio shows only where the key comes from, never the key itself. Only the local server calls Anthropic, with `POST /api/ai/messages`. A game page cannot reach the API of the server, so game code can never read or use the key.
 
-## Upload results
+## Upload builds and results
 
-`bgs simulate` can send its report to the Simulation Lab of the platform. Only you see it there, with a label that it comes from your computer, and you can compare it with other runs.
+With an upload key, `bgs` sends builds and results of simulations to the platform.
 
-1. Publish your game once, so that the platform knows it.
-2. Make an upload key on the settings page of the platform. It can only add results to your own games.
-3. Run `bgs login --upload-key` and paste the key. It goes to `~/.boardgame-studio/.env`.
+1. Make an upload key on the settings page of the platform, and choose what it may do: upload builds, results, or both. No key can release a build or read anything.
+2. Run `bgs login --upload-key` and paste the key. It goes to `~/.boardgame-studio/.env`.
+
+```sh
+bgs build --upload
+```
+
+`bgs build --upload` sends the build and the source of the game: every file of its folder but `node_modules`, links, and files and folders that begin with a dot, such as `.env`. The first build makes the game on the platform. Only you see a build there, until you release it on the page that the command prints. The platform takes each version of a game once.
 
 ```sh
 bgs simulate --matches 5000 --upload
@@ -151,12 +173,14 @@ bgs upload
 bgs upload "2026-12-23 17-05-09"
 ```
 
+`bgs simulate --upload` sends its report to the Simulation Lab. Only you see it there, with a label that it comes from your computer, and you can compare it with other runs. The platform must have a build of the game.
+
 - `bgs upload` sends the newest report of the current folder, or the one that you name. The same report twice gives one result.
-- The build does not have to be published. The result then shows the git commit.
+- The platform does not need to have the same build. The result then shows the git commit.
 - When an upload fails, the report stays on your computer, and the command ends with the code 1.
 - The platform takes a report of up to 5 MB, which is about 10,000 matches. A game that tracks many metrics reaches it earlier.
 - On a build server, set the key as the variable `BGS_UPLOAD_KEY` instead. It wins over the stored key.
-- `BGS_PLATFORM_URL`, in the environment or in the same file, sends the results to another platform.
+- `BGS_PLATFORM_URL`, in the environment or in the same file, sends to another platform.
 
 ## Play
 

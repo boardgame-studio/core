@@ -11,7 +11,9 @@ export async function upload(platform: Platform, report: SimulationReport): Prom
   return [
     `${created ? 'Uploaded' : 'The platform has this result already'}: ${page}`,
     ...(release === null
-      ? ['This build is not published. The result finds its release when you publish the build.']
+      ? [
+          'The platform does not have this build yet. The result finds it when you upload the build.',
+        ]
       : []),
   ].join('\n');
 }
