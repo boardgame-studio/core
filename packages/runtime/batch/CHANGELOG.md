@@ -1,5 +1,15 @@
 # @boardgame-studio/runtime-batch
 
+## 0.1.0-next.14
+
+### Patch Changes
+
+- Updated dependencies [[`8edc49d`](https://github.com/boardgame-studio/core/commit/8edc49df8ac570f0936fcf632e066619b5441bee)]:
+  - @boardgame-studio/sdk@0.1.0-next.14
+  - @boardgame-studio/core-engine@0.1.0-next.14
+  - @boardgame-studio/runtime-headless@0.1.0-next.14
+  - @boardgame-studio/runtime-sandbox@0.1.0-next.14
+
 ## 0.1.0-next.13
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @boardgame-studio/sdk
 
+## 0.1.0-next.14
+
+### Patch Changes
+
+- [#116](https://github.com/boardgame-studio/core/pull/116) [`8edc49d`](https://github.com/boardgame-studio/core/commit/8edc49df8ac570f0936fcf632e066619b5441bee) Thanks [@maleksandar](https://github.com/maleksandar)! - Version 4 of `game.json`: the Studio and `bgs build` find the rules, bots, metrics, clients, assets, cover, background and guides in their standard places, and the file names a path only for a part that is elsewhere. Older versions keep their meaning. Bundles have version 3, with a cover and a background, and their content hash covers the whole manifest.
+
 ## 0.1.0-next.13
 
 No changes in this release.
