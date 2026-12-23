@@ -5,11 +5,13 @@ import { BUNDLE_MANIFEST, parseBundleManifest } from '@boardgame-studio/sdk';
 import {
   describeGame,
   findGames,
+  hashBytes,
   isBundle,
   isGame,
   readBundle,
 } from '@boardgame-studio/studio-project';
 import { buildGame } from '../src/build/build-game.js';
+import { BUILD_SOURCE, type BuildSource } from '../src/build/build-source.js';
 import { loadBundle } from '../src/build/load-bundle.js';
 import { copyGame, createFolder } from '../../project/test/game-folder.js';
 
@@ -64,6 +66,44 @@ describe('bgs build', () => {
     const first = await buildGame(folder);
     const second = await buildGame(folder, { out: path.join(createFolder(), 'bundle') });
     expect(second.manifest).toEqual(first.manifest);
+  });
+
+  it('says which source files it used, beside the bundle', TIMEOUT, async () => {
+    const folder = createFolder();
+    copyGame('gem-rivals', folder);
+    const readSource = () =>
+      JSON.parse(readFileSync(path.join(folder, BUILD_SOURCE), 'utf8')) as BuildSource;
+    mkdirSync(path.join(folder, 'core/test'), { recursive: true });
+    writeFileSync(path.join(folder, 'core/test/rules.test.ts'), '// A test.\n');
+    const first = await buildGame(folder);
+    const source = readSource();
+
+    expect(source).toMatchObject({ version: 1, contentHash: first.manifest.contentHash });
+    const names = Object.keys(source.files);
+    const { rules, assets } = JSON.parse(readFileSync(path.join(folder, 'game.json'), 'utf8')) as {
+      rules: string;
+      assets: string;
+    };
+    expect(names).toEqual(expect.arrayContaining(['game.json', path.posix.normalize(rules)]));
+    expect(source.folders).toEqual([assets]);
+    expect(names.some((name) => name.startsWith(`${assets}/`))).toBe(true);
+    expect(names.some((name) => name.startsWith('client/'))).toBe(true);
+    // Not tests, installed packages or what is outside.
+    expect(names.filter((name) => /test|node_modules|^\.|^\//.test(name))).toEqual([]);
+    for (const [name, hash] of Object.entries(source.files)) {
+      expect(hashBytes(readFileSync(path.join(folder, name)))).toBe(hash);
+    }
+
+    // The bundle does not show it, and another folder's bundle leaves it alone.
+    expect(readBundle(first.folder).manifest).toEqual(first.manifest);
+    appendFileSync(path.join(folder, rules), '\n// A comment.\n');
+    await buildGame(folder, { out: path.join(createFolder(), 'bundle') });
+    expect(readSource()).toEqual(source);
+    const second = await buildGame(folder);
+    expect(second.manifest).toEqual(first.manifest);
+    expect(readSource().files[path.posix.normalize(rules)]).not.toBe(
+      source.files[path.posix.normalize(rules)],
+    );
   });
 
   it('builds a client for the terminal as one module', TIMEOUT, async () => {
