@@ -1,5 +1,20 @@
 # @boardgame-studio/studio-cli
 
+## 0.1.0-next.12
+
+### Patch Changes
+
+- [#111](https://github.com/boardgame-studio/core/pull/111) [`5334609`](https://github.com/boardgame-studio/core/commit/5334609ca852d6fb5eed4ffe7769f0c19224b170) Thanks [@maleksandar](https://github.com/maleksandar)! - A sandbox can play whole matches of an experiment in one call: `playInSandbox`, checked with `checkMatches`. A host records a match that it had to stop with `stoppedMatch`.
+- Updated dependencies [[`5334609`](https://github.com/boardgame-studio/core/commit/5334609ca852d6fb5eed4ffe7769f0c19224b170)]:
+  - @boardgame-studio/runtime-batch@0.1.0-next.12
+  - @boardgame-studio/core-engine@0.1.0-next.12
+  - @boardgame-studio/renderer-protocol@0.1.0-next.12
+  - @boardgame-studio/runtime-headless@0.1.0-next.12
+  - @boardgame-studio/runtime-local@0.1.0-next.12
+  - @boardgame-studio/sdk@0.1.0-next.12
+  - @boardgame-studio/studio-project@0.1.0-next.12
+  - @boardgame-studio/studio-protocol@0.1.0-next.12
+
 ## 0.1.0-next.11
 
 ### Patch Changes

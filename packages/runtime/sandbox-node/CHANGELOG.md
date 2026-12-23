@@ -1,5 +1,12 @@
 # @boardgame-studio/runtime-sandbox-node
 
+## 0.1.0-next.12
+
+### Patch Changes
+
+- Updated dependencies [[`5334609`](https://github.com/boardgame-studio/core/commit/5334609ca852d6fb5eed4ffe7769f0c19224b170)]:
+  - @boardgame-studio/runtime-sandbox@0.1.0-next.12
+
 ## 0.1.0-next.11
 
 ### Patch Changes

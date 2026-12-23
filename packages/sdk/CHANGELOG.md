@@ -1,5 +1,9 @@
 # @boardgame-studio/sdk
 
+## 0.1.0-next.12
+
+No changes in this release.
+
 ## 0.1.0-next.11
 
 ### Patch Changes
