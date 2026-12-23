@@ -17,6 +17,7 @@ import { startStudioServer } from './server/studio-server.js';
 import { createGame } from './create/create-game.js';
 import { playGame } from './play/play-game.js';
 import { buildGame } from './build/build-game.js';
+import { describeReport, simulateGame } from './simulate/simulate-game.js';
 
 const HELP = `Usage:
   bgs studio           Open the Studio with the list of all your games
@@ -29,6 +30,9 @@ const HELP = `Usage:
                        folder
   bgs play [folder]    Play a game in the terminal against the computer, with its client of kind
                        "terminal". The default is the current folder
+  bgs simulate [folder]
+                       Build a game, let its bots play many matches, and write a report with
+                       charts. The default is the current folder
 
 Options for studio and dev:
   --port <number>  The port of the local server. The default comes from the settings of the
@@ -47,6 +51,20 @@ Options for build:
 Options for play:
   --client <name>  The client to play with. The default is the first one for the terminal
   --seed <text>    Play the match of this seed again. The default is a new match
+
+Options for simulate:
+  --matches <number>  How many matches. The default is 1000
+  --bots <list>    The bots by their IDs, with commas: one for each seat, or one for all seats. The
+                   default is the first bot of the game. "Random" plays random moves
+  --players <number>  How many players, when one bot plays all seats. The default is the fewest
+  --seed <text>    The same seed gives the same matches. The default is a new one
+  --options <json> The options of the game, such as '{"target":50}'
+  --no-rotate      Keep every bot in its seat. Otherwise they move one seat on after each match
+  --name <text>    The name of the report. The default is the time
+  --again <name>   Run the experiment of this report again, and say whether it went the same
+  --workers <number>  How many matches at the same time. The default is one for each processor core
+  --timeout <seconds>  Stop a match after this time. The default is 300
+  It ends with the code 1 when a match failed
 
 Other options:
   --version        Show the version
@@ -85,10 +103,82 @@ export async function run(args: readonly string[]): Promise<void> {
       },
     });
     console.log(`Built ${built.manifest.name} as ${built.name} in ${built.folder}`);
+  } else if (command === 'simulate' && rest.length === 0) {
+    await simulate(folder ?? '.', values);
   } else if (command === 'create' && folder !== undefined && rest.length === 0) {
     console.log(createGame(folder, { name: values.name, git: values.git, client: values.client }));
   } else {
     throw new Problem(`Unknown command: bgs ${positionals.join(' ')}\n\n${HELP}`);
+  }
+}
+
+/** Runs `bgs simulate`. Ctrl+C stops it and keeps the matches that are over. */
+async function simulate(folder: string, values: ReturnType<typeof parse>['values']): Promise<void> {
+  if (values.again !== undefined) {
+    const extra = (['matches', 'bots', 'players', 'seed', 'options'] as const).find(
+      (name) => values[name] !== undefined,
+    );
+    if (extra !== undefined || !values.rotate) {
+      throw new Problem(
+        `--again takes the experiment from the report, so it does not go with --${extra ?? 'no-rotate'}.`,
+      );
+    }
+  }
+  const stop = new AbortController();
+  const cancel = () => {
+    stop.abort();
+  };
+  process.once('SIGINT', cancel);
+  const live = process.stdout.isTTY;
+  const clear = () => {
+    if (live) process.stdout.write('\r\u001b[K');
+  };
+  try {
+    const { report, files } = await simulateGame(folder, {
+      matches: parseCount('matches', values.matches),
+      bots: values.bots?.split(',').map((id) => id.trim()),
+      players: parseCount('players', values.players),
+      seed: values.seed,
+      options: parseJson(values.options),
+      rotate: values.rotate,
+      name: values.name,
+      again: values.again,
+      workers: parseCount('workers', values.workers),
+      timeout: parseCount('timeout', values.timeout),
+      signal: stop.signal,
+      log: (line) => {
+        clear();
+        console.log(line);
+      },
+      // A log file does not need a line for each step.
+      progress: (text) => {
+        if (live) process.stdout.write(`\r\u001b[K${text}`);
+      },
+    });
+    clear();
+    console.log(`\n${describeReport(report)}\n\nReport: ${files.page}\nData:   ${files.data}`);
+    if (report.summary.endings.failed > 0) process.exitCode = 1;
+  } finally {
+    clear();
+    process.off('SIGINT', cancel);
+  }
+}
+
+function parseCount(name: string, text: string | undefined): number | undefined {
+  if (text === undefined) return undefined;
+  const value = Number(text);
+  if (!/^\d+$/.test(text) || value < 1 || !Number.isSafeInteger(value)) {
+    throw new Problem(`--${name} needs a whole number from 1, but got "${text}".`);
+  }
+  return value;
+}
+
+function parseJson(text: string | undefined): unknown {
+  if (text === undefined) return undefined;
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Problem(`--options needs JSON, such as '{"target":50}', but got: ${text}`);
   }
 }
 
@@ -149,6 +239,14 @@ function parse(args: readonly string[]) {
         client: { type: 'string' },
         seed: { type: 'string' },
         out: { type: 'string' },
+        matches: { type: 'string' },
+        bots: { type: 'string' },
+        players: { type: 'string' },
+        options: { type: 'string' },
+        rotate: { type: 'boolean', default: true },
+        again: { type: 'string' },
+        workers: { type: 'string' },
+        timeout: { type: 'string' },
         version: { type: 'boolean', default: false },
         help: { type: 'boolean', default: false },
       },

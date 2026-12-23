@@ -41,7 +41,7 @@ It is code, as only code can read the state of any game. It is not part of the g
 
 ### How reports are combined and shown is not in the game's code
 
-Which numbers to show, in what order and with which chart, will be in `analytics.json` (core#102). It holds settings and no code, so a page can read it outside the sandbox, and changing it needs no new release. Without the file, everything is shown with sensible charts.
+Which numbers to show, in what order and with which chart, is in `analytics.json`. It holds settings and no code, so a page can read it outside the sandbox, and changing it needs no new release. Without the file, everything is shown with sensible charts. The view is plain data too (`createView`), so the page of `bgs simulate`, the Studio and the platform can draw the same charts in their own way.
 
 ## Consequences
 

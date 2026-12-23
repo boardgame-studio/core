@@ -13,6 +13,12 @@ export interface MetricInfo {
   readonly per: 'match' | 'player' | 'share';
   /** Yes or no is a `flag`, and one of a list of words is a `word`. */
   readonly kind: 'number' | 'flag' | 'word';
+  /** What a `word` can be. */
+  readonly words?: string[] | undefined;
+  /** Whether the number is followed through the match. */
+  readonly timeline?: boolean | undefined;
+  /** Which number is good for a player. */
+  readonly best?: 'highest' | 'lowest' | undefined;
 }
 
 const platform = (
@@ -87,16 +93,17 @@ export const gameMetricId = (id: string): string => `game.${id}`;
 export function describeMetrics(metrics: readonly GameMetric<never, never>[] = []): MetricInfo[] {
   return [
     ...PLATFORM_METRICS,
-    ...metrics.map(
-      ({ id, name, version = 1, description, perPlayer, kind = 'number' }): MetricInfo => ({
-        id: gameMetricId(id),
-        name,
-        version,
-        description,
-        source: 'game',
-        per: perPlayer === true ? 'player' : 'match',
-        kind,
-      }),
-    ),
+    ...metrics.map((metric): MetricInfo => ({
+      id: gameMetricId(metric.id),
+      name: metric.name,
+      version: metric.version ?? 1,
+      description: metric.description,
+      source: 'game',
+      per: metric.perPlayer === true ? 'player' : 'match',
+      kind: metric.kind ?? 'number',
+      ...(metric.kind === 'word' ? { words: [...metric.words] } : {}),
+      ...('timeline' in metric && metric.timeline ? { timeline: true } : {}),
+      ...('best' in metric ? { best: metric.best } : {}),
+    })),
   ];
 }

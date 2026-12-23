@@ -175,6 +175,8 @@ describe('a report', () => {
         source: 'game',
         per: 'player',
         kind: 'number',
+        timeline: true,
+        best: 'highest',
       },
       expect.objectContaining({ id: 'game.events', version: 3, per: 'match' }),
       expect.objectContaining({ id: 'game.middle', kind: 'flag' }),

@@ -8,6 +8,36 @@ export {
 export { describeMetrics, gameMetricId, PLATFORM_METRICS, type MetricInfo } from './metrics.js';
 export type { Group, SimulationReport, Summary, Wins } from './format.js';
 export { createReport, parseReport, type ReportInfo } from './report.js';
+export {
+  ANALYTICS_FILE,
+  chartsOf,
+  DEFAULT_ANALYTICS,
+  parseAnalytics,
+  type AnalyticsChart,
+  type AnalyticsItem,
+  type AnalyticsSettings,
+} from './analytics.js';
+export {
+  drawChart,
+  escape,
+  format,
+  percent,
+  type Chart,
+  type ChartSpec,
+  type Series,
+  type ShareRow,
+  type Spread,
+} from './charts.js';
+export { combineReports, type CombinedMatch, type CombineOptions } from './summarize.js';
+export {
+  createView,
+  plural,
+  readable,
+  viewOfSimulation,
+  type ViewCard,
+  type ViewSection,
+  type ViewSource,
+} from './view.js';
 export { shareRange, type Distribution } from './statistics.js';
 export {
   replayBatchMatch,

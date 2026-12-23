@@ -28,6 +28,7 @@ import {
 } from '@boardgame-studio/studio-project';
 import { SourceFiles, writeBuildSource } from './build-source.js';
 import { gamePeers } from './game-peers.js';
+import { readAnalytics } from './read-analytics.js';
 import { sandboxCheck } from './sandbox-check.js';
 import { checkGame, type LoadedGame } from '@boardgame-studio/studio-protocol';
 import { importModule, loadBundle, playBundle, toProblem } from './load-bundle.js';
@@ -124,6 +125,8 @@ export async function buildGame(folder: string, options: BuildOptions = {}): Pro
   // What a host does with the bundle: check it, load it and play.
   log('Playing a match with the bundle…');
   const loaded = await loadBundle(out);
+  // It is not in the bundle, but a mistake in it must not wait for the first report.
+  await readAnalytics(project.folder, loaded.metrics);
   log(await playBundle(loaded.game, loaded.bots, loaded.metrics));
   if (out === path.join(project.folder, BUNDLE_FOLDER)) {
     writeBuildSource(project.folder, {
