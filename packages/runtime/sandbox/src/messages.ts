@@ -52,8 +52,17 @@ export const stepRequestSchema = z.discriminatedUnion('kind', [
     expectedRevision: revision,
   }),
   z.strictObject({ ...base, kind: z.literal('timeout'), savedMatch, limitId: z.string().min(1) }),
-  /** Lets server agents move on, after a step that reached `maxAgentMoves`. */
-  z.strictObject({ ...base, kind: z.literal('continue'), savedMatch }),
+  /**
+   * Lets server agents move on, after a step that reached `maxAgentMoves`. With `fallback`, one
+   * random legal move is played for the agent whose turn it is, and no agent's code runs: for an
+   * agent that crashed, took too long or chose an illegal move.
+   */
+  z.strictObject({
+    ...base,
+    kind: z.literal('continue'),
+    savedMatch,
+    fallback: z.literal(true).optional(),
+  }),
   /**
    * Takes back the last `steps` commands and timeouts (one by default), in a match that started
    * with `allowUndo`. Server agents do not move after it, or they would play the same move again;

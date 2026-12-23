@@ -128,6 +128,13 @@ export function checkStepResult(
       'An undo makes one revision, ends the history with an undo, and lets no agent move.',
     );
   }
+  if (
+    request.kind === 'continue' &&
+    request.fallback === true &&
+    (revisions.length !== 1 || agentMoves !== 1)
+  ) {
+    return fail('INVALID_RESULT', 'A fallback plays exactly one move.');
+  }
   for (const { revision, updates } of revisions) {
     const seats = updates.map(({ playerId }) => playerId);
     if (

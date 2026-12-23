@@ -2,6 +2,7 @@ import {
   createRandom,
   isAgent,
   PlatformError,
+  randomAgent,
   type AnyAgent,
   type GameCommand,
   type GameDefinition,
@@ -52,7 +53,10 @@ export async function executeStep(
   }
   const request = parsed.data;
   const game = gameOf(modules);
-  const agents = agentsOf(modules, request);
+  const fallback = request.kind === 'continue' && request.fallback === true;
+  const agents = fallback ? fallbackAgentsOf(request) : agentsOf(modules, request);
+  // A fallback replaces one move; the agents themselves go on in the next step.
+  const maxAgentMoves = fallback ? Math.min(1, limits.maxAgentMoves) : limits.maxAgentMoves;
 
   let session: AnySession;
   if (request.kind === 'start') {
@@ -103,11 +107,7 @@ export async function executeStep(
 
   let agentMoves = 0;
   // After an undo the agents wait, as in the Studio: they would play the same move again.
-  while (
-    request.kind !== 'undo' &&
-    session.status === 'active' &&
-    agentMoves < limits.maxAgentMoves
-  ) {
+  while (request.kind !== 'undo' && session.status === 'active' && agentMoves < maxAgentMoves) {
     const playerId = session.activePlayers.find((active) => agents.has(active));
     const agent = playerId === undefined ? undefined : agents.get(playerId);
     if (playerId === undefined || agent === undefined) break;
@@ -116,7 +116,14 @@ export async function executeStep(
       view: session.getPlayerView(playerId),
       actions: session.getAvailableActions(playerId),
       // Seeded by the revision, so the same match always gives the agent the same numbers.
-      random: createRandom(JSON.stringify(['player', session.seed, playerId, session.revision])),
+      random: createRandom(
+        JSON.stringify([
+          fallback ? 'fallback' : 'player',
+          session.seed,
+          playerId,
+          session.revision,
+        ]),
+      ),
     });
     const outcome = session.submit(playerId, command);
     if (!outcome.ok) {
@@ -184,6 +191,11 @@ function agentsOf(modules: BundleModules, request: StepRequest): Map<PlayerId, A
     agents.set(playerId, agent);
   }
   return agents;
+}
+
+/** A random player in each agent's seat, so that the bundle's agents do not run. */
+function fallbackAgentsOf(request: StepRequest): Map<PlayerId, AnyAgent> {
+  return new Map([...agentSeatsOf(request).keys()].map((playerId) => [playerId, randomAgent]));
 }
 
 /** The updates of every player at the session's revision now. */

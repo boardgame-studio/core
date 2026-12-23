@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-21
-- Updated: 2026-12-22, with the numbers of the benchmark (platform#1)
+- Updated: 2026-12-22, with the numbers of the benchmark (platform#1); 2026-12-23, with the fallback move of a server agent (core#85)
 - Builds on: [ADR 11](0011-open-core.md), [ADR 13](0013-game-bundle.md)
 
 ## Context
@@ -130,7 +130,7 @@ The player sees that the move could not be made, the match stays at its last rev
 - A step costs one call and one copy of the saved session in each direction. Long matches cost more per step until the request stops carrying the history: a Hearts step carries 150 KB each way by the end of the game.
 - Games cannot keep anything between steps except in the saved session. Any game written with the SDK already works this way.
 - The core gains one open package, `runtime-sandbox`, and stays free of Cloudflare.
-- Server agents must finish within the step's budget. The ISMCTS agent already stops at its time limit.
+- Server agents must finish within the step's budget. The ISMCTS agent runs a fixed number of simulations and watches no clock, so a game must choose a number that fits a step (platform#70). When an agent fails, the host can send a `continue` step with `fallback`, which plays one random legal move for it without running its code (core#85).
 
 ## Alternatives considered
 
