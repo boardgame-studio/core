@@ -275,6 +275,9 @@ importers:
       '@boardgame-studio/renderer-protocol':
         specifier: workspace:*
         version: link:../../renderer/protocol
+      '@boardgame-studio/runtime-batch':
+        specifier: workspace:*
+        version: link:../../runtime/batch
       '@boardgame-studio/runtime-headless':
         specifier: workspace:*
         version: link:../../runtime/headless
@@ -294,6 +297,9 @@ importers:
         specifier: 8.4.4
         version: 8.4.4(@types/node@24.19.5)(yaml@2.9.1)
     devDependencies:
+      '@boardgame-studio/core-test-games':
+        specifier: workspace:*
+        version: link:../../core/test-games
       '@boardgame-studio/runtime-sandbox':
         specifier: workspace:*
         version: link:../../runtime/sandbox

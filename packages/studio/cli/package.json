@@ -23,6 +23,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "1.23.0",
     "@boardgame-studio/renderer-protocol": "workspace:*",
+    "@boardgame-studio/runtime-batch": "workspace:*",
     "@boardgame-studio/runtime-headless": "workspace:*",
     "@boardgame-studio/runtime-local": "workspace:*",
     "@boardgame-studio/sdk": "workspace:*",
@@ -31,6 +32,7 @@
     "vite": "8.4.4"
   },
   "devDependencies": {
+    "@boardgame-studio/core-test-games": "workspace:*",
     "@boardgame-studio/runtime-sandbox": "workspace:*",
     "@boardgame-studio/runtime-sandbox-node": "workspace:*"
   },

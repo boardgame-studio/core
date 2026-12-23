@@ -7,7 +7,7 @@ import {
   planMatch,
   replayBatchMatch,
   runBatch,
-  type BatchRange,
+  type BatchOptions,
   type Experiment,
   type MatchRecord,
 } from '../src/index.js';
@@ -38,7 +38,7 @@ const illegal: BotEntry = {
 const bots = findBots({ default: defineBots([first, broken, illegal]) });
 const experiment: Experiment = { seed: 'night', matches: 20, bots: ['Random', 'Random'] };
 
-async function play(changes: Partial<Experiment> = {}, range?: BatchRange) {
+async function play(changes: Partial<Experiment> = {}, range?: BatchOptions) {
   const records: MatchRecord[] = [];
   for await (const record of runBatch({ game: marks, bots }, { ...experiment, ...changes }, range))
     records.push(record);
@@ -123,6 +123,13 @@ describe('runBatch', () => {
     ]);
   });
 
+  it('says at each turn how far the match is', async () => {
+    const turns: string[] = [];
+    const onTurn = (index: number, commands: number) => turns.push(`${index}:${commands}`);
+    await play({ matches: 2, maxCommands: 3 }, { onTurn });
+    expect(turns).toEqual(['0:0', '0:1', '0:2', '1:0', '1:1', '1:2']);
+  });
+
   it('records a match that breaks, and goes on', async () => {
     const records = await play({ matches: 2, bots: ['broken', 'first'], rotateSeats: true });
     expect(records).toMatchObject([
@@ -134,7 +141,7 @@ describe('runBatch', () => {
     ]);
   });
 
-  it.each<[string, Partial<Experiment>, BatchRange | undefined, RegExp]>([
+  it.each<[string, Partial<Experiment>, BatchOptions | undefined, RegExp]>([
     ['an unknown bot', { bots: ['Random', 'expert'] }, undefined, /no bot "expert".*"first"/],
     ['a wrong number of players', { bots: ['Random'] }, undefined, /needs 2 players/],
     ['options that do not fit', { options: { size: 4 } }, undefined, /options do not fit/],
@@ -162,6 +169,17 @@ describe('replayBatchMatch', () => {
     const session = await replayBatchMatch({ game: marks, bots }, setup, 0);
     expect(session.revision).toBe(4);
     expect(replayMatch(marks, session.save()).difference).toBeNull();
+  });
+
+  it('gives the start of a match when the limit is lower than in the run', async () => {
+    const whole = await replayBatchMatch({ game: marks, bots }, experiment, 3);
+    const start = await replayBatchMatch(
+      { game: marks, bots },
+      { ...experiment, maxCommands: 2 },
+      3,
+    );
+    expect(start.revision).toBe(2);
+    expect(start.history).toEqual(whole.history.slice(0, 2));
   });
 
   it('counts the last command when the rules break after it', async () => {

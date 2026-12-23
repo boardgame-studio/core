@@ -6,6 +6,9 @@
   "references": [
     { "path": ".." },
     { "path": "../../project" },
+    { "path": "../../../sdk" },
+    { "path": "../../../core/test-games" },
+    { "path": "../../../runtime/batch" },
     { "path": "../../project/test" },
     { "path": "../../../runtime/sandbox" },
     { "path": "../../../runtime/sandbox-node" }

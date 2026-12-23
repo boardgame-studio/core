@@ -33,12 +33,16 @@ export interface MatchRecord extends MatchPlan {
   readonly failure: MatchFailure | null;
 }
 
-/** Some of the matches of an experiment, for a host that shares them out. */
-export interface BatchRange {
+export interface BatchOptions {
   /** The first match. The default is 0. */
   readonly from?: number;
   /** How many matches. The default is all that are left. */
   readonly count?: number;
+  /**
+   * Called before each choice of a bot, with the number of the match and of its accepted commands.
+   * A host that has to stop a match can then say how far it came.
+   */
+  readonly onTurn?: (index: number, commands: number) => void;
 }
 
 /**
@@ -57,7 +61,7 @@ export async function* runBatch<
 >(
   batchGame: BatchGame<State, Command, Event, View, Options, PlayerEvent>,
   experiment: Experiment,
-  { from = 0, count = experiment.matches - from }: BatchRange = {},
+  { from = 0, count = experiment.matches - from, onTurn }: BatchOptions = {},
 ): AsyncGenerator<MatchRecord, void, void> {
   const bots = prepare(batchGame, experiment);
   if (![from, count].every((value) => Number.isSafeInteger(value) && value >= 0)) {
@@ -70,7 +74,7 @@ export async function* runBatch<
   }
   for (let index = from; index < from + count; index += 1) {
     const plan = planMatch(experiment, index);
-    const { session, failure } = await play(batchGame, bots, experiment, plan);
+    const { session, failure } = await play(batchGame, bots, experiment, plan, onTurn);
     yield {
       ...plan,
       commands: session?.revision ?? 0,
@@ -83,7 +87,9 @@ export async function* runBatch<
 /**
  * Plays one match of an experiment again, and returns its session. `save()` gives the replay.
  *
- * A match that failed ends at the last command that the game accepted. Throws a `PlatformError`
+ * A match that failed ends at the last command that the game accepted. For a match that a host had
+ * to stop, set `maxCommands` to the commands of its record, or it runs into the same problem.
+ * Throws a `PlatformError`
  * when the experiment does not fit the game, or when the match cannot start.
  */
 export async function replayBatchMatch<
@@ -125,7 +131,8 @@ async function play<
   { game }: BatchGame<State, Command, Event, View, Options, PlayerEvent>,
   bots: ReadonlyMap<string, AnyBot>,
   { options, maxCommands }: Experiment,
-  { seed, seats }: MatchPlan,
+  { index, seed, seats }: MatchPlan,
+  onTurn?: BatchOptions['onTurn'],
 ): Promise<Played<GameSession<State, Command, Event, View, Options, PlayerEvent>>> {
   const botOf = new Map(seats.map(({ playerId, bot }) => [playerId, bots.get(bot)]));
   let session: GameSession<State, Command, Event, View, Options, PlayerEvent> | null = null;
@@ -135,7 +142,16 @@ async function play<
       seed,
       options,
       ...(maxCommands === undefined ? {} : { maxCommands }),
-      bots: (playerId) => botOf.get(playerId) as Bot<View, Command>,
+      bots: (playerId) => {
+        const bot = botOf.get(playerId) as Bot<View, Command>;
+        if (!onTurn) return bot;
+        return {
+          chooseCommand(choice) {
+            onTurn(index, session?.revision ?? 0);
+            return bot.chooseCommand(choice);
+          },
+        };
+      },
       onStart: (started) => {
         session = started;
       },
