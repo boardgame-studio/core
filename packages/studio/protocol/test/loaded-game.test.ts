@@ -1,4 +1,4 @@
-import { parseManifest, PlatformError, randomBot } from '@boardgame-studio/sdk';
+import { parseManifest, PlatformError, randomBot, type GameManifest } from '@boardgame-studio/sdk';
 import { RENDERER_PROTOCOL_VERSION } from '@boardgame-studio/renderer-protocol';
 import { describe, expect, it } from 'vitest';
 import { checkGame, checkRenderer } from '../src/index.js';
@@ -13,7 +13,12 @@ const parsed = parseManifest({
   agents: 'core/src/bots.ts',
 });
 if (!parsed.ok) throw new Error(parsed.message);
-const { manifest } = parsed;
+const manifest: GameManifest = {
+  ...parsed.manifest,
+  rules: 'core/src/rules.ts',
+  clients: [],
+  guides: [],
+};
 const game = { id: 'marks', setup: () => ({}) };
 const describeEvent = () => 'Something happened.';
 
@@ -42,6 +47,7 @@ describe('checkGame', () => {
       'game.json uses version 1. Set "manifestVersion" to 3, add "id": "marks" and rename "agents" to "bots".',
     ]);
     expect(noticesOf({ manifestVersion: 3 })).toEqual([]);
+    expect(noticesOf({ manifestVersion: 4 })).toEqual([]);
   });
 
   it('needs the same ID in game.json and in the rules', () => {

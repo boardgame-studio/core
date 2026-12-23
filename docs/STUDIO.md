@@ -12,18 +12,54 @@ The command creates a folder with Pig, a small dice game with rules, an HTML cli
 
 The folder is a pnpm workspace in the layout of [ADR 9](ADR/0009-repository-layout.md):
 
-- `game.json` names the game, its rules and its clients. Its `id` must equal the `id` in the rules (version 2 of `game.json`; a game of version 1 still opens, and the Studio says how to move it). The folder of the game gives its address in the Studio, so two games with the same `id` can be open together, and each keeps its own settings.
+- `game.json` says what the game is: its name, description, plugins and tags. Its `id` must equal the `id` in the rules. The parts of the game are in [standard places](#the-game-folder), so the file does not list them. The folder of the game gives its address in the Studio, so two games with the same `id` can be open together, and each keeps its own settings.
 - `core` has the rules and their tests. It knows nothing about the screen.
 - `client/dom` shows what one player may know, and decides how they play. It needs only the types of the core.
 - `client/assets` has the pictures.
 
-`bgs create my-game --client pixi` adds a client that draws with Pixi, in `client/pixi`, and lists it in `game.json`. It works for a new game and for one that exists.
+`bgs create my-game --client pixi` adds a client that draws with Pixi, in `client/pixi`. It works for a new game and for one that exists.
 
 `pnpm dev` in the folder opens the game in the Studio. The folder can also be inside of a repository with other games. Then remove its `pnpm-workspace.yaml`, and add `core` and `client/*` to the workspace of the repository.
 
+## The game folder
+
+The Studio and `bgs build` find each part of a game in its standard place. The decision is [ADR 23](ADR/0023-game-folder.md).
+
+| Part       | Place                                             | Notes                                                                                                       |
+| ---------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Rules      | `core/src/rules/index.ts`                         | The only part that a game must have                                                                         |
+| Bots       | `core/src/bots/index.ts`                          |                                                                                                             |
+| Metrics    | `core/src/metrics/index.ts`                       |                                                                                                             |
+| Clients    | `client/<name>/src/index.ts`                      | `dom` is shown as HTML, `pixi` as Pixi, `three` as 3D, `terminal` as Terminal, and others by their own name |
+| Shared art | `client/shared`                                   | Code that several clients use. It is no client                                                              |
+| Assets     | `client/assets/`                                  |                                                                                                             |
+| Cover      | `client/assets/cover.png`, `.jpg` or `.webp`      | At most 2 MB                                                                                                |
+| Background | `client/assets/background.png`, `.jpg` or `.webp` | At most 2 MB                                                                                                |
+| Guides     | `docs/guides/*.md`                                | The first heading is the title. `rules.md` comes first, and the others follow by name                       |
+| Charts     | `analytics.json`                                  | How the platform shows the metrics                                                                          |
+
+So a whole `game.json` can be:
+
+```json
+{
+  "manifestVersion": 4,
+  "id": "hearts",
+  "name": "Hearts",
+  "description": "Avoid the hearts, or take them all.",
+  "platform": "^0.1.0",
+  "tags": ["cards"]
+}
+```
+
+A part can be somewhere else when `game.json` names its path, in `rules`, `bots`, `metrics`, `clients`, `assets`, `cover`, `background` or `guides`. A part has one place: the build stops when `game.json` names one and the standard place has another. It also stops when a standard folder has no `index.ts`, a path does not exist, a guide has no heading, or an image has another type or is too large. The message names the file and what to do.
+
+This is version 4 of `game.json`. In versions 1 to 3 the file must name every part, and a part that it leaves out is one that the game does not have. Such games still open. To move one from version 3, set `manifestVersion` to 4 and remove the paths that are the standard ones.
+
 ## Renderers
 
-`clients` in `game.json` lists the clients of the game: the renderers in its `client` folder, or in packages. The first one is the default. When a game has several, choose one under **Renderer** in the form for a new match, or in the tools during a match. The match continues from where it is with the other renderer, and the Studio remembers the choice for the game. The tabs of the tools talk to the core, so they work the same with every renderer.
+A game can have several clients: the renderers in its `client` folder, or in packages. The first one is the default, in the order of the table above and then by name. `defaultClient` in `game.json` names another default, such as `"Pixi"`. When a game has several, choose one under **Renderer** in the form for a new match, or in the tools during a match. The match continues from where it is with the other renderer, and the Studio remembers the choice for the game. The tabs of the tools talk to the core, so they work the same with every renderer.
+
+To use a package, or to choose the names and the order, list the clients in `game.json`. Then only those are built, and `bgs build` mentions a folder in `client` that the list leaves out.
 
 ```json
 "clients": [
@@ -52,7 +88,7 @@ bgs build games/hearts
 bgs play games/three-fronts
 ```
 
-`bgs play` runs a match in the terminal: you against computer players, with the first client of kind `terminal` in `game.json`. The computer players are the first bot of the game, or a random player. `--client <name>` chooses another client for the terminal, and `--seed <text>` plays the match of that seed again. The match ends with its result, or when the input ends, for example with Ctrl+D.
+`bgs play` runs a match in the terminal: you against computer players, with the first client of kind `terminal`. The computer players are the first bot of the game, or a random player. `--client <name>` chooses another client for the terminal, and `--seed <text>` plays the match of that seed again. The match ends with its result, or when the input ends, for example with Ctrl+D.
 
 A client for the terminal gets a `TerminalHost` instead of an element: it writes text, and reads the lines that the player types. The terminal kit, `@boardgame-studio/renderer-kit-terminal`, has a numbered list of answers, a question that asks again until the answer is good, text that wraps, and tables. Tic-tac-toe and Three Fronts have one, in `client/terminal`. `startTerminalRenderer` of the renderer testkit tests such a client without a terminal: it types lines and keeps what the client writes.
 

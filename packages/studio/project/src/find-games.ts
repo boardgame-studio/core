@@ -2,7 +2,7 @@ import { existsSync, globSync } from 'node:fs';
 import path from 'node:path';
 import type { GameEntry } from '@boardgame-studio/studio-protocol';
 import { isBundle, readBundle } from './bundle.js';
-import { MANIFEST, readManifest, readProject } from './read-project.js';
+import { MANIFEST, readProject, readWrittenManifest } from './read-project.js';
 
 /** Whether a folder is a game: a game folder with `game.json`, or a bundle of `bgs build`. */
 export function isGame(folder: string): boolean {
@@ -32,7 +32,7 @@ export function describeGame(folder: string, id: string): GameEntry {
       ({ name, description } = readBundle(folder).manifest);
       return { id, folder, name, description, problem: null };
     }
-    ({ name, description } = readManifest(folder));
+    ({ name, description } = readWrittenManifest(folder));
     readProject(folder);
     return { id, folder, name, description, problem: null };
   } catch (error) {

@@ -54,10 +54,19 @@ export {
   type GameManifest,
   type ManifestResult,
   type RendererEntry,
+  type WrittenManifest,
 } from './manifest.js';
+export {
+  completeManifest,
+  isStandardPlace,
+  listUnusedPlaces,
+  type CompletedManifest,
+  type GameFolder,
+} from './game-folder.js';
 export {
   BUNDLE_MANIFEST,
   BUNDLE_VERSION,
+  contentOfBundle,
   nameBundle,
   parseBundleManifest,
   type BundleManifest,

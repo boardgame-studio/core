@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { nameBundle, parseBundleManifest, type BundleManifest } from '../src/index.js';
+import {
+  contentOfBundle,
+  nameBundle,
+  parseBundleManifest,
+  type BundleManifest,
+} from '../src/index.js';
 
 const HASH = `sha256-${'A'.repeat(43)}=`;
 
 const manifest: BundleManifest = {
-  bundleVersion: 2,
+  bundleVersion: 3,
   id: 'hearts',
   rulesVersion: 3,
   name: 'Hearts',
@@ -18,6 +23,8 @@ const manifest: BundleManifest = {
   bots: null,
   clients: [{ name: 'Pixi', kind: 'browser', entry: 'clients/pixi/index.js' }],
   assets: { 'playing-cards:back': 'assets/playing-cards/back.svg' },
+  cover: null,
+  background: null,
   guides: [{ title: 'Rules', file: 'assets/guides/docs/rules.md' }],
   capabilities: ['hidden-information'],
   tags: ['cards'],
@@ -26,13 +33,16 @@ const manifest: BundleManifest = {
 };
 
 describe('the manifest of a bundle', () => {
-  it('accepts a manifest of version 2', () => {
+  it('accepts a manifest of version 3', () => {
     expect(parseBundleManifest(manifest)).toEqual({ ok: true, manifest });
   });
 
-  it('turns version 1, which says `agents`, into version 2', () => {
-    const { bots, ...rest } = manifest;
-    expect(bots).toBeNull();
+  it('turns versions 1 and 2 into version 3', () => {
+    const { bots, cover, background, ...rest } = manifest;
+    expect([bots, cover, background]).toEqual([null, null, null]);
+    const second = { ...rest, bundleVersion: 2, bots };
+    expect(parseBundleManifest(second)).toEqual({ ok: true, manifest });
+    expect(parseBundleManifest({ ...second, cover: null }).ok).toBe(false);
     const first = { ...rest, bundleVersion: 1, agents: 'agents.js' };
     const expected = { ok: true, manifest: { ...manifest, bots: 'agents.js' } };
     expect(parseBundleManifest(first)).toEqual(expected);
@@ -42,11 +52,11 @@ describe('the manifest of a bundle', () => {
   });
 
   it('refuses a version that it does not know, and names both', () => {
-    const result = parseBundleManifest({ ...manifest, bundleVersion: 3 });
+    const result = parseBundleManifest({ ...manifest, bundleVersion: 4 });
     expect(result).toEqual({
       ok: false,
       message:
-        'The bundle has version 3, and this platform reads versions 1 to 2. Build the game again with this platform.',
+        'The bundle has version 4, and this platform reads versions 1 to 3. Build the game again with this platform.',
     });
   });
 
@@ -61,6 +71,22 @@ describe('the manifest of a bundle', () => {
       expect(result.message).toContain('Expected a path inside the bundle.');
       expect(result.message).toContain('Expected a hash such as "sha256-…".');
     }
+  });
+
+  it('hashes the whole manifest, and before version 3 only the files', () => {
+    const { contentHash, ...content } = manifest;
+    const text = contentOfBundle(manifest);
+    expect(text).not.toContain(contentHash);
+    expect(JSON.parse(text)).toEqual(content);
+    // The order of the keys says nothing, and the order of the clients does.
+    const turned = Object.fromEntries(Object.entries(manifest).reverse());
+    expect(contentOfBundle(turned)).toBe(text);
+    expect(contentOfBundle({ ...manifest, contentHash: 'another' })).toBe(text);
+    expect(contentOfBundle({ ...manifest, description: 'New.' })).not.toBe(text);
+    const files = { 'rules.js': 'b', 'bots.js': 'a' };
+    expect(contentOfBundle({ ...manifest, bundleVersion: 2, files })).toBe(
+      '{"bots.js":"a","rules.js":"b"}',
+    );
   });
 
   it('names a bundle by its game, rules version and content hash', () => {

@@ -118,12 +118,13 @@ function addClient(target: string, client: string): string {
   );
 }
 
-/** Copies the template of a client into `client/<name>`, and lists it in `game.json`. */
+/** Copies the template of a client into `client/<name>`, and lists it in `game.json` if needed. */
 function addClientFiles(target: string, client: string, id: string): string {
   const folder = path.join(target, 'client', client);
   if (existsSync(folder)) throw new Problem(`${folder} exists already.`);
   const manifestFile = path.join(target, 'game.json');
   const manifest = JSON.parse(readFileSync(manifestFile, 'utf8')) as {
+    manifestVersion?: number;
     clients?: { name: string; kind: string; module?: string }[];
   };
   const name = CLIENT_NAMES[client] ?? client;
@@ -134,6 +135,10 @@ function addClientFiles(target: string, client: string, id: string): string {
   cpSync(path.join(CLIENT_TEMPLATES, client), folder, { recursive: true });
   replace(path.join(folder, 'package.json'), '"^0.0.0"', `"^${PLATFORM_VERSION}"`);
   renameClient(target, client, id);
+  // The Studio finds a client in its standard place, unless the game lists its clients itself.
+  if (manifest.manifestVersion === 4 && manifest.clients === undefined) {
+    return `Added the client "${name}" in client/${client}.`;
+  }
   manifest.clients = [
     ...clients,
     { name, kind: 'browser', module: `client/${client}/src/index.ts` },

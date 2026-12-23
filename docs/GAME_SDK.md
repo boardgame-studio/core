@@ -440,19 +440,19 @@ A deck of playing cards is in the plugin `@boardgame-studio/plugin-playing-cards
 
 ## Rules for the players
 
-The players need the rules and often a short player aid. Write them in Markdown in the game folder, and list them under `guides` in `game.json`:
+The players need the rules and often a short player aid. Write them in Markdown in `docs/guides`, such as `docs/guides/rules.md` and `docs/guides/aid.md`. The first heading of a file is its title. `rules.md` comes first, and the others follow by name. Other files in `docs` stay yours. To choose the titles or the order, list them in `game.json`:
 
 ```json
 "guides": [
-  { "title": "Rules", "file": "docs/rules.md" },
-  { "title": "Player aid", "file": "docs/aid.md" }
+  { "title": "Rules", "file": "docs/guides/rules.md" },
+  { "title": "Player aid", "file": "docs/guides/aid.md" }
 ]
 ```
 
 - The Studio shows a button for each guide. It opens the guide in a drawer next to the table. On a phone, the drawer covers the table and has a close button.
 - Headings, paragraphs, lists, tables, bold, italic, code, and links to websites work. HTML stays text.
 - An image shows an asset by its ID: `![Escort](cards/sky-1)` shows `assets/cards/sky-1.svg`. Images of plugins have their prefix, such as `playing-cards:card-back`.
-- The Studio refuses a game whose guide file is missing.
+- The Studio refuses a game whose guide file is missing or has no heading for its title.
 
 [Three Fronts](../games/three-fronts/docs) has both: the rules, and a player aid with a picture of every card.
 

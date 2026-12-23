@@ -46,7 +46,7 @@ describe('bgs play', () => {
     await expect(
       playGame(folder, { input: new PassThrough(), output: createOutput() }),
     ).rejects.toThrow(
-      'Oware has no client for the terminal. Add one to "clients" in game.json, with "kind": "terminal".',
+      'Oware has no client for the terminal. Write one in client/terminal, or add one to "clients" in game.json with "kind": "terminal".',
     );
   });
 

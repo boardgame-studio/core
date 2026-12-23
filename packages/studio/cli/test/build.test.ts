@@ -1,4 +1,11 @@
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  appendFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { BUNDLE_MANIFEST, parseBundleManifest } from '@boardgame-studio/sdk';
@@ -97,6 +104,73 @@ export default defineMetrics([{ id: 'goal', name: 'Goal', description: 'The goal
     const first = await buildGame(folder);
     const second = await buildGame(folder, { out: path.join(createFolder(), 'bundle') });
     expect(second.manifest).toEqual(first.manifest);
+  });
+
+  it('builds a game that is all in the standard places', TIMEOUT, async () => {
+    const folder = createFolder();
+    copyGame('three-fronts', folder);
+    const file = path.join(folder, 'game.json');
+    const { rules, clients, bots, metrics, assets, guides, ...short } = JSON.parse(
+      readFileSync(file, 'utf8'),
+    ) as Record<string, unknown>;
+    expect([rules, clients, bots, assets, guides].every(Boolean)).toBe(true);
+    // The test has no `three` package.
+    rmSync(path.join(folder, 'client/three'), { recursive: true });
+    const write = (changes: object = {}) => {
+      writeFileSync(file, JSON.stringify({ ...short, manifestVersion: 4, ...changes }));
+    };
+    write();
+    mkdirSync(path.join(folder, 'docs/guides'));
+    writeFileSync(path.join(folder, 'docs/guides/aid.md'), '# Player aid\n');
+    writeFileSync(path.join(folder, 'docs/guides/rules.md'), '# The rules\n');
+    writeFileSync(
+      path.join(folder, 'client/assets/cover.png'),
+      Buffer.from('89504e470d0a1a0a', 'hex'),
+    );
+    const lines: string[] = [];
+    const built = await buildGame(folder, { log: (line) => lines.push(line) });
+    expect(lines[0]).toMatch(/^Found: rules, bots, .*cover, clients "HTML", .*"The rules"/);
+    expect(built.manifest).toMatchObject({
+      bundleVersion: 3,
+      clients: [
+        { name: 'HTML', kind: 'browser', entry: 'clients/html/index.js' },
+        { name: 'Pixi', kind: 'browser', entry: 'clients/pixi/index.js' },
+        { name: 'Terminal', kind: 'terminal', entry: 'clients/terminal/index.js' },
+      ],
+      bots: 'bots.js',
+      cover: 'assets/cover.png',
+      background: null,
+      guides: [{ title: 'The rules' }, { title: 'Player aid' }],
+    });
+    expect(metrics === undefined).toBe(built.manifest.metrics === undefined);
+    const source = JSON.parse(readFileSync(path.join(folder, BUILD_SOURCE), 'utf8')) as BuildSource;
+    expect(source.folders).toEqual(expect.arrayContaining(['client/assets', 'docs/guides']));
+
+    // The same files with another description are another build.
+    write({ description: 'Another text.' });
+    const other = await buildGame(folder, { out: path.join(createFolder(), 'bundle') });
+    expect(other.manifest.files).toEqual(built.manifest.files);
+    expect(other.manifest.contentHash).not.toBe(built.manifest.contentHash);
+
+    mkdirSync(path.join(folder, 'client/hex-view'));
+    await expect(buildGame(folder)).rejects.toThrow('client/hex-view has no src/index.ts');
+  });
+
+  it('still opens a bundle of version 2', TIMEOUT, async () => {
+    const folder = createFolder();
+    copyGame('tic-tac-toe', folder);
+    const { folder: out } = await buildGame(folder);
+    const file = path.join(out, BUNDLE_MANIFEST);
+    const { cover, background, ...old } = JSON.parse(readFileSync(file, 'utf8')) as Record<
+      string,
+      unknown
+    >;
+    expect([cover, background]).toEqual([null, null]);
+    const contentHash = hashBytes(JSON.stringify(old.files));
+    writeFileSync(file, JSON.stringify({ ...old, bundleVersion: 2, contentHash }));
+    expect(readBundle(out).manifest).toMatchObject({ bundleVersion: 3, contentHash });
+    writeFileSync(file, JSON.stringify({ ...old, bundleVersion: 3, cover, background, name: 'X' }));
+    expect(() => readBundle(out)).toThrow('does not fit its content');
   });
 
   it('says which source files it used, beside the bundle', TIMEOUT, async () => {

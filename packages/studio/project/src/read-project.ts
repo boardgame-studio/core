@@ -1,6 +1,12 @@
-import { existsSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { parseManifest, type GameManifest } from '@boardgame-studio/sdk';
+import {
+  completeManifest,
+  parseManifest,
+  type GameFolder,
+  type GameManifest,
+  type WrittenManifest,
+} from '@boardgame-studio/sdk';
 import { Problem } from './problem.js';
 import { findPackage } from './find-package.js';
 import { PLATFORM_VERSION, supportsPlatform } from './platform-version.js';
@@ -21,6 +27,7 @@ export interface Project {
    * inside it, such as `core`.
    */
   readonly coreFolder: string;
+  /** With the parts in their standard places filled in. */
   readonly manifest: GameManifest;
   readonly plugins: readonly InstalledPlugin[];
   readonly renderers: readonly InstalledRenderer[];
@@ -36,7 +43,6 @@ export function readProject(givenFolder: string): Project {
     );
   }
   const manifest = readManifest(folder);
-  checkFiles(folder, manifest);
   checkVersions(findPackageFolder(folder, manifest.rules), manifest);
   return { folder, manifest, ...readParts(folder, manifest) };
 }
@@ -68,41 +74,42 @@ function findPackageFolder(folder: string, file: string): string {
   return folder;
 }
 
-export function readManifest(folder: string): GameManifest {
+/** Reads `game.json` as it is written, also when a part of the game is missing. */
+export function readWrittenManifest(folder: string): WrittenManifest {
   const file = path.join(folder, MANIFEST);
   const result = parseManifest(readJsonFile(file));
   if (!result.ok) throw new Problem(`${file} has problems:\n${result.message}`);
   return result.manifest;
 }
 
-export function checkFiles(folder: string, manifest: GameManifest): void {
-  const missing = (['rules', 'bots', 'metrics', 'assets'] as const).flatMap((name) => {
-    const file = manifest[name];
-    if (file === undefined) return [];
-    const stats = statSync(path.join(folder, file), { throwIfNoEntry: false });
-    const isRight = name === 'assets' ? stats?.isDirectory() : stats?.isFile();
-    return isRight
-      ? []
-      : [
-          `  "${name}" is "${file}", but there is no such ${name === 'assets' ? 'folder' : 'file'}.`,
-        ];
-  });
-  for (const { name, module } of manifest.clients) {
-    if (
-      module !== undefined &&
-      !statSync(path.join(folder, module), { throwIfNoEntry: false })?.isFile()
-    ) {
-      missing.push(`  The renderer "${name}" is in "${module}", but there is no such file.`);
-    }
-  }
-  for (const { file } of manifest.guides) {
-    if (!statSync(path.join(folder, file), { throwIfNoEntry: false })?.isFile()) {
-      missing.push(`  The guide "${file}" does not exist.`);
-    }
-  }
-  if (missing.length > 0) {
-    throw new Problem(`${path.join(folder, MANIFEST)} has problems:\n${missing.join('\n')}`);
-  }
+/** Reads `game.json` with the parts in their standard places, and checks that all are there. */
+export function readManifest(folder: string): GameManifest {
+  return inspectFolder(folder).manifest;
+}
+
+/** Also gives what is no mistake, but easy to miss. Throws a `Problem`. */
+export function inspectFolder(folder: string): {
+  readonly manifest: GameManifest;
+  readonly notes: readonly string[];
+} {
+  const result = completeManifest(readWrittenManifest(folder), folderOnDisk(folder));
+  if (!result.ok) throw new Problem(`The game in ${folder} has problems:\n${result.message}`);
+  return result;
+}
+
+function folderOnDisk(folder: string): GameFolder {
+  return {
+    kindOf: (place) => {
+      const stats = statSync(path.join(folder, place), { throwIfNoEntry: false });
+      return stats?.isFile() ? 'file' : stats?.isDirectory() ? 'folder' : null;
+    },
+    list: (place) => {
+      const full = path.join(folder, place);
+      return existsSync(full) ? readdirSync(full) : [];
+    },
+    read: (place) => readFileSync(path.join(folder, place)),
+    readText: (place) => readFileSync(path.join(folder, place), 'utf8'),
+  };
 }
 
 function checkVersions(folder: string, { name, platform }: GameManifest): void {

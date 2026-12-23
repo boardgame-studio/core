@@ -12,12 +12,15 @@ import { build, searchForWorkspaceRoot, type InlineConfig, type Plugin, type Rol
 import {
   BUNDLE_MANIFEST,
   BUNDLE_VERSION,
+  contentOfBundle,
+  listUnusedPlaces,
   nameBundle,
   type BundleManifest,
+  type GameManifest,
 } from '@boardgame-studio/sdk';
 import {
   hashBytes,
-  hashFiles,
+  inspectFolder,
   listAssets,
   listBundleFiles,
   Problem,
@@ -61,6 +64,8 @@ export async function buildGame(folder: string, options: BuildOptions = {}): Pro
   const project = readProject(folder);
   const out = path.resolve(options.out ?? path.join(project.folder, BUNDLE_FOLDER));
   prepareFolder(out);
+  log(describeParts(project.manifest));
+  for (const note of inspectFolder(project.folder).notes) log(`Note: ${note}`);
   const source = new SourceFiles(project.folder);
   source.add(path.join(project.folder, 'game.json'));
 
@@ -96,7 +101,14 @@ export async function buildGame(folder: string, options: BuildOptions = {}): Pro
   // The rules know their version and how many players they need.
   const { game } = await loadRules(project, out);
   const { manifest: gameManifest, plugins } = project;
-  const manifest: BundleManifest = {
+  // The images are assets too, so the bundle has them already.
+  const imageOf = (file: string | undefined) => {
+    const id = Object.entries(listAssets(project)).find(
+      ([, asset]) => asset.plugin === null && asset.path === file,
+    )?.[0];
+    return id === undefined ? null : (assets[id] ?? null);
+  };
+  const content: Omit<BundleManifest, 'contentHash'> = {
     bundleVersion: BUNDLE_VERSION,
     id: game.id,
     rulesVersion: game.version,
@@ -114,11 +126,16 @@ export async function buildGame(folder: string, options: BuildOptions = {}): Pro
     ...(gameManifest.metrics === undefined ? {} : { metrics: 'metrics.js' }),
     clients,
     assets,
+    cover: imageOf(gameManifest.cover),
+    background: imageOf(gameManifest.background),
     guides,
     capabilities: gameManifest.capabilities,
     tags: gameManifest.tags,
     files,
-    contentHash: hashFiles(files),
+  };
+  const manifest: BundleManifest = {
+    ...content,
+    contentHash: hashBytes(contentOfBundle(content)),
   };
   writeFileSync(path.join(out, BUNDLE_MANIFEST), `${JSON.stringify(manifest, null, 2)}\n`);
 
@@ -133,10 +150,37 @@ export async function buildGame(folder: string, options: BuildOptions = {}): Pro
       version: 1,
       contentHash: manifest.contentHash,
       files: sourceFiles,
-      folders: gameManifest.assets === undefined ? [] : [gameManifest.assets],
+      folders: [
+        ...(gameManifest.assets === undefined ? [] : [gameManifest.assets]),
+        ...listUnusedPlaces(gameManifest),
+      ],
     });
   }
   return { folder: out, manifest, name: nameBundle(manifest) };
+}
+
+/** What the build found, so that a part in a wrong place does not go unnoticed. */
+function describeParts({
+  bots,
+  metrics,
+  assets,
+  cover,
+  background,
+  clients,
+  guides,
+}: GameManifest): string {
+  const names = (list: readonly string[]) => list.map((name) => `"${name}"`).join(', ');
+  const parts = [
+    'rules',
+    ...(bots === undefined ? [] : ['bots']),
+    ...(metrics === undefined ? [] : ['metrics']),
+    ...(assets === undefined ? [] : ['assets']),
+    ...(cover === undefined ? [] : ['cover']),
+    ...(background === undefined ? [] : ['background']),
+    clients.length === 0 ? 'no clients' : `clients ${names(clients.map(({ name }) => name))}`,
+    ...(guides.length === 0 ? [] : [`guides ${names(guides.map(({ title }) => title))}`]),
+  ];
+  return `Found: ${parts.join(', ')}.`;
 }
 
 /**
