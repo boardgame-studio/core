@@ -95,7 +95,7 @@ export async function uploadReport(
   const refusal = refusalSchema.safeParse(body);
   throw new Problem(
     refusal.success
-      ? refusal.data.error
+      ? `${url} says: ${refusal.data.error}`
       : `${url} gave an answer that is not from the platform (${String(response.status)}).`,
   );
 }

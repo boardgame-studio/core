@@ -98,7 +98,9 @@ describe('the platform for uploads', () => {
     expect(parseReport(JSON.parse(asked[0]?.body ?? ''))).toEqual(report);
 
     answer = { status: 404, body: { error: 'You have no game "tic-tac-toe" here.' } };
-    expect(await messageOf(uploadReport(platform, report))).toContain('You have no game');
+    expect(await messageOf(uploadReport(platform, report))).toContain(
+      `${address()} says: You have no game`,
+    );
     answer = { status: 200, body: '<html></html>' };
     expect(await messageOf(uploadReport(platform, report))).toContain('not from the platform');
     // Nobody can send the key on to another address.
@@ -170,7 +172,7 @@ describe('bgs simulate --upload', () => {
     answer = { status: 401, body: { error: 'The upload key is not valid.' } };
     const message = await messageOf(simulate('kept'));
     const file = path.join(game, '.bgs/reports/kept.json');
-    expect(message).toContain(`The upload key is not valid.\nIt is still on your computer.`);
+    expect(message).toContain(`says: The upload key is not valid.\nIt is still on your computer.`);
     expect(message).toContain(`bgs upload "${file}"`);
     expect(parseReport(JSON.parse(readFileSync(file, 'utf8'))).matches).toHaveLength(2);
   });
