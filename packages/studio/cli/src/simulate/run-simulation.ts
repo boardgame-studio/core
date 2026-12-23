@@ -1,6 +1,6 @@
 import { availableParallelism } from 'node:os';
 import { Worker } from 'node:worker_threads';
-import { planMatch, type Experiment, type MatchRecord } from '@boardgame-studio/runtime-batch';
+import { stoppedMatch, type Experiment, type MatchRecord } from '@boardgame-studio/runtime-batch';
 import { Problem } from '@boardgame-studio/studio-project';
 import {
   DONE,
@@ -92,11 +92,8 @@ export async function runSimulation(
       const { index, commands, code, message } = end;
       if (index === LOADING) throw new Problem(message);
       add({
-        ...planMatch(experiment, index),
-        commands,
+        ...stoppedMatch(experiment, index, { code, message }, commands),
         result: null,
-        failure: { code, message },
-        report: null,
       });
     }
   };

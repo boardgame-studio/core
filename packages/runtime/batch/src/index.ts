@@ -38,6 +38,15 @@ export {
   type ViewSection,
   type ViewSource,
 } from './view.js';
+export {
+  checkMatches,
+  PLAY_CONTRACT_VERSION,
+  playInSandbox,
+  stoppedMatch,
+  type PlayOutcome,
+  type PlayRequest,
+  type SimulatedMatch,
+} from './play.js';
 export { shareRange, type Distribution } from './statistics.js';
 export {
   replayBatchMatch,

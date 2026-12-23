@@ -16,6 +16,9 @@
       "path": "../../headless"
     },
     {
+      "path": "../../sandbox"
+    },
+    {
       "path": "../../../core/test-games"
     }
   ]

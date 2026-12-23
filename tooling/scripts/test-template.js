@@ -29,6 +29,7 @@ const packages = [
   'core-engine',
   'runtime-headless',
   'runtime-batch',
+  'runtime-sandbox',
   'runtime-local',
   'renderer-protocol',
   'renderer-kit-dom',
