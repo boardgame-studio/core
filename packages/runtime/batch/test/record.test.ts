@@ -1,6 +1,6 @@
 import marks from '@boardgame-studio/core-test-games/marks';
 import { DEFAULT_LIMITS, type BundleModules } from '@boardgame-studio/runtime-sandbox';
-import { defineBots, findBots, type AnyBot } from '@boardgame-studio/sdk';
+import { defineBots, findBots, SPECTATOR_ID, type AnyBot } from '@boardgame-studio/sdk';
 import { describe, expect, it } from 'vitest';
 import {
   checkRecording,
@@ -64,6 +64,16 @@ describe('recording a whole match in a sandbox', () => {
     });
   });
 
+  it('has what a spectator saw, when the game can have one', async () => {
+    const match = { experiment, index: 3 };
+    const seenBy = ({ steps }: Recording) => Object.keys(steps[0]?.seen ?? {});
+    expect(seenBy(await record(match))).toEqual(['p1', 'p2', SPECTATOR_ID]);
+    const alone = { ...modules, rules: { default: { ...marks, spectators: undefined } } };
+    const without = await record(match, alone);
+    expect(seenBy(without)).toEqual(['p1', 'p2']);
+    expect(checkRecording(request(match), without, DEFAULT_LIMITS).ok).toBe(true);
+  });
+
   it('gives the same for a saved match', async () => {
     const saved = JSON.parse(JSON.stringify((await play(3)).save())) as never;
     const match = { savedMatch: saved };
@@ -115,6 +125,9 @@ describe('recording a whole match in a sandbox', () => {
     const [start, ...rest] = good.steps;
     const blind = { ...start, seen: { p1: start?.seen.p1 } } as never;
     expect(check({ steps: [blind, ...rest] })).toContain('the view of each player');
+    const { p1, p2 } = start?.seen ?? {};
+    const unwatched = { ...start, seen: { p1, p2 } } as never;
+    expect(check({ steps: [unwatched, ...rest] })).toContain('Revision 1 does not have');
     expect(check({}, { ...DEFAULT_LIMITS, outputBytes: 100 })).toContain('bytes, above 100');
   });
 });

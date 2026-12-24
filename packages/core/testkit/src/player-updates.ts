@@ -18,6 +18,8 @@ export type { PlayerUpdate };
  * from the start. A client can be tested with it without running the rules in the test: record a
  * match in the Studio, and play it to the client message by message.
  *
+ * `SPECTATOR_ID` of the SDK gives what a spectator gets.
+ *
  * Throws a `MatchAssertionError` when the game no longer plays the saved match in the same way.
  */
 export function getPlayerUpdates<

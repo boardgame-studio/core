@@ -3,7 +3,9 @@ import { createSession } from '@boardgame-studio/renderer-protocol';
 import {
   getEntryEvents,
   getPlayerUpdate,
+  getViewers,
   replayMatch,
+  viewOf,
   type Replay,
 } from '@boardgame-studio/core-engine';
 import type { MatchPosition, MatchReport, ToGame } from '@boardgame-studio/studio-protocol';
@@ -53,6 +55,7 @@ export async function openReplayTable(
 ): Promise<ReplayTable> {
   const { steps, warnings, difference } = replay;
   const { players } = saved;
+  const viewers = getViewers(game, players);
   const lastRevision = steps.length - 1;
   const names = Object.fromEntries(players.map((id, at) => [id, settings.seats[at]?.name ?? id]));
   // The rules could not calculate the later events, so they cannot say who sees them either.
@@ -71,7 +74,7 @@ export async function openReplayTable(
     const step = steps[at];
     if (!step) return null;
     const { state } = step;
-    const views = players.map((id) => [id, game.getPlayerView(state, id)] as const);
+    const views = viewers.map((id) => [id, viewOf(game, state, id)] as const);
     return { revision: at, state, views: Object.fromEntries(views) };
   };
 
@@ -136,7 +139,7 @@ export async function openReplayTable(
 
   const setViewer = (next: string | null) => {
     void attempt(async () => {
-      viewer = next !== null && players.includes(next) ? next : (players[0] ?? '');
+      viewer = next !== null && viewers.includes(next) ? next : (players[0] ?? '');
       const shown = show([]);
       report();
       await shown;

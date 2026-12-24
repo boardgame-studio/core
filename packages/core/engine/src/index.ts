@@ -12,7 +12,10 @@ export {
 } from './match-report.js';
 export { MatchTimer, type Clock } from './match-timer.js';
 export {
+  eventsOf,
   getPlayerUpdate,
+  getViewers,
+  viewOf,
   type MatchMoment,
   type PlayerUpdate,
   type PlayerUpdateOptions,

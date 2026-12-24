@@ -10,10 +10,18 @@ import {
 import {
   getEntryEvents,
   getPlayerUpdate,
+  getViewers,
   replayMatch,
   type HistoryEntry,
 } from '@boardgame-studio/core-engine';
-import { findBots, PlatformError, z, type GameResult, type PlayerId } from '@boardgame-studio/sdk';
+import {
+  findBots,
+  PlatformError,
+  SPECTATOR_ID,
+  z,
+  type GameResult,
+  type PlayerId,
+} from '@boardgame-studio/sdk';
 import { planMatch } from './experiment.js';
 import { experimentSchema, invalid, toExperiment } from './play.js';
 import { replayBatchMatch } from './run-batch.js';
@@ -42,7 +50,10 @@ export interface RecordedStep {
   readonly result: GameResult | null;
   /** What led to this revision. It is `null` at the start of the match. */
   readonly entry: HistoryEntry<unknown, unknown> | null;
-  /** What each player saw, and which events they received. */
+  /**
+   * What each player saw, and which events they received. A game that can have spectators also has
+   * `SPECTATOR_ID` here.
+   */
   readonly seen: Readonly<
     Record<PlayerId, { readonly view: unknown; readonly events: readonly unknown[] }>
   >;
@@ -92,7 +103,7 @@ export async function recordInSandbox(
     const { steps, warnings, difference } = replayMatch(game, saved);
     const recorded = steps.map((step, revision): RecordedStep => {
       const moment = { ...step, revision, events: getEntryEvents(step.entry) };
-      const seen = players.map((id) => {
+      const seen = getViewers(game, players).map((id) => {
         const { view, events } = getPlayerUpdate(game, moment, id, { canAct: false });
         return [id, { view, events }] as const;
       });
@@ -168,9 +179,11 @@ export function checkRecording(
   const same = (ids: readonly string[]) =>
     ids.length === players.length && players.every((id) => ids.includes(id));
   if (!same(data.players)) return invalid('The recording has other players.');
+  const watched = SPECTATOR_ID in (data.steps[0]?.seen ?? {});
   for (const [at, { entry, seen }] of data.steps.entries()) {
     if ((entry?.revision ?? 0) !== at) return invalid(`Revision ${String(at)} is missing.`);
-    if (!same(Object.keys(seen))) {
+    const seats = Object.keys(seen).filter((id) => id !== SPECTATOR_ID);
+    if (!same(seats) || SPECTATOR_ID in seen !== watched) {
       return invalid(`Revision ${String(at)} does not have the view of each player.`);
     }
   }

@@ -43,6 +43,7 @@ export {
   type GameDefinition,
   type GameEvent,
   type SetupContext,
+  type SpectatorRules,
 } from './game-definition.js';
 export {
   createGrid,
@@ -97,7 +98,7 @@ export {
   type PluginManifest,
   type PluginManifestResult,
 } from './plugin-manifest.js';
-export type { PlayerId } from './player.js';
+export { SPECTATOR_ID, type PlayerId } from './player.js';
 export type { Random, WeightedChoice } from './random.js';
 export { resultFromScores, type GameResult } from './result.js';
 export {

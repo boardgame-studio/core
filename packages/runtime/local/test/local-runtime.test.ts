@@ -1,6 +1,6 @@
 import swap from '@boardgame-studio/core-test-games/swap';
 import game, { type Command, type MarkPlaced } from '@boardgame-studio/core-test-games/marks';
-import { accept, randomBot } from '@boardgame-studio/sdk';
+import { accept, randomBot, SPECTATOR_ID } from '@boardgame-studio/sdk';
 import { hostMessageSchema, type RendererMessage } from '@boardgame-studio/renderer-protocol';
 import { describe, expect, it, vi } from 'vitest';
 import { LocalRuntime } from '../src/index.js';
@@ -124,6 +124,19 @@ describe('a match of two people', () => {
     expect(() => {
       runtime.setViewer('ceca');
     }).toThrow('does not take part');
+  });
+
+  it('can show what a spectator sees, who cannot play', async () => {
+    const { renderer, base } = prepare();
+    const runtime = connect(renderer, new LocalRuntime({ ...base, hidesBetweenPlayers: false }));
+    runtime.setViewer(SPECTATOR_ID);
+    runtime.start();
+    await settle();
+    expect(renderer.update).toMatchObject({ playerId: SPECTATOR_ID, actions: [] });
+    renderer.play({ type: 'PLACE_MARK', cell: 0 });
+    await settle();
+    expect(runtime.session.revision).toBe(0);
+    expect(renderer.refusals).toMatchObject([{ refusal: { code: 'NOT_ACTIVE' } }]);
   });
 
   it('accepts a command as any player', async () => {

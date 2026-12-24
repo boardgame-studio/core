@@ -1,6 +1,6 @@
 import game from '@boardgame-studio/core-test-games/marks';
 import { createSession } from '@boardgame-studio/core-engine';
-import { PlatformError, randomBot, reject } from '@boardgame-studio/sdk';
+import { PlatformError, randomBot, reject, SPECTATOR_ID } from '@boardgame-studio/sdk';
 import {
   RENDERER_PROTOCOL_VERSION,
   type RendererUpdate,
@@ -138,6 +138,15 @@ describe('the match table', () => {
     expect(table.lastUpdate()).toMatchObject({ playerId: 'player-2', actions: [] });
   });
 
+  it('shows what a spectator sees', async () => {
+    const table = prepare();
+    const { match } = await openMatch(table);
+    match.setViewer(SPECTATOR_ID);
+    await settle();
+    expect(table.lastUpdate()).toMatchObject({ playerId: SPECTATOR_ID, actions: [] });
+    expect(Object.keys(table.lastReport()?.views ?? {})).toContain(SPECTATOR_ID);
+  });
+
   it('pauses the computer players when the developer takes back a move', async () => {
     const table = prepare();
     const seats = [settings.seats[0], { name: 'Bot', bot: 'Random' }];
@@ -220,6 +229,9 @@ describe('the replay table', () => {
   it('shows the picture of the chosen player, or of the first one', async () => {
     const { table, replay } = await openReplay(1, 'player-2');
     expect(table.lastUpdate()).toMatchObject({ playerId: 'player-2', revision: 1 });
+    replay.setViewer(SPECTATOR_ID);
+    await settle();
+    expect(table.lastUpdate()).toMatchObject({ playerId: SPECTATOR_ID, revision: 1 });
     replay.setViewer('nobody');
     await settle();
     expect(table.lastUpdate()?.playerId).toBe('player-1');

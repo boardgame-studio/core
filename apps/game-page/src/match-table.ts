@@ -10,6 +10,7 @@ import type { BrowserHost } from '@boardgame-studio/renderer-protocol';
 import { startLocalMatch } from '@boardgame-studio/runtime-local';
 import {
   createSession,
+  getViewers,
   rebuildSession,
   restoreSession,
   type GameSession,
@@ -105,7 +106,7 @@ export async function openMatchTable(
   { viewer, isPaused, botTimeLimit }: Pick<StartMessage, 'viewer' | 'isPaused' | 'botTimeLimit'>,
 ): Promise<MatchTable> {
   const { players } = session;
-  const track = createTracker(session);
+  const track = createTracker(session, getViewers(game, players));
   const sights = new SightFinder(game, players);
   const log = new MoveLog(game, describeEvent, names);
   let report: () => void = () => undefined;
@@ -184,17 +185,20 @@ export async function openMatchTable(
 }
 
 /** Returns a function that describes the current position and the one before. */
-function createTracker(session: AnySession): () => MatchPosition & Pick<MatchReport, 'before'> {
+function createTracker(
+  session: AnySession,
+  viewers: readonly string[],
+): () => MatchPosition & Pick<MatchReport, 'before'> {
   let current: MatchPosition | null = null;
   let before: MatchPosition | null = null;
   return () => {
-    const { revision, state, players } = session;
+    const { revision, state } = session;
     if (current?.revision !== revision) {
       before = current;
       current = {
         revision,
         state,
-        views: Object.fromEntries(players.map((id) => [id, session.getPlayerView(id)])),
+        views: Object.fromEntries(viewers.map((id) => [id, session.getPlayerView(id)])),
       };
     }
     return { ...current, before };

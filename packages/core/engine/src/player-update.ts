@@ -1,14 +1,16 @@
-import type {
-  GameCommand,
-  GameDefinition,
-  GameEvent,
-  GameResult,
-  PlayerId,
+import {
+  PlatformError,
+  SPECTATOR_ID,
+  type GameCommand,
+  type GameDefinition,
+  type GameEvent,
+  type GameResult,
+  type PlayerId,
 } from '@boardgame-studio/sdk';
 import { callGame } from './position.js';
 
 /**
- * What one player may know at one revision. It has the shape of an update of the renderer protocol,
+ * What one player may know at one revision, or a spectator, whose `playerId` is `SPECTATOR_ID`. It has the shape of an update of the renderer protocol,
  * so a host sends it as it is, but the engine knows nothing of the protocol.
  */
 export interface PlayerUpdate<View, Command, Event> {
@@ -56,7 +58,8 @@ export interface PlayerUpdateOptions {
 /**
  * Builds what one player receives at one revision: their view, their commands, and their version of
  * the events. Every host uses it, so that the local runtime, a replay, the testkit and later a
- * server send the same thing.
+ * server send the same thing. With `SPECTATOR_ID` it builds the update of a spectator, and throws a
+ * `PlatformError` when the game has none.
  */
 export function getPlayerUpdate<
   State,
@@ -72,7 +75,7 @@ export function getPlayerUpdate<
   { names = {}, canAct = true, remainingMs = null, commandId = null }: PlayerUpdateOptions = {},
 ): PlayerUpdate<View, Command, PlayerEvent> {
   const { revision, state, activePlayers, result, events } = moment;
-  const view = callGame(game.id, 'getPlayerView', () => game.getPlayerView(state, playerId));
+  const view = viewOf(game, state, playerId);
   const actions =
     canAct && activePlayers.includes(playerId)
       ? callGame(
@@ -81,9 +84,7 @@ export function getPlayerUpdate<
           () => game.getAvailableActions?.(view, playerId) ?? [],
         )
       : [];
-  const playerEvents = callGame(game.id, 'getPlayerEvent', () =>
-    events.map((event) => game.getPlayerEvent(event, playerId)).filter((event) => event !== null),
-  );
+  const playerEvents = eventsOf(game, events, playerId);
   return {
     type: 'update',
     playerId,
@@ -97,4 +98,69 @@ export function getPlayerUpdate<
     remainingMs,
     commandId,
   };
+}
+
+/** The players of a match, and the spectator when the game can have one: everyone who may look. */
+export function getViewers(
+  game: { readonly spectators?: unknown },
+  players: readonly PlayerId[],
+): readonly PlayerId[] {
+  return game.spectators === undefined ? players : [...players, SPECTATOR_ID];
+}
+
+/** The view of a player or of a spectator. */
+export function viewOf<
+  State,
+  Command extends GameCommand,
+  Event extends GameEvent,
+  View,
+  Options,
+  PlayerEvent extends GameEvent,
+>(
+  game: GameDefinition<State, Command, Event, View, Options, PlayerEvent>,
+  state: State,
+  playerId: PlayerId,
+): View {
+  if (playerId !== SPECTATOR_ID) {
+    return callGame(game.id, 'getPlayerView', () => game.getPlayerView(state, playerId));
+  }
+  const spectators = spectatorsOf(game);
+  return callGame(game.id, 'spectators.getView', () => spectators.getView(state));
+}
+
+/** The events as a player or a spectator may know them. Those that they must not see are left out. */
+export function eventsOf<
+  State,
+  Command extends GameCommand,
+  Event extends GameEvent,
+  View,
+  Options,
+  PlayerEvent extends GameEvent,
+>(
+  game: GameDefinition<State, Command, Event, View, Options, PlayerEvent>,
+  events: readonly Event[],
+  playerId: PlayerId,
+): PlayerEvent[] {
+  const known = (look: (event: Event) => PlayerEvent | null) =>
+    events.map(look).filter((event) => event !== null);
+  if (playerId !== SPECTATOR_ID) {
+    return callGame(game.id, 'getPlayerEvent', () =>
+      known((event) => game.getPlayerEvent(event, playerId)),
+    );
+  }
+  const spectators = spectatorsOf(game);
+  return callGame(game.id, 'spectators.getEvent', () =>
+    known((event) => spectators.getEvent(event)),
+  );
+}
+
+function spectatorsOf<Rules>(game: {
+  readonly id: string;
+  readonly spectators?: Rules;
+}): NonNullable<Rules> {
+  if (game.spectators == null) {
+    const message = `The game "${game.id}" does not say what a spectator sees.`;
+    throw new PlatformError('NO_SPECTATORS', message);
+  }
+  return game.spectators;
 }

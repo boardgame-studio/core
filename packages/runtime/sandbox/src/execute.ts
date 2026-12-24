@@ -3,6 +3,7 @@ import {
   findBots,
   PlatformError,
   randomBot,
+  SPECTATOR_ID,
   type AnyBot,
   type GameCommand,
   type GameDefinition,
@@ -56,6 +57,7 @@ export async function executeStep(
   }
   const request = parsed.data;
   const game = gameOf(modules);
+  const watched = game.spectators !== undefined;
   const fallback = request.kind === 'continue' && request.fallback === true;
   const bots = fallback ? fallbackBotsOf(request) : botsOf(modules, request);
   // A fallback replaces one move; the bots themselves go on in the next step.
@@ -76,10 +78,10 @@ export async function executeStep(
 
   const revisions: StepRevision[] = [];
   const record = (events: readonly GameEvent[]) =>
-    revisions.push(snapshot(session, events, request));
+    revisions.push(snapshot(session, events, request, watched));
 
   if (request.kind === 'start') {
-    revisions.push(snapshot(session, [], request));
+    record([]);
   } else if (request.kind === 'command') {
     const repeated = findCommand(session, request.playerId, request.commandId);
     if (repeated !== null) {
@@ -206,23 +208,26 @@ function fallbackBotsOf(request: StepRequest): Map<PlayerId, AnyBot> {
   return new Map([...botSeatsOf(request).keys()].map((playerId) => [playerId, randomBot]));
 }
 
-/** The updates of every player at the session's revision now. */
+/** The updates of every player, and of spectators, at the session's revision now. */
 function snapshot(
   session: AnySession,
   events: readonly GameEvent[],
   request: StepRequest,
+  watched: boolean,
 ): StepRevision {
   const bots = botSeatsOf(request);
+  const names = request.names ?? {};
   return {
     revision: session.revision,
     timeLimit: session.timeLimit,
     updates: session.players.map((playerId) =>
       session.getPlayerUpdate(playerId, events, {
-        names: request.names ?? {},
+        names,
         // A seat that a server bot plays chooses no commands on a screen.
         canAct: !bots.has(playerId),
       }),
     ),
+    ...(watched ? { spectator: session.getPlayerUpdate(SPECTATOR_ID, events, { names }) } : {}),
   };
 }
 

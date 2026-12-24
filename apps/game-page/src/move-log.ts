@@ -4,7 +4,7 @@ import {
   type GameCommand,
   type GameEvent,
 } from '@boardgame-studio/sdk';
-import type { HistoryEntry } from '@boardgame-studio/core-engine';
+import { eventsOf, type HistoryEntry } from '@boardgame-studio/core-engine';
 import type { LogEntry } from '@boardgame-studio/studio-protocol';
 import type { AnyGame } from './game-modules.js';
 
@@ -55,9 +55,7 @@ export class MoveLog {
     const known = byViewer.get(viewer);
     if (known) return known;
     const context = { playerId: viewer, names: this.#names };
-    const lines = entry.events.flatMap((event) => {
-      const seen = this.#game.getPlayerEvent(event, viewer);
-      if (seen === null) return [];
+    const lines = eventsOf(this.#game, entry.events, viewer).flatMap((seen) => {
       const line = this.#words(seen, context);
       return line === null ? [] : [line];
     });

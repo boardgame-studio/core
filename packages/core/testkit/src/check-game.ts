@@ -8,6 +8,7 @@ import {
 import {
   createSession,
   findDifference,
+  getViewers,
   replayMatch,
   restoreSession,
 } from '@boardgame-studio/core-engine';
@@ -29,6 +30,7 @@ export interface GameChecks<State, Event, View, Command>
  * - the rules accept every listed command, and refuse other commands without an error in the code
  * - the same seed and commands give the same match, also after saving and in a replay
  * - the given invariants hold, and no player can see the given secrets
+ * - a spectator sees no secret of any player, when the game can have spectators
  */
 export function checkGame<
   State,
@@ -54,7 +56,7 @@ export function checkGame<
       : null;
   for (const step of generateSteps(game, generated)) {
     findBrokenInvariant(step, invariants);
-    checkPlayerData(step);
+    checkPlayerData(game, step);
     checkCommands(game, step);
     privacy?.check(step);
     if (step.session.status === 'finished') checkSecondRun(game, step);
@@ -84,8 +86,11 @@ function checkPlayerData<
   View,
   Options,
   PlayerEvent extends GameEvent,
->({ session, events, fail }: Step<State, Command, Event, View, Options, PlayerEvent>): void {
-  for (const playerId of session.players) {
+>(
+  game: GameDefinition<State, Command, Event, View, Options, PlayerEvent>,
+  { session, events, fail }: Step<State, Command, Event, View, Options, PlayerEvent>,
+): void {
+  for (const playerId of getViewers(game, session.players)) {
     const data = {
       view: session.getPlayerView(playerId),
       events: session.getPlayerEvents(events, playerId),

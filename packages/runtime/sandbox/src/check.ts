@@ -1,4 +1,4 @@
-import { z } from '@boardgame-studio/sdk';
+import { SPECTATOR_ID, z } from '@boardgame-studio/sdk';
 import type { ExecutionLimits } from './limits.js';
 import {
   stepRequestSchema,
@@ -121,7 +121,18 @@ export function checkStepResult(
   ) {
     return fail('INVALID_RESULT', 'A fallback plays exactly one move.');
   }
-  for (const { revision, updates } of revisions) {
+  for (const { revision, updates, spectator } of revisions) {
+    if (
+      spectator !== undefined &&
+      (spectator.playerId !== SPECTATOR_ID ||
+        spectator.revision !== revision ||
+        spectator.actions.length > 0)
+    ) {
+      return fail(
+        'INVALID_RESULT',
+        `The update of the spectators at revision ${String(revision)} is not theirs.`,
+      );
+    }
     const seats = updates.map(({ playerId }) => playerId);
     if (
       !sameList(seats, savedMatch.players) ||

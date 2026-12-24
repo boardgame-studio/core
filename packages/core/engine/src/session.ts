@@ -1,5 +1,6 @@
 import {
   PlatformError,
+  SPECTATOR_ID,
   type GameCommand,
   type GameDefinition,
   type GameEvent,
@@ -11,7 +12,13 @@ import { applyCommand, applyTimeout, Lock, type CommandError } from './apply-com
 import { seal } from './data.js';
 import { getValidRevisions, type HistoryEntry } from './history.js';
 import { callGame, createPosition, type Position } from './position.js';
-import { getPlayerUpdate, type PlayerUpdate, type PlayerUpdateOptions } from './player-update.js';
+import {
+  eventsOf,
+  getPlayerUpdate,
+  viewOf,
+  type PlayerUpdate,
+  type PlayerUpdateOptions,
+} from './player-update.js';
 import { compareEnd, runHistory } from './replay.js';
 import {
   createSavedMatch,
@@ -307,21 +314,16 @@ export class GameSession<
     return { ok: true, revision, events };
   }
 
+  /** `SPECTATOR_ID` gives the view of a spectator, here and in the next functions. */
   getPlayerView(playerId: PlayerId): View {
-    this.#requirePlayer(playerId);
-    return callGame(this.#game.id, 'getPlayerView', () =>
-      this.#game.getPlayerView(this.state, playerId),
-    );
+    this.#requireViewer(playerId);
+    return viewOf(this.#game, this.state, playerId);
   }
 
   /** Returns what the player may know about the events. Events that they must not see are left out. */
   getPlayerEvents(events: readonly Event[], playerId: PlayerId): PlayerEvent[] {
-    this.#requirePlayer(playerId);
-    return callGame(this.#game.id, 'getPlayerEvent', () =>
-      events
-        .map((event) => this.#game.getPlayerEvent(event, playerId))
-        .filter((event) => event !== null),
-    );
+    this.#requireViewer(playerId);
+    return eventsOf(this.#game, events, playerId);
   }
 
   /**
@@ -348,7 +350,7 @@ export class GameSession<
     events: readonly Event[] = [],
     options?: PlayerUpdateOptions,
   ): PlayerUpdate<View, Command, PlayerEvent> {
-    this.#requirePlayer(playerId);
+    this.#requireViewer(playerId);
     const { revision, state, activePlayers, result } = this;
     const last = this.#history.at(-1);
     const commandId =
@@ -364,6 +366,10 @@ export class GameSession<
   /** Returns the match as plain JSON data, with all secrets. See `restoreSession`. */
   save(): SavedMatch {
     return createSavedMatch(this.#game, this.#info, this.#position, this.history);
+  }
+
+  #requireViewer(playerId: PlayerId): void {
+    if (playerId !== SPECTATOR_ID) this.#requirePlayer(playerId);
   }
 
   #requirePlayer(playerId: PlayerId): void {

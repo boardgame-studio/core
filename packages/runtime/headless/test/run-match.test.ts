@@ -42,7 +42,11 @@ describe('runMatch', () => {
 
   it('gives each player only their own view', () => {
     const seen: string[] = [];
-    const game = { ...ticTacToe, getPlayerView: (_state: unknown, playerId: string) => playerId };
+    const game = {
+      ...ticTacToe,
+      getPlayerView: (_state: unknown, playerId: string) => playerId,
+      spectators: undefined,
+    };
     const actions = [{ type: 'PLACE_MARK', cell: 0 } as const];
     runMatch(
       { ...game, getAvailableActions: () => actions },

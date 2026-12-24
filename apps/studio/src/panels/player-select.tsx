@@ -1,17 +1,19 @@
 import type { MatchReport, MatchSettings } from '@boardgame-studio/studio-protocol';
 import { getPlayerName } from './players.js';
 
-/** Chooses one player of the match. */
+/** Chooses one of `players`, by default of all in the match. */
 export function PlayerSelect({
   label,
   settings,
   match,
+  players = match.saved.players,
   value,
   onChange,
 }: {
   label: string;
   settings: MatchSettings;
   match: MatchReport;
+  players?: readonly string[];
   value: string;
   onChange: (player: string) => void;
 }) {
@@ -24,7 +26,7 @@ export function PlayerSelect({
           onChange(target.value);
         }}
       >
-        {match.saved.players.map((id) => (
+        {players.map((id) => (
           <option key={id} value={id}>
             {getPlayerName(settings, match, id)}
           </option>

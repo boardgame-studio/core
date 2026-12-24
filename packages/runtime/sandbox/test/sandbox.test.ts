@@ -1,11 +1,12 @@
 import marks, * as marksModule from '@boardgame-studio/core-test-games/marks';
-import { accept, randomBot } from '@boardgame-studio/sdk';
+import { accept, randomBot, SPECTATOR_ID } from '@boardgame-studio/sdk';
 import { describe, expect, it } from 'vitest';
 import {
   canonicalJson,
   checkStepRequest,
   checkStepResult,
   DEFAULT_LIMITS,
+  describeBundle,
   executeStep,
   executeStepSafely,
   jsonBytes,
@@ -54,6 +55,34 @@ function commandOf(result: Extract<StepResult, { outcome: 'committed' }>, comman
 }
 
 describe('a step inside the sandbox', () => {
+  it('gives spectators their own update, when the game can have them', async () => {
+    const { request, result } = await started();
+    const [first] = result.revisions;
+    expect(first?.spectator).toMatchObject({ playerId: SPECTATOR_ID, revision: 0, actions: [] });
+    const check = (spectator: object) =>
+      checkStepResult(
+        request,
+        { ...result, revisions: [{ ...first, spectator: { ...first?.spectator, ...spectator } }] },
+        DEFAULT_LIMITS,
+        expected,
+      ).ok;
+    expect(check({})).toBe(true);
+    expect(check({ playerId: 'ana' })).toBe(false);
+    expect(check({ revision: 4 })).toBe(false);
+    expect(check({ actions: [{ type: 'PLACE_MARK', cell: 0 }] })).toBe(false);
+
+    const alone = { rules: { default: { ...marks, spectators: undefined } } };
+    const without = committed(await executeStep(alone, start()));
+    expect(without.revisions[0]).not.toHaveProperty('spectator');
+    for (const [bundle, spectators] of [
+      [modules, true],
+      [alone, false],
+    ] as const) {
+      const described = await describeBundle(bundle);
+      expect(described).toMatchObject({ ok: true, description: { spectators } });
+    }
+  });
+
   it('starts a match, with one update for each player', async () => {
     const { request, result } = await started();
     expect(result.revisions[0]?.revision).toBe(0);

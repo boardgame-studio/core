@@ -36,6 +36,17 @@ export interface CommandContext {
 }
 
 /**
+ * What someone without a seat sees. It must be only what every player knows: whatever is hidden from
+ * one of them is hidden here too. `checkGame` checks that against the secrets of the game.
+ */
+export interface SpectatorRules<State, Event, View, SpectatorEvent> {
+  /** The view of the table, in the shape of a player's view, without anything of one player. */
+  getView(state: State): View;
+  /** The event as every player may know it, or `null` when one of them must not learn of it. */
+  getEvent(event: Event): SpectatorEvent | null;
+}
+
+/**
  * The rules of one game.
  *
  * Every function must be pure and deterministic. State, commands, events, views, and options must
@@ -91,6 +102,15 @@ export interface GameDefinition<
    * or `null` when the player must not learn that it happened.
    */
   getPlayerEvent(event: Event, playerId: PlayerId): PlayerEvent | null;
+
+  /**
+   * Lets people watch a match without a seat. A game without it has no spectators.
+   *
+   * When a view depends on the player only to show their own secrets, `getPlayerView` with
+   * `SPECTATOR_ID` may be enough. It is not when the view looks up the seat of the player.
+   */
+  readonly spectators?:
+    SpectatorRules<NoInfer<State>, NoInfer<Event>, NoInfer<View>, NoInfer<PlayerEvent>> | undefined;
 
   /**
    * Lists the commands that the player can send now.

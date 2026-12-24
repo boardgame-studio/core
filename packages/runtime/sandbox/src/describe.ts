@@ -25,6 +25,8 @@ export interface GameDescription {
   readonly metrics: readonly MetricDescription[];
   /** The options as JSON Schema, or `null` when the schema has no equivalent. */
   readonly optionsSchema: Readonly<Record<string, unknown>> | null;
+  /** Whether the game says what a spectator sees, so that people can watch a match. */
+  readonly spectators: boolean;
 }
 
 /** What a provider returns for a description. */
@@ -68,6 +70,7 @@ const descriptionSchema = z.strictObject({
       error: 'Each metric needs its own ID.',
     }),
   optionsSchema: z.record(z.string(), z.unknown()).nullable(),
+  spectators: z.boolean(),
 });
 
 /**
@@ -76,7 +79,7 @@ const descriptionSchema = z.strictObject({
  */
 export async function describeBundle(modules: BundleModules): Promise<DescribeOutcome> {
   try {
-    const { id, version, optionsSchema } = gameOf(modules);
+    const { id, version, optionsSchema, spectators } = gameOf(modules);
     return {
       ok: true,
       description: {
@@ -85,6 +88,7 @@ export async function describeBundle(modules: BundleModules): Promise<DescribeOu
         bots: describeBots(findBots(modules.bots ?? {})),
         metrics: describeGameMetrics(await metricsOf(modules)),
         optionsSchema: describeOptions(optionsSchema),
+        spectators: spectators !== undefined,
       },
     };
   } catch (error) {

@@ -1,12 +1,13 @@
 import {
   createRandom,
+  SPECTATOR_ID,
   type GameCommand,
   type GameDefinition,
   type GameEvent,
   type PlayerId,
   type Random,
 } from '@boardgame-studio/sdk';
-import { findDifference } from '@boardgame-studio/core-engine';
+import { findDifference, viewOf } from '@boardgame-studio/core-engine';
 import { generateSteps, type GeneratedMatches, type Step } from './generated-matches.js';
 
 /** Describes what a player must not learn. Give at least `secrets` or `changeSecrets`. */
@@ -91,7 +92,10 @@ export class PrivacyChecker<
   }
 
   check(step: Step<State, Command, Event, View, Options, PlayerEvent>): void {
-    for (const playerId of step.session.players) this.#checkPlayer(step, playerId);
+    const { players } = step.session;
+    for (const playerId of players) this.#checkViewer(step, playerId, [playerId]);
+    // A spectator may know only what every player knows, so the secrets of all of them count.
+    if (this.#game.spectators) this.#checkViewer(step, SPECTATOR_ID, players);
   }
 
   /** Fails when no check could have found anything. */
@@ -103,7 +107,8 @@ export class PrivacyChecker<
     }
   }
 
-  #checkPlayer(
+  /** Checks that `viewer` learns nothing that is a secret for one of `players`. */
+  #checkViewer(
     {
       session,
       events,
@@ -111,39 +116,46 @@ export class PrivacyChecker<
       random,
       fail,
     }: Step<State, Command, Event, View, Options, PlayerEvent>,
-    playerId: PlayerId,
+    viewer: PlayerId,
+    players: readonly PlayerId[],
   ): void {
     const { state } = session;
-    const knowledge = this.#getKnowledge(state, playerId, probes);
+    const knowledge = this.#getKnowledge(state, viewer, probes);
 
-    const secrets = this.#secrets(state, playerId);
+    const secrets = players.flatMap((id) => this.#secrets(state, id));
     this.#foundSecrets ||= secrets.length > 0;
     const leak =
-      findText(knowledge, secrets) ?? this.#findEventLeak(session, events, playerId, secrets);
-    if (leak) throw fail(`${playerId} can see the secret "${leak.secret}" in "${leak.path}".`);
+      findText(knowledge, secrets) ??
+      this.#findEventLeak(session, events, viewer, players, secrets);
+    if (leak) throw fail(`${viewer} can see the secret "${leak.secret}" in "${leak.path}".`);
 
     if (!this.#changeSecrets) return;
-    const changed = this.#changeSecrets(state, playerId, random);
-    if (!findDifference(state, changed, '')) return;
-    this.#foundSecrets = true;
-    const after = this.#getKnowledge(changed, playerId, probes);
-    const difference = findDifference(knowledge, after, '');
-    if (difference) {
-      throw fail(
-        `${playerId} can see a secret in "${difference.path.slice(1)}". It changes from ${JSON.stringify(difference.expected)} to ${JSON.stringify(difference.actual)} when only secrets change.`,
-      );
+    for (const id of players) {
+      const changed = this.#changeSecrets(state, id, random);
+      if (!findDifference(state, changed, '')) continue;
+      this.#foundSecrets = true;
+      const after = this.#getKnowledge(changed, viewer, probes);
+      const difference = findDifference(knowledge, after, '');
+      if (difference) {
+        throw fail(
+          `${viewer} can see a secret in "${difference.path.slice(1)}". It changes from ${JSON.stringify(difference.expected)} to ${JSON.stringify(difference.actual)} when only secrets change.`,
+        );
+      }
     }
   }
 
   #findEventLeak(
     session: Step<State, Command, Event, View, Options, PlayerEvent>['session'],
     events: readonly Event[],
-    playerId: PlayerId,
+    viewer: PlayerId,
+    players: readonly PlayerId[],
     secrets: readonly string[],
   ) {
     for (const [index, event] of events.entries()) {
-      const hidden = this.#eventSecrets?.(event, playerId) ?? secrets;
-      const [received] = session.getPlayerEvents([event], playerId);
+      const hidden = this.#eventSecrets
+        ? players.flatMap((id) => this.#eventSecrets?.(event, id) ?? [])
+        : secrets;
+      const [received] = session.getPlayerEvents([event], viewer);
       const leak = findText(received, hidden, `events[${index}]`);
       if (leak) return leak;
     }
@@ -152,7 +164,7 @@ export class PrivacyChecker<
 
   /** Returns everything that the player can learn from a state. */
   #getKnowledge(state: State, playerId: PlayerId, probes: readonly Command[]) {
-    const view = this.#game.getPlayerView(state, playerId);
+    const view = viewOf(this.#game, state, playerId);
     const activePlayers = this.#game.getActivePlayers(state);
     const isActive = activePlayers.includes(playerId);
     return {
