@@ -40,15 +40,19 @@ export function EndScreen({
   }, []);
   if (!result) return null;
   const getName = (id: string) => getPlayerName(settings, match, id);
+  const { lesson } = match;
   const { scores } = result;
   const ranking = getRanking(result, match.saved.players);
   return (
     <div className="end-screen" role="dialog" aria-modal="false" aria-labelledby="end-title">
       <div className="card">
-        <p className="hint">Match over after {match.revision} moves</p>
+        <p className="hint">
+          {lesson ? 'The end of the tutorial' : `Match over after ${match.revision} moves`}
+        </p>
         <h2 id="end-title" ref={heading} tabIndex={-1}>
-          {describeWinners(result.winners.map(getName))}
+          {lesson?.title ?? describeWinners(result.winners.map(getName))}
         </h2>
+        {lesson && <p>{lesson.text}</p>}
         <table>
           <thead>
             <tr>

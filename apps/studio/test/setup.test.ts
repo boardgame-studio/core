@@ -1,7 +1,13 @@
 import type { GameInfo } from '@boardgame-studio/studio-protocol';
 import { describe, expect, it } from 'vitest';
 import { listBrowserRenderers } from '../src/setup/renderer-select.js';
-import { chooseColor, resizeSeats, restoreSettings } from '../src/setup/settings.js';
+import { readMatchFile } from '../src/saves/match-file.js';
+import {
+  chooseColor,
+  createTutorialSettings,
+  resizeSeats,
+  restoreSettings,
+} from '../src/setup/settings.js';
 
 const game: GameInfo = {
   id: 'pig',
@@ -15,12 +21,31 @@ const game: GameInfo = {
     { id: 'yellow', name: 'Yellow', value: '#fdd835' },
   ],
   bots: [{ id: 'Random', name: 'Random', description: null }],
+  tutorial: null,
   renderers: [
     { name: 'Table', kind: 'browser' },
     { name: 'Terminal', kind: 'terminal' },
     { name: 'Cards', kind: 'browser' },
   ],
 };
+
+describe('the tutorial', () => {
+  const taught: GameInfo = { ...game, tutorial: { players: 3, bot: 'Random' } };
+
+  it('seats the learner first, and bots beside them', () => {
+    expect(createTutorialSettings(game)).toBeNull();
+    expect(createTutorialSettings(taught)).toMatchObject({
+      seats: [{ bot: null }, { bot: 'Random' }, { bot: 'Random' }],
+      tutorial: true,
+    });
+  });
+
+  it('knows a saved tutorial again', () => {
+    const file = (id: string) => ({ game: { id, version: 1 }, players: ['a'], seed: 's' });
+    expect(readMatchFile(taught, file('pig-tutorial')).settings.tutorial).toBe(true);
+    expect(readMatchFile(taught, file('pig')).settings).not.toHaveProperty('tutorial');
+  });
+});
 
 describe('the settings of a match', () => {
   it('start with one person', () => {

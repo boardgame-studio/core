@@ -38,12 +38,14 @@ export async function loadBundle(
   folder: string,
 ): Promise<LoadedGame & { readonly bundle: Bundle; readonly metrics: readonly GameMetric[] }> {
   const bundle = readBundle(folder);
-  const { rules, bots, metrics } = bundle.manifest;
+  const { rules, bots, metrics, tutorial } = bundle.manifest;
   const loaded = await toProblem(async () =>
     checkGame({
       manifest: toGameManifest(bundle),
       rules: await importModule(path.join(bundle.folder, rules)),
       bots: bots === null ? null : await importModule(path.join(bundle.folder, bots)),
+      tutorial:
+        tutorial === undefined ? null : await importModule(path.join(bundle.folder, tutorial)),
     }),
   );
   return {

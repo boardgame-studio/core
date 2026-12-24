@@ -45,6 +45,8 @@ const bundleManifestSchema = z.strictObject({
   bots: bundlePath.nullable(),
   /** Only there when the game has metrics, so that older hosts still read the other games. */
   metrics: bundlePath.optional(),
+  /** Only there when the game has a tutorial, so that older hosts still read the other games. */
+  tutorial: bundlePath.optional(),
   clients: z.array(
     z.strictObject({
       name: z.string().trim().min(1),

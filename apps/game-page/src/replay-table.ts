@@ -9,7 +9,7 @@ import {
   type Replay,
 } from '@boardgame-studio/core-engine';
 import type { MatchPosition, MatchReport, ToGame } from '@boardgame-studio/studio-protocol';
-import { colorSeats, type MatchTableOptions } from './match-table.js';
+import { colorSeats, describeLesson, type MatchTableOptions } from './match-table.js';
 import { MoveLog } from './move-log.js';
 import { SightFinder } from './sights.js';
 
@@ -95,6 +95,7 @@ export async function openReplayTable(
       activePlayers: [...activePlayers],
       result: result && { ...result, winners: [...result.winners] },
       viewer,
+      lesson: describeLesson(game, renderer, step.state, viewer),
       undoableSteps: 0,
       isPaused: false,
       replay: { warnings: [...warnings], difference, lastRevision },

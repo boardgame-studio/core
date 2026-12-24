@@ -5,6 +5,7 @@ import {
   type GameDefinition,
   type GameEvent,
   type GameResult,
+  type Lesson,
   type PieceColor,
   type PlayerId,
 } from '@boardgame-studio/sdk';
@@ -32,6 +33,8 @@ export interface PlayerUpdate<View, Command, Event> {
   readonly remainingMs: number | null;
   /** The ID of this player's command that made this revision, or `null` when something else made it. */
   readonly commandId: string | null;
+  /** What the player reads in a tutorial. It is missing in every other match. */
+  readonly lesson?: Lesson;
 }
 
 /** The match at one revision, with all its secrets. */
@@ -88,13 +91,8 @@ export function getPlayerUpdate<
   const { revision, state, activePlayers, result, events } = moment;
   const view = viewOf(game, state, playerId);
   const actions =
-    canAct && activePlayers.includes(playerId)
-      ? callGame(
-          game.id,
-          'getAvailableActions',
-          () => game.getAvailableActions?.(view, playerId) ?? [],
-        )
-      : [];
+    canAct && activePlayers.includes(playerId) ? listActions(game, state, view, playerId) : [];
+  const lesson = callGame(game.id, 'getLesson', () => game.guide?.getLesson(state, playerId));
   const playerEvents = eventsOf(game, events, playerId);
   return {
     type: 'update',
@@ -109,7 +107,28 @@ export function getPlayerUpdate<
     ...(Object.keys(colors).length > 0 ? { colors } : {}),
     remainingMs,
     commandId,
+    ...(lesson ? { lesson } : {}),
   };
+}
+
+/** The commands that an active player can send now: what the game lists, and what a tutorial leaves. */
+export function listActions<
+  State,
+  Command extends GameCommand,
+  Event extends GameEvent,
+  View,
+  Options,
+  PlayerEvent extends GameEvent,
+>(
+  game: GameDefinition<State, Command, Event, View, Options, PlayerEvent>,
+  state: State,
+  view: View,
+  playerId: PlayerId,
+): readonly Command[] {
+  return callGame(game.id, 'getAvailableActions', () => {
+    const actions = game.getAvailableActions?.(view, playerId) ?? [];
+    return game.guide?.chooseActions(state, actions, playerId) ?? actions;
+  });
 }
 
 /** The players of a match, and the spectator when the game can have one: everyone who may look. */

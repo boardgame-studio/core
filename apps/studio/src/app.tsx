@@ -13,12 +13,14 @@ import { LogPanel } from './panels/log-panel.js';
 import { MatchPanel } from './panels/match-panel.js';
 import { ReplayBar } from './panels/replay-bar.js';
 import { StatePanel } from './panels/state-panel.js';
+import { LessonCard } from './panels/lesson-card.js';
 import { TimelinePanel } from './panels/timeline-panel.js';
 import { ViewPanel } from './panels/view-panel.js';
 import { readMatchFile } from './saves/match-file.js';
 import { SavePanel } from './saves/save-panel.js';
 import { SavesList } from './saves/saves-list.js';
 import { MatchSetup } from './setup/match-setup.js';
+import { createTutorialSettings } from './setup/settings.js';
 import { Toolbar } from './toolbar.js';
 
 /** The game is in the middle, and the tools are at the side. */
@@ -53,6 +55,7 @@ export function App({ connection }: { connection: GameConnection }) {
     );
   }
 
+  const lessons = game && createTutorialSettings(game);
   const load = (file: unknown) => {
     if (!game) return;
     const { settings: next, saved } = readMatchFile(game, file);
@@ -91,6 +94,7 @@ export function App({ connection }: { connection: GameConnection }) {
             }}
           />
         )}
+        {settings && match?.lesson && !match.lesson.isShown && <LessonCard lesson={match.lesson} />}
         <GameFrame
           url={url}
           name={project.manifest.name}
@@ -116,6 +120,21 @@ export function App({ connection }: { connection: GameConnection }) {
           <div className="cover">
             {game ? (
               <div className="welcome">
+                {lessons && (
+                  <section className="card learn">
+                    <h2>New to {name}?</h2>
+                    <p>Learn the rules one by one, while you play.</p>
+                    <button
+                      type="button"
+                      className="primary"
+                      onClick={() => {
+                        connection.start(lessons);
+                      }}
+                    >
+                      Learn to play
+                    </button>
+                  </section>
+                )}
                 <MatchSetup
                   key={JSON.stringify(game)}
                   game={game}

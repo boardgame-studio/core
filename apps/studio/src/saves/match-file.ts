@@ -1,3 +1,4 @@
+import { getTutorialId } from '@boardgame-studio/sdk';
 import type { SavedMatch } from '@boardgame-studio/core-engine';
 import {
   matchSettingsSchema,
@@ -26,8 +27,8 @@ export function readMatchFile(
   game: GameInfo,
   file: unknown,
 ): { readonly settings: MatchSettings; readonly saved: SavedMatch } {
-  const content = typeof file === 'object' && file !== null ? file : {};
-  const { seats, players, options, seed } = content as Partial<MatchFile>;
+  const content = (typeof file === 'object' && file !== null ? file : {}) as Partial<MatchFile>;
+  const { seats, players, options, seed } = content;
   const known = matchSettingsSchema.shape.seats.safeParse(seats);
   const given = known.success ? known.data : [];
   const count = Array.isArray(players) ? players.length : 0;
@@ -40,6 +41,7 @@ export function readMatchFile(
       }),
       options,
       seed: typeof seed === 'string' && seed !== '' ? seed : 'unknown',
+      ...(content.game?.id === getTutorialId(game.id) ? { tutorial: true as const } : {}),
     },
     saved: content as SavedMatch,
   };

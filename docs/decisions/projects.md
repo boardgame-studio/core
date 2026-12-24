@@ -8,7 +8,7 @@ A game is a folder with a `game.json` and a `package.json`, and nothing else is 
 hearts/
 ├── game.json          # what the game is
 ├── analytics.json     # which charts to show (optional)
-├── core/              # rules, bots, metrics and their tests. It knows nothing about pictures
+├── core/              # rules, bots, metrics, a tutorial and their tests. It knows nothing about pictures
 ├── client/
 │   ├── shared/        # what several clients use: names, colors, the choice in progress
 │   ├── assets/        # images, with the cover and the background
@@ -21,6 +21,7 @@ hearts/
 - **A mistake stops the build,** and the message names the file and what to do. A client that `game.json` leaves out is only mentioned, because an unfinished client is no mistake.
 - **One checker decides.** `completeManifest` of the SDK gets `game.json` and a way to look into the folder, so `bgs build`, `bgs dev` and the platform refuse a folder for the same reasons.
 - **Guides are in `docs/guides`,** and not in all of `docs`, so that the notes of a designer never reach the players by accident.
+- **A tutorial is a part of its own,** and not a mode of the rules. It is a list of steps next to them, and `teachGame` makes a normal game out of both. So it works in every host, with undo, saves and replays, the rules stay free of it, and its texts cannot promise what the rules do not do. A client needs no change, because a lesson only leaves fewer moves in `actions`. What it cannot see are choices in progress: a client that wants to explain them shows the lesson itself.
 - The id, the players and the version of the rules are in the game definition, because the engine needs them without a manifest. The `id` is in both, and must be the same.
 
 ## A plugin is a library of game elements

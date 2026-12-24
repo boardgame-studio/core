@@ -92,6 +92,9 @@ function createBundlePlugin(bundle: Bundle, api: StudioApi): Plugin {
         manifest.bots === null
           ? 'export const bots = null;'
           : `export * as bots from ${url(manifest.bots)};\nexport const botWorker = ${JSON.stringify(`/@id/__x00__${BOT_WORKER}`)};`,
+        manifest.tutorial === undefined
+          ? 'export const tutorial = null;'
+          : `export * as tutorial from ${url(manifest.tutorial)};`,
         `export const manifest = ${JSON.stringify(toGameManifest(bundle))};`,
         `export const assets = ${JSON.stringify(assets)};`,
       ].join('\n');

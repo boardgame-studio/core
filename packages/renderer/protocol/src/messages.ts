@@ -3,6 +3,7 @@ import {
   z,
   type GameResult,
   type JsonValue,
+  type Lesson,
   type PieceColor,
   type PlayerId,
 } from '@boardgame-studio/sdk';
@@ -54,6 +55,11 @@ export interface RendererUpdate<View = unknown, Command = unknown, Event = unkno
    * it, such as another player, a computer player, a timeout or an undo.
    */
   readonly commandId: string | null;
+  /**
+   * What the player reads now, in a match that teaches the game. `actions` has only the moves that
+   * fit it. The host shows it, unless the renderer says with `showsLessons` that it does.
+   */
+  readonly lesson?: Lesson;
 }
 
 /** Why a command was refused. It is safe to show to the player who sent the command. */
@@ -130,6 +136,16 @@ const updateSchema = z.object({
   colors: z.record(z.string(), pieceColorSchema).exactOptional(),
   remainingMs: z.number().min(0).nullable(),
   commandId: commandIdSchema.nullable(),
+  lesson: z
+    .object({
+      step: z.int().min(1),
+      steps: z.int().min(1),
+      title: z.string(),
+      text: z.string(),
+      hints: z.record(z.string(), z.string()).exactOptional(),
+      isOver: z.boolean(),
+    })
+    .exactOptional(),
 });
 
 const refusedSchema = z.object({

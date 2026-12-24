@@ -1,6 +1,9 @@
 import {
   findBots,
+  findTutorial,
   PlatformError,
+  teachGame,
+  type AnyTutorial,
   type BotEntry,
   type DescribeEvent,
   type GameCommand,
@@ -23,6 +26,8 @@ export interface GameModuleSet {
   readonly rules: Module;
   /** The module of `bots` in `game.json`, or `null` when the game has none. */
   readonly bots: Module | null;
+  /** The module of the tutorial, when the game has one. */
+  readonly tutorial?: Module | null;
 }
 
 /** A game that is ready to play: every loader gives the same description. */
@@ -31,6 +36,8 @@ export interface LoadedGame {
   readonly game: AnyGame;
   /** The bots that the game offers, by their IDs. */
   readonly bots: ReadonlyMap<string, BotEntry>;
+  /** The tutorial and the game that teaches, or `null`. */
+  readonly tutorial: { readonly plan: AnyTutorial; readonly game: AnyGame } | null;
   /** The words of the game for the log of moves, or `null` for the default words. */
   readonly describeEvent: DescribeEvent | null;
   /** What the developer should know, such as how to move to a newer `game.json`. */
@@ -43,7 +50,7 @@ export interface LoadedGame {
  *
  * Throws a `PlatformError` with the code `INVALID_MODULE` that names the file and what it lacks.
  */
-export function checkGame({ manifest, rules, bots }: GameModuleSet): LoadedGame {
+export function checkGame({ manifest, rules, bots, tutorial = null }: GameModuleSet): LoadedGame {
   const game = rules.default;
   if (!isObject(game) || typeof game.setup !== 'function') {
     throw invalid(
@@ -65,11 +72,16 @@ export function checkGame({ manifest, rules, bots }: GameModuleSet): LoadedGame 
   }
   const notices = describeUpgrade(manifest, id);
   const { describeEvent } = rules;
+  const plan = findTutorial(tutorial);
   return {
     manifest,
     game: game as unknown as AnyGame,
     notices,
     bots: findBots(bots ?? {}),
+    tutorial: plan && {
+      plan,
+      game: teachGame(game as unknown as AnyGame, plan),
+    },
     describeEvent: typeof describeEvent === 'function' ? (describeEvent as DescribeEvent) : null,
   };
 }

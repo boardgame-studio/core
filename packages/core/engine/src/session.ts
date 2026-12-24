@@ -11,10 +11,11 @@ import {
 import { applyCommand, applyTimeout, Lock, type CommandError } from './apply-command.js';
 import { seal } from './data.js';
 import { getValidRevisions, type HistoryEntry } from './history.js';
-import { callGame, createPosition, type Position } from './position.js';
+import { createPosition, type Position } from './position.js';
 import {
   eventsOf,
   getPlayerUpdate,
+  listActions,
   viewOf,
   type PlayerUpdate,
   type PlayerUpdateOptions,
@@ -334,11 +335,7 @@ export class GameSession<
   getAvailableActions(playerId: PlayerId): readonly Command[] {
     const view = this.getPlayerView(playerId);
     if (!this.activePlayers.includes(playerId)) return [];
-    return callGame(
-      this.#game.id,
-      'getAvailableActions',
-      () => this.#game.getAvailableActions?.(view, playerId) ?? [],
-    );
+    return listActions(this.#game, this.state, view, playerId);
   }
 
   /**

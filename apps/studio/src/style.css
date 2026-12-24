@@ -229,12 +229,37 @@ dt {
 .stage {
   grid-area: stage;
   position: relative;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+  min-height: 0;
 }
 
 .game-space {
+  flex: 1;
   width: 100%;
-  height: 100%;
+  min-height: 0;
+}
+
+/* It keeps its height for most texts, so that the game below does not jump. */
+.lesson {
+  min-height: 126px;
+  padding: 10px 20px 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.lesson h2 {
+  font-size: 17px;
+}
+
+.lesson p:last-child {
+  max-width: 80ch;
+}
+
+.learn {
+  display: grid;
+  gap: 10px;
 }
 
 .game-space iframe {
