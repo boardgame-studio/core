@@ -1,5 +1,9 @@
 # @boardgame-studio/plugin-board-graph
 
+## 0.1.0-next.18
+
+No changes in this release.
+
 ## 0.1.0-next.17
 
 No changes in this release.

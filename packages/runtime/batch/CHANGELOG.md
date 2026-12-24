@@ -1,5 +1,18 @@
 # @boardgame-studio/runtime-batch
 
+## 0.1.0-next.18
+
+### Patch Changes
+
+- [#127](https://github.com/boardgame-studio/core/pull/127) [`b485d8a`](https://github.com/boardgame-studio/core/commit/b485d8a639943ffd6b06affb9c46bc7e5ea1a9e4) Thanks [@maleksandar](https://github.com/maleksandar)! - `recordInSandbox` records a whole match, of an experiment or saved, with what each player saw at every revision, so that a page can show it again without the rules. `checkRecording` checks it on the trusted side.
+
+- [#127](https://github.com/boardgame-studio/core/pull/127) [`b485d8a`](https://github.com/boardgame-studio/core/commit/b485d8a639943ffd6b06affb9c46bc7e5ea1a9e4) Thanks [@maleksandar](https://github.com/maleksandar)! - A game can have spectators: `spectators` of `defineGame` says what someone without a seat sees, and `checkGame` checks that it is only what every player knows. Updates for them have the `playerId` `SPECTATOR_ID`. The sandbox and a recording give them for each revision, a description says whether a game has them, and "Show as" in the Studio shows them.
+- Updated dependencies [[`b485d8a`](https://github.com/boardgame-studio/core/commit/b485d8a639943ffd6b06affb9c46bc7e5ea1a9e4), [`b485d8a`](https://github.com/boardgame-studio/core/commit/b485d8a639943ffd6b06affb9c46bc7e5ea1a9e4), [`b485d8a`](https://github.com/boardgame-studio/core/commit/b485d8a639943ffd6b06affb9c46bc7e5ea1a9e4)]:
+  - @boardgame-studio/sdk@0.1.0-next.18
+  - @boardgame-studio/core-engine@0.1.0-next.18
+  - @boardgame-studio/runtime-sandbox@0.1.0-next.18
+  - @boardgame-studio/runtime-headless@0.1.0-next.18
+
 ## 0.1.0-next.17
 
 ### Patch Changes
