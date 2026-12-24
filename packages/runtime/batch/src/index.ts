@@ -62,5 +62,6 @@ export {
   runBatch,
   type BatchOptions,
   type MatchFailure,
+  type MatchMove,
   type MatchRecord,
 } from './run-batch.js';

@@ -8,6 +8,7 @@ import {
   type StepFailure,
 } from '@boardgame-studio/runtime-sandbox';
 import {
+  createSession,
   getEntryEvents,
   getPlayerUpdate,
   getViewers,
@@ -22,9 +23,9 @@ import {
   type GameResult,
   type PlayerId,
 } from '@boardgame-studio/sdk';
-import { planMatch } from './experiment.js';
-import { experimentSchema, invalid, toExperiment } from './play.js';
-import { replayBatchMatch } from './run-batch.js';
+import { planMatch, playersOf, type Experiment } from './experiment.js';
+import { experimentSchema, invalid, movesSchema, toExperiment } from './play.js';
+import { replayBatchMatch, type MatchMove } from './run-batch.js';
 
 /** The version of this contract. A sandbox refuses a request of another version. */
 export const RECORD_CONTRACT_VERSION = 1;
@@ -34,7 +35,12 @@ const recordRequestSchema = z.strictObject({
   kind: z.literal('record'),
   match: z.union([
     /** A match of an experiment, which is played again. See `replayBatchMatch` for `maxCommands`. */
-    z.strictObject({ experiment: experimentSchema, index: z.int().min(0) }),
+    z.strictObject({
+      experiment: experimentSchema,
+      index: z.int().min(0),
+      /** The moves that a host kept (`moveBytes`). With them, no bot runs. */
+      moves: movesSchema.optional(),
+    }),
     /** A match that a host kept. */
     z.strictObject({ savedMatch: savedMatchSchema }),
   ]),
@@ -89,8 +95,13 @@ export async function recordInSandbox(
     const { match } = parsed.data;
     const game = gameOf(modules);
     let saved: unknown;
+    /** The revision of a kept move that the rules refuse now. */
+    let refusedAt: number | null = null;
     if ('savedMatch' in match) saved = match.savedMatch;
-    else {
+    else if (match.moves !== undefined) {
+      const rebuilt = playMoves(game, toExperiment(match.experiment), match.index, match.moves);
+      ({ saved, refusedAt } = rebuilt);
+    } else {
       const bots = findBots(modules.bots ?? { default: [] });
       const session = await replayBatchMatch(
         { game, bots },
@@ -109,11 +120,28 @@ export async function recordInSandbox(
       });
       return { ...step, seen: Object.fromEntries(seen) };
     });
-    const differsAt = difference?.revision ?? null;
+    const differsAt = difference?.revision ?? refusedAt;
     return { ok: true, recording: { players, seed, steps: recorded, warnings, differsAt } };
   } catch (error) {
     return { ok: false, failure: failureOf(error) };
   }
+}
+
+/** Plays the kept moves of a match. The seed of the experiment gives everything else. */
+function playMoves(
+  game: ReturnType<typeof gameOf>,
+  experiment: Experiment,
+  index: number,
+  moves: readonly MatchMove[],
+): { saved: unknown; refusedAt: number | null } {
+  const { seed, seats } = planMatch(experiment, index);
+  const players = playersOf(seats);
+  const session = createSession(game, { players, seed, options: experiment.options });
+  for (const [seat, command] of moves) {
+    const result = session.submit(players[seat] ?? '', command);
+    if (!result.ok) return { saved: session.save(), refusedAt: session.revision + 1 };
+  }
+  return { saved: session.save(), refusedAt: null };
 }
 
 const revision = z.int().min(0);
