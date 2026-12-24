@@ -4,7 +4,7 @@
  * check finds their folders in the workspace.
  *
  * A package that is missing here fails the check, so a new package always needs a decision.
- * The reasons for these limits are in docs/ADR/.
+ * The reasons for these limits are in docs/decisions/.
  */
 export const layers = {
   // Core: runs anywhere, and knows nothing about rendering or hosting.
@@ -16,12 +16,12 @@ export const layers = {
     platform: ['sdk', 'core-engine', 'runtime-headless', 'runtime-sandbox'],
     npm: [],
   },
-  // The contract for running a bundle's steps in a sandbox (ADR 14). No Cloudflare, no Node.js.
+  // The contract for running a bundle's steps in a sandbox (docs/decisions/bundles.md). No Cloudflare, no Node.js.
   'runtime-sandbox': { platform: ['sdk', 'core-engine'], npm: [] },
   // Runs bundles in Node.js worker threads, for local and self-hosted servers.
   'runtime-sandbox-node': { platform: ['runtime-sandbox'], npm: [], node: true },
 
-  // The messages between the core of a game and its renderers. See ADR 8.
+  // The messages between the core of a game and its renderers. See docs/decisions/clients.md.
   'renderer-protocol': { platform: ['sdk'], npm: [] },
 
   // Small parts for clients. A kit uses only the protocol, which every client imports anyway, for

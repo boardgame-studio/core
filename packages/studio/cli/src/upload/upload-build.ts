@@ -27,7 +27,7 @@ export async function uploadBuild(
  * with a dot, such as `.env`, and `node_modules` never leave the computer. A link is left out too,
  * because it can lead out of the folder.
  */
-export function listSource(folder: string, prefix = ''): string[] {
+function listSource(folder: string, prefix = ''): string[] {
   return readdirSync(path.join(folder, prefix), { withFileTypes: true }).flatMap((entry) => {
     const { name } = entry;
     if (name.startsWith('.') || name === 'node_modules') return [];

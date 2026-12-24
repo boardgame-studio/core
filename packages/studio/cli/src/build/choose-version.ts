@@ -7,7 +7,7 @@ import { Problem, readProject } from '@boardgame-studio/studio-project';
 import type { VersionFacts } from './build-source.js';
 
 /** What a build changes for people: a repair, something new, or a game that plays differently. */
-export const CHANGES = ['patch', 'minor', 'major', 'keep'] as const;
+const CHANGES = ['patch', 'minor', 'major', 'keep'] as const;
 export type Change = (typeof CHANGES)[number];
 
 const MEANING: Record<Change, string> = {

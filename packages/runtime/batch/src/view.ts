@@ -115,7 +115,7 @@ export function viewOfSimulation({
 }
 
 /** Two seats with the same bot get a number, so that the reader can tell them apart. */
-export function numberNames(names: readonly string[]): string[] {
+function numberNames(names: readonly string[]): string[] {
   return names.map((name, index) => {
     if (names.filter((other) => other === name).length === 1) return name;
     const before = names.slice(0, index).filter((other) => other === name).length;

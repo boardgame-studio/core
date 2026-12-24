@@ -71,7 +71,7 @@ export interface LocalRuntimeOptions<
 }
 
 /**
- * Plays a match on one device, as the host of ADR 8.
+ * Plays a match on one device, as the host of its clients (docs/decisions/clients.md).
  *
  * The match loop asks computer players and keeps the time limits. This class adds what belongs to
  * one shared device: whose picture is on the screen, the cover between two people, and the messages
@@ -247,7 +247,7 @@ export class LocalRuntime<
   }
 
   /**
-   * What one player may know now, as an update of the renderer protocol (ADR 8). `events` are the
+   * What one player may know now, as an update of the renderer protocol (docs/decisions/clients.md). `events` are the
    * events of the last change, and the player receives only their own version of them.
    */
   createUpdate(

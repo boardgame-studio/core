@@ -101,7 +101,7 @@ export function checkRenderer<Host = unknown>(name: string, module: Module): Any
     throw invalid(`The default export of ${source} must be a renderer from "defineRenderer".`);
   }
   if (value.protocol !== RENDERER_PROTOCOL_VERSION || typeof value.start !== 'function') {
-    // Version 2 (ADR 12) added command IDs, remaining time and pending commands.
+    // Version 2 (docs/decisions/clients.md) added command IDs, remaining time and pending commands.
     const change =
       value.protocol === 1
         ? ' Version 2 gives each command an ID, sends `remainingMs` in place of `deadline`, and makes every update a snapshot. Build the client again with the current kit or `defineRenderer`.'

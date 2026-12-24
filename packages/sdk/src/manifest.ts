@@ -30,7 +30,7 @@ const packageName = z.string().regex(/^(?:@[a-z0-9~-][a-z0-9._~-]*\/)?[a-z0-9~-]
 const rendererKind = z.enum(['browser', 'terminal']);
 
 /**
- * A client of the game: a renderer of the protocol (ADR 8). Its code is either a module of the game folder, or the default
+ * A client of the game: a renderer of the protocol (docs/decisions/clients.md). Its code is either a module of the game folder, or the default
  * export of an npm package, which can live in another folder or repository.
  */
 const rendererEntry = z
@@ -52,7 +52,7 @@ const manifestSchema = z
     $schema: z.string().optional(),
     /**
      * The version of the manifest format. Version 2 adds `id`, and version 3 calls `agents` `bots`.
-     * In version 4 a part that is left out is in its standard place (`completeManifest`, ADR 23).
+     * In version 4 a part that is left out is in its standard place (`completeManifest`, docs/decisions/projects.md).
      * The versions before still open, and the Studio says how to move from 1 and 2.
      */
     manifestVersion: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),

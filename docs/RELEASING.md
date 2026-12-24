@@ -29,9 +29,6 @@ The workflow `.github/workflows/release.yml` runs only in `boardgame-studio/core
 
 No npm token lives in the repository or on a developer's machine.
 
-## Before the first release
+## A new package
 
-The owner does these steps once:
-
-- Create the GitHub organization `boardgame-studio` and the npm organization `boardgame-studio`.
-- On npm, set up trusted publishing for each package, with the repository `boardgame-studio/core` and the workflow `release.yml`. If npm requires a package to exist first, the owner publishes its first version from their own machine after `npm login`.
+npm needs a package to exist before it can trust a workflow to publish it. So the owner publishes the first version of a new package from their own machine, after `npm login`. Then they set up trusted publishing for it on npm, with the repository `boardgame-studio/core` and the workflow `release.yml`, and run the workflow again.

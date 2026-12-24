@@ -67,10 +67,10 @@ export interface BuildResult {
 }
 
 /** The default folder of the bundle, in the game folder. */
-export const BUNDLE_FOLDER = '.bgs/bundle';
+const BUNDLE_FOLDER = '.bgs/bundle';
 
 /**
- * Builds a game bundle (ADR 13): the rules and the bots as modules without imports, the clients,
+ * Builds a game bundle (docs/decisions/bundles.md): the rules and the bots as modules without imports, the clients,
  * the assets, and `manifest.json` with the hash of every file. Then it loads the bundle and plays a
  * match with it. The same sources give the same bytes. A build in the default folder also writes
  * which source it used, in `.bgs/build-source.json`. Throws a `Problem` that says what is wrong.

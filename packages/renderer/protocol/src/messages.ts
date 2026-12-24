@@ -16,7 +16,7 @@ export const RENDERER_PROTOCOL_VERSION = 2;
  *
  * Everything in it was filtered for this player, so a renderer can show all of it. It is enough to
  * draw the whole picture: a host may skip revisions, send one twice, or start anywhere, and the
- * picture must be the same with `events: []` (ADR 12).
+ * picture must be the same with `events: []` (docs/decisions/clients.md).
  */
 export interface RendererUpdate<View = unknown, Command = unknown, Event = unknown> {
   readonly type: 'update';

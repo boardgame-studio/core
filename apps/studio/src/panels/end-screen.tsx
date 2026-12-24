@@ -5,7 +5,7 @@ import { getPlayerName } from './players.js';
 type Result = NonNullable<MatchReport['result']>;
 
 /** Says who won, in one sentence. */
-export function describeWinners(winners: readonly string[]): string {
+function describeWinners(winners: readonly string[]): string {
   if (winners.length === 0) return 'Nobody wins';
   if (winners.length === 1) return `${winners[0] ?? ''} wins`;
   return `${winners.slice(0, -1).join(', ')} and ${winners.at(-1) ?? ''} share the win`;

@@ -63,7 +63,7 @@ export interface ProjectInfo {
   readonly platformVersion: string;
   /** `null` when the folder is not in a git repository. The exact code is unknown then. */
   readonly code: CodeVersion | null;
-  /** The name of the bundle, such as `hearts@3+0a1b2c3d4e5f`, when the Studio plays one (ADR 13). */
+  /** The name of the bundle, such as `hearts@3+0a1b2c3d4e5f`, when the Studio plays one (docs/decisions/bundles.md). */
   readonly bundle: string | null;
   /** A problem with the files of the project since it was opened, or `null`. */
   readonly problem: string | null;

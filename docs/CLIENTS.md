@@ -1,6 +1,6 @@
 # Clients
 
-A client shows a match to one player, and sends that player's moves. It decides how the game looks, how the player acts, and what stays on the screen. It can be a page in the browser, a drawing with Pixi, or a program in a terminal. [ADR 8](ADR/0008-renderer-owns-experience.md) explains the boundary.
+A client shows a match to one player, and sends that player's moves. It decides how the game looks, how the player acts, and what stays on the screen. It can be a page in the browser, a drawing with Pixi, or a program in a terminal. [decisions/clients.md](decisions/clients.md) explains the boundary.
 
 A client is a renderer of the renderer protocol. It needs no rules: the core of the game checks every move, and tells the client what the player may do. So a client can be written by somebody who knows only the types of the core.
 
@@ -28,7 +28,7 @@ A client never sees the state of the game. After every change, it gets an **upda
 
 When the core does not accept a move, the client gets a **refusal** instead, with the ID of the move, the move, and a message that it may show. The match did not change.
 
-**Every update is a snapshot.** It is enough to draw the whole picture, and the picture must be the same with `events: []`. `events` only say what happened since the update before, so that a client can animate it, or announce it to a screen reader. A host may skip revisions, send one twice, or start with any revision, as a replay and a reconnecting device do. The protocol is version 2 ([ADR 12](ADR/0012-renderer-protocol-2.md)), and the Studio refuses a client of version 1.
+**Every update is a snapshot.** It is enough to draw the whole picture, and the picture must be the same with `events: []`. `events` only say what happened since the update before, so that a client can animate it, or announce it to a screen reader. A host may skip revisions, send one twice, or start with any revision, as a replay and a reconnecting device do. The protocol is version 2 ([decisions/clients.md](decisions/clients.md)), and the Studio refuses a client of version 1.
 
 ## What a client sends
 
@@ -167,7 +167,7 @@ A client may use any library. Three optional kits have parts that clients often 
 
 Each kit also re-exports `describeTurn` from `renderer-protocol`. It says whose turn it is, or how the match ended, in the same words in every client.
 
-Plugins can add parts for their game elements, such as playing cards, in their `dom` and `pixi` levels. A game can share code between its own clients in `client/shared`. [ADR 10](ADR/0010-no-scene-toolkit.md) explains why there is no toolkit that draws a whole game.
+Plugins can add parts for their game elements, such as playing cards, in their `dom` and `pixi` levels. A game can share code between its own clients in `client/shared`. [decisions/clients.md](decisions/clients.md) explains why there is no toolkit that draws a whole game.
 
 ## Tests without the rules
 
