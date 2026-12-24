@@ -85,7 +85,7 @@ bgs build games/hearts
 
 `bgs build` writes the bundle of a game to `.bgs/bundle` in its folder, or to the folder of `--out`: the rules and the bots as modules without imports, the built clients, the assets, and a manifest with the hash of every file. Then it loads the bundle and plays a match with it. `bgs dev .bgs/bundle` opens the bundle in the Studio. [BUNDLE.md](BUNDLE.md) describes the format.
 
-First it asks what the build changes, and writes the next version to `game.json`:
+It asks what the build changes, and writes the next version to `game.json`:
 
 ```text
 The version is 0.3.0. What does this build change?
@@ -101,6 +101,14 @@ Choose 1 to 4, or press Enter to keep it:
 - When the build fails, `game.json` gets its version from before back.
 - `bgs dev` and `bgs simulate` never ask, and never change the version.
 - A game in version 1 to 3 of `game.json` has no version, so there is no question.
+
+Some changes need a **major version**, such as `2.0.0` after `1.3.0`. Below `1.0.0` a minor version is enough:
+
+- the fewest or the most players;
+- the `version` of the rules;
+- an option that is gone, takes other values, or has no default any more, and a new option without a default.
+
+`bgs build` compares with your build before, says which of these changed, and marks the version that fits. You can still choose another one. The platform compares with the builds that it has, and refuses an upload whose version does not fit. Bots, metrics, clients, texts and images can change in any version. A change of how the game plays, such as other points, shows only when you raise the `version` of the rules.
 
 ## Play in the terminal
 
