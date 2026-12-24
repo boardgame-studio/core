@@ -1,5 +1,20 @@
 # @boardgame-studio/studio-cli
 
+## 0.1.0-next.22
+
+### Patch Changes
+
+- [#143](https://github.com/boardgame-studio/core/pull/143) [`920bd90`](https://github.com/boardgame-studio/core/commit/920bd909ae30b0e0eac9e775bc6f62c28b8b6fc0) Thanks [@maleksandar](https://github.com/maleksandar)! - `bgs build --upload` sends only the files that belong to the game: `core/`, `client/`, `docs/`, the files of a game beside them, and what the build used. Lock files, test settings and tooling stay on the computer.
+- Updated dependencies []:
+  - @boardgame-studio/core-engine@0.1.0-next.22
+  - @boardgame-studio/renderer-protocol@0.1.0-next.22
+  - @boardgame-studio/runtime-batch@0.1.0-next.22
+  - @boardgame-studio/runtime-headless@0.1.0-next.22
+  - @boardgame-studio/runtime-local@0.1.0-next.22
+  - @boardgame-studio/sdk@0.1.0-next.22
+  - @boardgame-studio/studio-project@0.1.0-next.22
+  - @boardgame-studio/studio-protocol@0.1.0-next.22
+
 ## 0.1.0-next.21
 
 ### Patch Changes
