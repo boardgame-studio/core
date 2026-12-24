@@ -1,0 +1,8 @@
+{
+  "manifestVersion": 1,
+  "id": "playcanvas",
+  "name": "PlayCanvas",
+  "description": "A stage for clients in 3D: light and shadows, a camera, motion, meshes and models.",
+  "platform": "^0.1.0-next.22",
+  "levels": ["playcanvas"]
+}

@@ -1,0 +1,39 @@
+{
+  "name": "@boardgame-studio/plugin-playcanvas",
+  "version": "0.1.0-next.22",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/boardgame-studio/core.git",
+    "directory": "plugins/playcanvas"
+  },
+  "homepage": "https://github.com/boardgame-studio/core/blob/main/docs/PLUGINS.md",
+  "bugs": "https://github.com/boardgame-studio/core/issues",
+  "description": "A plugin for clients in 3D with PlayCanvas: a stage with light and shadows, a camera, motion, picking, meshes and models",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./plugin.json": "./plugin.json",
+    "./playcanvas": {
+      "types": "./dist/playcanvas/index.d.ts",
+      "default": "./dist/playcanvas/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/.tsbuildinfo",
+    "plugin.json"
+  ],
+  "peerDependencies": {
+    "playcanvas": "2.25.0"
+  },
+  "devDependencies": {
+    "playcanvas": "2.25.0"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

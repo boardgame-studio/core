@@ -21,6 +21,7 @@
     { "path": "packages/studio/protocol" },
     { "path": "plugins/board-graph" },
     { "path": "plugins/ismcts" },
+    { "path": "plugins/playcanvas" },
     { "path": "plugins/playing-cards" },
     { "path": "plugins/playing-cards/tsconfig.dom.json" },
     { "path": "plugins/playing-cards/tsconfig.pixi.json" }

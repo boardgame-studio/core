@@ -91,4 +91,5 @@ export const pluginLevels = {
     npm: ['pixi.js'],
     levels: ['core'],
   },
+  playcanvas: { platform: ['renderer-protocol'], npm: ['playcanvas'], levels: ['core'] },
 };

@@ -45,6 +45,8 @@
     { "path": "plugins/board-graph/test" },
     { "path": "plugins/ismcts" },
     { "path": "plugins/ismcts/test" },
+    { "path": "plugins/playcanvas" },
+    { "path": "plugins/playcanvas/test" },
     { "path": "plugins/playing-cards" },
     { "path": "plugins/playing-cards/tsconfig.dom.json" },
     { "path": "plugins/playing-cards/tsconfig.pixi.json" },

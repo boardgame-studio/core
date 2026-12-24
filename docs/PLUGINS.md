@@ -67,11 +67,12 @@ my-cards/
 
 A plugin is split into levels, so that the core of a game never loads a picture:
 
-| Level  | Holds                                                | May import                 |
-| ------ | ---------------------------------------------------- | -------------------------- |
-| `core` | The mechanics and the bots. It must be deterministic | `@boardgame-studio/sdk`    |
-| `dom`  | Parts for clients in HTML                            | `core`, `renderer-kit-dom` |
-| `pixi` | Parts for clients written with Pixi                  | `core`, `pixi.js`          |
+| Level        | Holds                                                | May import                 |
+| ------------ | ---------------------------------------------------- | -------------------------- |
+| `core`       | The mechanics and the bots. It must be deterministic | `@boardgame-studio/sdk`    |
+| `dom`        | Parts for clients in HTML                            | `core`, `renderer-kit-dom` |
+| `pixi`       | Parts for clients written with Pixi                  | `core`, `pixi.js`          |
+| `playcanvas` | Parts for clients in 3D with PlayCanvas              | `core`, `playcanvas`       |
 
 The core of a game may import only `core`. A client may also import the level of its own technology. Each package of a game declares what it imports, so pnpm keeps the core of a game away from the libraries for pictures. The boundaries of this repository also check the levels of our own plugins. `bgs dev` checks that `package.json` exports each level.
 
@@ -178,6 +179,48 @@ The `core` level answers the questions of a game:
 | `getDistance`           | The number of links on the shortest way                                |
 
 Test each board of a game with `findBoardProblems`, so that a mistake in the data never reaches a match.
+
+### PlayCanvas
+
+`@boardgame-studio/plugin-playcanvas` is for clients in 3D with [PlayCanvas](https://playcanvas.com). It has the parts that every table in 3D needs, and no table: the game shapes its own things and decides where they are. Install `playcanvas` beside it, in the version that its `peerDependencies` name.
+
+| Part                         | What it gives                                                                                                                                                                                                                      |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createStage`                | A canvas with a sun, soft shadows, light from the sky, and an overlay for things that lie in front of the picture, measured in CSS pixels. It follows the size of its element, and lowers its quality on a device that is too slow |
+| `createCamera`               | Drag, pinch, wheel and keys, with limits, flights, and taps told apart from drags                                                                                                                                                  |
+| `stage.motion`               | Movements that follow the animation speed of the host. They end at once on a hidden page, or when the player prefers less motion, so `reportShown` never waits for a picture that nobody sees                                      |
+| `Shaper`                     | Builds one mesh from many simple shapes with colors in the vertices. A tile with thirty trees is one draw call                                                                                                                     |
+| `createPaint`, `createWater` | Materials for these meshes, with wind, and water that flows and falls                                                                                                                                                              |
+| `loadModel`                  | Loads a `.glb` file from the assets of the game, with its animations                                                                                                                                                               |
+| `pick`, `hitLevel`           | What is under the pointer, without asking the graphics card                                                                                                                                                                        |
+| `createAccessLayer`          | Invisible buttons over the canvas for the keyboard and screen readers                                                                                                                                                              |
+
+```js
+import {
+  createCamera,
+  createPaint,
+  createStage,
+  Shaper,
+} from '@boardgame-studio/plugin-playcanvas/playcanvas';
+
+const stage = await createStage({
+  element: host.element,
+  getAnimationSpeed: () => host.getAnimationSpeed(),
+});
+const shaper = new Shaper(Math.random);
+shaper.lathe(
+  [0, 0, 0],
+  [
+    { y: 0, radius: 0.4, paint: '#2c5230' },
+    { y: 1, radius: 0, paint: '#74a04b' },
+  ],
+  { sides: 7, sway: 1 },
+);
+stage.show(shaper.build(stage.app.graphicsDevice), createPaint({ hasWind: true }));
+createCamera({ stage, pose: { x: 0, y: 0, z: 0, turn: 0, tilt: 45, distance: 8 } });
+```
+
+Call `stop()` of the camera and the stage when the renderer stops. What costs the most is the number of pixels, not the number of triangles: `occlusion` alone doubles the time of a picture on a laptop with a sharp screen, so it is off, and shade is better painted into the colors of a mesh.
 
 ### ISMCTS
 
