@@ -40,6 +40,7 @@ export {
 } from './report.js';
 export { runInSandbox } from './run.js';
 export { DEFAULT_LIMITS, type ExecutionLimits } from './limits.js';
+export { savedMatch as savedMatchSchema } from './messages.js';
 export {
   SANDBOX_CONTRACT_VERSION,
   stepRequestSchema,

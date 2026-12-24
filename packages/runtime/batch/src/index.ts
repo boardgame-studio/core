@@ -47,6 +47,15 @@ export {
   type PlayRequest,
   type SimulatedMatch,
 } from './play.js';
+export {
+  checkRecording,
+  RECORD_CONTRACT_VERSION,
+  recordInSandbox,
+  type Recording,
+  type RecordedStep,
+  type RecordOutcome,
+  type RecordRequest,
+} from './record.js';
 export { shareRange, type Distribution } from './statistics.js';
 export {
   replayBatchMatch,

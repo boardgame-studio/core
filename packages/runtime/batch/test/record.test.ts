@@ -1,0 +1,120 @@
+import marks from '@boardgame-studio/core-test-games/marks';
+import { DEFAULT_LIMITS, type BundleModules } from '@boardgame-studio/runtime-sandbox';
+import { defineBots, findBots, type AnyBot } from '@boardgame-studio/sdk';
+import { describe, expect, it } from 'vitest';
+import {
+  checkRecording,
+  RECORD_CONTRACT_VERSION,
+  recordInSandbox,
+  replayBatchMatch,
+  type Recording,
+  type RecordRequest,
+} from '../src/index.js';
+
+const firstAction: AnyBot = { chooseCommand: ({ actions }) => actions[0] as never };
+let calls = 0;
+const bots = defineBots([
+  { id: 'first', name: 'First', bot: firstAction },
+  {
+    id: 'tired',
+    name: 'Tired',
+    bot: {
+      chooseCommand: ({ actions }) => {
+        calls += 1;
+        if (calls > 1) throw new Error('Enough.');
+        return actions[0] as never;
+      },
+    },
+  },
+]);
+const modules: BundleModules = { rules: { default: marks }, bots: { default: bots } };
+const experiment = { seed: 'lab', matches: 12, bots: ['first', 'Random'], rotateSeats: true };
+const request = (match: RecordRequest['match']): RecordRequest => ({
+  contractVersion: RECORD_CONTRACT_VERSION,
+  kind: 'record',
+  match,
+});
+const play = (index: number) =>
+  replayBatchMatch({ game: marks, bots: findBots(modules.bots ?? {}) }, experiment, index);
+
+/** The recording as it leaves the sandbox: as text. */
+async function record(match: RecordRequest['match'], from = modules) {
+  const outcome = await recordInSandbox(from, request(match));
+  if (!outcome.ok) throw new Error(outcome.failure.message);
+  return JSON.parse(JSON.stringify(outcome.recording)) as Recording;
+}
+
+describe('recording a whole match in a sandbox', () => {
+  it('gives every revision of a match of an experiment', async () => {
+    const match = { experiment, index: 3 };
+    const checked = checkRecording(request(match), await record(match), DEFAULT_LIMITS);
+    if (!checked.ok) throw new Error(checked.failure.message);
+    const { recording } = checked;
+    const played = await play(3);
+    expect(recording).toMatchObject({ seed: 'lab#3', differsAt: null, warnings: [] });
+    expect(recording.steps).toHaveLength(played.revision + 1);
+    expect(recording.steps[0]?.entry).toBeNull();
+    expect(recording.steps.at(-1)).toMatchObject({ state: played.state, result: played.result });
+    expect(recording.steps.map(({ entry }) => entry).slice(1)).toEqual(played.save().history);
+    const last = recording.steps.at(-1);
+    expect(last?.seen.p2).toEqual({
+      view: played.getPlayerUpdate('p2').view,
+      // Everyone sees every mark.
+      events: [expect.objectContaining({ type: 'MARK_PLACED' })],
+    });
+  });
+
+  it('gives the same for a saved match', async () => {
+    const saved = JSON.parse(JSON.stringify((await play(3)).save())) as never;
+    const match = { savedMatch: saved };
+    const recording = await record(match);
+    expect(recording).toEqual(await record({ experiment, index: 3 }));
+    expect(checkRecording(request(match), recording, DEFAULT_LIMITS).ok).toBe(true);
+  });
+
+  it('ends where a bot broke, and at the given number of commands', async () => {
+    const broken = { ...experiment, bots: ['tired', 'first'] };
+    expect((await record({ experiment: broken, index: 0 })).steps).toHaveLength(3);
+    const short = { ...experiment, maxCommands: 1 };
+    expect((await record({ experiment: short, index: 0 })).steps).toHaveLength(2);
+  });
+
+  it('says where the rules go another way now', async () => {
+    const saved = JSON.parse(JSON.stringify((await play(0)).save())) as {
+      history: { events: unknown[] }[];
+    };
+    saved.history[1]?.events.push({ type: 'other' });
+    expect(await record({ savedMatch: saved as never })).toMatchObject({ differsAt: 2 });
+  });
+
+  it('fails for a request that does not fit', async () => {
+    const fail = async (input: unknown) => {
+      const outcome = await recordInSandbox(modules, input);
+      return outcome.ok ? 'recorded' : outcome.failure.message;
+    };
+    expect(await fail({ ...request({ experiment, index: 1 }), contractVersion: 9 })).toContain(
+      'does not fit the contract',
+    );
+    expect(await fail(request({ experiment, index: 12 }))).toContain('no match 12');
+    expect(await fail(request({ savedMatch: { format: 'x', revision: 0 } as never }))).toContain(
+      'not a saved match',
+    );
+  });
+
+  it('refuses a recording that does not follow from the request', async () => {
+    const match = { experiment, index: 0 };
+    const good = await record(match);
+    const check = (change: Partial<Recording>, limits = DEFAULT_LIMITS) => {
+      const outcome = checkRecording(request(match), { ...good, ...change }, limits);
+      return outcome.ok ? 'fine' : outcome.failure.message;
+    };
+    expect(check({})).toBe('fine');
+    expect(check({ players: ['p1', 'p3'] })).toContain('other players');
+    expect(check({ steps: good.steps.slice(1) })).toContain('Revision 0 is missing');
+    expect(check({ steps: [] })).toContain('does not fit the contract');
+    const [start, ...rest] = good.steps;
+    const blind = { ...start, seen: { p1: start?.seen.p1 } } as never;
+    expect(check({ steps: [blind, ...rest] })).toContain('the view of each player');
+    expect(check({}, { ...DEFAULT_LIMITS, outputBytes: 100 })).toContain('bytes, above 100');
+  });
+});
