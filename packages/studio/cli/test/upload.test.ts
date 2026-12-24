@@ -1,4 +1,12 @@
-import { mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -174,13 +182,31 @@ describe('bgs build --upload', () => {
       path.join(folder, 'game.json'),
       JSON.stringify({ manifestVersion: 4, id, name, description, platform }),
     );
-    writeFileSync(path.join(folder, '.env'), 'SECRET=1');
+    const write = (file: string, content: string) => {
+      mkdirSync(path.dirname(path.join(folder, file)), { recursive: true });
+      writeFileSync(path.join(folder, file), content);
+    };
+    write('.env', 'SECRET=1');
+    write('core/.env', 'SECRET=1');
+    write('core/node_modules/other/index.js', '');
+    write('core/test/more.test.ts', '');
+    write('README.md', '# Tic-tac-toe');
+    write('tsconfig.base.json', '{}');
+    for (const file of ['pnpm-lock.yaml', 'vitest.config.ts', 'tooling/art.mjs']) write(file, '');
+    // The build uses a file from a place of its own, but not the one beside it.
+    write('shared/words.ts', 'export const word = 1;');
+    write('shared/notes.txt', 'Not for the platform');
+    const rules = path.join(folder, 'core/src/rules/index.ts');
+    writeFileSync(
+      rules,
+      `import { word } from '../../../shared/words.js';\n${readFileSync(rules, 'utf8')}\nexport const used = word;\n`,
+    );
     symlinkSync(path.join(game, 'game.json'), path.join(folder, 'link.json'));
     const page = '/ana/tic-tac-toe/builds';
     answer = { status: 201, body: { page, build: { version: '1.0.0' }, created: true } };
     await run(['build', folder, '--upload', '--major']);
     expect(log.mock.lastCall?.[0]).toBe(
-      `Uploaded Tic-tac-toe 1.0.0: ${address()}${page}\nOnly you see it until you release it there.`,
+      `Uploaded Tic-tac-toe 1.0.0: ${address()}${page}\nNot a part of the game, so not sent: link.json, pnpm-lock.yaml, tooling/, vitest.config.ts\nOnly you see it until you release it there.`,
     );
     expect(asked).toMatchObject([{ url: '/api/uploads/builds', authorization: `Bearer ${KEY}` }]);
     const { files, source } = JSON.parse(asked[0]?.body ?? '') as Record<
@@ -192,10 +218,17 @@ describe('bgs build --upload', () => {
     expect(read(files['manifest.json'])).toMatchObject({ version: '1.0.0' });
     expect(read(source['game.json'])).toMatchObject({ version: '1.0.0' });
     expect(Object.keys(files)).toContain('rules.js');
-    expect(Object.keys(source)).toContain('core/src/rules/index.ts');
-    expect(Object.keys(source).filter((file) => /(^|\/)\.|node_modules|link/.test(file))).toEqual(
-      [],
-    );
+    for (const file of [
+      ...['core/src/rules/index.ts', 'core/test/more.test.ts', 'shared/words.ts'],
+      ...['README.md', 'tsconfig.base.json'],
+    ]) {
+      expect(Object.keys(source)).toContain(file);
+    }
+    expect(
+      Object.keys(source).filter((file) =>
+        /(^|\/)\.|node_modules|link|lock|vitest|tooling|notes/.test(file),
+      ),
+    ).toEqual([]);
 
     answer = { status: 409, body: { error: 'Version 1.0.0 is here already.' } };
     expect(await messageOf(run(['build', folder, '--upload', '--keep']))).toMatch(

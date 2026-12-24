@@ -188,7 +188,7 @@ With an upload key, `bgs` sends builds and results of simulations to the platfor
 bgs build --upload
 ```
 
-`bgs build --upload` sends the build and the source of the game: every file of its folder but `node_modules`, links, and files and folders that begin with a dot, such as `.env`. The first build makes the game on the platform. Only you see a build there, until you release it on the page that the command prints. The platform takes each version of a game once.
+`bgs build --upload` sends the build and the source of the game: `core/`, `client/` and `docs/`, the files beside them that belong to a game (`game.json`, `analytics.json`, `package.json`, `tsconfig*.json`, the README and the license), and every other file that the build used. The rest stays on your computer, such as lock files, test settings and tooling, and the command names it. `node_modules`, links, and files and folders that begin with a dot, such as `.env`, are never sent. The first build makes the game on the platform. Only you see a build there, until you release it on the page that the command prints. The platform takes each version of a game once.
 
 ```sh
 bgs simulate --matches 5000 --upload
