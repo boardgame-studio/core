@@ -1,5 +1,12 @@
 # @boardgame-studio/plugin-ismcts
 
+## 0.1.0-next.18
+
+### Patch Changes
+
+- Updated dependencies [[`b485d8a`](https://github.com/boardgame-studio/core/commit/b485d8a639943ffd6b06affb9c46bc7e5ea1a9e4), [`b485d8a`](https://github.com/boardgame-studio/core/commit/b485d8a639943ffd6b06affb9c46bc7e5ea1a9e4)]:
+  - @boardgame-studio/sdk@0.1.0-next.18
+
 ## 0.1.0-next.17
 
 ### Patch Changes

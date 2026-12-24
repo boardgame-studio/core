@@ -1,5 +1,14 @@
 # @boardgame-studio/studio-project
 
+## 0.1.0-next.18
+
+### Patch Changes
+
+- [#127](https://github.com/boardgame-studio/core/pull/127) [`b485d8a`](https://github.com/boardgame-studio/core/commit/b485d8a639943ffd6b06affb9c46bc7e5ea1a9e4) Thanks [@maleksandar](https://github.com/maleksandar)! - A game can list the colors of its pieces, `colors` in `game.json`, and each seat chooses one before a match. Clients get them as `colors` in every update, beside the names. `assignColors` gives a free color to who chose none.
+- Updated dependencies [[`b485d8a`](https://github.com/boardgame-studio/core/commit/b485d8a639943ffd6b06affb9c46bc7e5ea1a9e4), [`b485d8a`](https://github.com/boardgame-studio/core/commit/b485d8a639943ffd6b06affb9c46bc7e5ea1a9e4)]:
+  - @boardgame-studio/sdk@0.1.0-next.18
+  - @boardgame-studio/studio-protocol@0.1.0-next.18
+
 ## 0.1.0-next.17
 
 ### Patch Changes
