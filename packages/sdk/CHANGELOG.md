@@ -1,5 +1,11 @@
 # @boardgame-studio/sdk
 
+## 0.1.0-next.20
+
+### Patch Changes
+
+- [#135](https://github.com/boardgame-studio/core/pull/135) [`124f270`](https://github.com/boardgame-studio/core/commit/124f270b79bcd2eed82d0b59b478875b58bbba78) Thanks [@maleksandar](https://github.com/maleksandar)! - Every game that lists its actions offers the bot `Random` in a sandbox too, in the description of a bundle and in a match, unless it has a random bot of its own. `offerBots` and `RANDOM_BOT` share the rule between hosts.
+
 ## 0.1.0-next.19
 
 No changes in this release.
