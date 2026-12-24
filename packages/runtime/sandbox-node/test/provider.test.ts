@@ -201,6 +201,7 @@ describe('the Node provider', () => {
     const outcome = await provider.describe(old, DEFAULT_LIMITS);
     expect(outcome.ok && outcome.description.bots).toEqual([
       { id: 'first', name: 'first', description: null },
+      { id: 'Random', name: 'Random', description: 'Plays any legal move.' },
     ]);
     const played = await provider.step(old, { ...start, bots: { ana: 'first' } }, DEFAULT_LIMITS);
     expect(played.ok && played.result.outcome === 'committed' && played.result.botMoves).toBe(1);

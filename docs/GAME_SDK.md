@@ -266,7 +266,7 @@ const boardOption = z
 
 Other options, such as lists or objects, get an editor for JSON.
 
-A computer player is a **bot**. It implements `Bot`: it receives the view, the available actions, and its own random numbers, and returns a command. `randomBot` picks any listed command.
+A computer player is a **bot**. It implements `Bot`: it receives the view, the available actions, and its own random numbers, and returns a command. `randomBot` picks any listed command. Every game with `getAvailableActions` offers it as `Random`, after its own bots, unless it lists a random bot itself.
 
 `defineBots` lists the bots that a game offers. The list is the default export of the module under `bots` in `game.json`, and every host shows it in this order when a person chooses who plays:
 

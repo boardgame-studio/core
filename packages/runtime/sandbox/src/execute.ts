@@ -2,6 +2,7 @@ import {
   createRandom,
   findBots,
   PlatformError,
+  RANDOM_BOT,
   randomBot,
   SPECTATOR_ID,
   type AnyBot,
@@ -193,8 +194,10 @@ function botsOf(modules: BundleModules, request: StepRequest): Map<PlayerId, Any
   const seats = botSeatsOf(request);
   if (seats.size === 0) return bots;
   const offered = findBots(modules.bots ?? {});
+  const listsActions = gameOf(modules).getAvailableActions !== undefined;
   for (const [playerId, id] of seats) {
-    const entry = offered.get(id);
+    const entry =
+      offered.get(id) ?? (id === RANDOM_BOT.id && listsActions ? RANDOM_BOT : undefined);
     if (entry === undefined) {
       throw new PlatformError('UNKNOWN_BOT', `The game has no bot with the ID "${id}".`);
     }

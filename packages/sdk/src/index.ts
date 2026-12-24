@@ -5,6 +5,8 @@ export {
   describeBots,
   findBots,
   isBot,
+  offerBots,
+  RANDOM_BOT,
   randomBot,
   type AnyBot,
   type Bot,

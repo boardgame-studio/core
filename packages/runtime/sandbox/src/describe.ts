@@ -4,6 +4,7 @@ import {
   describeGameMetrics,
   describeOptions,
   findBots,
+  offerBots,
   METRIC_LIMITS,
   z,
   type BotInfo,
@@ -19,7 +20,10 @@ import { SANDBOX_CONTRACT_VERSION, type StepFailure } from './messages.js';
 export interface GameDescription {
   readonly contractVersion: typeof SANDBOX_CONTRACT_VERSION;
   readonly game: ExpectedGame;
-  /** The bots that a seat can name in `bots` of a step request, in the order of the game. */
+  /**
+   * The bots that a person can choose for a seat, in the order of the game. The random player comes
+   * last, in a game that lists its actions.
+   */
   readonly bots: readonly BotInfo[];
   /** What the reports of the game track, in its order. */
   readonly metrics: readonly MetricDescription[];
@@ -47,7 +51,8 @@ const descriptionSchema = z.strictObject({
         description: text(BOT_LIMITS.description).nullable(),
       }),
     )
-    .max(BOT_LIMITS.count)
+    // The random player can come after the bots of the game.
+    .max(BOT_LIMITS.count + 1)
     .refine((bots) => new Set(bots.map(({ id }) => id)).size === bots.length, {
       error: 'Each bot needs its own ID.',
     }),
@@ -79,13 +84,14 @@ const descriptionSchema = z.strictObject({
  */
 export async function describeBundle(modules: BundleModules): Promise<DescribeOutcome> {
   try {
-    const { id, version, optionsSchema, spectators } = gameOf(modules);
+    const definition = gameOf(modules);
+    const { id, version, optionsSchema, spectators } = definition;
     return {
       ok: true,
       description: {
         contractVersion: SANDBOX_CONTRACT_VERSION,
         game: { id, version },
-        bots: describeBots(findBots(modules.bots ?? {})),
+        bots: describeBots(offerBots(definition, findBots(modules.bots ?? {}))),
         metrics: describeGameMetrics(await metricsOf(modules)),
         optionsSchema: describeOptions(optionsSchema),
         spectators: spectators !== undefined,
