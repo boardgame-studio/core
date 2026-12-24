@@ -1,5 +1,20 @@
 # @boardgame-studio/studio-cli
 
+## 0.1.0-next.17
+
+### Patch Changes
+
+- [#124](https://github.com/boardgame-studio/core/pull/124) [`4a19ee0`](https://github.com/boardgame-studio/core/commit/4a19ee0f5b6fc8986b4528939998671d2dfa7f89) Thanks [@maleksandar](https://github.com/maleksandar)! - `bgs build` says when a change needs a major version: other players, another version of the rules, or options with which settings from before do not work. Below 1.0.0 a minor version is enough. `findBreakingChanges`, `mayBreak` and `nextBreakingVersion` of the SDK have the rules, for hosts. A build that fails no longer leaves half a bundle, which stopped the next build.
+- Updated dependencies [[`4a19ee0`](https://github.com/boardgame-studio/core/commit/4a19ee0f5b6fc8986b4528939998671d2dfa7f89)]:
+  - @boardgame-studio/sdk@0.1.0-next.17
+  - @boardgame-studio/core-engine@0.1.0-next.17
+  - @boardgame-studio/renderer-protocol@0.1.0-next.17
+  - @boardgame-studio/runtime-batch@0.1.0-next.17
+  - @boardgame-studio/runtime-headless@0.1.0-next.17
+  - @boardgame-studio/runtime-local@0.1.0-next.17
+  - @boardgame-studio/studio-project@0.1.0-next.17
+  - @boardgame-studio/studio-protocol@0.1.0-next.17
+
 ## 0.1.0-next.16
 
 ### Patch Changes

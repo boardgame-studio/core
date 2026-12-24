@@ -1,5 +1,14 @@
 # @boardgame-studio/runtime-local
 
+## 0.1.0-next.17
+
+### Patch Changes
+
+- Updated dependencies [[`4a19ee0`](https://github.com/boardgame-studio/core/commit/4a19ee0f5b6fc8986b4528939998671d2dfa7f89)]:
+  - @boardgame-studio/sdk@0.1.0-next.17
+  - @boardgame-studio/core-engine@0.1.0-next.17
+  - @boardgame-studio/renderer-protocol@0.1.0-next.17
+
 ## 0.1.0-next.16
 
 ### Patch Changes
