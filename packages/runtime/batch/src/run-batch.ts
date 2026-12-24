@@ -7,7 +7,11 @@ import {
   type GameResult,
 } from '@boardgame-studio/sdk';
 import { playMatch, type GameSession } from '@boardgame-studio/runtime-headless';
-import { createMatchReport, type MatchReport } from '@boardgame-studio/core-engine';
+import {
+  createMatchReport,
+  type MatchReport,
+  type SavedMatch,
+} from '@boardgame-studio/core-engine';
 import {
   invalid,
   planMatch,
@@ -24,6 +28,9 @@ export interface MatchFailure {
   readonly message: string;
 }
 
+/** One move of a match: the seat from 0, and its command. */
+export type MatchMove = readonly [seat: number, command: unknown];
+
 /** What happened in one match. It is plain data. */
 export interface MatchRecord extends MatchPlan {
   /** How many commands the game accepted. */
@@ -34,6 +41,11 @@ export interface MatchRecord extends MatchPlan {
   readonly failure: MatchFailure | null;
   /** The report of the match, or `null` when it could not even start. */
   readonly report: MatchReport | null;
+  /**
+   * Every accepted command, when the batch keeps them (`moveBytes`). With the experiment they give the
+   * whole match again, without its bots.
+   */
+  readonly moves?: readonly MatchMove[];
 }
 
 export interface BatchOptions {
@@ -46,6 +58,8 @@ export interface BatchOptions {
    * A host that has to stop a match can then say how far it came.
    */
   readonly onTurn?: (index: number, commands: number) => void;
+  /** Keeps the moves of each match that needs at most so many characters as JSON. */
+  readonly moveBytes?: number;
 }
 
 /**
@@ -64,7 +78,7 @@ export async function* runBatch<
 >(
   batchGame: BatchGame<State, Command, Event, View, Options, PlayerEvent>,
   experiment: Experiment,
-  { from = 0, count = experiment.matches - from, onTurn }: BatchOptions = {},
+  { from = 0, count = experiment.matches - from, onTurn, moveBytes = 0 }: BatchOptions = {},
 ): AsyncGenerator<MatchRecord, void, void> {
   const bots = prepare(batchGame, experiment);
   if (![from, count].every((value) => Number.isSafeInteger(value) && value >= 0)) {
@@ -88,10 +102,13 @@ export async function* runBatch<
     );
     let report: MatchReport | null = null;
     let failure = broken;
+    let moves: MatchMove[] | null = null;
     try {
+      const saved = session?.save() ?? null;
+      moves = saved && moveBytes > 0 ? movesOf(saved, moveBytes) : null;
       report =
-        session &&
-        createMatchReport(batchGame.game, session.save(), {
+        saved &&
+        createMatchReport(batchGame.game, saved, {
           failure: broken,
           metrics: batchGame.metrics ?? [],
           bots: Object.fromEntries(plan.seats.map(({ playerId, bot }) => [playerId, bot])),
@@ -107,8 +124,22 @@ export async function* runBatch<
       result: failure ? null : (session?.result ?? null),
       failure,
       report,
+      ...(moves === null ? {} : { moves }),
     };
   }
+}
+
+/** The moves of a match of bots, or `null` when they are too large to keep. */
+function movesOf(
+  { players, history }: Pick<SavedMatch, 'players' | 'history'>,
+  moveBytes: number,
+): MatchMove[] | null {
+  const moves: MatchMove[] = [];
+  for (const entry of history) {
+    if (entry.kind !== 'command') return null;
+    moves.push([players.indexOf(entry.playerId), entry.command]);
+  }
+  return JSON.stringify(moves).length <= moveBytes ? moves : null;
 }
 
 /**

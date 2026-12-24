@@ -4,6 +4,8 @@ import { defineBots, findBots, SPECTATOR_ID, type AnyBot } from '@boardgame-stud
 import { describe, expect, it } from 'vitest';
 import {
   checkRecording,
+  PLAY_CONTRACT_VERSION,
+  playInSandbox,
   RECORD_CONTRACT_VERSION,
   recordInSandbox,
   replayBatchMatch,
@@ -80,6 +82,41 @@ describe('recording a whole match in a sandbox', () => {
     const recording = await record(match);
     expect(recording).toEqual(await record({ experiment, index: 3 }));
     expect(checkRecording(request(match), recording, DEFAULT_LIMITS).ok).toBe(true);
+  });
+
+  it('gives the same from the moves alone, without a bot', async () => {
+    const range = { from: 0, count: 12, moveBytes: 10_000 };
+    const played = await playInSandbox(modules, {
+      contractVersion: PLAY_CONTRACT_VERSION,
+      kind: 'play',
+      experiment,
+      ...range,
+    });
+    if (!played.ok) throw new Error(played.failure.message);
+    const rulesOnly: BundleModules = { rules: modules.rules };
+    for (const index of [0, 3]) {
+      const moves = played.matches[index]?.moves?.map(([seat, command]): [number, unknown] => [
+        seat,
+        command,
+      ]);
+      if (!moves) throw new Error('The match has no moves.');
+      const match = { experiment, index, moves };
+      const recording = await record(match, rulesOnly);
+      expect(recording).toEqual(await record({ experiment, index }));
+      expect(checkRecording(request(match), recording, DEFAULT_LIMITS).ok).toBe(true);
+    }
+  });
+
+  it('ends at a move that the rules refuse now', async () => {
+    const place = (cell: number) => ({ type: 'PLACE_MARK', cell });
+    const moves: [number, unknown][] = [
+      [0, place(4)],
+      [1, place(4)],
+      [0, place(5)],
+    ];
+    const recording = await record({ experiment, index: 0, moves });
+    expect(recording.steps).toHaveLength(2);
+    expect(recording.differsAt).toBe(2);
   });
 
   it('ends where a bot broke, and at the given number of commands', async () => {

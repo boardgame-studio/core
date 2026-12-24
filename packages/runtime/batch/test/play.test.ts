@@ -115,6 +115,29 @@ describe('playing whole matches in a sandbox', () => {
     expect(checked.matches[0]?.failure?.message).toHaveLength(2_000);
   });
 
+  it('keeps the moves of each match when asked, and not of a match with too many', async () => {
+    const wanted = { count: 1, moveBytes: 1_000 };
+    const [kept] = await played(wanted);
+    const { moves, ...rest } = kept ?? {};
+    expect(moves).toHaveLength(kept?.commands as number);
+    expect((moves as unknown[])[0]).toEqual([0, { type: 'PLACE_MARK', cell: 0 }]);
+    expect(await played({ count: 1 })).toEqual([rest]);
+    expect(await played({ ...wanted, moveBytes: 20 })).toEqual([rest]);
+
+    const check = (changed: unknown, asked: Partial<PlayRequest> = wanted) => {
+      const given = [{ ...rest, moves: changed }];
+      const checked = checkMatches({ ...request, ...asked }, given, DEFAULT_LIMITS, game);
+      return checked.ok ? checked.matches[0]?.moves : checked.failure.message;
+    };
+    expect(check(moves)).toEqual(moves);
+    // A host that did not ask for them does not keep them.
+    expect(check(moves, { count: 1 })).toBeUndefined();
+    expect(check((moves as unknown[]).slice(1))).toContain('other moves');
+    expect(check((moves as [number, unknown][]).map(([, command]) => [2, command]))).toContain(
+      'other moves',
+    );
+  });
+
   it('fails as a whole when no match can be played', async () => {
     const fail = async (input: unknown, from: BundleModules = modules) => {
       const outcome = await playInSandbox(from, input);

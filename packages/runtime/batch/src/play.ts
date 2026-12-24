@@ -35,6 +35,8 @@ const playRequestSchema = z.strictObject({
   /** The first match, from 0, and how many. */
   from: count,
   count: z.int().min(1),
+  /** Asks for the moves of each match that needs at most so many characters as JSON. */
+  moveBytes: z.int().min(1).optional(),
 });
 
 /** Asks a sandbox to play some matches of an experiment, from their start to their end. */
@@ -61,16 +63,20 @@ export async function playInSandbox(modules: BundleModules, input: unknown): Pro
     if (!parsed.success) {
       throw new PlatformError('INVALID_ARGUMENT', 'The request to play does not fit the contract.');
     }
-    const { experiment, from, count: wanted } = parsed.data;
+    const { experiment, from, count: wanted, moveBytes = 0 } = parsed.data;
+    const range = { from, count: wanted, moveBytes };
     const game = {
       game: gameOf(modules),
       bots: findBots(modules.bots ?? { default: [] }),
       metrics: await metricsOf(modules),
     };
     const matches: SimulatedMatch[] = [];
-    for await (const record of runBatch(game, toExperiment(experiment), { from, count: wanted })) {
-      const { index, seed, seats, commands, failure, report } = record;
-      matches.push({ index, seed, seats, commands, failure, report });
+    for await (const record of runBatch(game, toExperiment(experiment), range)) {
+      const { index, seed, seats, commands, failure, report, moves } = record;
+      matches.push({
+        ...{ index, seed, seats, commands, failure, report },
+        ...(moves === undefined ? {} : { moves }),
+      });
     }
     return { ok: true, matches };
   } catch (error) {
@@ -78,12 +84,16 @@ export async function playInSandbox(modules: BundleModules, input: unknown): Pro
   }
 }
 
+/** The moves of a match, as a sandbox gives them and as a host keeps them. */
+export const movesSchema = z.array(z.tuple([count, z.unknown()]));
+
 const outcomeSchema = z.array(
   z.looseObject({
     index: count,
     commands: count,
     failure: z.strictObject({ code: z.string().min(1).max(100), message: z.string() }).nullable(),
     report: z.unknown(),
+    moves: movesSchema.optional(),
   }),
 );
 /** An error of a bot can have any length. The start says what went wrong. */
@@ -95,7 +105,7 @@ const MESSAGE_LENGTH = 2_000;
  * sandbox. It runs no game code. `raw` is the list that the sandbox gave.
  */
 export function checkMatches(
-  { experiment, from, count: wanted }: PlayRequest,
+  { experiment, from, count: wanted, moveBytes }: PlayRequest,
   raw: unknown,
   limits: ExecutionLimits,
   game: ExpectedGame,
@@ -112,7 +122,7 @@ export function checkMatches(
     );
   }
   const matches: SimulatedMatch[] = [];
-  for (const [place, { index, commands, failure, report: given }] of parsed.data.entries()) {
+  for (const [place, { index, commands, failure, report: given, moves }] of parsed.data.entries()) {
     if (index !== from + place) return invalid(`Match ${String(from + place)} is missing.`);
     const plan = planMatch(toExperiment(experiment), index);
     const checked =
@@ -128,11 +138,18 @@ export function checkMatches(
     if ((failure === null) !== (report?.failure === null)) {
       return invalid(`Match ${String(index)} does not say clearly whether it failed.`);
     }
+    if (
+      moves?.some(([seat]) => seat >= plan.seats.length) ||
+      (moves?.length ?? commands) !== commands
+    ) {
+      return invalid(`Match ${String(index)} has other moves than its commands.`);
+    }
     matches.push({
       ...plan,
       commands,
       failure: failure && { ...failure, message: failure.message.slice(0, MESSAGE_LENGTH) },
       report,
+      ...(moves === undefined || moveBytes === undefined ? {} : { moves }),
     });
   }
   return { ok: true, matches };
