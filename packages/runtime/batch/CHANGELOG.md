@@ -1,5 +1,16 @@
 # @boardgame-studio/runtime-batch
 
+## 0.1.0-next.19
+
+### Patch Changes
+
+- [#132](https://github.com/boardgame-studio/core/pull/132) [`edc58b5`](https://github.com/boardgame-studio/core/commit/edc58b5c37f407a41b24a0e2ada775795732526d) Thanks [@maleksandar](https://github.com/maleksandar)! - A batch can keep the moves of each match (`moveBytes` of `runBatch` and `playInSandbox`), and `recordInSandbox` records a match of an experiment from them without running its bots.
+- Updated dependencies []:
+  - @boardgame-studio/core-engine@0.1.0-next.19
+  - @boardgame-studio/runtime-headless@0.1.0-next.19
+  - @boardgame-studio/runtime-sandbox@0.1.0-next.19
+  - @boardgame-studio/sdk@0.1.0-next.19
+
 ## 0.1.0-next.18
 
 ### Patch Changes

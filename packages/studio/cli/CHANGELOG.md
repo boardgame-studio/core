@@ -1,5 +1,19 @@
 # @boardgame-studio/studio-cli
 
+## 0.1.0-next.19
+
+### Patch Changes
+
+- Updated dependencies [[`edc58b5`](https://github.com/boardgame-studio/core/commit/edc58b5c37f407a41b24a0e2ada775795732526d)]:
+  - @boardgame-studio/runtime-batch@0.1.0-next.19
+  - @boardgame-studio/core-engine@0.1.0-next.19
+  - @boardgame-studio/renderer-protocol@0.1.0-next.19
+  - @boardgame-studio/runtime-headless@0.1.0-next.19
+  - @boardgame-studio/runtime-local@0.1.0-next.19
+  - @boardgame-studio/sdk@0.1.0-next.19
+  - @boardgame-studio/studio-project@0.1.0-next.19
+  - @boardgame-studio/studio-protocol@0.1.0-next.19
+
 ## 0.1.0-next.18
 
 ### Patch Changes
