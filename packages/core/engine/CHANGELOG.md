@@ -1,5 +1,13 @@
 # @boardgame-studio/core-engine
 
+## 0.1.0-next.23
+
+### Patch Changes
+
+- [#148](https://github.com/boardgame-studio/core/pull/148) [`50f5a28`](https://github.com/boardgame-studio/core/commit/50f5a287d5eb57a47cf7aa889b5bae19f44ab4d3) Thanks [@maleksandar](https://github.com/maleksandar)! - A game can have a tutorial: `core/src/tutorial/index.ts` with the steps from `defineTutorial`. It teaches in a real match, where the player gets one short text and only the moves that fit it. The Studio shows a "Learn to play" button, `bgs build` puts the tutorial into the bundle, and `checkTutorial` of the test kit plays it to find steps that do not work. Clients need no change, and can show the lesson themselves with `showsLessons`.
+- Updated dependencies [[`73f329a`](https://github.com/boardgame-studio/core/commit/73f329a18353a8aea5744b41ee53af661ea5e334), [`50f5a28`](https://github.com/boardgame-studio/core/commit/50f5a287d5eb57a47cf7aa889b5bae19f44ab4d3)]:
+  - @boardgame-studio/sdk@0.1.0-next.23
+
 ## 0.1.0-next.22
 
 ### Patch Changes

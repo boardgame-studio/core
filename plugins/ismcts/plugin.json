@@ -3,6 +3,6 @@
   "id": "ismcts",
   "name": "ISMCTS",
   "description": "Strong computer players for games with hidden information, with Information Set Monte Carlo Tree Search.",
-  "platform": "^0.1.0-next.22",
+  "platform": "^0.1.0-next.23",
   "levels": ["core"]
 }

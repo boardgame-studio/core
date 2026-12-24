@@ -1,0 +1,7 @@
+# @boardgame-studio/plugin-playcanvas
+
+## 0.1.0-next.23
+
+### Patch Changes
+
+- [#146](https://github.com/boardgame-studio/core/pull/146) [`73f329a`](https://github.com/boardgame-studio/core/commit/73f329a18353a8aea5744b41ee53af661ea5e334) Thanks [@maleksandar](https://github.com/maleksandar)! - A new plugin for clients in 3D, `@boardgame-studio/plugin-playcanvas`: a stage with light, shadows and an overlay, a camera, motion, picking, meshes with colors and wind, water, models and an access layer. The manifest of a plugin knows the level `playcanvas`.
