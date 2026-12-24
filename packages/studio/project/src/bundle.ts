@@ -139,6 +139,7 @@ export function toGameManifest({ manifest }: Bundle): GameManifest {
     ...(manifest.cover === null ? {} : { cover: manifest.cover }),
     ...(manifest.background === null ? {} : { background: manifest.background }),
     plugins: manifest.plugins.map(({ package: name }) => name),
+    ...(manifest.colors === undefined ? {} : { colors: manifest.colors }),
     guides: manifest.guides,
     capabilities: manifest.capabilities,
     tags: manifest.tags,

@@ -5,9 +5,10 @@ import {
   type Seat,
 } from '@boardgame-studio/studio-protocol';
 import { useId, useMemo, useState } from 'react';
+import { ColorSelect } from './color-select.js';
 import { JsonOptions, OptionInput } from './option-input.js';
 import { RendererSelect } from './renderer-select.js';
-import { createSeed, resizeSeats, restoreSettings } from './settings.js';
+import { chooseColor, createSeed, resizeSeats, restoreSettings } from './settings.js';
 
 const PERSON = '';
 
@@ -84,8 +85,8 @@ export function MatchSetup({
       )}
       <fieldset>
         <legend>Seats</legend>
-        {seats.map(({ name, bot }, index) => (
-          <div key={index} className="seat">
+        {seats.map(({ name, bot, color }, index) => (
+          <div key={index} className={game.colors.length > 0 ? 'seat has-color' : 'seat'}>
             <input
               aria-label={`Name of player ${index + 1}`}
               value={name}
@@ -110,6 +111,20 @@ export function MatchSetup({
                 </option>
               ))}
             </select>
+            {game.colors.length > 0 && (
+              <ColorSelect
+                label={`Color of player ${index + 1}`}
+                colors={game.colors}
+                chosen={color ?? null}
+                ownerOf={(id) => {
+                  const owner = seats.findIndex((seat, at) => at !== index && seat.color === id);
+                  return seats[owner]?.name ?? null;
+                }}
+                onChoose={(next) => {
+                  change({ seats: chooseColor(seats, index, next) });
+                }}
+              />
+            )}
           </div>
         ))}
       </fieldset>

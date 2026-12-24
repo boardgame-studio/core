@@ -33,7 +33,7 @@ export function getPlayerUpdates<
   game: GameDefinition<State, Command, Event, View, Options, PlayerEvent>,
   savedMatch: unknown,
   playerId: PlayerId,
-  { names = {} }: { readonly names?: Readonly<Record<PlayerId, string>> } = {},
+  options: Partial<Pick<PlayerUpdate<View, Command, PlayerEvent>, 'names' | 'colors'>> = {},
 ): PlayerUpdate<View, Command, PlayerEvent>[] {
   const { steps, difference } = replayMatch(game, savedMatch);
   if (difference) {
@@ -48,7 +48,7 @@ export function getPlayerUpdates<
       game,
       { revision, state, activePlayers, result, events: getEntryEvents(entry) },
       playerId,
-      { names },
+      options,
     ),
   );
 }

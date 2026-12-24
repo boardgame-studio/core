@@ -42,6 +42,13 @@ describe('getPlayerUpdate', () => {
     });
   });
 
+  it('has the colors of the pieces only when the game has some', () => {
+    const session = createSession(treasure, setup);
+    const colors = { ana: { id: 'red', name: 'Red', value: '#e53935' } };
+    expect(session.getPlayerUpdate('ana', [], { colors }).colors).toEqual(colors);
+    expect(session.getPlayerUpdate('ana', [], { colors: {} })).not.toHaveProperty('colors');
+  });
+
   it('gives each player only their version of the events', () => {
     const { session, digger, events } = afterDigging();
     const other = setup.players.find((id) => id !== digger) ?? '';

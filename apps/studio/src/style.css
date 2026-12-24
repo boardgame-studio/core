@@ -311,8 +311,31 @@ legend {
   gap: 8px;
 }
 
+.seat.has-color {
+  grid-template-columns: 1fr 1fr minmax(0, 0.8fr);
+}
+
 .seat > * {
   min-width: 0;
+}
+
+.color-select {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.color-select > select {
+  flex: 1;
+  min-width: 0;
+}
+
+.color-select > span {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 1px solid currentcolor;
+  border-radius: 50%;
 }
 
 .field {

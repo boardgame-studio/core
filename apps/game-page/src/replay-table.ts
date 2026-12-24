@@ -9,7 +9,7 @@ import {
   type Replay,
 } from '@boardgame-studio/core-engine';
 import type { MatchPosition, MatchReport, ToGame } from '@boardgame-studio/studio-protocol';
-import type { MatchTableOptions } from './match-table.js';
+import { colorSeats, type MatchTableOptions } from './match-table.js';
 import { MoveLog } from './move-log.js';
 import { SightFinder } from './sights.js';
 
@@ -41,6 +41,7 @@ export async function openReplayTable(
     stage,
     label,
     game,
+    colors: gameColors,
     renderer,
     describeEvent,
     assets,
@@ -58,6 +59,7 @@ export async function openReplayTable(
   const viewers = getViewers(game, players);
   const lastRevision = steps.length - 1;
   const names = Object.fromEntries(players.map((id, at) => [id, settings.seats[at]?.name ?? id]));
+  const colors = colorSeats(gameColors, players, settings);
   // The rules could not calculate the later events, so they cannot say who sees them either.
   const history = steps.flatMap(({ entry }) => (entry ? [entry] : []));
   const sights = new SightFinder(game, players).find(history);
@@ -132,7 +134,11 @@ export async function openReplayTable(
       finishShowing = resolve;
     });
     link.deliver(
-      getPlayerUpdate(game, { ...step, revision, events }, viewer, { names, canAct: false }),
+      getPlayerUpdate(game, { ...step, revision, events }, viewer, {
+        names,
+        colors,
+        canAct: false,
+      }),
     );
     return shown;
   };

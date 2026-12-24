@@ -5,6 +5,7 @@ import {
   type GameDefinition,
   type GameEvent,
   type Bot,
+  type PieceColor,
   type PlayerId,
 } from '@boardgame-studio/sdk';
 import type {
@@ -40,6 +41,8 @@ export interface LocalRuntimeOptions<
   readonly send: (message: HostMessage<View, Command, PlayerEvent>) => void;
   /** The default name of a player is their ID. */
   readonly names?: Readonly<Record<PlayerId, string>>;
+  /** The color of each player's pieces, from `assignColors`. */
+  readonly colors?: Readonly<Record<PlayerId, PieceColor>>;
   /** The seats of computer players. People play all other seats on this device. */
   readonly bots?: Readonly<Record<PlayerId, Bot<View, Command>>>;
   /** How long a computer player waits before a move, so that people can follow. The default is 600. */
@@ -254,6 +257,7 @@ export class LocalRuntime<
     const { session } = this.#loop;
     return session.getPlayerUpdate(playerId, events, {
       names: Object.fromEntries(session.players.map((id) => [id, this.#getName(id)])),
+      ...(this.#options.colors && { colors: this.#options.colors }),
       canAct: !this.#loop.isBot(playerId),
       remainingMs: this.#loop.remainingMs,
     });

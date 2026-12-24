@@ -18,8 +18,11 @@ A client never sees the state of the game. After every change, it gets an **upda
 | `activePlayers` | The players who may act now                                               |
 | `result`        | The result of a finished match, or `null`                                 |
 | `names`         | The name to show for each player                                          |
+| `colors`        | The color of each player's pieces, when the game has colors               |
 | `remainingMs`   | How many milliseconds the active players have left, or `null`             |
 | `commandId`     | The ID of this player's move that made this revision, or `null`           |
+
+`colors` has an `id`, a `name` and a `value` such as `#1e88e5` for each player, from `colors` in `game.json` ([STUDIO.md](STUDIO.md#colors-of-the-pieces)). It is missing when the game has none, and a test can leave it out, so keep a color of your own for that. A color alone is not enough to tell the players apart: also show the name or a shape.
 
 `remainingMs` is measured when the host sends the update. For a clock, add it to the time of the device when the update arrives, so the clocks of different devices never matter.
 

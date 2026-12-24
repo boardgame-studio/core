@@ -11,6 +11,12 @@ import type { AnyGame, AnyRenderer } from '../src/game-modules.js';
 import { openMatchTable, prepareMatch, type MatchTableOptions } from '../src/match-table.js';
 import { openReplayTable, prepareReplay } from '../src/replay-table.js';
 
+const colors = [
+  { id: 'red', name: 'Red', value: '#e53935' },
+  { id: 'blue', name: 'Blue', value: '#1e88e5' },
+  { id: 'green', name: 'Green', value: '#43a047' },
+];
+
 const anyGame = game as unknown as AnyGame;
 const settings: MatchSettings = {
   seats: [
@@ -60,6 +66,7 @@ function prepare(gameOfTable: AnyGame = anyGame) {
     label: 'Marks',
     commit: null,
     game: gameOfTable,
+    colors,
     renderer,
     describeEvent: null,
     bots: new Map([['Random', { id: 'Random', name: 'Random', bot: randomBot }]]),
@@ -98,6 +105,51 @@ function saveThreeMoves() {
   }
   return session.save();
 }
+
+describe('the colors of the pieces', () => {
+  const choose = (...ids: (string | undefined)[]): MatchSettings => ({
+    ...settings,
+    seats: settings.seats.map((seat, index) => {
+      const color = ids[index];
+      return color === undefined ? seat : { ...seat, color };
+    }),
+  });
+
+  it('reach the client, and who chose none gets a free one', async () => {
+    const table = prepare();
+    await openMatch(table, { settings: choose(undefined, 'red') });
+    expect(table.lastUpdate()?.colors).toMatchObject({
+      'player-1': { id: 'blue' },
+      'player-2': { id: 'red' },
+    });
+  });
+
+  it('are refused when two players have the same one', () => {
+    const { options } = prepare();
+    expect(() => prepareMatch(options, { settings: choose('red', 'red'), from: null })).toThrow(
+      'Two players chose the color "red".',
+    );
+  });
+
+  it('are the same in a replay, also after the game lost one of them', async () => {
+    const table = prepare();
+    const message = {
+      type: 'replay' as const,
+      settings: choose('green', 'pink'),
+      saved: saveThreeMoves(),
+      revision: 0,
+      viewer: null,
+      renderer: null,
+    };
+    const replay = await openReplayTable(table.options, prepareReplay(table.options, message));
+    closers.push(() => replay.close());
+    await settle();
+    expect(table.lastUpdate()?.colors).toMatchObject({
+      'player-1': { id: 'green' },
+      'player-2': { id: 'red' },
+    });
+  });
+});
 
 describe('the match table', () => {
   it('starts a new match with the seats of the settings', async () => {

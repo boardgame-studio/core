@@ -35,6 +35,7 @@ export {
   type ResourceCounts,
   type Scores,
 } from './counts.js';
+export { assignColors, pieceColorSchema, type PieceColor } from './colors.js';
 export { PlatformError } from './errors.js';
 export {
   defineGame,

@@ -5,6 +5,7 @@ import {
   type GameDefinition,
   type GameEvent,
   type GameResult,
+  type PieceColor,
   type PlayerId,
 } from '@boardgame-studio/sdk';
 import { callGame } from './position.js';
@@ -25,6 +26,8 @@ export interface PlayerUpdate<View, Command, Event> {
   readonly activePlayers: readonly PlayerId[];
   readonly result: GameResult | null;
   readonly names: Readonly<Record<PlayerId, string>>;
+  /** The color of each player's pieces, when the game has colors. */
+  readonly colors?: Readonly<Record<PlayerId, PieceColor>>;
   /** How many milliseconds the active players have left, measured when the host sends it, or `null`. */
   readonly remainingMs: number | null;
   /** The ID of this player's command that made this revision, or `null` when something else made it. */
@@ -44,6 +47,8 @@ export interface MatchMoment<State, Event> {
 export interface PlayerUpdateOptions {
   /** The default is no names. */
   readonly names?: Readonly<Record<PlayerId, string>>;
+  /** From `assignColors`. An empty one counts as none. */
+  readonly colors?: Readonly<Record<PlayerId, PieceColor>>;
   /**
    * Whether the player chooses commands on this screen. It is `false` for a computer player and in a
    * replay, and then `actions` is empty. The default is `true`.
@@ -72,7 +77,13 @@ export function getPlayerUpdate<
   game: GameDefinition<State, Command, Event, View, Options, PlayerEvent>,
   moment: MatchMoment<State, Event>,
   playerId: PlayerId,
-  { names = {}, canAct = true, remainingMs = null, commandId = null }: PlayerUpdateOptions = {},
+  {
+    names = {},
+    colors = {},
+    canAct = true,
+    remainingMs = null,
+    commandId = null,
+  }: PlayerUpdateOptions = {},
 ): PlayerUpdate<View, Command, PlayerEvent> {
   const { revision, state, activePlayers, result, events } = moment;
   const view = viewOf(game, state, playerId);
@@ -95,6 +106,7 @@ export function getPlayerUpdate<
     activePlayers,
     result,
     names,
+    ...(Object.keys(colors).length > 0 ? { colors } : {}),
     remainingMs,
     commandId,
   };

@@ -249,6 +249,14 @@ describe('updates', () => {
     expect(dejan.actions).toEqual([]);
   });
 
+  it('carry the colors of the pieces', () => {
+    const { base, renderer } = prepare();
+    const colors = { ana: { id: 'red', name: 'Red', value: '#e53935' } };
+    const runtime = connect(renderer, new LocalRuntime({ ...base, colors }));
+    runtime.start();
+    expect(runtime.createUpdate('ana').colors).toEqual(colors);
+  });
+
   it('carry the events of a change, as the player may see them', () => {
     const { base, renderer } = prepare();
     const runtime = connect(renderer, new LocalRuntime(base));

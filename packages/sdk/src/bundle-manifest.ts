@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { pieceColorsSchema } from './colors.js';
 import { GAME_ID } from './game-definition.js';
 import { capability, versionRange, gameVersion } from './manifest.js';
 
@@ -57,6 +58,8 @@ const bundleManifestSchema = z.strictObject({
   cover: bundlePath.nullable(),
   background: bundlePath.nullable(),
   guides: z.array(z.strictObject({ title: z.string().trim().min(1), file: bundlePath })),
+  /** Only there when the game has colors, so that older hosts still read the other games. */
+  colors: pieceColorsSchema.optional(),
   capabilities: z.array(capability),
   tags: z.array(z.string()),
   /** Every other file of the bundle, with its hash. */
