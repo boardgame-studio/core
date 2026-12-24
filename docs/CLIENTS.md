@@ -21,6 +21,7 @@ A client never sees the state of the game. After every change, it gets an **upda
 | `colors`        | The color of each player's pieces, when the game has colors               |
 | `remainingMs`   | How many milliseconds the active players have left, or `null`             |
 | `commandId`     | The ID of this player's move that made this revision, or `null`           |
+| `lesson`        | What the player reads now, only in a [tutorial](#in-a-tutorial)           |
 
 `colors` has an `id`, a `name` and a `value` such as `#1e88e5` for each player, from `colors` in `game.json` ([STUDIO.md](STUDIO.md#colors-of-the-pieces)). It is missing when the game has none, and a test can leave it out, so keep a color of your own for that. A color alone is not enough to tell the players apart: also show the name or a shape.
 
@@ -38,6 +39,12 @@ A client has a **session** with the newest update and three functions:
 - `send(command)` sends a move for the newest update, and returns its ID. Send only moves from `actions`. The core checks them anyway, and a move that arrives twice with the same ID runs once.
 - `pending` lists the IDs of the moves that the host has not answered yet, oldest first. A client can show them as "sent, waiting". A move is answered by a refusal that names it, by an update that names it, or by an update for a later revision. Locally the list is empty again at once.
 - `reportShown(revision)` says that the picture of a revision is complete, animations included. Report every update. A computer player waits for it, so that the player sees each move, and a client that never reports slows the match down to a time limit.
+
+## In a tutorial
+
+A game can have a [tutorial](GAME_SDK.md#a-tutorial). A client needs nothing for it: `actions` has only the moves that fit the lesson, and the host shows the text. So a client that shows which moves are possible, and takes them from `actions`, teaches well at once.
+
+A client can also show the lesson itself, for example next to the piece that it is about. It then sets `showsLessons: true` in `defineRenderer`, and the host leaves its own text out. `lesson` has a `step` and the number of `steps`, a `title`, a `text`, and `isOver` at the end of the match. It can have `hints`: texts for moments that only the client knows, such as a tile that is chosen but not placed. The author of the tutorial and the client agree on their names.
 
 ## The host
 

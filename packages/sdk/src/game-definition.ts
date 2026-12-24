@@ -2,6 +2,7 @@ import type { z } from 'zod';
 import { PlatformError } from './errors.js';
 import type { PlayerId } from './player.js';
 import type { Random } from './random.js';
+import type { GameGuide } from './lesson.js';
 import type { GameResult } from './result.js';
 import type { GameTimer } from './timer.js';
 import type { TransitionResult } from './transition.js';
@@ -121,6 +122,9 @@ export interface GameDefinition<
 
   /** Limits the time of the players. Leave it out for a game without time limits. */
   readonly timer?: GameTimer<NoInfer<State>, NoInfer<Event>>;
+
+  /** Only in a game from `teachGame`, which adds a tutorial to the rules. */
+  readonly guide?: GameGuide<NoInfer<State>, NoInfer<Command>>;
 
   /** Returns the result when the match is over, and `null` while it continues. */
   getGameResult(state: State): GameResult | null;

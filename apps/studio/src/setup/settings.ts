@@ -15,6 +15,17 @@ function createSeat({ bots }: GameInfo, index: number): Seat {
   return { name: `Player ${index + 1}`, bot: index === 0 ? null : (bots[0]?.id ?? null) };
 }
 
+/** How the tutorial of a game starts, or `null` when it has none. The developer is the learner. */
+export function createTutorialSettings(game: GameInfo): MatchSettings | null {
+  if (!game.tutorial) return null;
+  const { players, bot } = game.tutorial;
+  const seats = Array.from({ length: players }, (_item, index): Seat => ({
+    name: `Player ${index + 1}`,
+    bot: index === 0 ? null : bot,
+  }));
+  return { seats, options: {}, seed: createSeed(), tutorial: true };
+}
+
 /** Adds or removes seats at the end. */
 export function resizeSeats(game: GameInfo, seats: readonly Seat[], count: number): Seat[] {
   return Array.from({ length: count }, (_item, index) => seats[index] ?? createSeat(game, index));

@@ -24,6 +24,7 @@ export interface GameModules {
   /** The renderers in the order of `game.json`. The first one is the default. */
   readonly renderers: readonly RendererModule[];
   readonly bots: Readonly<Record<string, unknown>> | null;
+  readonly tutorial?: Readonly<Record<string, unknown>> | null;
   /** The address of a module that serves the bots in a worker, when the game has bots. */
   readonly botWorker?: string | null;
   /** The address of each asset by its ID. */

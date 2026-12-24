@@ -30,6 +30,7 @@ The Studio and `bgs build` find each part of a game in its standard place. The d
 | Rules      | `core/src/rules/index.ts`                         | The only part that a game must have                                                                         |
 | Bots       | `core/src/bots/index.ts`                          |                                                                                                             |
 | Metrics    | `core/src/metrics/index.ts`                       |                                                                                                             |
+| Tutorial   | `core/src/tutorial/index.ts`                      | A match that teaches the game, step by step                                                                 |
 | Clients    | `client/<name>/src/index.ts`                      | `dom` is shown as HTML, `pixi` as Pixi, `three` as 3D, `terminal` as Terminal, and others by their own name |
 | Shared art | `client/shared`                                   | Code that several clients use. It is no client                                                              |
 | Assets     | `client/assets/`                                  |                                                                                                             |
@@ -54,7 +55,7 @@ So a whole `game.json` can be:
 
 `version` is the version of the game for people: three numbers, such as `1.2.0`. It names the build (`hearts@1.2.0+taA5U5MG9qHs`). `bgs build` asks what a build changes and writes the next one here, or you change it yourself. A common way is the last number for a repair, the middle one for something new, and the first one for a game that plays differently. The whole number `version` in the rules is another one: it says whether a saved match still fits.
 
-A part can be somewhere else when `game.json` names its path, in `rules`, `bots`, `metrics`, `clients`, `assets`, `cover`, `background` or `guides`. A part has one place: the build stops when `game.json` names one and the standard place has another. It also stops when a standard folder has no `index.ts`, a path does not exist, a guide has no heading, or an image has another type or is too large. The message names the file and what to do.
+A part can be somewhere else when `game.json` names its path, in `rules`, `bots`, `metrics`, `tutorial`, `clients`, `assets`, `cover`, `background` or `guides`. A part has one place: the build stops when `game.json` names one and the standard place has another. It also stops when a standard folder has no `index.ts`, a path does not exist, a guide has no heading, or an image has another type or is too large. The message names the file and what to do.
 
 This is version 4 of `game.json`. In versions 1 to 3 the file must name every part, and a part that it leaves out is one that the game does not have. Such games still open. To move one from version 3, set `manifestVersion` to 4 and remove the paths that are the standard ones.
 
@@ -217,6 +218,8 @@ Choose the players, the options, and the seed, and start a match. A person or a 
 | Show as  | Keeps the picture of one player, also when it is not their turn      |
 | Screen   | Shows the game as on a phone or a tablet, upright or sideways        |
 | Renderer | Shows the match with another renderer of the game, if it has several |
+
+When the game has a [tutorial](GAME_SDK.md#a-tutorial), **Learn to play** starts it, with you in the first seat and bots in the others. What you read is above the game, unless the client of the game shows it itself. Undo, saves and replays work as in any match.
 
 When the game has rules or a player aid, a button for each one is next to its name. It opens the text in a drawer next to the table. The [SDK guide](GAME_SDK.md#rules-for-the-players) explains how a game adds them.
 

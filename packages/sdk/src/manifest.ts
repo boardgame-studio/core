@@ -90,6 +90,8 @@ const manifestSchema = z
     bots: projectPath.optional(),
     /** The module whose default export is the list from `defineMetrics`: what reports track. */
     metrics: projectPath.optional(),
+    /** The module whose default export is the tutorial from `defineTutorial`. From version 4. */
+    tutorial: projectPath.optional(),
     /** The name of `bots` before version 3. */
     agents: projectPath.optional(),
     /** The folder with images, sounds, and fonts. */
@@ -137,7 +139,14 @@ const manifestSchema = z
           message: 'Expected the path of the rules, such as "core/src/rules/index.ts".',
         });
       }
-      for (const name of ['version', 'defaultClient', 'cover', 'background', 'colors'] as const) {
+      for (const name of [
+        'version',
+        'defaultClient',
+        'cover',
+        'background',
+        'colors',
+        'tutorial',
+      ] as const) {
         if (manifest[name] === undefined) continue;
         context.addIssue({
           code: 'custom',

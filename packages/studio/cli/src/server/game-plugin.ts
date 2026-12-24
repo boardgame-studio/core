@@ -116,7 +116,7 @@ export function createGamePlugin(project: OpenProject, api: StudioApi): Plugin {
         getAssetUrl(file),
       ]);
       const { manifest, renderers } = project;
-      const { rules, bots } = manifest;
+      const { rules, bots, tutorial } = manifest;
       // A renderer loads only when the page uses it.
       const list = renderers.map(
         ({ name, kind, specifier }) =>
@@ -128,6 +128,9 @@ export function createGamePlugin(project: OpenProject, api: StudioApi): Plugin {
         bots === undefined
           ? 'export const bots = null;'
           : `export * as bots from ${JSON.stringify(`/${bots}`)};\nexport const botWorker = ${JSON.stringify(`/@id/__x00__${BOT_WORKER}`)};`,
+        tutorial === undefined
+          ? 'export const tutorial = null;'
+          : `export * as tutorial from ${JSON.stringify(`/${tutorial}`)};`,
         `export const manifest = ${JSON.stringify(manifest)};`,
         `export const assets = ${JSON.stringify(Object.fromEntries(assets))};`,
       ].join('\n');

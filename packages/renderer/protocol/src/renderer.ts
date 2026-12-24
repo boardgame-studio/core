@@ -45,6 +45,8 @@ export interface RunningRenderer {
 export interface GameRenderer<View = unknown, Command = unknown, Event = unknown, Host = unknown> {
   /** The version of the protocol that the renderer understands. */
   readonly protocol: typeof RENDERER_PROTOCOL_VERSION;
+  /** Whether the renderer shows the `lesson` of an update itself. Otherwise the host shows it. */
+  readonly showsLessons?: boolean;
   readonly start: (
     host: Host,
     session: RendererSession<View, Command, Event>,

@@ -1,8 +1,13 @@
 import { describeBots, describeOptions, PlatformError, type BotInfo } from '@boardgame-studio/sdk';
-import { checkGame, type GameInfo, type ToGame } from '@boardgame-studio/studio-protocol';
+import {
+  checkGame,
+  type GameInfo,
+  type LoadedGame,
+  type ToGame,
+} from '@boardgame-studio/studio-protocol';
 import { getBots } from './bots.js';
 import { startWorker } from './worker-bots.js';
-import { loadRenderer, type AnyGame, type GameModules } from './game-modules.js';
+import { loadRenderer, type GameModules } from './game-modules.js';
 import {
   openMatchTable,
   prepareMatch,
@@ -108,7 +113,7 @@ export async function openGamePage(options: GamePageOptions): Promise<void> {
   try {
     const modules = await load();
     const loaded = checkGame(modules);
-    const { game, describeEvent } = loaded;
+    const { game, describeEvent, tutorial } = loaded;
     const { botWorker } = modules;
     const bots = getBots(loaded, botWorker ? () => startWorker(botWorker) : null);
     const baseOptions: Omit<MatchTableOptions, 'renderer'> = {
@@ -133,7 +138,11 @@ export async function openGamePage(options: GamePageOptions): Promise<void> {
       try {
         // Each match can use another renderer of the game.
         const renderer = await loadRenderer(modules, message.renderer);
-        open = prepare({ ...baseOptions, renderer }, message);
+        if (message.settings.tutorial && !tutorial) {
+          throw new PlatformError('NO_TUTORIAL', 'This game has no tutorial any more.');
+        }
+        const played = message.settings.tutorial && tutorial ? tutorial.game : game;
+        open = prepare({ ...baseOptions, game: played, renderer }, message);
       } catch (error) {
         // Wrong settings are not a bug of the game, and the match before can continue.
         if (error instanceof PlatformError && error.code !== 'GAME_CODE_FAILED') {
@@ -168,7 +177,7 @@ export async function openGamePage(options: GamePageOptions): Promise<void> {
         table = await openMatchTable(tableOptions, prepared, message);
       };
     };
-    link.send({ type: 'ready', game: describeGame(game, describeBots(bots), modules) });
+    link.send({ type: 'ready', game: describeGame(loaded, describeBots(bots), modules) });
     for (const notice of loaded.notices) link.send({ type: 'notice', message: notice });
   } catch (error) {
     // The browser says only that a module is missing. The message of the server can come later.
@@ -178,7 +187,7 @@ export async function openGamePage(options: GamePageOptions): Promise<void> {
 }
 
 function describeGame(
-  game: AnyGame,
+  { game, tutorial }: LoadedGame,
   bots: BotInfo[],
   { manifest, renderers }: GameModules,
 ): GameInfo {
@@ -191,5 +200,9 @@ function describeGame(
     colors: manifest.colors ?? [],
     bots,
     renderers: renderers.map(({ name, kind }) => ({ name, kind })),
+    tutorial: tutorial && {
+      players: tutorial.game.players.min,
+      bot: tutorial.plan.bot ?? bots[0]?.id ?? null,
+    },
   };
 }

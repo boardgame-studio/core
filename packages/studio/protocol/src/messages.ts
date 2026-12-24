@@ -32,6 +32,8 @@ export const matchSettingsSchema = z.object({
   seats: z.array(seatSchema).min(1).max(100),
   options: z.unknown(),
   seed: z.string().min(1).max(200),
+  /** Whether the match teaches the game. The tutorial then decides the options. */
+  tutorial: z.literal(true).exactOptional(),
 });
 export type MatchSettings = z.infer<typeof matchSettingsSchema>;
 
@@ -115,6 +117,8 @@ const gameInfoSchema = z.object({
   bots: z.array(z.object({ id: z.string(), name: z.string(), description: z.string().nullable() })),
   /** The renderers from `game.json`. The first one that runs in a browser is the default. */
   renderers: z.array(z.object({ name: z.string(), kind: z.enum(['browser', 'terminal']) })),
+  /** How the tutorial starts, or `null` for a game without one. */
+  tutorial: z.object({ players: z.int().min(1), bot: z.string().nullable() }).nullable(),
 });
 export type GameInfo = z.infer<typeof gameInfoSchema>;
 
@@ -174,6 +178,18 @@ const matchReportSchema = positionSchema.extend({
     .nullable(),
   /** The player whose picture is on the screen. */
   viewer: z.string(),
+  /** What the viewer reads in a tutorial, or `null`. */
+  lesson: z
+    .object({
+      step: z.int(),
+      steps: z.int(),
+      title: z.string(),
+      text: z.string(),
+      isOver: z.boolean(),
+      /** Whether the renderer shows it, so that the Studio does not. */
+      isShown: z.boolean(),
+    })
+    .nullable(),
   undoableSteps: z.int(),
   isPaused: z.boolean(),
   /** Only for a recorded match. */

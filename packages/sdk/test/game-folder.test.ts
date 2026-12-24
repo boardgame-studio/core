@@ -226,6 +226,7 @@ describe('a game folder', () => {
     expect(listUnusedPlaces(manifestOf(basic))).toEqual([
       'core/src/bots',
       'core/src/metrics',
+      'core/src/tutorial',
       'client/pixi/src',
       'client/three/src',
       'client/terminal/src',

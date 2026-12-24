@@ -56,7 +56,7 @@ export function completeManifest(written: WrittenManifest, folder: GameFolder): 
   const isStandard = written.manifestVersion === 4;
   const isFile = (path: string) => folder.kindOf(path) === 'file';
 
-  const findModule = (name: 'rules' | 'bots' | 'metrics'): string | undefined => {
+  const findModule = (name: 'rules' | 'bots' | 'metrics' | 'tutorial'): string | undefined => {
     const place = `${CORE}/${name}`;
     const path = written[name];
     if (path !== undefined) {
@@ -194,6 +194,7 @@ export function completeManifest(written: WrittenManifest, folder: GameFolder): 
   const rules = findModule('rules');
   const bots = findModule('bots');
   const metrics = findModule('metrics');
+  const tutorial = findModule('tutorial');
   const assets = findAssetFolder();
   const clients = findClients();
   const cover = findImage('cover', assets);
@@ -217,6 +218,7 @@ export function completeManifest(written: WrittenManifest, folder: GameFolder): 
       rules,
       ...(bots === undefined ? {} : { bots }),
       ...(metrics === undefined ? {} : { metrics }),
+      ...(tutorial === undefined ? {} : { tutorial }),
       ...(assets === undefined ? {} : { assets }),
       ...(cover === undefined ? {} : { cover }),
       ...(background === undefined ? {} : { background }),
@@ -233,7 +235,7 @@ export function completeManifest(written: WrittenManifest, folder: GameFolder): 
 /** Whether a new or deleted file at this path can change what `completeManifest` finds. */
 export function isStandardPlace(path: string): boolean {
   return (
-    /^core\/src\/(?:rules|bots|metrics)\/[^/]+$/.test(path) ||
+    /^core\/src\/(?:rules|bots|metrics|tutorial)\/[^/]+$/.test(path) ||
     /^client\/[^/]+\/src\/index\.ts$/.test(path) ||
     path.startsWith(`${ASSETS}/`) ||
     path.startsWith(`${GUIDES}/`)
@@ -250,11 +252,12 @@ export function listUnusedPlaces(manifest: GameManifest): string[] {
     manifest.rules,
     manifest.bots,
     manifest.metrics,
+    manifest.tutorial,
     ...manifest.clients.map(({ module }) => module),
   ];
   const isUnused = (place: string) => !used.some((file) => file?.startsWith(`${place}/`));
   return [
-    ...['bots', 'metrics'].map((name) => `${CORE}/${name}`),
+    ...['bots', 'metrics', 'tutorial'].map((name) => `${CORE}/${name}`),
     ...Object.keys(KNOWN_CLIENTS).map((name) => `${CLIENTS}/${name}/src`),
   ]
     .filter(isUnused)

@@ -119,7 +119,11 @@ async function buildInto(
   }
   if (project.manifest.metrics !== undefined) {
     log('Building the metrics…');
-    await buildMetrics(project, project.manifest.metrics, out, source);
+    await buildModule(project, 'metrics', project.manifest.metrics, out, source);
+  }
+  if (project.manifest.tutorial !== undefined) {
+    log('Building the tutorial…');
+    await buildModule(project, 'tutorial', project.manifest.tutorial, out, source);
   }
   const clients = [];
   const folders = new Set<string>();
@@ -169,6 +173,7 @@ async function buildInto(
     rules: 'rules.js',
     bots: gameManifest.bots === undefined ? null : 'bots.js',
     ...(gameManifest.metrics === undefined ? {} : { metrics: 'metrics.js' }),
+    ...(gameManifest.tutorial === undefined ? {} : { tutorial: 'tutorial.js' }),
     clients,
     assets,
     cover: imageOf(gameManifest.cover),
@@ -191,6 +196,10 @@ async function buildInto(
   // It is not in the bundle, but a mistake in it must not wait for the first report.
   await readAnalytics(project.folder, loaded.metrics);
   log(await playBundle(loaded.game, loaded.bots, loaded.metrics));
+  if (loaded.tutorial) {
+    log('Playing the tutorial…');
+    log(await playBundle(loaded.tutorial.game, new Map()));
+  }
   if (out === path.join(project.folder, BUNDLE_FOLDER)) {
     writeBuildSource(project.folder, {
       version: 1,
@@ -210,6 +219,7 @@ async function buildInto(
 function describeParts({
   bots,
   metrics,
+  tutorial,
   assets,
   cover,
   background,
@@ -221,6 +231,7 @@ function describeParts({
     'rules',
     ...(bots === undefined ? [] : ['bots']),
     ...(metrics === undefined ? [] : ['metrics']),
+    ...(tutorial === undefined ? [] : ['tutorial']),
     ...(assets === undefined ? [] : ['assets']),
     ...(cover === undefined ? [] : ['cover']),
     ...(background === undefined ? [] : ['background']),
@@ -312,17 +323,18 @@ async function buildRules(project: Project, out: string, source: SourceFiles): P
 }
 
 /**
- * The metrics are a module of their own, with a copy of the code that they use from the rules. They
- * only read a finished match, so nothing depends on sharing it.
+ * The metrics and the tutorial are modules of their own, with a copy of the code that they use from
+ * the rules. They work with plain data of a match, so nothing depends on sharing it.
  */
-async function buildMetrics(
+async function buildModule(
   project: Project,
-  metrics: string,
+  name: 'metrics' | 'tutorial',
+  file: string,
   out: string,
   source: SourceFiles,
 ): Promise<void> {
   const { folder } = project;
-  const entry = path.join(folder, metrics);
+  const entry = path.join(folder, file);
   const output = await runBuild(
     configure(project, out, {
       plugins: [
@@ -332,12 +344,12 @@ async function buildMetrics(
       ],
       build: {
         minify: false,
-        lib: { entry: { metrics: entry }, formats: ['es'], fileName: () => 'metrics.js' },
+        lib: { entry: { [name]: entry }, formats: ['es'], fileName: () => `${name}.js` },
         rolldownOptions: { cwd: folder, output: { codeSplitting: false } },
       },
     }),
   );
-  refuseStyles(output, 'The metrics');
+  refuseStyles(output, `The ${name}`);
 }
 
 /**

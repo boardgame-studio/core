@@ -64,6 +64,7 @@ export async function startDevServer(
         // A renderer package can be outside the game folder.
         project.renderers.flatMap(({ entry }) => (entry === null ? [] : normalizePath(entry))),
         manifest.bots ?? [],
+        manifest.tutorial ?? [],
       ].flat(),
     },
   });

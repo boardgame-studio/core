@@ -21,6 +21,7 @@ import {
 import { buildGame } from '../src/build/build-game.js';
 import { BUILD_SOURCE, type BuildSource } from '../src/build/build-source.js';
 import { loadBundle } from '../src/build/load-bundle.js';
+import { createTaughtGame } from './add-tutorial.js';
 import { copyGame, createFolder } from '../../project/test/game-folder.js';
 
 const TIMEOUT = { timeout: 60_000 };
@@ -60,6 +61,26 @@ export default defineMetrics([{ id: 'goal', name: 'Goal', description: 'The goal
     write('NaN');
     await expect(buildGame(folder, { out: path.join(folder, '.bgs/other') })).rejects.toThrow(
       'The metric "goal" failed: it returned NaN',
+    );
+  });
+
+  it('builds the tutorial, plays it, and stops when it breaks', TIMEOUT, async () => {
+    const { folder, tutorial } = createTaughtGame();
+    const lines: string[] = [];
+    const built = await buildGame(folder, { log: (line) => lines.push(line) });
+    expect(lines.slice(-2)).toEqual([
+      'Playing the tutorial…',
+      'Played a match of 5 moves to its end.',
+    ]);
+    expect(built.manifest.tutorial).toBe('tutorial.js');
+    expect(toGameManifest(readBundle(built.folder)).tutorial).toBe('tutorial.js');
+    expect(importsOf(path.join(built.folder, 'tutorial.js'))).toEqual([]);
+    expect((await loadBundle(built.folder)).tutorial?.plan.steps).toHaveLength(3);
+
+    const text = readFileSync(tutorial, 'utf8');
+    writeFileSync(tutorial, text.replace("title: 'A corner'", "title: ''"));
+    await expect(buildGame(folder, { out: path.join(folder, '.bgs/other') })).rejects.toThrow(
+      'Step 1 needs "title"',
     );
   });
 

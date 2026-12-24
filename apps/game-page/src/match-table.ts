@@ -1,6 +1,7 @@
 import {
   PlatformError,
   assignColors,
+  guideBot,
   type AnyBot,
   type BotEntry,
   type DescribeEvent,
@@ -98,6 +99,7 @@ export function prepareMatch(
   { settings, from }: Pick<StartMessage, 'settings' | 'from'>,
 ): PreparedMatch {
   const { session, notice } = createMatch(options, settings, from);
+  const seatBot = settings.tutorial ? guideBot : (bot: AnyBot) => bot;
   const seats = session.players.map((id, index) => [id, settings.seats[index]] as const);
   return {
     session,
@@ -106,7 +108,7 @@ export function prepareMatch(
     colors: colorSeats(options.colors, session.players, settings),
     bots: Object.fromEntries(
       seats.flatMap(([id, seat]) =>
-        seat?.bot == null ? [] : [[id, findBot(options.bots, seat.bot)] as const],
+        seat?.bot == null ? [] : [[id, seatBot(findBot(options.bots, seat.bot))] as const],
       ),
     ),
   };
@@ -178,6 +180,7 @@ export async function openMatchTable(
       activePlayers: [...activePlayers],
       result: result && { ...result, winners: [...result.winners] },
       viewer: runtime.viewer,
+      lesson: describeLesson(game, renderer, session.state, runtime.viewer),
       undoableSteps: session.undoableSteps,
       isPaused: runtime.isPaused,
       replay: null,
@@ -206,6 +209,19 @@ export async function openMatchTable(
     },
     close: () => match.stop(),
   };
+}
+
+/** What the viewer reads in a tutorial, for the Studio. */
+export function describeLesson(
+  game: AnyGame,
+  { showsLessons = false }: AnyRenderer,
+  state: unknown,
+  viewer: string,
+): MatchReport['lesson'] {
+  const lesson = game.guide?.getLesson(state, viewer);
+  if (!lesson) return null;
+  const { step, steps, title, text, isOver } = lesson;
+  return { step, steps, title, text, isOver, isShown: showsLessons };
 }
 
 /** Returns a function that describes the current position and the one before. */

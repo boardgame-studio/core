@@ -18,6 +18,7 @@ bundle/
 ├── rules.js
 ├── bots.js              # only when the game has bots
 ├── metrics.js           # only when the game has metrics
+├── tutorial.js          # only when the game has a tutorial
 ├── clients/
 │   └── <client>/        # one folder for each client of the game
 │       ├── index.js
@@ -31,6 +32,7 @@ bundle/
 - `rules.js` is one ES module with no imports. It holds the rules, the SDK, the `core` levels of the plugins, and every package that the rules import. Its default export is the game definition, and it may export `describeEvent`.
 - `bots.js` is one ES module whose only import is `./rules.js`, so that bots and rules share one copy of the game. Its default export is the list of `defineBots`.
 - `metrics.js` is one ES module without imports: what the reports of matches track, as the list of `defineMetrics`. The field `metrics` of the manifest is only there when the game has it.
+- `tutorial.js` is one ES module without imports, with the result of `defineTutorial`. `teachGame` of the SDK turns the rules and the tutorial into a game that a host plays like any other. The field `tutorial` of the manifest is only there when the game has it. A host from before 0.1.0-next.23 refuses a bundle with this field.
 - Each client is built into its own folder. The default export of `index.js` is the renderer. A client for the browser may have more chunks, and a client for the terminal is one module. Styles come from the code of a client: a bundle holds no CSS files yet.
 - The folder name of a client comes from its name: `Pixi` is `clients/pixi`.
 

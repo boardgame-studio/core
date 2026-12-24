@@ -111,6 +111,21 @@ export {
   type SeededRandom,
 } from './seeded-random.js';
 export type { GameTimer, TimeLimit } from './timer.js';
+export type { GameGuide, Lesson } from './lesson.js';
+export {
+  defineTutorial,
+  findTutorial,
+  getTutorialId,
+  guideBot,
+  teachGame,
+  TUTORIAL_LIMITS,
+  type AnyTutorial,
+  type TaughtState,
+  type Tutorial,
+  type TutorialMoment,
+  type TutorialOf,
+  type TutorialStep,
+} from './tutorial.js';
 export { accept, reject, type RuleError, type TransitionResult } from './transition.js';
 export {
   createTurnOrder,
