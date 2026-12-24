@@ -83,6 +83,21 @@ describe('a step inside the sandbox', () => {
     }
   });
 
+  it('offers the random player in a game without bots, and lets it play', async () => {
+    const rulesOnly = { rules: marksModule };
+    const described = await describeBundle(rulesOnly);
+    expect(described).toMatchObject({ ok: true, description: { bots: [{ id: 'Random' }] } });
+    const result = committed(await executeStep(rulesOnly, start({ ana: 'Random' })));
+    expect(result.botMoves).toBe(1);
+
+    const unlisted = { rules: { default: { ...marks, getAvailableActions: undefined } } };
+    expect(await describeBundle(unlisted)).toMatchObject({ ok: true, description: { bots: [] } });
+    const refused = await executeStepSafely(unlisted, start({ ana: 'Random' }));
+    expect(refused).toMatchObject({
+      failure: { message: expect.stringContaining('no bot') as string },
+    });
+  });
+
   it('starts a match, with one update for each player', async () => {
     const { request, result } = await started();
     expect(result.revisions[0]?.revision).toBe(0);

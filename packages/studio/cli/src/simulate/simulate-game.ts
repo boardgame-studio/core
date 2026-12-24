@@ -9,6 +9,7 @@ import {
   type Experiment,
   type SimulationReport,
 } from '@boardgame-studio/runtime-batch';
+import { RANDOM_BOT } from '@boardgame-studio/sdk';
 import { getCodeVersion, isBundle, Problem } from '@boardgame-studio/studio-project';
 import { buildGame } from '../build/build-game.js';
 import { loadBundle } from '../build/load-bundle.js';
@@ -49,9 +50,6 @@ export interface SimulateResult {
 }
 
 const DEFAULT_MATCHES = 1000;
-/** The built-in bot of every game that lists its actions. */
-const RANDOM = 'Random';
-
 /**
  * Builds a game, plays many matches of its bots, and keeps the report in `.bgs/reports` of the
  * game folder. Throws a `Problem` when no match can run.
@@ -90,7 +88,7 @@ export async function simulateGame(
         seed: options.seed ?? randomSeed(),
         matches: options.matches ?? DEFAULT_MATCHES,
         bots: chooseBots(options, {
-          known: [...bots.keys(), ...(game.getAvailableActions ? [RANDOM] : [])],
+          known: [...bots.keys(), ...(game.getAvailableActions ? [RANDOM_BOT.id] : [])],
           players: game.players,
           name: manifest.name,
         }),

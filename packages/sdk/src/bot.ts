@@ -61,6 +61,14 @@ export interface BotEntry<View = unknown, Command = GameCommand> {
   readonly bot: Bot<View, Command>;
 }
 
+/** The random player as every host offers it. Its ID works in a match even when a list hides it. */
+export const RANDOM_BOT: BotEntry = {
+  id: 'Random',
+  name: 'Random',
+  description: 'Plays any legal move.',
+  bot: randomBot,
+};
+
 /** What a host shows about a bot. It holds no code, so it can go to another page or computer. */
 export interface BotInfo {
   readonly id: string;
@@ -105,6 +113,21 @@ export function findBots(module: Readonly<Record<string, unknown>>): Map<string,
   }
   checkBots(list);
   return new Map(list.map((entry) => [entry.id, entry]));
+}
+
+/**
+ * The bots that a person can choose in a game: its own, and then the random player when the game
+ * lists its actions and has no random bot itself.
+ */
+export function offerBots(
+  { getAvailableActions }: { readonly getAvailableActions?: unknown },
+  bots: ReadonlyMap<string, BotEntry>,
+): Map<string, BotEntry> {
+  const isRandom = (text: string) => text.toLowerCase() === 'random';
+  const hasOwn = [...bots.values()].some(({ id, name }) => isRandom(id) || isRandom(name));
+  return hasOwn || getAvailableActions === undefined
+    ? new Map(bots)
+    : new Map([...bots, [RANDOM_BOT.id, RANDOM_BOT]]);
 }
 
 /** What a host shows about the bots of a game. */

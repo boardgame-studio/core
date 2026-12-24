@@ -1,6 +1,6 @@
 import {
   PlatformError,
-  randomBot,
+  RANDOM_BOT,
   type AnyBot,
   type BotEntry,
   type GameCommand,
@@ -80,9 +80,6 @@ export function planMatch(
   };
 }
 
-/** The bot that every game has which lists its actions. The game page offers it with this ID. */
-const RANDOM_ID = 'Random';
-
 /**
  * Finds the bots of an experiment, and throws a `PlatformError` when no match of it could start:
  * an unknown bot, options that do not fit, or a wrong number of players.
@@ -106,7 +103,9 @@ export function prepare<
     throw invalid(`Expected a number of commands from 0, but got ${maxCommands}.`);
   }
   const offered = new Map([...bots].map(([id, { bot }]) => [id, bot]));
-  if (game.getAvailableActions && !offered.has(RANDOM_ID)) offered.set(RANDOM_ID, randomBot);
+  if (game.getAvailableActions && !offered.has(RANDOM_BOT.id)) {
+    offered.set(RANDOM_BOT.id, RANDOM_BOT.bot);
+  }
   const unknown = experiment.bots.find((id) => !offered.has(id));
   if (unknown !== undefined) {
     const known = [...offered.keys()].map((id) => `"${id}"`).join(', ') || 'none';

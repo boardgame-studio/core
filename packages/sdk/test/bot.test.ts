@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { defineBots, describeBots, findBots, isBot, randomBot } from '../src/index.js';
+import {
+  defineBots,
+  describeBots,
+  findBots,
+  isBot,
+  offerBots,
+  RANDOM_BOT,
+  randomBot,
+} from '../src/index.js';
 
 describe('isBot', () => {
   it('accepts an object with a chooseCommand method', () => {
@@ -49,5 +57,25 @@ describe('findBots', () => {
 
   it('returns no bots for a module without them', () => {
     expect(findBots({}).size).toBe(0);
+  });
+});
+
+describe('offerBots', () => {
+  const listed = { getAvailableActions: () => [] };
+  const idsOf = (bots: Parameters<typeof offerBots>[1], game: object = listed) => [
+    ...offerBots(game, bots).keys(),
+  ];
+  const own = (id: string, name: string) => findBots({ default: [{ id, name, bot: randomBot }] });
+
+  it('adds the random player after the bots of a game that lists its actions', () => {
+    expect(idsOf(new Map())).toEqual(['Random']);
+    expect(idsOf(own('hard', 'Hard'))).toEqual(['hard', 'Random']);
+    expect(idsOf(own('hard', 'Hard'), {})).toEqual(['hard']);
+    expect(offerBots(listed, new Map()).get('Random')).toBe(RANDOM_BOT);
+  });
+
+  it('does not add it to a game with a random bot of its own', () => {
+    expect(idsOf(own('random', 'Any move'))).toEqual(['random']);
+    expect(idsOf(own('easy', 'Random'))).toEqual(['easy']);
   });
 });
