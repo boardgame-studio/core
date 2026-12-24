@@ -68,6 +68,8 @@ The message names the file or the package that uses it. A module may use such a 
 
 A build in the default folder also writes `.bgs/build-source.json`, beside the bundle. It has the `contentHash` of the bundle, and in `files` the hash of each file of the game folder that the build used: `game.json`, the modules, the assets and guides, and each `package.json` and `tsconfig.json` that applies to them. Tests are not in it. A new file in one of its `folders` counts as a change too, also when the folder did not exist: these are the standard places that the game does not use yet. A host that gets the whole game folder compares these hashes to tell whether the build is out of date, which file times cannot tell after a branch switch. When its `contentHash` is of another bundle, it says nothing.
 
+Its `compareWith` is for the next build: the version, the players, the version of the rules and the options, so that `bgs build` can say when a change needs a major version. `findBreakingChanges` of the SDK compares them, and the platform uses it too.
+
 It is not a part of the bundle: sources that differ in a comment give the same bundle, and the names of the source files are not for players.
 
 ## Loading a bundle

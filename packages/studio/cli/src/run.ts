@@ -17,7 +17,7 @@ import { startStudioServer } from './server/studio-server.js';
 import { createGame } from './create/create-game.js';
 import { playGame } from './play/play-game.js';
 import { buildGame } from './build/build-game.js';
-import { changeOf, chooseVersion, terminalQuestion } from './build/choose-version.js';
+import { changeOf, chooseVersion, findBreak, terminalQuestion } from './build/choose-version.js';
 import { describeReport, simulateGame } from './simulate/simulate-game.js';
 import { keepUploadKey } from './upload/login.js';
 import { findPlatform } from './upload/platform.js';
@@ -135,14 +135,20 @@ async function build(folder: string, values: ReturnType<typeof parse>['values'])
   const change = changeOf(values);
   // Checked first: a missing key must not show up after the build.
   const platform = values.upload ? findPlatform(new SettingsStore()) : null;
-  const { text, undo } = await chooseVersion(folder, change, terminalQuestion());
-  if (text !== null) console.log(text);
+  let undo = (): void => undefined;
   let built;
   try {
     built = await buildGame(folder, {
       out: values.out,
       log: (line) => {
         console.log(line);
+      },
+      chooseVersion: async (facts, before) => {
+        const broken = findBreak(facts, before);
+        const chosen = await chooseVersion(folder, change, terminalQuestion(), broken);
+        undo = chosen.undo;
+        if (chosen.text !== null) console.log(chosen.text);
+        return chosen.version;
       },
     });
   } catch (error) {

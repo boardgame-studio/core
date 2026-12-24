@@ -13,9 +13,11 @@ import {
   BUNDLE_MANIFEST,
   BUNDLE_VERSION,
   contentOfBundle,
+  describeOptions,
   listUnusedPlaces,
   nameBundle,
   type BundleManifest,
+  type GameFacts,
   type GameManifest,
 } from '@boardgame-studio/sdk';
 import {
@@ -29,7 +31,13 @@ import {
   type InstalledRenderer,
   type Project,
 } from '@boardgame-studio/studio-project';
-import { SourceFiles, writeBuildSource } from './build-source.js';
+import {
+  nextVersionFacts,
+  readVersionFacts,
+  SourceFiles,
+  writeBuildSource,
+  type VersionFacts,
+} from './build-source.js';
 import { gamePeers } from './game-peers.js';
 import { readAnalytics } from './read-analytics.js';
 import { sandboxCheck } from './sandbox-check.js';
@@ -41,6 +49,14 @@ export interface BuildOptions {
   readonly out?: string | undefined;
   /** Shows what the build does. The default writes nothing. */
   readonly log?: (line: string) => void;
+  /**
+   * Chooses the version of the build, as soon as the rules are built and say what changed since the
+   * build before. The default is the version in `game.json`.
+   */
+  readonly chooseVersion?: (
+    facts: GameFacts,
+    before: VersionFacts | undefined,
+  ) => Promise<string | undefined>;
 }
 
 export interface BuildResult {
@@ -60,20 +76,45 @@ export const BUNDLE_FOLDER = '.bgs/bundle';
  * which source it used, in `.bgs/build-source.json`. Throws a `Problem` that says what is wrong.
  */
 export async function buildGame(folder: string, options: BuildOptions = {}): Promise<BuildResult> {
-  const log = options.log ?? (() => undefined);
   const project = readProject(folder);
   const out = path.resolve(options.out ?? path.join(project.folder, BUNDLE_FOLDER));
   prepareFolder(out);
+  try {
+    return await buildInto(out, project, options);
+  } catch (error) {
+    // Half a bundle would look like files of someone else to the next build.
+    if (!existsSync(path.join(out, BUNDLE_MANIFEST))) rmSync(out, { recursive: true, force: true });
+    throw error;
+  }
+}
+
+async function buildInto(
+  out: string,
+  project: Project,
+  options: BuildOptions,
+): Promise<BuildResult> {
+  const log = options.log ?? (() => undefined);
   log(describeParts(project.manifest));
   for (const note of inspectFolder(project.folder).notes) log(`Note: ${note}`);
-  if (project.manifest.manifestVersion === 4 && project.manifest.version === undefined) {
-    log('Note: The game has no version. Add one to game.json, such as "version": "0.1.0".');
-  }
   const source = new SourceFiles(project.folder);
   source.add(path.join(project.folder, 'game.json'));
 
   log(`Building the rules${project.manifest.bots === undefined ? '' : ' and the bots'}…`);
   await buildRules(project, out, source);
+  // The rules know their version, how many players they need, and the options.
+  const { game } = await loadRules(project, out);
+  const facts: GameFacts = {
+    players: { min: game.players.min, max: game.players.max },
+    rulesVersion: game.version,
+    optionsSchema: describeOptions(game.optionsSchema),
+  };
+  const before = readVersionFacts(project.folder);
+  const version = options.chooseVersion
+    ? await options.chooseVersion(facts, before)
+    : project.manifest.version;
+  if (project.manifest.manifestVersion === 4 && version === undefined) {
+    log('Note: The game has no version. Add one to game.json, such as "version": "0.1.0".');
+  }
   if (project.manifest.metrics !== undefined) {
     log('Building the metrics…');
     await buildMetrics(project, project.manifest.metrics, out, source);
@@ -101,8 +142,6 @@ export async function buildGame(folder: string, options: BuildOptions = {}): Pro
       listBundleFiles(out).map((file) => [file, hashBytes(readFileSync(path.join(out, file)))]),
     ),
   );
-  // The rules know their version and how many players they need.
-  const { game } = await loadRules(project, out);
   const { manifest: gameManifest, plugins } = project;
   // The images are assets too, so the bundle has them already.
   const imageOf = (file: string | undefined) => {
@@ -114,11 +153,11 @@ export async function buildGame(folder: string, options: BuildOptions = {}): Pro
   const content: Omit<BundleManifest, 'contentHash'> = {
     bundleVersion: BUNDLE_VERSION,
     id: game.id,
-    ...(gameManifest.version === undefined ? {} : { version: gameManifest.version }),
-    rulesVersion: game.version,
+    ...(version === undefined ? {} : { version }),
+    rulesVersion: facts.rulesVersion,
     name: gameManifest.name,
     description: gameManifest.description,
-    players: { min: game.players.min, max: game.players.max },
+    players: facts.players,
     platform: gameManifest.platform,
     plugins: plugins.map(({ manifest: plugin, packageName, version }) => ({
       id: plugin.id,
@@ -158,6 +197,7 @@ export async function buildGame(folder: string, options: BuildOptions = {}): Pro
         ...(gameManifest.assets === undefined ? [] : [gameManifest.assets]),
         ...listUnusedPlaces(gameManifest),
       ],
+      compareWith: nextVersionFacts(before, version === undefined ? undefined : { version, facts }),
     });
   }
   return { folder: out, manifest, name: nameBundle(manifest) };

@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Plugin } from 'vite';
+import { findBreakingChanges, mayBreak, type GameFacts } from '@boardgame-studio/sdk';
 import { hashBytes, sortRecord } from '@boardgame-studio/studio-project';
 
 /** Where a build says which source it came from, in the game folder. */
@@ -19,6 +20,14 @@ export interface BuildSource {
   readonly files: Readonly<Record<string, string>>;
   /** Folders where a new file belongs to the build too: the assets. */
   readonly folders: readonly string[];
+  /** The build that the next one is compared with. An older `bgs` did not write it. */
+  readonly compareWith?: VersionFacts | undefined;
+}
+
+/** What a version of the game was like. */
+export interface VersionFacts {
+  readonly version: string;
+  readonly facts: GameFacts;
 }
 
 /** Files that a build reads for the modules in their folder and below. */
@@ -74,6 +83,31 @@ export class SourceFiles {
       ),
     );
   }
+}
+
+/** The build that the next one is compared with, or `undefined` when there is none. */
+export function readVersionFacts(folder: string): VersionFacts | undefined {
+  try {
+    const text = readFileSync(path.join(folder, BUILD_SOURCE), 'utf8');
+    return (JSON.parse(text) as BuildSource).compareWith;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * What the build after this one is compared with. A change that breaks stays known until the
+ * version says so, so that one build with the old version does not hide it.
+ */
+export function nextVersionFacts(
+  before: VersionFacts | undefined,
+  now: VersionFacts | undefined,
+): VersionFacts | undefined {
+  if (before === undefined || now === undefined) return now ?? before;
+  const isHidden =
+    !mayBreak(before.version, now.version) &&
+    findBreakingChanges(before.facts, now.facts).length > 0;
+  return isHidden ? before : now;
 }
 
 export function writeBuildSource(folder: string, source: BuildSource): void {

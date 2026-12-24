@@ -14,6 +14,12 @@ export {
 } from './bot.js';
 export { findAssets } from './assets.js';
 export {
+  findBreakingChanges,
+  mayBreak,
+  nextBreakingVersion,
+  type GameFacts,
+} from './breaking-changes.js';
+export {
   dealCards,
   drawCards,
   removeCards,
