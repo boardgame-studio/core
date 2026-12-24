@@ -43,6 +43,13 @@ A plugin brings parts that several games need, such as a deck of cards: their lo
 - **A change of a file loads the page again,** and the match repeats its commands with the new code. When the new rules refuse one, the match continues from the revision before it, and the Studio says why.
 - The Studio is made for Chrome.
 
+Who may ask the local server for what:
+
+- **Only this computer reaches it.** It listens on `127.0.0.1`, and refuses a request that names another host, so a website cannot give its own name this address.
+- **Only the Studio and programs on this computer use its API.** A request from another website or from the page of a game is refused by its origin, and a change must be JSON. There is no sign-in: whoever runs programs here is the developer.
+- **Keys stay in the server.** They are in a file that only the developer can read, outside every game folder, and the API says only whether there is one.
+- **It is not made for a network.** A server that others reach needs what this one leaves out: it must know who asks, take the player from that and never from a command, limit how much each person sends, and keep a record of changes.
+
 **This is no sandbox.** A game and its plugins run with the permissions of the developer, like every project that is installed from npm. The page of the game cannot reach the Studio, but the build can read your files. Open only games that you trust. The [sandbox](bundles.md) is for bundles.
 
 ## The layout of this repository
