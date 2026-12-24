@@ -34,7 +34,7 @@ Every package of the platform has the scope `@boardgame-studio` and a name of th
 
 ## Plugins
 
-A plugin is one package with a subpath export for each of its levels: `core`, `dom` and `pixi`. [PLUGINS.md](PLUGINS.md) explains how to use and write one.
+A plugin is one package with a subpath export for each of its levels: `core`, `dom`, `pixi` and `playcanvas`. [PLUGINS.md](PLUGINS.md) explains how to use and write one.
 
 | Package                | Folder                  | What it is for                                                      |
 | ---------------------- | ----------------------- | ------------------------------------------------------------------- |

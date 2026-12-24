@@ -359,6 +359,12 @@ importers:
         specifier: workspace:*
         version: link:../../packages/sdk
 
+  plugins/playcanvas:
+    devDependencies:
+      playcanvas:
+        specifier: 2.25.0
+        version: 2.25.0
+
   plugins/playing-cards:
     devDependencies:
       '@boardgame-studio/renderer-kit-dom':
@@ -1493,6 +1499,9 @@ packages:
   '@types/semver@7.8.0':
     resolution: {integrity: sha512-1mAINjtQCXXeLkJ9ehXkwOcBpqtLxiVtKhpUf83DdRNdQKV0iXZpaHYqRr7nj+wvxuJzoAmAwXI+sCNMv1CzLQ==}
 
+  '@types/webxr@0.5.24':
+    resolution: {integrity: sha512-h8fgEd/DpoS9CBrjEQXR+dIDraopAEfu4wYVNY2tEPwk60stPWhvZMf4Foo5FakuQ7HFZoa8WceaWFervK2Ovg==}
+
   '@typescript-eslint/eslint-plugin@8.76.0':
     resolution: {integrity: sha512-zZlTnZBaPtAuFcbFsFjUU5DcAj47rn4YH6I1gmIt9KqWYwsSjVDM6Sw/HlahpynfX/a2tTu3ybRCqUeuLMWS2g==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
@@ -2173,6 +2182,10 @@ packages:
 
   pixi.js@8.23.0:
     resolution: {integrity: sha512-RkWSwo+mAR0d7MKnJ20IjKkWGPdFh1C0adBRYYLa+SGdxTfbrr6RnQyZZRwjBaG/bDAIQqgBcTBbiNsN6iKFVQ==}
+
+  playcanvas@2.25.0:
+    resolution: {integrity: sha512-NTZk9uXrWul3pWalhOMMtjHAAFYiRh87Wu0pDnHJa6Q0K6RfhFD4ApZZ6IahXbqVRot2tijA3kEr0MfYmulfZg==}
+    engines: {node: '>=18.3.0'}
 
   playwright-core@1.66.0:
     resolution: {integrity: sha512-VjAtmvoI0E5oNYeas7l4sVNybr2Q0fW67YLQGdXQgYvG4YV2DivtSDRaKnVuJuRYhqE6lBs/Mbq7B0FELupSjA==}
@@ -3780,6 +3793,8 @@ snapshots:
 
   '@types/semver@7.8.0': {}
 
+  '@types/webxr@0.5.24': {}
+
   '@typescript-eslint/eslint-plugin@8.76.0(@typescript-eslint/parser@8.76.0(eslint@10.17.0)(typescript@6.0.3))(eslint@10.17.0)(typescript@6.0.3)':
     dependencies:
       '@eslint-community/regexpp': 4.12.4
@@ -4452,6 +4467,10 @@ snapshots:
       ismobilejs: 1.1.1
       parse-svg-path: 0.2.0
       tiny-lru: 11.4.7
+
+  playcanvas@2.25.0:
+    dependencies:
+      '@types/webxr': 0.5.24
 
   playwright-core@1.66.0: {}
 

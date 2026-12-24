@@ -167,7 +167,7 @@ A client may use any library. Three optional kits have parts that clients often 
 
 Each kit also re-exports `describeTurn` from `renderer-protocol`. It says whose turn it is, or how the match ended, in the same words in every client.
 
-Plugins can add parts for their game elements, such as playing cards, in their `dom` and `pixi` levels. A game can share code between its own clients in `client/shared`. [decisions/clients.md](decisions/clients.md) explains why there is no toolkit that draws a whole game.
+Plugins can add parts for their game elements, such as playing cards, in their `dom` and `pixi` levels. For 3D there is the [PlayCanvas plugin](PLUGINS.md#playcanvas). A game can share code between its own clients in `client/shared`. [decisions/clients.md](decisions/clients.md) explains why there is no toolkit that draws a whole game.
 
 ## Tests without the rules
 
