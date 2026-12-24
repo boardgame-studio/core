@@ -11,7 +11,7 @@ export function createSeed(): string {
 }
 
 /** The first seat is for the developer, and the others are for computer players, if possible. */
-export function createSeat({ bots }: GameInfo, index: number): Seat {
+function createSeat({ bots }: GameInfo, index: number): Seat {
   return { name: `Player ${index + 1}`, bot: index === 0 ? null : (bots[0]?.id ?? null) };
 }
 

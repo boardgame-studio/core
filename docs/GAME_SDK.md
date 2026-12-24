@@ -326,7 +326,7 @@ export default defineMetrics([
 - `best` says which player is ahead: the one with the `highest` or the `lowest` number. With `timeline`, the report shows how often the leader wins.
 - Raise `version` when you change what a metric means, so that nobody compares two different things.
 
-`bgs build` measures a match, so a metric that breaks stops the build. In a real match, a metric that breaks is left out, and the rest of the report stays. Players never see a report, but you see values from hidden information if you track them. [ADR 21](ADR/0021-match-reports.md) explains the design.
+`bgs build` measures a match, so a metric that breaks stops the build. In a real match, a metric that breaks is left out, and the rest of the report stays. Players never see a report, but you see values from hidden information if you track them. [decisions/reports.md](decisions/reports.md) explains the design.
 
 ## Simulations and their charts
 
@@ -424,7 +424,7 @@ Do not store the generator in the state. The engine saves and restores it for yo
 
 ## Determinism
 
-The same version, players, options, seed, and commands must always produce the same match. Replays, undo, and simulations depend on it. [ADR 2](ADR/0002-determinism.md) explains the rules in full.
+The same version, players, options, seed, and commands must always produce the same match. Replays, undo, and simulations depend on it. [decisions/rules.md](decisions/rules.md) explains the rules in full.
 
 | Do not use                                | Use instead                            |
 | ----------------------------------------- | -------------------------------------- |

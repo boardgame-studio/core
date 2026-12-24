@@ -2,6 +2,5 @@ dist/
 .tsbuild/
 coverage/
 pnpm-lock.yaml
-docs/history/
 packages/studio/cli/pages/
 packages/studio/cli/template/

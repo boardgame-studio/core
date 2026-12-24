@@ -83,7 +83,7 @@ const OPEN = 1;
  * gets the same session as in a local match, so it needs no change.
  *
  * - After every connection, the server sends the newest update first. A picture without events is
- *   complete (ADR 12), so a reconnect restores the right view.
+ *   complete (docs/decisions/clients.md), so a reconnect restores the right view.
  * - A lost connection is opened again, with a new ticket, after a wait that doubles each time.
  * - Commands that the server has not answered are sent again with the same IDs after a reconnect.
  *   The server applies a command ID once, and a newer revision answers every older command.

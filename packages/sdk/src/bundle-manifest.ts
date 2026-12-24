@@ -4,9 +4,9 @@ import { GAME_ID } from './game-definition.js';
 import { capability, versionRange, gameVersion } from './manifest.js';
 
 /**
- * The version of the bundle format (ADR 13). Version 2 calls `agents` `bots`. Version 3 adds the
- * cover and the background, and its content hash covers the whole manifest (ADR 23). A host also
- * reads every version before, and refuses a version that it does not know (ADR 16).
+ * The version of the bundle format (docs/decisions/bundles.md). Version 2 calls `agents` `bots`. Version 3 adds the
+ * cover and the background, and its content hash covers the whole manifest (docs/decisions/projects.md). A host also
+ * reads every version before, and refuses a version that it does not know (docs/decisions/open-core.md).
  */
 export const BUNDLE_VERSION = 3;
 
@@ -101,7 +101,7 @@ const firstBundleManifestSchema = withoutImages
   });
 
 /**
- * The manifest of a game bundle: what `bgs build` writes, and what a host reads first (ADR 13).
+ * The manifest of a game bundle: what `bgs build` writes, and what a host reads first (docs/decisions/bundles.md).
  * Everything else in the bundle is listed in `files` with its hash.
  */
 export type BundleManifest = z.infer<typeof bundleManifestSchema>;

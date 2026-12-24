@@ -34,8 +34,3 @@ export async function bundleGame(rules: string, bots?: string): Promise<BundleSo
     bots: code('bots.js'),
   };
 }
-
-/** A bundle written by hand, for the fixtures that try to break the sandbox. */
-export function handBundle(name: string, rules: string, bots: string | null = null): BundleSource {
-  return { contentHash: `hand-${name}`, rules, bots };
-}

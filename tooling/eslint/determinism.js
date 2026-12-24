@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { folderOf } from '../workspace.js';
-const reason = 'Game rules must be deterministic. See docs/ADR/0002-determinism.md.';
+const reason = 'Game rules must be deterministic. See docs/decisions/rules.md.';
 const restrict = (items, advice) =>
   items.map((item) => ({ ...item, message: `${advice} ${reason}` }));
 

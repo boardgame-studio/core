@@ -1,6 +1,6 @@
 # Plugins
 
-A plugin is a library of game elements that several games can use, such as playing cards. It brings their logic, their look, and their images into the game. It does not change the Studio. [ADR 7](ADR/0007-plugins.md) explains the decisions.
+A plugin is a library of game elements that several games can use, such as playing cards. It brings their logic, their look, and their images into the game. It does not change the Studio. [decisions/projects.md](decisions/projects.md) says why.
 
 ## Use a plugin
 
@@ -129,7 +129,7 @@ A test of this repository installs the plugin of this page in a game and checks 
 
 While the plugin is a folder on your computer, the Studio loads the game again after each change of its code, its assets, and `plugin.json`. Before you publish a plugin, compile it to JavaScript, because Node.js does not run TypeScript from `node_modules`.
 
-The code of a plugin follows the same rules as the code of a game. The `core` level must be [deterministic](ADR/0002-determinism.md).
+The code of a plugin follows the same rules as the code of a game. The `core` level must be [deterministic](decisions/rules.md).
 
 ## Plugins of the platform
 
@@ -143,7 +143,7 @@ The code of a plugin follows the same rules as the code of a game. The `core` le
 | `dom`  | `createCard` makes a face as an element or a button, `createCardBack` a back with the image, and `CARD_STYLES` their look, sized by `--card-width`                              |
 | `pixi` | `createCardFace` and `createCardBack` draw a card, `FaceCard` is a face with an outline, `CardStack` a back with a number, and `spreadCards` gives the places of cards in a row |
 
-The `dom` and `pixi` levels are libraries of helpers, as [ADR 10](ADR/0010-no-scene-toolkit.md) says. They have no hand, no table and no layout: each game decides where its cards are and how a player plays them.
+The `dom` and `pixi` levels are libraries of helpers, as [decisions/clients.md](decisions/clients.md) says. They have no hand, no table and no layout: each game decides where its cards are and how a player plays them.
 
 ### Board graph
 

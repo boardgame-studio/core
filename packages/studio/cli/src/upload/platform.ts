@@ -5,7 +5,7 @@ import { Problem, type SettingsStore } from '@boardgame-studio/studio-project';
 /** The variable with the secret key that may add results and builds to the games of its owner. */
 export const UPLOAD_KEY = 'BGS_UPLOAD_KEY';
 /** The variable with the address of another platform, such as one for tests. */
-export const PLATFORM_URL = 'BGS_PLATFORM_URL';
+const PLATFORM_URL = 'BGS_PLATFORM_URL';
 
 const DEFAULT_PLATFORM = 'https://cardboardgames.dev';
 /** In milliseconds. A report has a few megabytes at most, and a build has all of its images. */

@@ -165,7 +165,7 @@ describe('hostile bundles', () => {
         if (!outcome.ok || outcome.result.outcome !== 'committed') throw new Error('No start.');
         return (outcome.result.savedMatch.state as { seen: string[] }).seen;
       };
-      // This is the risk ADR 14 accepts for one isolate per bundle: the second match sees the first.
+      // This is the risk docs/decisions/bundles.md accepts for one isolate per bundle: the second match sees the first.
       await seenBy(provider, ['secret-a', 'secret-b']);
       expect(await seenBy(provider, ['ana', 'boris'])).toEqual(['secret-a', 'secret-b']);
       // A fresh worker for each step keeps nothing.

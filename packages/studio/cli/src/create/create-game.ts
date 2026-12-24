@@ -90,7 +90,7 @@ export function createGame(
 }
 
 /** The clients that `bgs create --client` can add. */
-export function listClientTemplates(): string[] {
+function listClientTemplates(): string[] {
   return readdirSync(CLIENT_TEMPLATES).sort();
 }
 

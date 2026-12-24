@@ -48,7 +48,7 @@ const isHidden = (name: string) => name.startsWith('.');
  * Completes `game.json` with what is in the standard places of the folder, and checks that every
  * part is there. From version 4 a part that `game.json` leaves out is in its standard place; before
  * that, the game does not have it. The build, the Studio and a host use it, so a folder is refused
- * for the same reasons everywhere (ADR 23).
+ * for the same reasons everywhere (docs/decisions/projects.md).
  */
 export function completeManifest(written: WrittenManifest, folder: GameFolder): CompletedManifest {
   const problems: string[] = [];

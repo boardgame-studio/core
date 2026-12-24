@@ -11,7 +11,7 @@ export type { AnyGame };
 export type AnyRenderer = AnyRendererOf<BrowserHost>;
 
 /** A renderer from `game.json`. Its code loads only when the page uses it. */
-export interface RendererModule {
+interface RendererModule {
   readonly name: string;
   readonly kind: 'browser' | 'terminal';
   readonly load: () => Promise<Readonly<Record<string, unknown>>>;

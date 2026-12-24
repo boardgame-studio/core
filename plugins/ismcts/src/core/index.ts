@@ -77,7 +77,7 @@ export function createSearchBot<State, Command extends GameCommand, View>(
 ): Bot<View, Command> {
   return {
     async chooseCommand(choice) {
-      // It thinks in a worker of the page, so it needs no pauses, and uses no timers (ADR 13).
+      // It thinks in a worker of the page, so it needs no pauses, and uses no timers (docs/decisions/bundles.md).
       return searchCommand(model, settings, choice);
     },
   };

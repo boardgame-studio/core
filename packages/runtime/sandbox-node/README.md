@@ -1,6 +1,6 @@
 # @boardgame-studio/runtime-sandbox-node
 
-Runs a game bundle's steps in a Node.js worker thread, for local and self-hosted servers. It implements the contract of `@boardgame-studio/runtime-sandbox`: a deadline that stops the worker, size limits, and no environment variables, network or file system for the bundle. The decision is [ADR 14](https://github.com/boardgame-studio/core/blob/main/docs/ADR/0014-sandbox.md).
+Runs a game bundle's steps in a Node.js worker thread, for local and self-hosted servers. It implements the contract of `@boardgame-studio/runtime-sandbox`: a deadline that stops the worker, size limits, and no environment variables, network or file system for the bundle. The decision is [decisions/bundles.md](https://github.com/boardgame-studio/core/blob/main/docs/decisions/bundles.md).
 
 A worker thread is a light sandbox: it shares the process with the host. Use it for code you mostly trust, such as your own games. The hosted platform runs bundles in Cloudflare's isolates instead.
 

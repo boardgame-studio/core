@@ -10,7 +10,7 @@ import {
 import type { GameManifest } from '@boardgame-studio/sdk';
 
 /** A file of an asset. */
-export interface AssetPlace {
+interface AssetPlace {
   /** The absolute path of the file. */
   readonly file: string;
   /** The path to show, such as `client/assets/board.svg` or `@scope/plugin/assets/back.svg`. */

@@ -64,7 +64,7 @@ export interface Bundle {
 }
 
 /**
- * Reads a game bundle that `bgs build` wrote (ADR 13): checks its manifest, the version of the
+ * Reads a game bundle that `bgs build` wrote (docs/decisions/bundles.md): checks its manifest, the version of the
  * platform, and the hash of every file. Throws a `Problem` that says what is wrong.
  */
 export function readBundle(givenFolder: string): Bundle {

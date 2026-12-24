@@ -1,6 +1,6 @@
 # Packages
 
-Every package of the platform has the scope `@boardgame-studio` and a name of the form `<group>-<name>`. The group is also its folder: `packages/renderer/kit-dom` is `renderer-kit-dom`. [ADR 9](ADR/0009-repository-layout.md) explains the rule.
+Every package of the platform has the scope `@boardgame-studio` and a name of the form `<group>-<name>`. The group is also its folder: `packages/renderer/kit-dom` is `renderer-kit-dom`.
 
 ## For game developers
 
@@ -13,7 +13,7 @@ Every package of the platform has the scope `@boardgame-studio` and a name of th
 | `renderer-kit-pixi`     | `packages/renderer/kit-pixi`     | Optional parts for clients drawn with Pixi: the stage, a camera, tweens, input     |
 | `renderer-kit-terminal` | `packages/renderer/kit-terminal` | Optional parts for clients in a terminal: numbered answers, questions, tables      |
 | `renderer-testkit`      | `packages/renderer/testkit`      | Tests of clients without the rules: send updates, read commands and output         |
-| `studio-cli`            | `packages/studio/cli`            | The `bgs` command: `create`, `dev`, `studio`, `play` and `build`                   |
+| `studio-cli`            | `packages/studio/cli`            | The `bgs` command: `create`, `dev`, `studio`, `play`, `build` and `simulate`       |
 
 ## Inside the platform
 
@@ -24,7 +24,7 @@ Every package of the platform has the scope `@boardgame-studio` and a name of th
 | `runtime-headless`     | `packages/runtime/headless`     | Plays whole matches without a client, for tests and computer players                                                                                                                                                                                                                                                       |
 | `runtime-batch`        | `packages/runtime/batch`        | Plays many matches of one experiment with bots: seats, seeds, failures, metrics and reports, and any match again as a replay. `playInSandbox` plays whole matches inside a sandbox, `recordInSandbox` records one to watch it again, also from its moves alone, and `checkMatches` and `checkRecording` check them outside |
 | `runtime-local`        | `packages/runtime/local`        | A match on one device with a client: the game page and `bgs play` use it. Its `MatchLoop` (bots, time limits, the wait for `shown`) knows no screen                                                                                                                                                                        |
-| `runtime-sandbox`      | `packages/runtime/sandbox`      | The contract for running a bundle's steps in a sandbox: requests, results, limits, the code that runs inside, `checkStepResult` for the trusted side, and `checkConformance`, which every provider passes (ADR 14)                                                                                                         |
+| `runtime-sandbox`      | `packages/runtime/sandbox`      | The contract for running a bundle's steps in a sandbox: requests, results, limits, the code that runs inside, `checkStepResult` for the trusted side, and `checkConformance`, which every provider passes ([decisions/bundles.md](decisions/bundles.md))                                                                   |
 | `runtime-sandbox-node` | `packages/runtime/sandbox-node` | Runs a bundle's steps in Node.js worker threads, with a deadline and no imports, environment or network, for local and self-hosted servers                                                                                                                                                                                 |
 | `runtime-remote`       | `packages/runtime/remote`       | Plays a hosted match in a browser: a renderer session over a WebSocket, with reconnect and the connection status                                                                                                                                                                                                           |
 | `studio-protocol`      | `packages/studio/protocol`      | The messages and the API between the Studio, the game page and the CLI, and `checkGame` for the modules of a game                                                                                                                                                                                                          |
@@ -44,4 +44,4 @@ A plugin is one package with a subpath export for each of its levels: `core`, `d
 
 ## Games
 
-The example games live in `games/`, a workspace of its own that installs the packages above as packed files. Each game has a `core` package with the rules, and its clients in `client/`, such as `client/dom` or `client/terminal`. Their packages have the name of the game, such as `three-fronts` and `three-fronts-dom`, without the scope. The [README of the games](../games/README.md) explains how to work with them.
+The reference games are in a repository of their own, [boardgame-studio/games](https://github.com/boardgame-studio/games), and install the packages above from npm. Each game has a `core` package with the rules, and its clients in `client/`. Their packages have the name of the game, such as `three-fronts` and `three-fronts-dom`, without the scope.

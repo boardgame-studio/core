@@ -10,7 +10,7 @@ bgs create my-game
 
 The command creates a folder with Pig, a small dice game with rules, an HTML client, assets, and tests. It needs no network and no git. With `--git`, it also starts a git repository. `--name` sets the name of the game.
 
-The folder is a pnpm workspace in the layout of [ADR 9](ADR/0009-repository-layout.md):
+The folder is a pnpm workspace in the layout of every game ([decisions/projects.md](decisions/projects.md)):
 
 - `game.json` says what the game is: its name, description, plugins and tags. Its `id` must equal the `id` in the rules. The parts of the game are in [standard places](#the-game-folder), so the file does not list them. The folder of the game gives its address in the Studio, so two games with the same `id` can be open together, and each keeps its own settings.
 - `core` has the rules and their tests. It knows nothing about the screen.
@@ -23,7 +23,7 @@ The folder is a pnpm workspace in the layout of [ADR 9](ADR/0009-repository-layo
 
 ## The game folder
 
-The Studio and `bgs build` find each part of a game in its standard place. The decision is [ADR 23](ADR/0023-game-folder.md).
+The Studio and `bgs build` find each part of a game in its standard place. The decision is [decisions/projects.md](decisions/projects.md).
 
 | Part       | Place                                             | Notes                                                                                                       |
 | ---------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
@@ -87,10 +87,10 @@ To use a package, or to choose the names and the order, list the clients in `gam
 ```
 
 - `package` is an npm package, and a dependency of the game, as a plugin is. It can live in another folder or repository, for example with `pnpm add ../pig-text`.
-- `module` is a file of the game folder. It can be in a package of its own inside the game, as in the layout of [ADR 9](ADR/0009-repository-layout.md): the Studio finds the dependencies of each file from its nearest `package.json`, and the SDK and the plugins from the package of the rules.
+- `module` is a file of the game folder. It can be in a package of its own inside the game, as the clients in the standard places are: the Studio finds the dependencies of each file from its nearest `package.json`, and the SDK and the plugins from the package of the rules.
 - `kind` is `browser` or `terminal`. The Studio runs `browser` renderers, and `bgs play` runs `terminal` ones.
 
-The default export is a renderer from `defineRenderer`. [CLIENTS.md](CLIENTS.md) explains how to write one. A game without clients shows a list of its commands. [ADR 8](ADR/0008-renderer-owns-experience.md) explains the boundary between the core and a renderer.
+The default export is a renderer from `defineRenderer`. [CLIENTS.md](CLIENTS.md) explains how to write one. A game without clients shows a list of its commands. [decisions/clients.md](decisions/clients.md) explains the boundary between the core and a renderer.
 
 ## Build a bundle
 

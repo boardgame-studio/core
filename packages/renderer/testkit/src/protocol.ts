@@ -305,7 +305,7 @@ async function runChecks<View, Command, Event>(
     const withoutEvents = readText();
     if (withEvents !== withoutEvents) {
       throw new Error(
-        `The renderer shows other text for an update without its events (ADR 12).\nWith events: ${withEvents}\nWithout: ${withoutEvents}`,
+        `The renderer shows other text for an update without its events. Every update is a snapshot (docs/CLIENTS.md).\nWith events: ${withEvents}\nWithout: ${withoutEvents}`,
       );
     }
   }

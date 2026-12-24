@@ -1,6 +1,6 @@
 # Accessibility
 
-Each client of a game decides how a player reads it and plays it, as [ADR 8](ADR/0008-renderer-owns-experience.md) says. The kits give a client the parts that make this easy. This document describes those parts, what a client must do, and what the platform does not do yet.
+Each client of a game decides how a player reads it and plays it, because the client owns the player's experience ([decisions/clients.md](decisions/clients.md)). The kits give a client the parts that make this easy. This document describes those parts, what a client must do, and what the platform does not do yet.
 
 ## A client in HTML
 

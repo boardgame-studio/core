@@ -2,7 +2,7 @@ import { pieceColorSchema, z } from '@boardgame-studio/sdk';
 import type { SavedMatch } from '@boardgame-studio/core-engine';
 
 /**
- * The messages between the Studio and the page that runs the game. See ADR 6.
+ * The messages between the Studio and the page that runs the game. See docs/decisions/projects.md.
  *
  * Increase the version when one side can no longer understand the other one.
  */

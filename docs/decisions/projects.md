@@ -1,0 +1,67 @@
+# Projects
+
+## A game is a folder
+
+A game is a folder with a `game.json` and a `package.json`, and nothing else is required. It can be a plain folder, a git repository, or one of several games in a repository. Playing, testing, saving and simulating work without git.
+
+```text
+hearts/
+├── game.json          # what the game is
+├── analytics.json     # which charts to show (optional)
+├── core/              # rules, bots, metrics and their tests. It knows nothing about pictures
+├── client/
+│   ├── shared/        # what several clients use: names, colors, the choice in progress
+│   ├── assets/        # images, with the cover and the background
+│   ├── dom/           # each client is a package of its own
+│   └── pixi/
+└── docs/guides/       # guides for the players
+```
+
+- **Each part has a standard place,** listed in [STUDIO.md](../STUDIO.md#the-game-folder). `game.json` says what the game is, and where a part is only when it is elsewhere. Only the rules are required.
+- **A mistake stops the build,** and the message names the file and what to do. A client that `game.json` leaves out is only mentioned, because an unfinished client is no mistake.
+- **One checker decides.** `completeManifest` of the SDK gets `game.json` and a way to look into the folder, so `bgs build`, `bgs dev` and the platform refuse a folder for the same reasons.
+- **Guides are in `docs/guides`,** and not in all of `docs`, so that the notes of a designer never reach the players by accident.
+- The id, the players and the version of the rules are in the game definition, because the engine needs them without a manifest. The `id` is in both, and must be the same.
+
+## A plugin is a library of game elements
+
+A plugin brings parts that several games need, such as a deck of cards: their logic, their look and their images. It does not extend the Studio.
+
+- It is one npm package with a `plugin.json`, and it does not have to be published. A folder is enough.
+- **It has levels, which are its exports:** `/core` for the mechanics, and `/dom` or `/pixi` for pictures. The core of a game may import only `/core`. The libraries of a picture level are optional peer dependencies, so a game that uses only `/core` does not install them.
+- **Only a game lists plugins,** so everybody who opens it gets the same ones. A bundle keeps their versions.
+- `plugin.json` says what the plugin adds, so a tool learns it without running code. An asset of a plugin has its id in front: `playing-cards:card-back`.
+
+## The Studio
+
+- **One Studio for all games.** It keeps a list of folders in the home folder of the developer. Each game has a stable address, `http://localhost:4700/games/<id>`.
+- **It does not know where a game comes from.** It gets everything through the API of the local server, and git is only an addition.
+- **The game runs in its own frame,** on another origin: `http://<id>.localhost:4700`. The Studio talks to it with messages of `studio-protocol`, in plain JSON, and both sides check their origin and content. So:
+  - the page of a game cannot use the API of the local server;
+  - a broken or half loaded game does not break the Studio, and an endless loop in the rules does not freeze it. After one, the Studio uses a new address, such as `<id>--2.localhost`;
+  - the Studio can give the page the size of a phone.
+- **A change of a file loads the page again,** and the match repeats its commands with the new code. When the new rules refuse one, the match continues from the revision before it, and the Studio says why.
+- The Studio is made for Chrome.
+
+**This is no sandbox.** A game and its plugins run with the permissions of the developer, like every project that is installed from npm. The page of the game cannot reach the Studio, but the build can read your files. Open only games that you trust. The [sandbox](bundles.md) is for bundles.
+
+## The layout of this repository
+
+| Folder       | What it holds                       |
+| ------------ | ----------------------------------- |
+| `packages/`  | The core, in groups                 |
+| `plugins/`   | Our plugins, one package each       |
+| `apps/`      | The Studio and the page of the game |
+| `templates/` | What `bgs create` copies            |
+
+A package in `packages/<group>/<name>` is `@boardgame-studio/<group>-<name>`. The one exception is `sdk`, the first package that a designer installs. The tools find packages by name in the workspace, and know no folders.
+
+The reference games are in a repository of their own and install the core from npm, so they use only what an outside designer can use. Tests here play the tiny games of `packages/core/test-games`.
+
+## What we chose not to do
+
+- **Finding parts anywhere in the folder:** a file that was moved or copied would change the game without a word.
+- **Each game must be a git repository:** it stops people who only try an idea.
+- **Plugins of the Studio, for all games:** the same game would then behave differently on two computers.
+- **Plugins that register themselves in code:** a tool would have to run a plugin to learn what it adds.
+- **The game inside the page of the Studio:** less code, but a broken game would break the Studio too.

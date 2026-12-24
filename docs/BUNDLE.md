@@ -1,6 +1,6 @@
 # The game bundle
 
-`bgs build` turns a game folder into a **bundle**: one folder that holds everything a host needs to run the game, without Vite, Node.js or the source. The decision is [ADR 13](ADR/0013-game-bundle.md). This page describes version 3 of the format.
+`bgs build` turns a game folder into a **bundle**: one folder that holds everything a host needs to run the game, without Vite, Node.js or the source. The decision is [decisions/bundles.md](decisions/bundles.md). This page describes version 3 of the format.
 
 ```sh
 bgs build games/hearts                # writes games/hearts/.bgs/bundle

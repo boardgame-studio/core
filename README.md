@@ -1,8 +1,22 @@
 # Boardgame Studio
 
-An open core for designing, simulating and playtesting digital board games on your own computer, in TypeScript. A hosted platform will be optional.
+An open core for designing, simulating and playtesting digital board games on your own computer, in TypeScript. A hosted platform is optional.
 
-The project is in an early phase, and there is nothing to install yet. Start with the [architecture](docs/ARCHITECTURE.md). The plan is in the [roadmap](docs/ROADMAP.md).
+The project is in an early phase: the packages are prereleases, and they still change often. To start a game, you need Node.js 24 and [pnpm](https://pnpm.io):
+
+```sh
+pnpm dlx @boardgame-studio/studio-cli@next create my-game
+cd my-game
+pnpm install
+pnpm dev # opens the game in the Studio
+```
+
+- [Studio guide](docs/STUDIO.md): the folder of a game, and the commands of `bgs`
+- [Game SDK guide](docs/GAME_SDK.md): the rules, bots, metrics and simulations
+- [Client guide](docs/CLIENTS.md), with [accessibility](docs/ACCESSIBILITY.md): what the player sees
+- [Plugin guide](docs/PLUGINS.md): parts that several games share
+- [Architecture](docs/ARCHITECTURE.md) and [decisions](docs/decisions/README.md): how it works, and why
+- [boardgame-studio/games](https://github.com/boardgame-studio/games): the reference games
 
 ## Development
 
@@ -21,7 +35,7 @@ Before the first `pnpm check`, download the browser for the tests with `pnpm exe
 
 The games and the platform can use this checkout instead of the packages on npm, with `pnpm core:link` in their repositories. Keep `pnpm build:watch` running here: they load the packages from `dist/`. It watches the TypeScript of the packages only; after a change to the Studio's pages or the game template, run `pnpm build` again.
 
-Applications live in `apps/`, libraries in `packages/`, plugins in `plugins/`, the starting point for a new game in `templates/game/`, and shared configuration in `tooling/`. [docs/PACKAGES.md](docs/PACKAGES.md) lists every package and what it is for. The example games in `games/` are a workspace of their own: they install the platform as packed packages, as a game outside this repository does. A new package also needs an entry in `tsconfig.json`, in `tsconfig.build.json`, and in `tooling/boundaries/layers.js`, which lists what each package may import. A new published package also needs its licence, a README and the fields that `tooling/packages.test.js` checks. [docs/RELEASING.md](docs/RELEASING.md) explains changesets and releases.
+Applications live in `apps/`, libraries in `packages/`, plugins in `plugins/`, the starting point for a new game in `templates/game/`, and shared configuration in `tooling/`. [docs/PACKAGES.md](docs/PACKAGES.md) lists every package and what it is for. A new package also needs an entry in `tsconfig.json`, in `tsconfig.build.json`, and in `tooling/boundaries/layers.js`, which lists what each package may import. A new published package also needs its licence, a README and the fields that `tooling/packages.test.js` checks. [docs/RELEASING.md](docs/RELEASING.md) explains changesets and releases.
 
 ## License
 

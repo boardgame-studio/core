@@ -4,7 +4,7 @@ import { parseSync, type Plugin } from 'vite';
 
 /**
  * Globals of a browser, of Node.js, of the network, and of the clock and timers of a host. Rules and
- * bots run with only the globals of ECMAScript (ADR 11, ADR 13).
+ * bots run with only the globals of ECMAScript (docs/decisions/open-core.md, docs/decisions/bundles.md).
  */
 const HOST_GLOBALS = new Set([
   'window',

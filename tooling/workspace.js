@@ -20,8 +20,8 @@ function readGlobs(root) {
 
 /**
  * Lists the packages of the workspace in `root`: the name from `package.json`, and the folder
- * relative to `root`, with `/`. A folder with `src` but without `package.json` gets the name that
- * ADR 9 gives its folder, so that a new package is found before it has one.
+ * relative to `root`, with `/`. A folder with `src` but without `package.json` gets the name
+ * that its folder gives, so that a new package is found before it has one.
  */
 export function listPackages(root) {
   const folders = readGlobs(root).flatMap((glob) =>
@@ -36,7 +36,7 @@ export function listPackages(root) {
         return name ? [{ name, folder, exports: exports ?? null }] : [];
       }
       if (!existsSync(path.join(root, folder, 'src'))) return [];
-      // The rule of ADR 9: packages/<group>/<name> is <group>-<name>.
+      // docs/decisions/projects.md: packages/<group>/<name> is <group>-<name>.
       const short = folder.startsWith('packages/')
         ? folder.slice('packages/'.length).replaceAll('/', '-')
         : path.posix.basename(folder);
