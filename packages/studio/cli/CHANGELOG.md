@@ -1,5 +1,20 @@
 # @boardgame-studio/studio-cli
 
+## 0.1.0-next.21
+
+### Patch Changes
+
+- [#139](https://github.com/boardgame-studio/core/pull/139) [`6ea3f08`](https://github.com/boardgame-studio/core/commit/6ea3f08a5138d2a237437ab14fc76747c8389734) Thanks [@maleksandar](https://github.com/maleksandar)! - Removes exports that nothing used. The documents of the project moved: the decisions are in `docs/decisions`, one document for each topic.
+- Updated dependencies [[`6ea3f08`](https://github.com/boardgame-studio/core/commit/6ea3f08a5138d2a237437ab14fc76747c8389734)]:
+  - @boardgame-studio/runtime-batch@0.1.0-next.21
+  - @boardgame-studio/core-engine@0.1.0-next.21
+  - @boardgame-studio/renderer-protocol@0.1.0-next.21
+  - @boardgame-studio/runtime-headless@0.1.0-next.21
+  - @boardgame-studio/runtime-local@0.1.0-next.21
+  - @boardgame-studio/sdk@0.1.0-next.21
+  - @boardgame-studio/studio-project@0.1.0-next.21
+  - @boardgame-studio/studio-protocol@0.1.0-next.21
+
 ## 0.1.0-next.20
 
 ### Patch Changes

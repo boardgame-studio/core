@@ -3,7 +3,7 @@
   "id": "playing-cards",
   "name": "Playing cards",
   "description": "A deck of 52 cards, with faces, names, and an image for the back.",
-  "platform": "^0.1.0-next.20",
+  "platform": "^0.1.0-next.21",
   "levels": ["core", "dom", "pixi"],
   "assets": "assets"
 }
