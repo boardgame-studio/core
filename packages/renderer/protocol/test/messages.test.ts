@@ -34,6 +34,11 @@ describe('messages from the core', () => {
     expect(hostMessageSchema.parse(refused)).toEqual(refused);
   });
 
+  it('accept the colors of the pieces', () => {
+    const colored = { ...update, colors: { ana: { id: 'red', name: 'Red', value: '#e53935' } } };
+    expect(hostMessageSchema.parse(colored)).toEqual(colored);
+  });
+
   it('accept the end of a match', () => {
     const ended = {
       ...update,
@@ -54,6 +59,7 @@ describe('messages from the core', () => {
     ['a missing result', { ...update, result: undefined }],
     ['an empty player', { ...update, playerId: '' }],
     ['a deadline of version 1', { ...update, remainingMs: undefined, deadline: 5 }],
+    ['a color without a value', { ...update, colors: { ana: { id: 'red', name: 'Red' } } }],
     ['negative remaining time', { ...update, remainingMs: -1 }],
     ['a refusal without a command ID', { ...refused, commandId: undefined }],
     ['a refusal without a code', { ...refused, refusal: { source: 'rules', message: 'No.' } }],

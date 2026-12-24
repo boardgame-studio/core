@@ -56,6 +56,13 @@ export function checkGame({ manifest, rules, bots }: GameModuleSet): LoadedGame 
       `game.json names the game "${manifest.id}", and its rules name it "${id}". Make them the same.`,
     );
   }
+  const { colors } = manifest;
+  const { max } = (game as unknown as AnyGame).players;
+  if (colors !== undefined && colors.length < max) {
+    throw invalid(
+      `game.json has ${String(colors.length)} colors, and ${String(max)} players can play. Add a color for each player.`,
+    );
+  }
   const notices = describeUpgrade(manifest, id);
   const { describeEvent } = rules;
   return {

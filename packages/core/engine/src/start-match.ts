@@ -1,6 +1,7 @@
 import {
   createRandom,
   PlatformError,
+  SPECTATOR_ID,
   z,
   type GameCommand,
   type GameDefinition,
@@ -72,6 +73,9 @@ export function checkPlayers(
   }
   if (new Set(players).size !== players.length) {
     throw new PlatformError('INVALID_PLAYERS', 'Every player needs a different ID.');
+  }
+  if (players.includes(SPECTATOR_ID)) {
+    throw new PlatformError('INVALID_PLAYERS', `A player cannot have the ID "${SPECTATOR_ID}".`);
   }
   return seal([...players], 'players');
 }

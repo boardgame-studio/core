@@ -1,4 +1,4 @@
-import { z } from '@boardgame-studio/sdk';
+import { pieceColorSchema, z } from '@boardgame-studio/sdk';
 import type { SavedMatch } from '@boardgame-studio/core-engine';
 
 /**
@@ -14,6 +14,8 @@ const seatSchema = z.preprocess(
     name: z.string().trim().min(1).max(40),
     /** The ID of the bot in this seat, or `null` for a person. */
     bot: z.string().nullable(),
+    /** The ID of a color of the game. Without it, the seat gets one that is free. */
+    color: z.string().exactOptional(),
   }),
 );
 export type Seat = z.infer<typeof seatSchema>;
@@ -107,6 +109,8 @@ const gameInfoSchema = z.object({
   players: z.object({ min: z.int(), max: z.int() }),
   /** The options as JSON Schema, or `null` when the schema has no equivalent. */
   optionsSchema: z.record(z.string(), z.unknown()).nullable(),
+  /** The colors that the pieces of a player can have. It is empty when there is no choice. */
+  colors: z.array(pieceColorSchema),
   /** The bots that a seat can have, in the order of the game. */
   bots: z.array(z.object({ id: z.string(), name: z.string(), description: z.string().nullable() })),
   /** The renderers from `game.json`. The first one that runs in a browser is the default. */

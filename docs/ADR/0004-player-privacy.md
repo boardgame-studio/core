@@ -58,7 +58,7 @@ Adapters receive filtered views and events in local play too. Leaks then appear 
 - Every game must write one more function, even when it has no secrets.
 - The test kit can look for leaks: change only the hidden state, and the player's data must stay the same.
 - Views are calculated per player, so the cost grows with the number of players.
-- Spectators are not supported yet. They would need their own view with no hidden information.
+- Spectators see only what every player knows (2026-12-24). A host cannot calculate that from the views of the players, because each has its own shape, so the game writes it: `spectators.getView` and `spectators.getEvent`. The privacy check of the test kit counts the secrets of all players for a spectator. A game without `spectators` cannot be watched.
 
 ## Alternatives considered
 

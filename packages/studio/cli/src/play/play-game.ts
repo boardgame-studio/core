@@ -2,7 +2,13 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import type { Readable, Writable } from 'node:stream';
 import { runnerImport } from 'vite';
-import { PlatformError, randomBot, type AnyBot, type PlayerId } from '@boardgame-studio/sdk';
+import {
+  assignColors,
+  PlatformError,
+  randomBot,
+  type AnyBot,
+  type PlayerId,
+} from '@boardgame-studio/sdk';
 import type { TerminalHost } from '@boardgame-studio/renderer-protocol';
 import { checkGame, checkRenderer } from '@boardgame-studio/studio-protocol';
 import { startLocalMatch } from '@boardgame-studio/runtime-local';
@@ -96,6 +102,7 @@ export async function playGame(folder: string, options: PlayOptions = {}): Promi
       game,
       setup: { players, seed },
       names,
+      colors: assignColors(manifest.colors ?? [], players),
       bots: Object.fromEntries(computers.map((id) => [id, bot ?? (randomBot as AnyBot)])),
       botDelay,
       hidesBetweenPlayers: false,

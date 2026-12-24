@@ -3,11 +3,13 @@ import { createSession } from '@boardgame-studio/renderer-protocol';
 import {
   getEntryEvents,
   getPlayerUpdate,
+  getViewers,
   replayMatch,
+  viewOf,
   type Replay,
 } from '@boardgame-studio/core-engine';
 import type { MatchPosition, MatchReport, ToGame } from '@boardgame-studio/studio-protocol';
-import type { MatchTableOptions } from './match-table.js';
+import { colorSeats, type MatchTableOptions } from './match-table.js';
 import { MoveLog } from './move-log.js';
 import { SightFinder } from './sights.js';
 
@@ -39,6 +41,7 @@ export async function openReplayTable(
     stage,
     label,
     game,
+    colors: gameColors,
     renderer,
     describeEvent,
     assets,
@@ -53,8 +56,10 @@ export async function openReplayTable(
 ): Promise<ReplayTable> {
   const { steps, warnings, difference } = replay;
   const { players } = saved;
+  const viewers = getViewers(game, players);
   const lastRevision = steps.length - 1;
   const names = Object.fromEntries(players.map((id, at) => [id, settings.seats[at]?.name ?? id]));
+  const colors = colorSeats(gameColors, players, settings);
   // The rules could not calculate the later events, so they cannot say who sees them either.
   const history = steps.flatMap(({ entry }) => (entry ? [entry] : []));
   const sights = new SightFinder(game, players).find(history);
@@ -71,7 +76,7 @@ export async function openReplayTable(
     const step = steps[at];
     if (!step) return null;
     const { state } = step;
-    const views = players.map((id) => [id, game.getPlayerView(state, id)] as const);
+    const views = viewers.map((id) => [id, viewOf(game, state, id)] as const);
     return { revision: at, state, views: Object.fromEntries(views) };
   };
 
@@ -129,14 +134,18 @@ export async function openReplayTable(
       finishShowing = resolve;
     });
     link.deliver(
-      getPlayerUpdate(game, { ...step, revision, events }, viewer, { names, canAct: false }),
+      getPlayerUpdate(game, { ...step, revision, events }, viewer, {
+        names,
+        colors,
+        canAct: false,
+      }),
     );
     return shown;
   };
 
   const setViewer = (next: string | null) => {
     void attempt(async () => {
-      viewer = next !== null && players.includes(next) ? next : (players[0] ?? '');
+      viewer = next !== null && viewers.includes(next) ? next : (players[0] ?? '');
       const shown = show([]);
       report();
       await shown;

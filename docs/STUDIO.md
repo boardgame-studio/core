@@ -58,6 +58,21 @@ A part can be somewhere else when `game.json` names its path, in `rules`, `bots`
 
 This is version 4 of `game.json`. In versions 1 to 3 the file must name every part, and a part that it leaves out is one that the game does not have. Such games still open. To move one from version 3, set `manifestVersion` to 4 and remove the paths that are the standard ones.
 
+## Colors of the pieces
+
+A game whose players have pieces can let them choose a color. List the colors in `game.json`, at least one for each player:
+
+```json
+"colors": [
+  { "id": "red", "name": "Red", "value": "#e53935" },
+  { "id": "blue", "name": "Blue", "value": "#1e88e5" }
+]
+```
+
+The form for a new match then asks for the color of each seat. Nobody can have a color that another seat has, and a seat without a choice gets the first one that is free. On the platform each player chooses their own, and the first one to choose a color has it.
+
+A color is only for the eyes. Clients get it with every update, beside the names ([CLIENTS.md](CLIENTS.md)). The rules, the bots, and saved matches do not know it, so a color must not mean anything in the rules, such as who starts.
+
 ## Renderers
 
 A game can have several clients: the renderers in its `client` folder, or in packages. The first one is the default, in the order of the table above and then by name. `defaultClient` in `game.json` names another default, such as `"Pixi"`. When a game has several, choose one under **Renderer** in the form for a new match, or in the tools during a match. The match continues from where it is with the other renderer, and the Studio remembers the choice for the game. The tabs of the tools talk to the core, so they work the same with every renderer.

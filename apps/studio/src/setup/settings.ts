@@ -20,6 +20,14 @@ export function resizeSeats(game: GameInfo, seats: readonly Seat[], count: numbe
   return Array.from({ length: count }, (_item, index) => seats[index] ?? createSeat(game, index));
 }
 
+/** Gives a seat a color, or takes its choice back with `null`. */
+export function chooseColor(seats: readonly Seat[], index: number, color: string | null): Seat[] {
+  return seats.map(({ color: before, ...seat }, at) => {
+    const next = at === index ? (color ?? undefined) : before;
+    return next === undefined ? seat : { ...seat, color: next };
+  });
+}
+
 /**
  * Returns the last settings of this game, as far as they still fit. The game can have changed since
  * then.
@@ -33,11 +41,11 @@ export function restoreSettings(
   const parsed = matchSettingsSchema.safeParse(parse(stored));
   const last = parsed.success ? parsed.data : null;
   const count = Math.min(Math.max(last?.seats.length ?? min, min), max);
-  const seats = resizeSeats(game, last?.seats ?? [], count).map((seat) =>
-    seat.bot === null || game.bots.some(({ id }) => id === seat.bot)
-      ? seat
-      : { ...seat, bot: null },
-  );
+  const seats = resizeSeats(game, last?.seats ?? [], count).map(({ color, ...seat }): Seat => ({
+    ...seat,
+    bot: game.bots.some(({ id }) => id === seat.bot) ? seat.bot : null,
+    ...(color !== undefined && game.colors.some(({ id }) => id === color) ? { color } : {}),
+  }));
   const options = last?.options;
   const known =
     typeof options === 'object' && options !== null

@@ -18,17 +18,20 @@ export const PLAY_CONTRACT_VERSION = 1;
 
 const count = z.int().min(0);
 
+/** An experiment as a sandbox receives it. */
+export const experimentSchema = z.strictObject({
+  seed: z.string().min(1).max(200),
+  matches: z.int().min(1),
+  bots: z.array(z.string().min(1).max(100)).min(1).max(100),
+  options: z.unknown().optional(),
+  rotateSeats: z.boolean().optional(),
+  maxCommands: count.optional(),
+});
+
 const playRequestSchema = z.strictObject({
   contractVersion: z.literal(PLAY_CONTRACT_VERSION),
   kind: z.literal('play'),
-  experiment: z.strictObject({
-    seed: z.string().min(1).max(200),
-    matches: z.int().min(1),
-    bots: z.array(z.string().min(1).max(100)).min(1).max(100),
-    options: z.unknown().optional(),
-    rotateSeats: z.boolean().optional(),
-    maxCommands: count.optional(),
-  }),
+  experiment: experimentSchema,
   /** The first match, from 0, and how many. */
   from: count,
   count: z.int().min(1),
@@ -146,7 +149,7 @@ export function stoppedMatch(
 }
 
 /** An optional field is missing in an `Experiment`, and never `undefined`. */
-function toExperiment({
+export function toExperiment({
   rotateSeats,
   maxCommands,
   ...experiment
@@ -158,6 +161,6 @@ function toExperiment({
   };
 }
 
-function invalid(message: string): Extract<PlayOutcome, { ok: false }> {
+export function invalid(message: string): Extract<PlayOutcome, { ok: false }> {
   return { ok: false, failure: { code: 'INVALID_RESULT', message } };
 }

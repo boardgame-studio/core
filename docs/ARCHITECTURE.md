@@ -15,7 +15,6 @@ Most packages named here do not exist yet. They are added when a task needs them
 | Turn-based strategy, card, grid, hex, and worker placement games | Real-time action games            |
 | Hidden information and randomness                                | Complex physics                   |
 | Play, simulations and playtests on the designer's own computer   | General-purpose 3D                |
-|                                                                  | Spectators                        |
 |                                                                  | Hosted matches, in a sandbox (M5) |
 
 The reference games are Tic-tac-toe, Oware, Hearts, Ne ljuti se čoveče, Tablić, and Gem Rivals.

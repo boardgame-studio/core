@@ -117,6 +117,7 @@ export default defineGame({
   transition,
   getPlayerView,
   getPlayerEvent,
+  spectators: { getView: getPlayerView, getEvent: getPlayerEvent },
   getAvailableActions,
   getGameResult,
 });

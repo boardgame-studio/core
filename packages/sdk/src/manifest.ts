@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { pieceColorsSchema } from './colors.js';
 import { GAME_ID } from './game-definition.js';
 
 export const projectPath = z.string().regex(/^(?!.*(?:^|\/)\.\.?(?:\/|$))[^/\\:][^\\:]*$/, {
@@ -97,6 +98,11 @@ const manifestSchema = z
     cover: projectPath.optional(),
     /** A wide image behind the page of the game, in the folder of the assets. From version 4. */
     background: projectPath.optional(),
+    /**
+     * The colors that the pieces of a player can have, at least one for each player. Before a match,
+     * everybody chooses one. The first ones are for those who choose none. From version 4.
+     */
+    colors: pieceColorsSchema.optional(),
     /** The plugins of the game. Each one is also a dependency in `package.json`. */
     plugins: z
       .array(packageName)
@@ -131,7 +137,7 @@ const manifestSchema = z
           message: 'Expected the path of the rules, such as "core/src/rules/index.ts".',
         });
       }
-      for (const name of ['version', 'defaultClient', 'cover', 'background'] as const) {
+      for (const name of ['version', 'defaultClient', 'cover', 'background', 'colors'] as const) {
         if (manifest[name] === undefined) continue;
         context.addIssue({
           code: 'custom',

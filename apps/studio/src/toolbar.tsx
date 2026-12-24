@@ -81,7 +81,7 @@ export function Toolbar({
             }}
           >
             {!isReplay && <option value="">Person at turn</option>}
-            {match.saved.players.map((id) => (
+            {Object.keys(match.views).map((id) => (
               <option key={id} value={id}>
                 {getPlayerName(settings, match, id)}
               </option>

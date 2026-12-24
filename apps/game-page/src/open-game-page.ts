@@ -116,6 +116,7 @@ export async function openGamePage(options: GamePageOptions): Promise<void> {
       label: modules.manifest.name,
       commit,
       game,
+      colors: modules.manifest.colors ?? [],
       describeEvent,
       bots,
       assets: modules.assets,
@@ -176,13 +177,18 @@ export async function openGamePage(options: GamePageOptions): Promise<void> {
   }
 }
 
-function describeGame(game: AnyGame, bots: BotInfo[], { renderers }: GameModules): GameInfo {
+function describeGame(
+  game: AnyGame,
+  bots: BotInfo[],
+  { manifest, renderers }: GameModules,
+): GameInfo {
   const { id, version, players, optionsSchema } = game;
   return {
     id,
     version,
     players,
     optionsSchema: describeOptions(optionsSchema),
+    colors: manifest.colors ?? [],
     bots,
     renderers: renderers.map(({ name, kind }) => ({ name, kind })),
   };

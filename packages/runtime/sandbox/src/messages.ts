@@ -122,7 +122,12 @@ export const stepResultSchema = z.discriminatedUnion('outcome', [
     /** Each revision that the step made, in order, with one update for each player. */
     revisions: z
       .array(
-        z.strictObject({ revision, timeLimit: timeLimit.nullable(), updates: z.array(update) }),
+        z.strictObject({
+          revision,
+          timeLimit: timeLimit.nullable(),
+          updates: z.array(update),
+          spectator: update.optional(),
+        }),
       )
       .min(1),
     botMoves: z.int().min(0),
@@ -151,6 +156,8 @@ export interface StepRevision {
    */
   readonly timeLimit: TimeLimit | null;
   readonly updates: readonly PlayerUpdate<unknown, unknown, unknown>[];
+  /** What spectators receive. It is missing when the game cannot have any. */
+  readonly spectator?: PlayerUpdate<unknown, unknown, unknown>;
 }
 
 /** What the sandbox gives back for a step. Nothing in it is trusted until `checkStepResult` passes. */

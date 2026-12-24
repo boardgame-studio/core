@@ -148,6 +148,29 @@ function getCardEvent(event: CardDrawn, playerId: PlayerId): CardDrawn {
 
 Return `null` instead of an event when the player must not learn that it happened. `viewHands` hides the cards of other players in a view.
 
+### Spectators
+
+A game can let people watch a match without a seat. Its `spectators` say what they see, and it must be only what **every** player knows. In a game without secrets that is what the players see:
+
+```ts
+const spectators = { getView: getPlayerView, getEvent: getPlayerEvent };
+```
+
+When `getPlayerView` uses the player only to show their own cards, call it with `SPECTATOR_ID`, which is never the ID of a player:
+
+```js
+spectators: {
+  getView: (state) => getPlayerView(state, SPECTATOR_ID),
+  getEvent: (event) => getPlayerEvent(event, SPECTATOR_ID),
+},
+```
+
+This is not enough when a view looks up the player's seat, such as "the cards that my neighbour passed to me". Give the spectator an empty value there. `checkGame` knows the `secrets` of each player, and checks that a spectator sees none of them.
+
+A client gets `SPECTATOR_ID` as the `playerId` of the update, and no actions. So texts such as "Your turn" are right by themselves. The client chooses the side from which it draws the table, usually that of the first player. "Show as" in the Studio has the spectator too.
+
+Without `spectators`, nobody can watch a match of the game.
+
 ## Available actions
 
 `getAvailableActions` is optional. Computer players, simulations, and the interface use it to find legal moves.

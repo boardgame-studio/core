@@ -1,13 +1,19 @@
 import type { GameInfo } from '@boardgame-studio/studio-protocol';
 import { describe, expect, it } from 'vitest';
 import { listBrowserRenderers } from '../src/setup/renderer-select.js';
-import { resizeSeats, restoreSettings } from '../src/setup/settings.js';
+import { chooseColor, resizeSeats, restoreSettings } from '../src/setup/settings.js';
 
 const game: GameInfo = {
   id: 'pig',
   version: 1,
   players: { min: 2, max: 4 },
   optionsSchema: null,
+  colors: [
+    { id: 'red', name: 'Red', value: '#e53935' },
+    { id: 'blue', name: 'Blue', value: '#1e88e5' },
+    { id: 'green', name: 'Green', value: '#43a047' },
+    { id: 'yellow', name: 'Yellow', value: '#fdd835' },
+  ],
   bots: [{ id: 'Random', name: 'Random', description: null }],
   renderers: [
     { name: 'Table', kind: 'browser' },
@@ -25,6 +31,16 @@ describe('the settings of a match', () => {
       ],
       options: { target: 100 },
     });
+  });
+
+  it('keep the chosen colors, except one that the game no longer has', () => {
+    const { seats } = restoreSettings(game, {}, null);
+    const chosen = chooseColor(chooseColor(seats, 0, 'blue'), 1, 'pink');
+    expect(chooseColor(chosen, 0, null)[0]).not.toHaveProperty('color');
+    const last = JSON.stringify({ seats: chosen, options: {}, seed: 'x' });
+    const restored = restoreSettings(game, {}, last).seats;
+    expect(restored[0]?.color).toBe('blue');
+    expect(restored[1]).not.toHaveProperty('color');
   });
 
   it('stay the same next time, as far as the game still has them', () => {

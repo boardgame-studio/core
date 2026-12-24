@@ -28,11 +28,11 @@ describe('the inspectors', () => {
     await game.locator('[data-cell="4"]').press('Enter');
     await tree.getByText('changed, was null').waitFor();
     await tree.getByLabel('Only changes').check();
-    expect(await tree.getByRole('listitem').count()).toBe(2);
+    await expect.poll(() => tree.getByRole('listitem').count()).toBe(2);
     await tree.getByLabel('Only changes').uncheck();
     await tree.getByLabel('Search').fill('players');
     await tree.getByRole('button', { name: 'players [2]' }).waitFor();
-    expect(await tree.getByRole('button', { name: 'board [9]' }).count()).toBe(0);
+    await expect.poll(() => tree.getByRole('button', { name: 'board [9]' }).count()).toBe(0);
   });
 
   it('show exactly what a player can see', async () => {

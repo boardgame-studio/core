@@ -47,6 +47,7 @@ bundle/
 | `clients`                         | The `name`, `kind` and `entry` of each client, with the default first                |
 | `assets`                          | The file of each asset, by its ID                                                    |
 | `cover`, `background`             | The files of these two images, which are also assets, or `null`                      |
+| `colors`                          | The colors that the pieces can have, only when `game.json` has them                  |
 | `guides`, `capabilities`, `tags`  | The guides at their place in the bundle, and the others from `game.json`             |
 | `files`                           | Every other file of the bundle, with its SHA-256 hash as `sha256-<base64>`           |
 | `contentHash`                     | The hash of the rest of the manifest, written as JSON with sorted keys               |

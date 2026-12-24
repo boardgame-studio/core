@@ -1,6 +1,6 @@
 import game from '@boardgame-studio/core-test-games/marks';
 import { createSession } from '@boardgame-studio/core-engine';
-import { PlatformError, randomBot, reject } from '@boardgame-studio/sdk';
+import { PlatformError, randomBot, reject, SPECTATOR_ID } from '@boardgame-studio/sdk';
 import {
   RENDERER_PROTOCOL_VERSION,
   type RendererUpdate,
@@ -10,6 +10,12 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { AnyGame, AnyRenderer } from '../src/game-modules.js';
 import { openMatchTable, prepareMatch, type MatchTableOptions } from '../src/match-table.js';
 import { openReplayTable, prepareReplay } from '../src/replay-table.js';
+
+const colors = [
+  { id: 'red', name: 'Red', value: '#e53935' },
+  { id: 'blue', name: 'Blue', value: '#1e88e5' },
+  { id: 'green', name: 'Green', value: '#43a047' },
+];
 
 const anyGame = game as unknown as AnyGame;
 const settings: MatchSettings = {
@@ -60,6 +66,7 @@ function prepare(gameOfTable: AnyGame = anyGame) {
     label: 'Marks',
     commit: null,
     game: gameOfTable,
+    colors,
     renderer,
     describeEvent: null,
     bots: new Map([['Random', { id: 'Random', name: 'Random', bot: randomBot }]]),
@@ -99,6 +106,51 @@ function saveThreeMoves() {
   return session.save();
 }
 
+describe('the colors of the pieces', () => {
+  const choose = (...ids: (string | undefined)[]): MatchSettings => ({
+    ...settings,
+    seats: settings.seats.map((seat, index) => {
+      const color = ids[index];
+      return color === undefined ? seat : { ...seat, color };
+    }),
+  });
+
+  it('reach the client, and who chose none gets a free one', async () => {
+    const table = prepare();
+    await openMatch(table, { settings: choose(undefined, 'red') });
+    expect(table.lastUpdate()?.colors).toMatchObject({
+      'player-1': { id: 'blue' },
+      'player-2': { id: 'red' },
+    });
+  });
+
+  it('are refused when two players have the same one', () => {
+    const { options } = prepare();
+    expect(() => prepareMatch(options, { settings: choose('red', 'red'), from: null })).toThrow(
+      'Two players chose the color "red".',
+    );
+  });
+
+  it('are the same in a replay, also after the game lost one of them', async () => {
+    const table = prepare();
+    const message = {
+      type: 'replay' as const,
+      settings: choose('green', 'pink'),
+      saved: saveThreeMoves(),
+      revision: 0,
+      viewer: null,
+      renderer: null,
+    };
+    const replay = await openReplayTable(table.options, prepareReplay(table.options, message));
+    closers.push(() => replay.close());
+    await settle();
+    expect(table.lastUpdate()?.colors).toMatchObject({
+      'player-1': { id: 'green' },
+      'player-2': { id: 'red' },
+    });
+  });
+});
+
 describe('the match table', () => {
   it('starts a new match with the seats of the settings', async () => {
     const table = prepare();
@@ -136,6 +188,15 @@ describe('the match table', () => {
     await settle();
     expect(table.lastReport()?.viewer).toBe('player-2');
     expect(table.lastUpdate()).toMatchObject({ playerId: 'player-2', actions: [] });
+  });
+
+  it('shows what a spectator sees', async () => {
+    const table = prepare();
+    const { match } = await openMatch(table);
+    match.setViewer(SPECTATOR_ID);
+    await settle();
+    expect(table.lastUpdate()).toMatchObject({ playerId: SPECTATOR_ID, actions: [] });
+    expect(Object.keys(table.lastReport()?.views ?? {})).toContain(SPECTATOR_ID);
   });
 
   it('pauses the computer players when the developer takes back a move', async () => {
@@ -220,6 +281,9 @@ describe('the replay table', () => {
   it('shows the picture of the chosen player, or of the first one', async () => {
     const { table, replay } = await openReplay(1, 'player-2');
     expect(table.lastUpdate()).toMatchObject({ playerId: 'player-2', revision: 1 });
+    replay.setViewer(SPECTATOR_ID);
+    await settle();
+    expect(table.lastUpdate()).toMatchObject({ playerId: SPECTATOR_ID, revision: 1 });
     replay.setViewer('nobody');
     await settle();
     expect(table.lastUpdate()?.playerId).toBe('player-1');

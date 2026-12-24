@@ -1,15 +1,18 @@
 import {
   PlatformError,
+  assignColors,
   type AnyBot,
   type BotEntry,
   type DescribeEvent,
   type GameCommand,
   type GameEvent,
+  type PieceColor,
 } from '@boardgame-studio/sdk';
 import type { BrowserHost } from '@boardgame-studio/renderer-protocol';
 import { startLocalMatch } from '@boardgame-studio/runtime-local';
 import {
   createSession,
+  getViewers,
   rebuildSession,
   restoreSession,
   type GameSession,
@@ -32,6 +35,8 @@ export interface MatchTableOptions {
   readonly label: string;
   readonly commit: string | null;
   readonly game: AnyGame;
+  /** The colors that the pieces can have, or none. */
+  readonly colors: readonly PieceColor[];
   readonly renderer: AnyRenderer;
   /** The words of the game for the log of moves, or `null` for the default words. */
   readonly describeEvent: DescribeEvent | null;
@@ -64,14 +69,32 @@ type AnySession = GameSession<unknown, GameCommand, GameEvent, unknown, unknown,
 export interface PreparedMatch {
   readonly session: AnySession;
   readonly names: Readonly<Record<string, string>>;
+  readonly colors: Readonly<Record<string, PieceColor>>;
   readonly bots: Readonly<Record<string, AnyBot>>;
   /** What the developer should know about the match. */
   readonly notice: string | null;
 }
 
+/**
+ * The color of each player. A color that the game no longer has counts as no choice, so that an old
+ * match still opens.
+ */
+export function colorSeats(
+  colors: readonly PieceColor[],
+  players: readonly string[],
+  { seats }: MatchSettings,
+): Record<string, PieceColor> {
+  const known = new Set(colors.map(({ id }) => id));
+  const chosen = players.map((id, index) => {
+    const color = seats[index]?.color;
+    return [id, color !== undefined && known.has(color) ? color : null] as const;
+  });
+  return assignColors(colors, players, Object.fromEntries(chosen));
+}
+
 /** Throws a `PlatformError` when the settings or the saved match do not fit the game. */
 export function prepareMatch(
-  options: Pick<MatchTableOptions, 'game' | 'commit' | 'bots'>,
+  options: Pick<MatchTableOptions, 'game' | 'commit' | 'bots' | 'colors'>,
   { settings, from }: Pick<StartMessage, 'settings' | 'from'>,
 ): PreparedMatch {
   const { session, notice } = createMatch(options, settings, from);
@@ -80,6 +103,7 @@ export function prepareMatch(
     session,
     notice,
     names: Object.fromEntries(seats.map(([id, seat]) => [id, seat?.name ?? id])),
+    colors: colorSeats(options.colors, session.players, settings),
     bots: Object.fromEntries(
       seats.flatMap(([id, seat]) =>
         seat?.bot == null ? [] : [[id, findBot(options.bots, seat.bot)] as const],
@@ -101,11 +125,11 @@ export async function openMatchTable(
     onNotice,
     onError,
   }: MatchTableOptions,
-  { session, names, bots }: PreparedMatch,
+  { session, names, colors, bots }: PreparedMatch,
   { viewer, isPaused, botTimeLimit }: Pick<StartMessage, 'viewer' | 'isPaused' | 'botTimeLimit'>,
 ): Promise<MatchTable> {
   const { players } = session;
-  const track = createTracker(session);
+  const track = createTracker(session, getViewers(game, players));
   const sights = new SightFinder(game, players);
   const log = new MoveLog(game, describeEvent, names);
   let report: () => void = () => undefined;
@@ -122,6 +146,7 @@ export async function openMatchTable(
       game,
       setup: session,
       names,
+      colors,
       bots,
       ...(botTimeLimit !== undefined && { botTimeLimit }),
       // One developer plays all seats, so nothing must be hidden from them.
@@ -184,17 +209,20 @@ export async function openMatchTable(
 }
 
 /** Returns a function that describes the current position and the one before. */
-function createTracker(session: AnySession): () => MatchPosition & Pick<MatchReport, 'before'> {
+function createTracker(
+  session: AnySession,
+  viewers: readonly string[],
+): () => MatchPosition & Pick<MatchReport, 'before'> {
   let current: MatchPosition | null = null;
   let before: MatchPosition | null = null;
   return () => {
-    const { revision, state, players } = session;
+    const { revision, state } = session;
     if (current?.revision !== revision) {
       before = current;
       current = {
         revision,
         state,
-        views: Object.fromEntries(players.map((id) => [id, session.getPlayerView(id)])),
+        views: Object.fromEntries(viewers.map((id) => [id, session.getPlayerView(id)])),
       };
     }
     return { ...current, before };

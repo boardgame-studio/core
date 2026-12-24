@@ -311,8 +311,42 @@ legend {
   gap: 8px;
 }
 
+.seat.has-color {
+  grid-template-columns: 0.6fr 1.1fr 0.9fr;
+}
+
+@media (max-width: 480px) {
+  .seat.has-color {
+    grid-template-columns: 1fr 1fr;
+    margin-bottom: 8px;
+  }
+
+  .seat.has-color > .color-select {
+    grid-column: span 2;
+  }
+}
+
 .seat > * {
   min-width: 0;
+}
+
+.color-select {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.color-select > select {
+  flex: 1;
+  min-width: 0;
+}
+
+.color-select > span {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 1px solid currentcolor;
+  border-radius: 50%;
 }
 
 .field {

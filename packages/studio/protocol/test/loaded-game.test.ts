@@ -19,7 +19,7 @@ const manifest: GameManifest = {
   clients: [],
   guides: [],
 };
-const game = { id: 'marks', setup: () => ({}) };
+const game = { id: 'marks', players: { min: 2, max: 2 }, setup: () => ({}) };
 const describeEvent = () => 'Something happened.';
 
 describe('checkGame', () => {
@@ -55,6 +55,21 @@ describe('checkGame', () => {
     expect(() =>
       checkGame({ manifest: named('crosses'), rules: { default: game }, bots: null }),
     ).toThrow('game.json names the game "crosses", and its rules name it "marks".');
+  });
+
+  it('needs a color for each player, when the game has colors', () => {
+    const colors = [
+      { id: 'red', name: 'Red', value: '#e53935' },
+      { id: 'blue', name: 'Blue', value: '#1e88e5' },
+    ];
+    const check = (count: number) => () =>
+      checkGame({
+        manifest: { ...manifest, colors: colors.slice(0, count) },
+        rules: { default: game },
+        bots: null,
+      });
+    expect(check(1)).toThrow('game.json has 1 colors, and 2 players can play.');
+    expect(check(2)).not.toThrow();
   });
 
   it('has no bots and the default words when the game has none', () => {

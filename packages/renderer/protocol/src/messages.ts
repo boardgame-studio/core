@@ -1,4 +1,11 @@
-import { z, type GameResult, type JsonValue, type PlayerId } from '@boardgame-studio/sdk';
+import {
+  pieceColorSchema,
+  z,
+  type GameResult,
+  type JsonValue,
+  type PieceColor,
+  type PlayerId,
+} from '@boardgame-studio/sdk';
 
 /** Increases when a renderer for the previous version could not understand the messages. */
 export const RENDERER_PROTOCOL_VERSION = 2;
@@ -32,6 +39,11 @@ export interface RendererUpdate<View = unknown, Command = unknown, Event = unkno
   readonly result: GameResult | null;
   /** The name to show for each player. */
   readonly names: Readonly<Record<PlayerId, string>>;
+  /**
+   * The color of each player's pieces, from `colors` in `game.json`. It is missing when the game has
+   * none, and may be missing in a test or an older host, so a client keeps colors of its own.
+   */
+  readonly colors?: Readonly<Record<PlayerId, PieceColor>>;
   /**
    * How many milliseconds the active players have left, measured when the host sent the update, or
    * `null` without a limit. Add it to the time of the device when the update arrives.
@@ -115,6 +127,7 @@ const updateSchema = z.object({
   activePlayers: z.array(playerIdSchema),
   result: resultSchema.nullable(),
   names: z.record(z.string(), z.string()),
+  colors: z.record(z.string(), pieceColorSchema).exactOptional(),
   remainingMs: z.number().min(0).nullable(),
   commandId: commandIdSchema.nullable(),
 });

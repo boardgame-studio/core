@@ -1,6 +1,14 @@
-import { PlatformError } from '@boardgame-studio/sdk';
+import marks from '@boardgame-studio/core-test-games/marks';
+import swap from '@boardgame-studio/core-test-games/swap';
+import { PlatformError, SPECTATOR_ID } from '@boardgame-studio/sdk';
 import { describe, expect, it } from 'vitest';
-import { createSession, getEntryEvents, getPlayerUpdate, replayMatch } from '../src/index.js';
+import {
+  createSession,
+  getEntryEvents,
+  getPlayerUpdate,
+  getViewers,
+  replayMatch,
+} from '../src/index.js';
 import { treasure } from './treasure-game.js';
 
 const setup = { players: ['ana', 'boris', 'ceca'], seed: 'updates' };
@@ -32,6 +40,13 @@ describe('getPlayerUpdate', () => {
       remainingMs: 5,
       commandId: null,
     });
+  });
+
+  it('has the colors of the pieces only when the game has some', () => {
+    const session = createSession(treasure, setup);
+    const colors = { ana: { id: 'red', name: 'Red', value: '#e53935' } };
+    expect(session.getPlayerUpdate('ana', [], { colors }).colors).toEqual(colors);
+    expect(session.getPlayerUpdate('ana', [], { colors: {} })).not.toHaveProperty('colors');
   });
 
   it('gives each player only their version of the events', () => {
@@ -68,6 +83,41 @@ describe('getPlayerUpdate', () => {
   it('refuses a player who does not take part in the match', () => {
     const session = createSession(treasure, setup);
     expect(() => session.getPlayerUpdate('dejan')).toThrow(PlatformError);
+  });
+});
+
+describe('the update of a spectator', () => {
+  it('has the public view, no commands, and nothing of one player', () => {
+    const session = createSession(swap, { players: ['ana', 'boris'], seed: 'watch' });
+    const events = ['ana', 'boris'].flatMap((id) => {
+      const [first] = session.getAvailableActions(id);
+      const result = session.submit(id, first);
+      return result.ok ? result.events : [];
+    });
+    const update = session.getPlayerUpdate(SPECTATOR_ID, events);
+    expect(update).toMatchObject({ playerId: SPECTATOR_ID, revision: 2, actions: [] });
+    expect(update.view).toMatchObject({ hand: [], handSizes: { ana: 3, boris: 3 } });
+    expect(update.events.filter(({ type }) => type === 'CARD_PASSED')).toEqual([
+      { type: 'CARD_PASSED', from: 'ana', to: 'boris', card: null },
+      { type: 'CARD_PASSED', from: 'boris', to: 'ana', card: null },
+    ]);
+  });
+
+  it('needs a game that says what a spectator sees', () => {
+    const session = createSession(treasure, setup);
+    expect(() => session.getPlayerView(SPECTATOR_ID)).toThrow('does not say what a spectator sees');
+    expect(getViewers(treasure, ['ana'])).toEqual(['ana']);
+    expect(getViewers(marks, ['ana'])).toEqual(['ana', SPECTATOR_ID]);
+  });
+
+  it('is never the seat of a player, and cannot play', () => {
+    expect(() => createSession(marks, { players: ['ana', SPECTATOR_ID], seed: 'x' })).toThrow(
+      'cannot have the ID',
+    );
+    const session = createSession(marks, { players: ['ana', 'boris'], seed: 'x' });
+    expect(() => session.submit(SPECTATOR_ID, { type: 'PLACE_MARK', cell: 0 })).toThrow(
+      'does not take part',
+    );
   });
 });
 

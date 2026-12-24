@@ -15,6 +15,7 @@ export function ViewPanel({ settings, match }: { settings: MatchSettings; match:
         label="Player"
         settings={settings}
         match={match}
+        players={Object.keys(views)}
         value={player}
         onChange={setChoice}
       />

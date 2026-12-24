@@ -16,7 +16,8 @@ async function playSaved(): Promise<unknown> {
 describe('getPlayerUpdates', () => {
   it('gives the update of one player at every revision of a saved match', async () => {
     const saved = await playSaved();
-    const updates = getPlayerUpdates(ticTacToe, saved, 'ana', { names: { ana: 'Ana' } });
+    const colors = { ana: { id: 'red', name: 'Red', value: '#e53935' } };
+    const updates = getPlayerUpdates(ticTacToe, saved, 'ana', { names: { ana: 'Ana' }, colors });
     const [first, second] = updates;
     expect(first).toMatchObject({ type: 'update', playerId: 'ana', revision: 0, events: [] });
     expect(first?.activePlayers).toEqual(['ana']);
@@ -26,6 +27,7 @@ describe('getPlayerUpdates', () => {
     expect(updates.map(({ revision }) => revision)).toEqual(updates.map((_, index) => index));
     expect(updates.at(-1)?.result).not.toBeNull();
     expect(updates.at(-1)?.names).toEqual({ ana: 'Ana' });
+    expect(updates.at(-1)?.colors).toEqual(colors);
   });
 
   it('refuses a saved match that the game plays differently now', async () => {

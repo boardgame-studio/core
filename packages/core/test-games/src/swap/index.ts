@@ -3,6 +3,7 @@ import {
   defineGame,
   noOptions,
   reject,
+  SPECTATOR_ID,
   z,
   type CommandContext,
   type GameResult,
@@ -172,6 +173,10 @@ export default defineGame({
   transition,
   getPlayerView,
   getPlayerEvent,
+  spectators: {
+    getView: (state) => getPlayerView(state, SPECTATOR_ID),
+    getEvent: (event) => getPlayerEvent(event, SPECTATOR_ID),
+  },
   getAvailableActions,
   getGameResult,
 });

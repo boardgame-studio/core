@@ -1,6 +1,6 @@
-import { reject } from '@boardgame-studio/sdk';
+import { reject, SPECTATOR_ID } from '@boardgame-studio/sdk';
 import { describe, expect, it } from 'vitest';
-import { checkInvariants, checkPrivacy } from '../src/index.js';
+import { checkGame, checkInvariants, checkPrivacy } from '../src/index.js';
 import { findText } from '../src/check-privacy.js';
 import { privacy, secretGame, type Event, type State, type View } from './secret-game.js';
 
@@ -116,6 +116,46 @@ describe('checkPrivacy', () => {
     expect(() => {
       checkPrivacy(secretGame, { ...privacy, eventSecrets: ({ card }) => [card] });
     }).toThrow(/in "events\[0\]\.card"/);
+  });
+
+  describe('for spectators', () => {
+    const publicView = (state: State) => secretGame.getPlayerView(state, SPECTATOR_ID);
+    const publicEvent = ({ type, card }: Event): Event => ({ type, card });
+    const watched = { ...secretGame, spectators: { getView: publicView, getEvent: publicEvent } };
+
+    it('accepts a view with nothing of one player', () => {
+      checkPrivacy(watched, privacy);
+      checkGame(watched, privacy);
+    });
+
+    it.each([
+      [
+        // Ana knows her own cards, but Boris does not.
+        'what only one player knows',
+        {
+          getView: (state: State) => secretGame.getPlayerView(state, 'ana'),
+          getEvent: publicEvent,
+        },
+        /spectator can see the secret "\w+" in "view\.hands\.ana/,
+      ],
+      [
+        'an event',
+        { getView: publicView, getEvent: (event: Event) => event },
+        /spectator can see the secret "\w+" in "events\[0\]\.nextCard"/,
+      ],
+      [
+        'a number',
+        {
+          getView: (state: State) => ({ ...publicView(state), bonus: state.bonus }),
+          getEvent: publicEvent,
+        },
+        /spectator can see a secret in "view\.bonus"/,
+      ],
+    ])('finds %s', (_name, spectators, message) => {
+      expect(() => {
+        checkPrivacy({ ...secretGame, spectators }, privacy);
+      }).toThrow(message);
+    });
   });
 
   it('refuses rules that describe no secret', () => {

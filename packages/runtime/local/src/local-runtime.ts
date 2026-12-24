@@ -1,9 +1,11 @@
 import {
   PlatformError,
+  SPECTATOR_ID,
   type GameCommand,
   type GameDefinition,
   type GameEvent,
   type Bot,
+  type PieceColor,
   type PlayerId,
 } from '@boardgame-studio/sdk';
 import type {
@@ -11,12 +13,13 @@ import type {
   RendererMessage,
   RendererUpdate,
 } from '@boardgame-studio/renderer-protocol';
-import type {
-  Clock,
-  CommandError,
-  GameSession,
-  MatchSetup,
-  SubmitResult,
+import {
+  getViewers,
+  type Clock,
+  type CommandError,
+  type GameSession,
+  type MatchSetup,
+  type SubmitResult,
 } from '@boardgame-studio/core-engine';
 import { MatchLoop } from './match-loop.js';
 
@@ -38,6 +41,8 @@ export interface LocalRuntimeOptions<
   readonly send: (message: HostMessage<View, Command, PlayerEvent>) => void;
   /** The default name of a player is their ID. */
   readonly names?: Readonly<Record<PlayerId, string>>;
+  /** The color of each player's pieces, from `assignColors`. */
+  readonly colors?: Readonly<Record<PlayerId, PieceColor>>;
   /** The seats of computer players. People play all other seats on this device. */
   readonly bots?: Readonly<Record<PlayerId, Bot<View, Command>>>;
   /** How long a computer player waits before a move, so that people can follow. The default is 600. */
@@ -160,6 +165,11 @@ export class LocalRuntime<
       // Behind the cover, nobody may play.
       if (this.#nextViewer !== null) return;
       const { commandId, command } = message;
+      if (this.#viewer === SPECTATOR_ID) {
+        const text = 'A spectator cannot play.';
+        this.#refuse(commandId, command, { source: 'engine', code: 'NOT_ACTIVE', message: text });
+        return;
+      }
       const { revision } = this.#loop.session;
       // The engine answers a command that arrives again, also after the revision has changed.
       const result = this.#loop.submit(this.#viewer, command, {
@@ -188,11 +198,11 @@ export class LocalRuntime<
   /**
    * Keeps the renderer of one player on the screen, also when it is not their turn. With `null`,
    * the screen follows the turns again. It is a tool for developers, because it shows what another
-   * person may not see.
+   * person may not see. `SPECTATOR_ID` shows what a spectator sees, when the game can have one.
    */
   setViewer(playerId: PlayerId | null): void {
     const { players, activePlayers } = this.#loop.session;
-    if (playerId !== null && !players.includes(playerId)) {
+    if (playerId !== null && !getViewers(this.#options.game, players).includes(playerId)) {
       throw new PlatformError('UNKNOWN_PLAYER', `"${playerId}" does not take part in this match.`);
     }
     this.#fixedViewer = playerId;
@@ -247,6 +257,7 @@ export class LocalRuntime<
     const { session } = this.#loop;
     return session.getPlayerUpdate(playerId, events, {
       names: Object.fromEntries(session.players.map((id) => [id, this.#getName(id)])),
+      ...(this.#options.colors && { colors: this.#options.colors }),
       canAct: !this.#loop.isBot(playerId),
       remainingMs: this.#loop.remainingMs,
     });

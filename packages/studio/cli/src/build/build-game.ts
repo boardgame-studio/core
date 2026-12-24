@@ -172,6 +172,7 @@ async function buildInto(
     cover: imageOf(gameManifest.cover),
     background: imageOf(gameManifest.background),
     guides,
+    ...(gameManifest.colors === undefined ? {} : { colors: gameManifest.colors }),
     capabilities: gameManifest.capabilities,
     tags: gameManifest.tags,
     files,
