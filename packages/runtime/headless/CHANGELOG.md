@@ -1,5 +1,13 @@
 # @boardgame-studio/runtime-headless
 
+## 0.1.0-next.26
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @boardgame-studio/core-engine@0.1.0-next.26
+  - @boardgame-studio/sdk@0.1.0-next.26
+
 ## 0.1.0-next.25
 
 ### Patch Changes

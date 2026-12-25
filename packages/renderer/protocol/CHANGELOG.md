@@ -1,5 +1,12 @@
 # @boardgame-studio/renderer-protocol
 
+## 0.1.0-next.26
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @boardgame-studio/sdk@0.1.0-next.26
+
 ## 0.1.0-next.25
 
 ### Patch Changes
