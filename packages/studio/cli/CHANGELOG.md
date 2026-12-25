@@ -1,5 +1,20 @@
 # @boardgame-studio/studio-cli
 
+## 0.1.0-next.25
+
+### Patch Changes
+
+- [#155](https://github.com/boardgame-studio/core/pull/155) [`6968cf3`](https://github.com/boardgame-studio/core/commit/6968cf353f44c0f3565243b20211246ddca52bcf) Thanks [@maleksandar](https://github.com/maleksandar)! - `bgs build --upload` sends only the finished build, and no longer the source of the game. The platform keeps no source. `analytics.json` still goes beside the build, because it chooses the charts there. The platform takes results of a simulation only when it has their build.
+- Updated dependencies []:
+  - @boardgame-studio/core-engine@0.1.0-next.25
+  - @boardgame-studio/renderer-protocol@0.1.0-next.25
+  - @boardgame-studio/runtime-batch@0.1.0-next.25
+  - @boardgame-studio/runtime-headless@0.1.0-next.25
+  - @boardgame-studio/runtime-local@0.1.0-next.25
+  - @boardgame-studio/sdk@0.1.0-next.25
+  - @boardgame-studio/studio-project@0.1.0-next.25
+  - @boardgame-studio/studio-protocol@0.1.0-next.25
+
 ## 0.1.0-next.24
 
 ### Patch Changes
