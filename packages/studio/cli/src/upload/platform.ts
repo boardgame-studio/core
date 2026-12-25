@@ -20,8 +20,6 @@ export interface Platform {
 const answerSchema = z.object({
   /** Where to read the result, from the root of the platform. */
   page: z.string().startsWith('/'),
-  /** The number of the build, or `null` when the platform does not have it. */
-  release: z.number().nullable(),
   /** False when the platform has this result already. */
   created: z.boolean(),
 });
@@ -34,7 +32,6 @@ const refusalSchema = z.object({ error: z.string() });
 
 export interface UploadResult {
   readonly page: string;
-  readonly release: number | null;
   readonly created: boolean;
 }
 
@@ -78,12 +75,15 @@ export function uploadReport(platform: Platform, report: SimulationReport): Prom
 }
 
 /**
- * Sends a build: the files of its bundle and of its source, each in base64 by its path. Throws a
- * `Problem`, which never contains the key.
+ * Sends a build: the files of its bundle, each in base64 by its path, and the text of the game's
+ * `analytics.json`, or `null` without one. Throws a `Problem`, which never contains the key.
  */
 export function sendBuild(
   platform: Platform,
-  build: Readonly<Record<'files' | 'source', Readonly<Record<string, string>>>>,
+  build: {
+    readonly files: Readonly<Record<string, string>>;
+    readonly analytics: string | null;
+  },
 ): Promise<BuildUpload> {
   return send(platform, 'builds', build, buildAnswerSchema, LONGEST.build);
 }

@@ -189,7 +189,7 @@ With an upload key, `bgs` sends builds and results of simulations to the platfor
 bgs build --upload
 ```
 
-`bgs build --upload` sends the build and the source of the game: `core/`, `client/` and `docs/`, the files beside them that belong to a game (`game.json`, `analytics.json`, `package.json`, `tsconfig*.json`, the README and the license), and every other file that the build used. The rest stays on your computer, such as lock files, test settings and tooling, and the command names it. `node_modules`, links, and files and folders that begin with a dot, such as `.env`, are never sent. The first build makes the game on the platform. Only you see a build there, until you release it on the page that the command prints. The platform takes each version of a game once.
+`bgs build --upload` sends the finished build. Your code stays on your computer. Only `analytics.json` goes beside the build, because it chooses the charts on the platform: after a change of it, upload the same build again. The first build makes the game on the platform. Only you see a build there, until you release it on the page that the command prints. The platform takes each version of a game once.
 
 ```sh
 bgs simulate --matches 5000 --upload
@@ -197,10 +197,10 @@ bgs upload
 bgs upload "2026-12-23 17-05-09"
 ```
 
-`bgs simulate --upload` sends its report to the Simulation Lab. Only you see it there, with a label that it comes from your computer, and you can compare it with other runs. The platform must have a build of the game.
+`bgs simulate --upload` sends its report to the Simulation Lab. Only you see it there, and you can compare it with other results and with the real matches of the build.
 
 - `bgs upload` sends the newest report of the current folder, or the one that you name. The same report twice gives one result.
-- The platform does not need to have the same build. The result then shows the git commit.
+- The platform must have the build that the bots played, so run `bgs build --upload` first. Otherwise it refuses the result.
 - When an upload fails, the report stays on your computer, and the command ends with the code 1.
 - The platform takes a report of up to 5 MB, which is about 10,000 matches. A game that tracks many metrics reaches it earlier.
 - On a build server, set the key as the variable `BGS_UPLOAD_KEY` instead. It wins over the stored key.
