@@ -52,7 +52,7 @@ my-cards/
   "id": "my-cards",
   "name": "My cards",
   "description": "Cards for my games.",
-  "platform": "^0.1.0-next.25",
+  "platform": "^0.1.0-next.26",
   "levels": ["core", "dom"],
   "assets": "assets"
 }
@@ -90,8 +90,8 @@ The core of a game may import only `core`. A client may also import the level of
     "./dom": "./src/dom/index.ts"
   },
   "peerDependencies": {
-    "@boardgame-studio/sdk": "^0.1.0-next.25",
-    "@boardgame-studio/renderer-kit-dom": "^0.1.0-next.25"
+    "@boardgame-studio/sdk": "^0.1.0-next.26",
+    "@boardgame-studio/renderer-kit-dom": "^0.1.0-next.26"
   },
   "peerDependenciesMeta": {
     "@boardgame-studio/renderer-kit-dom": { "optional": true }
