@@ -1,5 +1,19 @@
 # @boardgame-studio/studio-cli
 
+## 0.1.0-next.24
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @boardgame-studio/runtime-batch@0.1.0-next.24
+  - @boardgame-studio/core-engine@0.1.0-next.24
+  - @boardgame-studio/renderer-protocol@0.1.0-next.24
+  - @boardgame-studio/runtime-headless@0.1.0-next.24
+  - @boardgame-studio/runtime-local@0.1.0-next.24
+  - @boardgame-studio/sdk@0.1.0-next.24
+  - @boardgame-studio/studio-project@0.1.0-next.24
+  - @boardgame-studio/studio-protocol@0.1.0-next.24
+
 ## 0.1.0-next.23
 
 ### Patch Changes

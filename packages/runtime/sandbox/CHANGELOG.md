@@ -1,5 +1,14 @@
 # @boardgame-studio/runtime-sandbox
 
+## 0.1.0-next.24
+
+### Patch Changes
+
+- [#151](https://github.com/boardgame-studio/core/pull/151) [`153a041`](https://github.com/boardgame-studio/core/commit/153a0415d35c76ee404511d9c07e9a9572f1d159) Thanks [@maleksandar](https://github.com/maleksandar)! - The sandbox can run the tutorial of a game. A step request with `tutorial: true` plays it, `BundleSource` takes the text of `tutorial.js`, an update may have a `lesson`, and a description says with how many players and with which bot the tutorial starts.
+- Updated dependencies []:
+  - @boardgame-studio/core-engine@0.1.0-next.24
+  - @boardgame-studio/sdk@0.1.0-next.24
+
 ## 0.1.0-next.23
 
 ### Patch Changes
