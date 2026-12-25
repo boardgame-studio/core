@@ -1,11 +1,15 @@
 import {
   createRandom,
   findBots,
+  findTutorial,
+  guideBot,
   PlatformError,
   RANDOM_BOT,
   randomBot,
   SPECTATOR_ID,
+  teachGame,
   type AnyBot,
+  type AnyTutorial,
   type GameCommand,
   type GameDefinition,
   type GameEvent,
@@ -29,12 +33,14 @@ import {
   type StepRevision,
 } from './messages.js';
 
-/** The modules of a bundle in the sandbox: `rules.js` and, if any, `bots.js` and `metrics.js`. */
+/** The modules of a bundle in the sandbox: `rules.js` and, if any, the others. */
 export interface BundleModules {
   readonly rules: Readonly<Record<string, unknown>>;
   readonly bots?: Readonly<Record<string, unknown>> | undefined;
   /** Imports `metrics.js`. Only a report and a description do, so it cannot break a step. */
   readonly metrics?: (() => Promise<Readonly<Record<string, unknown>>>) | undefined;
+  /** Imports `tutorial.js`. Only the steps of a tutorial and a description do. */
+  readonly tutorial?: (() => Promise<Readonly<Record<string, unknown>>>) | undefined;
 }
 
 type AnyGame = GameDefinition<unknown, GameCommand, GameEvent, unknown, unknown, GameEvent>;
@@ -57,7 +63,7 @@ export async function executeStep(
     throw new PlatformError('INVALID_ARGUMENT', 'The step request does not fit the contract.');
   }
   const request = parsed.data;
-  const game = gameOf(modules);
+  const game = await playedGame(modules, request);
   const watched = game.spectators !== undefined;
   const fallback = request.kind === 'continue' && request.fallback === true;
   const bots = fallback ? fallbackBotsOf(request) : botsOf(modules, request);
@@ -189,6 +195,20 @@ export function gameOf({ rules }: BundleModules): AnyGame {
   return game as AnyGame;
 }
 
+/** The tutorial of a bundle, or `null` when it has none. */
+export async function tutorialOf({ tutorial }: BundleModules): Promise<AnyTutorial | null> {
+  return tutorial === undefined ? null : findTutorial(await tutorial());
+}
+
+/** The game that a request plays: the game itself, or the one that teaches it. */
+async function playedGame(modules: BundleModules, request: StepRequest): Promise<AnyGame> {
+  const game = gameOf(modules);
+  if (request.tutorial !== true) return game;
+  const tutorial = await tutorialOf(modules);
+  if (tutorial === null) throw new PlatformError('NO_TUTORIAL', 'The game has no tutorial.');
+  return teachGame(game, tutorial);
+}
+
 function botsOf(modules: BundleModules, request: StepRequest): Map<PlayerId, AnyBot> {
   const bots = new Map<PlayerId, AnyBot>();
   const seats = botSeatsOf(request);
@@ -201,7 +221,7 @@ function botsOf(modules: BundleModules, request: StepRequest): Map<PlayerId, Any
     if (entry === undefined) {
       throw new PlatformError('UNKNOWN_BOT', `The game has no bot with the ID "${id}".`);
     }
-    bots.set(playerId, entry.bot);
+    bots.set(playerId, request.tutorial === true ? guideBot(entry.bot) : entry.bot);
   }
   return bots;
 }

@@ -1,5 +1,11 @@
 import marks, * as marksModule from '@boardgame-studio/core-test-games/marks';
-import { accept, randomBot, SPECTATOR_ID } from '@boardgame-studio/sdk';
+import {
+  accept,
+  defineTutorial,
+  getTutorialId,
+  randomBot,
+  SPECTATOR_ID,
+} from '@boardgame-studio/sdk';
 import { describe, expect, it } from 'vitest';
 import {
   canonicalJson,
@@ -53,6 +59,64 @@ function commandOf(result: Extract<StepResult, { outcome: 'committed' }>, comman
     expectedRevision: result.savedMatch.revision,
   } as StepRequest;
 }
+
+describe('a tutorial inside the sandbox', () => {
+  const tutorial = defineTutorial(marks, {
+    steps: [
+      { title: 'The middle', text: 'Take the middle.', allow: ({ cell }) => cell === 4 },
+      { title: 'On your own', text: 'Take any cell.', hints: { chosen: 'Press it again.' } },
+    ],
+    others: ({ step }) => (step === 2 ? { type: 'PLACE_MARK', cell: 0 } : null),
+  });
+  const taught = { ...modules, tutorial: () => Promise.resolve({ default: tutorial }) };
+  const lessons = { id: getTutorialId(marks.id), version: marks.version };
+  const teach = (request: StepRequest): StepRequest => ({ ...request, tutorial: true });
+
+  it('gives the learner each lesson, and moves the bot as the tutorial says', async () => {
+    const request = teach(start({ boris: 'random' }));
+    const first = committed(await executeStep(taught, request));
+    expect(checkStepResult(request, first, DEFAULT_LIMITS, lessons).ok).toBe(true);
+    expect(first.revisions[0]?.updates).toMatchObject([
+      { actions: [{ cell: 4 }], lesson: { step: 1, steps: 2, title: 'The middle' } },
+      { playerId: 'boris' },
+    ]);
+    expect(first.revisions[0]?.updates[1]).not.toHaveProperty('lesson');
+
+    const command = teach(commandOf(first));
+    const next = committed(await executeStep(taught, command));
+    expect(checkStepResult(command, next, DEFAULT_LIMITS, lessons).ok).toBe(true);
+    expect(next.revisions.at(-1)).toMatchObject({
+      updates: [
+        { events: [{ cell: 0 }], lesson: { step: 2, hints: { chosen: 'Press it again.' } } },
+        {},
+      ],
+    });
+    // The host asks for a tutorial, so it hears when it gets a normal match.
+    expect(checkStepResult(command, next, DEFAULT_LIMITS, expected).ok).toBe(false);
+  });
+
+  it('is only there when the request asks for it, and the game has one', async () => {
+    const played = committed(await executeStep(taught, start()));
+    expect(played.revisions[0]?.updates[0]).not.toHaveProperty('lesson');
+    expect(await executeStepSafely(modules, teach(start()))).toMatchObject({
+      ok: false,
+      failure: { message: 'NO_TUTORIAL: The game has no tutorial.' },
+    });
+  });
+
+  it('is in the description, with its players and its bot', async () => {
+    const describeWith = (plan: object) =>
+      describeBundle({ ...taught, tutorial: () => Promise.resolve({ default: plan }) });
+    expect(await describeWith(tutorial)).toMatchObject({
+      description: { tutorial: { players: 2, bot: 'random' } },
+    });
+    expect(await describeBundle(modules)).toMatchObject({ description: { tutorial: null } });
+    expect(await describeWith({ ...tutorial, bot: 'clever' })).toMatchObject({
+      ok: false,
+      failure: { message: expect.stringContaining('the bot "clever"') as string },
+    });
+  });
+});
 
 describe('a step inside the sandbox', () => {
   it('gives spectators their own update, when the game can have them', async () => {

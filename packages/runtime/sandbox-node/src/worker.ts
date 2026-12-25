@@ -16,6 +16,7 @@ export interface WorkerData {
   readonly rules: string;
   readonly bots: string | null;
   readonly metrics: string | null;
+  readonly tutorial: string | null;
 }
 
 /** A step to run, a report to make, or `null` to describe the game. */
@@ -26,7 +27,7 @@ export interface StepMessage {
 
 const port = parentPort;
 if (port === null) throw new Error('This module runs only as a worker.');
-const { rules, bots, metrics } = workerData as WorkerData;
+const { rules, bots, metrics, tutorial } = workerData as WorkerData;
 
 const toUrl = (source: string) =>
   `data:text/javascript;base64,${Buffer.from(source, 'utf8').toString('base64')}`;
@@ -36,7 +37,8 @@ const rulesUrl = toUrl(rules);
 const botsUrl =
   bots === null ? null : toUrl(bots.replaceAll(/(["'])\.\/rules\.js\1/g, JSON.stringify(rulesUrl)));
 const metricsUrl = metrics === null ? null : toUrl(metrics);
-const allowed = new Set([rulesUrl, botsUrl, metricsUrl].filter((url) => url !== null));
+const tutorialUrl = tutorial === null ? null : toUrl(tutorial);
+const allowed = new Set([rulesUrl, botsUrl, metricsUrl, tutorialUrl].filter((url) => url !== null));
 
 // The worker's own imports are loaded by now, so from here on only the bundle imports.
 registerHooks({
@@ -78,6 +80,10 @@ const load = async (): Promise<BundleModules> => ({
     metricsUrl === null
       ? undefined
       : async () => (await import(metricsUrl)) as Record<string, unknown>,
+  tutorial:
+    tutorialUrl === null
+      ? undefined
+      : async () => (await import(tutorialUrl)) as Record<string, unknown>,
 });
 
 port.on('message', ({ request, limits }: StepMessage) => {

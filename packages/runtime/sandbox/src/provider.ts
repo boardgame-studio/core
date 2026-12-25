@@ -15,6 +15,8 @@ export interface BundleSource {
   readonly bots: string | null;
   /** The text of `metrics.js`. Nothing when the game tracks nothing. */
   readonly metrics?: string | null;
+  /** The text of `tutorial.js`. Nothing when the game has no tutorial. */
+  readonly tutorial?: string | null;
 }
 
 /**
@@ -29,7 +31,7 @@ export interface GameExecutionProvider {
   readonly name: string;
   step(bundle: BundleSource, request: StepRequest, limits: ExecutionLimits): Promise<StepOutcome>;
   /**
-   * Asks a bundle for its bots, options and metrics with `describeBundle`. The caller checks the result with
+   * Asks a bundle for its bots, options, metrics and tutorial with `describeBundle`. The caller checks the result with
    * `checkDescription`. A bundle always gives the same description, so a host can keep it.
    */
   describe(bundle: BundleSource, limits: ExecutionLimits): Promise<DescribeOutcome>;

@@ -21,6 +21,7 @@ export {
   describeBundle,
   type DescribeOutcome,
   type GameDescription,
+  type TutorialInfo,
 } from './describe.js';
 export {
   executeStep,

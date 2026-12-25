@@ -5,13 +5,15 @@ import {
   describeOptions,
   findBots,
   offerBots,
+  PlatformError,
+  teachGame,
   METRIC_LIMITS,
   z,
   type BotInfo,
   type MetricDescription,
 } from '@boardgame-studio/sdk';
 import { checkSize, fail, type ExpectedGame } from './check.js';
-import { failureOf, gameOf, type BundleModules } from './execute.js';
+import { failureOf, gameOf, tutorialOf, type BundleModules } from './execute.js';
 import type { ExecutionLimits } from './limits.js';
 import { metricsOf } from './report.js';
 import { SANDBOX_CONTRACT_VERSION, type StepFailure } from './messages.js';
@@ -31,6 +33,15 @@ export interface GameDescription {
   readonly optionsSchema: Readonly<Record<string, unknown>> | null;
   /** Whether the game says what a spectator sees, so that people can watch a match. */
   readonly spectators: boolean;
+  /** How the tutorial of the game starts, or `null` when it has none. */
+  readonly tutorial: TutorialInfo | null;
+}
+
+/** The learner has the first seat of a tutorial, and the bot has all the others. */
+export interface TutorialInfo {
+  readonly players: number;
+  /** The ID of the bot. */
+  readonly bot: string;
 }
 
 /** What a provider returns for a description. */
@@ -76,30 +87,52 @@ const descriptionSchema = z.strictObject({
     }),
   optionsSchema: z.record(z.string(), z.unknown()).nullable(),
   spectators: z.boolean(),
+  tutorial: z
+    .strictObject({ players: z.int().min(1).max(100), bot: text(BOT_LIMITS.id) })
+    .nullable(),
 });
 
 /**
- * Describes a game inside the sandbox: its bots, its options and its metrics. It runs the game's modules, so it
+ * Describes a game inside the sandbox: its bots, options, metrics and tutorial. It runs the game's modules, so it
  * belongs inside the sandbox only. An error of the game's code becomes an `EXECUTION_ERROR`.
  */
 export async function describeBundle(modules: BundleModules): Promise<DescribeOutcome> {
   try {
     const definition = gameOf(modules);
     const { id, version, optionsSchema, spectators } = definition;
+    const bots = describeBots(offerBots(definition, findBots(modules.bots ?? {})));
     return {
       ok: true,
       description: {
         contractVersion: SANDBOX_CONTRACT_VERSION,
         game: { id, version },
-        bots: describeBots(offerBots(definition, findBots(modules.bots ?? {}))),
+        bots,
         metrics: describeGameMetrics(await metricsOf(modules)),
         optionsSchema: describeOptions(optionsSchema),
         spectators: spectators !== undefined,
+        tutorial: await describeTutorial(modules, bots),
       },
     };
   } catch (error) {
     return { ok: false, failure: failureOf(error) };
   }
+}
+
+async function describeTutorial(
+  modules: BundleModules,
+  bots: readonly BotInfo[],
+): Promise<TutorialInfo | null> {
+  const tutorial = await tutorialOf(modules);
+  if (tutorial === null) return null;
+  const { players } = teachGame(gameOf(modules), tutorial);
+  const bot = bots.find(({ id }) => tutorial.bot === undefined || id === tutorial.bot);
+  if (bot === undefined) {
+    throw new PlatformError(
+      'UNKNOWN_BOT',
+      `The tutorial needs the bot "${String(tutorial.bot)}", and the game does not have it.`,
+    );
+  }
+  return { players: players.min, bot: bot.id };
 }
 
 /**

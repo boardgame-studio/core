@@ -176,6 +176,26 @@ describe('the report of a match', () => {
 });
 
 describe('the Node provider', () => {
+  it('plays the tutorial of a bundle, beside its normal matches', async () => {
+    const steps = [{ title: 'First', text: 'Take the middle.' }];
+    const taught = {
+      ...marks,
+      contentHash: `${marks.contentHash}-taught`,
+      tutorial: `export default { steps: ${JSON.stringify(steps)} };`,
+    };
+    const described = await provider.describe(taught, DEFAULT_LIMITS);
+    expect(described).toMatchObject({
+      description: { tutorial: { players: 2, bot: 'random' } },
+    });
+    const lessonOf = async (request: StepRequest) => {
+      const outcome = await provider.step(taught, request, DEFAULT_LIMITS);
+      if (!outcome.ok || outcome.result.outcome !== 'committed') throw new Error('Not started.');
+      return outcome.result.revisions[0]?.updates[0]?.lesson;
+    };
+    expect(await lessonOf({ ...start, tutorial: true })).toMatchObject({ step: 1, ...steps[0] });
+    expect(await lessonOf(start)).toBeUndefined();
+  });
+
   it('describes the bots and the options of a game', async () => {
     const outcome = await provider.describe(marks, DEFAULT_LIMITS);
     if (!outcome.ok) throw new Error(outcome.failure.message);
