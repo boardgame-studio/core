@@ -1,12 +1,8 @@
 import { pieceColorSchema, z } from '@boardgame-studio/sdk';
 import type { SavedMatch } from '@boardgame-studio/core-engine';
+import { CONTRACT_VERSION } from './contract.js';
 
-/**
- * The messages between the Studio and the page that runs the game. See docs/decisions/projects.md.
- *
- * Increase the version when one side can no longer understand the other one.
- */
-export const MESSAGE_VERSION = 2;
+// The messages between the Studio and the page that runs the game. See docs/decisions/projects.md.
 
 const seatSchema = z.preprocess(
   renameAgent,
@@ -54,7 +50,7 @@ const viewerSchema = z.string().nullable();
  */
 const rendererSchema = z.string().min(1).max(100).nullable();
 
-const toGameSchema = z.discriminatedUnion('type', [
+export const toGameSchema = z.discriminatedUnion('type', [
   /** Starts a match, and ends the one before. The answer is `started` or `refused`. */
   z.object({
     type: z.literal('start'),
@@ -213,7 +209,7 @@ const matchReportSchema = positionSchema.extend({
 });
 export type MatchReport = z.infer<typeof matchReportSchema>;
 
-const fromGameSchema = z.discriminatedUnion('type', [
+export const fromGameSchema = z.discriminatedUnion('type', [
   /** The page has loaded the game, and waits for a match. */
   z.object({ type: z.literal('ready'), game: gameInfoSchema }),
   /** The match from the last `start` follows. Nothing is left from the match before. */
@@ -245,7 +241,7 @@ const envelopeSchema = z.object({
 
 /** Adds what the other side needs to recognize a message. */
 export function wrapMessage(message: ToGame | FromGame): z.infer<typeof envelopeSchema> {
-  return { source: 'boardgame-studio', version: MESSAGE_VERSION, message };
+  return { source: 'boardgame-studio', version: CONTRACT_VERSION, message };
 }
 
 export type Unwrapped<Message> =
@@ -266,10 +262,10 @@ function unwrap<Message>(data: unknown, schema: z.ZodType<Message>): Unwrapped<M
   const envelope = envelopeSchema.safeParse(data);
   if (!envelope.success) return null;
   const { version, message } = envelope.data;
-  if (version !== MESSAGE_VERSION) {
+  if (version !== CONTRACT_VERSION) {
     return {
       ok: false,
-      problem: `The Studio and the game use different versions of their messages: ${version} and ${MESSAGE_VERSION}. Install the same version of all @boardgame-studio packages.`,
+      problem: `The Studio and the game use different versions of their messages: ${version} and ${CONTRACT_VERSION}. Install the same version of all @boardgame-studio packages.`,
     };
   }
   const parsed = schema.safeParse(message);

@@ -35,6 +35,7 @@ export {
   type SaveInfo,
   type ServerEvent,
 } from './api.js';
+export { CONTRACT_VERSION, readServedGame, writeServedGame, type ServedGame } from './contract.js';
 export {
   createOptionForm,
   type OptionChoice,
@@ -43,7 +44,6 @@ export {
 } from './option-form.js';
 export {
   matchSettingsSchema,
-  MESSAGE_VERSION,
   readMessageFromGame,
   readMessageToGame,
   wrapMessage,
