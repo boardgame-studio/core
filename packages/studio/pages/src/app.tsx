@@ -10,13 +10,14 @@ import { DEFAULT_SCREEN, SCREENS } from './game/screens.js';
 import { GuideButtons, GuideDrawer } from './guides/guide-drawer.js';
 import { BuildSelect, useBuildChoice } from './builds.js';
 import { BackLink, Header } from './header.js';
-import { useHost } from './host.js';
+import { GameInfoContext, useHost } from './host.js';
 import { Messages } from './messages.js';
 import { CommandPanel } from './panels/command-panel.js';
 import { EndScreen } from './panels/end-screen.js';
 import { LogPanel } from './panels/log-panel.js';
 import { MatchPanel } from './panels/match-panel.js';
 import { ReplayBar } from './panels/replay-bar.js';
+import { Seats } from './panels/seats.js';
 import { StatePanel } from './panels/state-panel.js';
 import { LessonCard } from './panels/lesson-card.js';
 import { TimelinePanel } from './panels/timeline-panel.js';
@@ -130,7 +131,16 @@ export function App({ connection }: { connection: GameConnection }) {
 
   return (
     <div className="studio">
-      <Header project={project} game={game}>
+      <Header
+        project={project}
+        game={game}
+        isReplay={replay !== null}
+        seats={
+          settings && match && !hasCover ? (
+            <Seats game={game} settings={settings} match={match} />
+          ) : undefined
+        }
+      >
         {!hasCover && (
           <GuideButtons guides={project.manifest.guides} open={guide} onOpen={setGuide} />
         )}
@@ -141,7 +151,11 @@ export function App({ connection }: { connection: GameConnection }) {
         projectProblem={project.problem ?? error ?? keepProblem}
         connection={connection}
       />
-      {hasCover && <main className="page">{covering}</main>}
+      {hasCover && (
+        <GameInfoContext value={game}>
+          <main className="page">{covering}</main>
+        </GameInfoContext>
+      )}
       <main className="stage" inert={hasCover}>
         {guide !== null && guide < project.manifest.guides.length && (
           <GuideDrawer

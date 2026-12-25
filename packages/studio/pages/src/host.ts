@@ -1,3 +1,4 @@
+import type { GameInfo } from '@boardgame-studio/studio-protocol';
 import { createContext, use, type ReactNode } from 'react';
 
 /** What the program around the pages does for them. */
@@ -29,3 +30,8 @@ export function useHost(): StudioHost {
   if (!host) throw new Error('There is no host.');
   return host;
 }
+
+export const GameInfoContext = createContext<GameInfo | null>(null);
+
+/** For a `page`: what the loaded game says about itself, such as its bots. `null` until it has loaded. */
+export const useGameInfo = (): GameInfo | null => use(GameInfoContext);

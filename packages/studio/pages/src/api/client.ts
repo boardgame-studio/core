@@ -10,6 +10,8 @@ import {
   type SaveInfo,
   type SettingsInfo,
   type ServerEvent,
+  type SimulationInfo,
+  type SimulationResult,
 } from '@boardgame-studio/studio-protocol';
 
 /** Sends a request to the local server. Throws an error with a message for the developer. */
@@ -63,6 +65,8 @@ export const listBuilds = (id: string) =>
 export function createGameApi(id: string, played: string) {
   const base = getGameApi(played).slice(API_PATH.length);
   const own = getGameApi(id).slice(API_PATH.length);
+  const simulationOf = ({ version, name }: SaveKey) =>
+    `${own}simulations/${version}/${encodeURIComponent(name)}`;
   return {
     getProject: () => request('GET', `${base}project`) as Promise<ProjectInfo>,
     readGuide: (index: number) => request('GET', `${base}guides/${index}`) as Promise<GuideText>,
@@ -75,6 +79,13 @@ export function createGameApi(id: string, played: string) {
     playtests: {
       ...createStore(`${own}playtests`),
       list: () => request('GET', `${own}playtests`) as Promise<MatchInfo[]>,
+    },
+    simulations: {
+      list: () => request('GET', `${own}simulations`) as Promise<SimulationInfo[]>,
+      read: (key: SaveKey) => request('GET', simulationOf(key)) as Promise<SimulationResult>,
+      delete: async (key: SaveKey): Promise<void> => {
+        await request('DELETE', simulationOf(key));
+      },
     },
     /** Reports changes of the project and of jobs. Returns a function that stops it. */
     watch: (onEvent: (event: ServerEvent) => void): (() => void) => {

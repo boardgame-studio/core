@@ -187,6 +187,8 @@ To work on the Studio with the reference games, clone [boardgame-studio/games](h
 - It prints one line of JSON when the game is ready. `readServedGame` of `@boardgame-studio/studio-protocol` reads it, and says when the app and the game do not fit together.
 - It stops when its standard input ends. So it also ends when the app crashes, and a script must keep the input open.
 
+For its other pages, the app runs `bgs build`, `bgs upload`, and `bgs simulate --progress`, which prints a line such as `Progress: 40 of 1000 matches, 4%` while it plays.
+
 ## Settings and keys
 
 **Settings**, above the list of games and in the menu of a game in the Studio app, holds the settings of the local server for all games:
@@ -208,9 +210,10 @@ With an upload key, `bgs` sends builds and results of simulations to the platfor
 
 ```sh
 bgs build --upload
+bgs upload --build 0.3.0
 ```
 
-`bgs build --upload` sends the finished build. Your code stays on your computer. Only `analytics.json` goes beside the build, because it chooses the charts on the platform: after a change of it, upload the same build again. The first build makes the game on the platform. Only you see a build there, until you release it on the page that the command prints. The platform takes each version of a game once.
+`bgs build --upload` sends the finished build, and `bgs upload --build` one that you made before. Your code stays on your computer. Only `analytics.json` goes beside the build, because it chooses the charts on the platform: after a change of it, upload the same build again. The first build makes the game on the platform. Only you see a build there, until you release it on the page that the command prints. The platform takes each version of a game once.
 
 ```sh
 bgs simulate --matches 5000 --upload
@@ -234,6 +237,8 @@ Choose how you want to play, and start:
 - **With bots** gives the other seats to bots. **Against yourself** gives you all the seats. You can also choose for each seat, and mix both.
 - **Build** says what you play. **Latest** is your files as they are now, and follows when you save. Below it are your builds, the newest first. All of them share the playtests and saved matches of the game.
 - **More settings** has the names, the colors and the seed, and a bot for your own seat. The same seed and settings always give the same start.
+
+The bar above the match shows the players in the order of their seats, and marks who is at turn.
 
 | Control  | What it does                                                         |
 | -------- | -------------------------------------------------------------------- |

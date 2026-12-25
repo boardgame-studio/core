@@ -57,7 +57,7 @@ describe('saves and undo', () => {
 
     // Another version of the rules cannot continue it, and the running match stays.
     edit(path.join(folder, 'core/src/rules/index.ts'), 'version: 1', 'version: 2');
-    await page.getByText('version 2').waitFor();
+    await page.getByText('version 2').waitFor({ state: 'attached' });
     await page.getByRole('tab', { name: 'Saves' }).click();
     await page.getByRole('button', { name: 'Load Center taken' }).press('Enter');
     await page

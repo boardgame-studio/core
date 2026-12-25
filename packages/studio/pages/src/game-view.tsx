@@ -8,9 +8,12 @@ import { StudioHostContext, type StudioHost } from './host.js';
 
 /** One game in the Studio. `id` is the one in its addresses, and does not change. */
 export function GameView({ id, host }: { id: string; host: StudioHost }) {
-  const builds = useBuilds(id);
+  const { builds, refresh } = useBuilds(id);
   const [chosen, choose] = useState<string | null>(null);
-  const choice = useMemo((): BuildChoice => ({ builds, chosen, choose }), [builds, chosen]);
+  const choice = useMemo(
+    (): BuildChoice => ({ builds, chosen, choose, refresh }),
+    [builds, chosen, refresh],
+  );
   // A new build of the same version is another game to load.
   const builtAt = builds.find(({ version }) => version === chosen)?.builtAt;
   return (

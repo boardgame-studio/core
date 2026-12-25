@@ -465,6 +465,104 @@ a {
   white-space: nowrap;
 }
 
+/* For screen readers. */
+.only-read {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* What is played, and who plays it. */
+.badge {
+  padding: 2px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--quiet);
+  white-space: nowrap;
+  background: rgb(164 173 187 / 12%);
+  border-radius: 6px;
+}
+
+.seats {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.seats > li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  padding: 4px 12px 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.seats .avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  font-weight: 600;
+  background: var(--raised);
+  border-radius: 6px;
+}
+
+.seats .who {
+  display: grid;
+  line-height: 1.25;
+  color: var(--quiet);
+}
+
+.seats strong {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.seats .color-dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 1px solid rgb(236 238 242 / 40%);
+  border-radius: 50%;
+}
+
+.seats > [aria-current] {
+  border-color: var(--play);
+}
+
+.seats > [aria-current] .avatar {
+  color: var(--on-play);
+  background: var(--play);
+}
+
+.seats > [aria-current] .who {
+  color: var(--play);
+}
+
+/* The players need the room more than the versions, which the settings of the match do not change. */
+.header:has(.seats) {
+  flex-wrap: wrap;
+}
+
+.header:has(.seats) dl {
+  display: none;
+}
+
 .header dl {
   display: flex;
   gap: 16px;

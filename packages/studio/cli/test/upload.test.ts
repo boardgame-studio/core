@@ -206,6 +206,17 @@ describe('bgs build --upload', () => {
     );
   });
 
+  it('also sends a build that is there already', TIMEOUT, async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    vi.spyOn(process, 'cwd').mockReturnValue(game);
+    await run(['build', game, '--keep']);
+    answer = { status: 201, body: { page: '/b', build: { version: '0.0.0' }, created: true } };
+    await run(['upload', '--build', '0.0.0']);
+    expect(log.mock.lastCall?.[0]).toContain('Uploaded Tic-tac-toe 0.0.0: ');
+    expect(asked).toHaveLength(1);
+    await expect(run(['upload', '--build', '9.0.0'])).rejects.toThrow('There are: 0.0.0.');
+  });
+
   it('notices a missing key before it builds or changes the version', async () => {
     vi.stubEnv('BGS_UPLOAD_KEY', '');
     const before = readFileSync(path.join(game, 'game.json'), 'utf8');

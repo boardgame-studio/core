@@ -1,4 +1,4 @@
-import type { GameInfo, ProjectInfo } from '@boardgame-studio/studio-protocol';
+import { NO_VERSION, type GameInfo, type ProjectInfo } from '@boardgame-studio/studio-protocol';
 import { ChevronLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useHost } from './host.js';
@@ -17,10 +17,15 @@ export function BackLink({ children }: { children: ReactNode }) {
 export function Header({
   project,
   game,
+  seats,
+  isReplay = false,
   children,
 }: {
   project: ProjectInfo;
   game: GameInfo | null;
+  /** Who plays the running match, instead of what the game is about. */
+  seats?: ReactNode;
+  isReplay?: boolean;
   /** Buttons for the open game, such as its guides. */
   children?: ReactNode;
 }) {
@@ -30,7 +35,17 @@ export function Header({
     <header className="header">
       <BackLink>{gamesLink}</BackLink>
       <h1>{manifest.name}</h1>
-      <p className="description">{manifest.description}</p>
+      {seats === undefined ? (
+        <p className="description">{manifest.description}</p>
+      ) : (
+        <>
+          <span className="badge">
+            {isReplay ? 'Replay with' : 'Playtest of'}{' '}
+            {bundle === null ? 'your files' : (manifest.version ?? NO_VERSION)}
+          </span>
+          {seats}
+        </>
+      )}
       {children}
       <dl>
         {game && (

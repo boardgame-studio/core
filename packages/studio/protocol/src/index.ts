@@ -36,6 +36,8 @@ export {
   type JobRequest,
   type JobStatus,
   type MatchInfo,
+  type SimulationInfo,
+  type SimulationResult,
   type LibraryFolder,
   type ProjectInfo,
   type SaveInfo,
