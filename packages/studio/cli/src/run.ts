@@ -61,7 +61,7 @@ Options for build:
                    What the build changes, instead of the question: a repair, something new, a game
                    that plays differently, or nothing. The new version goes to game.json. Without a
                    terminal, the version stays
-  --upload         Send the build and its source to the platform. Only you see it there until you
+  --upload         Send the build to the platform, without the source. Only you see it until you
                    release it
 
 Options for play:

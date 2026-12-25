@@ -1,12 +1,4 @@
-import {
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  statSync,
-  symlinkSync,
-  writeFileSync,
-} from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -57,7 +49,7 @@ const store = (values: Record<string, string> = {}, home = createFolder()) =>
 
 beforeEach(() => {
   asked = [];
-  answer = { status: 201, body: { page: PAGE, release: 1, created: true } };
+  answer = { status: 201, body: { page: PAGE, created: true } };
   vi.stubEnv('BGS_HOME', createFolder());
   vi.stubEnv('BGS_UPLOAD_KEY', KEY);
   vi.stubEnv('BGS_PLATFORM_URL', address());
@@ -97,7 +89,6 @@ describe('the platform for uploads', () => {
     const platform = { url: address(), key: KEY };
     expect(await uploadReport(platform, report)).toEqual({
       page: `${address()}${PAGE}`,
-      release: 1,
       created: true,
     });
     expect(asked).toMatchObject([
@@ -161,17 +152,17 @@ describe('bgs upload', () => {
     const file = path.join(game, '.bgs/reports/first.json');
     await run(['upload', file]);
     expect(log.mock.lastCall?.[0]).toBe(`Uploaded: ${address()}${PAGE}`);
-    answer = { status: 200, body: { page: PAGE, release: null, created: false } };
+    answer = { status: 200, body: { page: PAGE, created: false } };
     await run(['upload', file]);
-    expect(log.mock.lastCall?.[0]).toMatch(
-      /has this result already: .*\n.*not have this build yet/,
+    expect(log.mock.lastCall?.[0]).toBe(
+      `The platform has this result already: ${address()}${PAGE}`,
     );
     expect(JSON.stringify(log.mock.calls)).not.toContain(KEY);
   });
 });
 
 describe('bgs build --upload', () => {
-  it('sends the build and its source, and nothing that is private', TIMEOUT, async () => {
+  it('sends the build and its charts, and never the source', TIMEOUT, async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
     const folder = createFolder();
     copyGame('tic-tac-toe', folder);
@@ -182,53 +173,31 @@ describe('bgs build --upload', () => {
       path.join(folder, 'game.json'),
       JSON.stringify({ manifestVersion: 4, id, name, description, platform }),
     );
-    const write = (file: string, content: string) => {
-      mkdirSync(path.dirname(path.join(folder, file)), { recursive: true });
-      writeFileSync(path.join(folder, file), content);
-    };
-    write('.env', 'SECRET=1');
-    write('core/.env', 'SECRET=1');
-    write('core/node_modules/other/index.js', '');
-    write('core/test/more.test.ts', '');
-    write('README.md', '# Tic-tac-toe');
-    write('tsconfig.base.json', '{}');
-    for (const file of ['pnpm-lock.yaml', 'vitest.config.ts', 'tooling/art.mjs']) write(file, '');
-    // The build uses a file from a place of its own, but not the one beside it.
-    write('shared/words.ts', 'export const word = 1;');
-    write('shared/notes.txt', 'Not for the platform');
-    const rules = path.join(folder, 'core/src/rules/index.ts');
-    writeFileSync(
-      rules,
-      `import { word } from '../../../shared/words.js';\n${readFileSync(rules, 'utf8')}\nexport const used = word;\n`,
-    );
-    symlinkSync(path.join(game, 'game.json'), path.join(folder, 'link.json'));
+    const charts = '{ "version": 1, "hide": [] }';
+    writeFileSync(path.join(folder, 'analytics.json'), charts);
     const page = '/ana/tic-tac-toe/builds';
     answer = { status: 201, body: { page, build: { version: '1.0.0' }, created: true } };
     await run(['build', folder, '--upload', '--major']);
     expect(log.mock.lastCall?.[0]).toBe(
-      `Uploaded Tic-tac-toe 1.0.0: ${address()}${page}\nNot a part of the game, so not sent: link.json, pnpm-lock.yaml, tooling/, vitest.config.ts\nOnly you see it until you release it there.`,
+      `Uploaded Tic-tac-toe 1.0.0: ${address()}${page}\nYour code stays on this computer. Only you see the build until you release it there.`,
     );
     expect(asked).toMatchObject([{ url: '/api/uploads/builds', authorization: `Bearer ${KEY}` }]);
-    const { files, source } = JSON.parse(asked[0]?.body ?? '') as Record<
-      'files' | 'source',
-      Record<string, string>
-    >;
-    const read = (text: string | undefined) =>
-      JSON.parse(Buffer.from(text ?? '', 'base64').toString()) as unknown;
-    expect(read(files['manifest.json'])).toMatchObject({ version: '1.0.0' });
-    expect(read(source['game.json'])).toMatchObject({ version: '1.0.0' });
-    expect(Object.keys(files)).toContain('rules.js');
-    for (const file of [
-      ...['core/src/rules/index.ts', 'core/test/more.test.ts', 'shared/words.ts'],
-      ...['README.md', 'tsconfig.base.json'],
-    ]) {
-      expect(Object.keys(source)).toContain(file);
-    }
-    expect(
-      Object.keys(source).filter((file) =>
-        /(^|\/)\.|node_modules|link|lock|vitest|tooling|notes/.test(file),
-      ),
-    ).toEqual([]);
+    const sent = JSON.parse(asked[0]?.body ?? '') as { files: Record<string, string> };
+    expect(Object.keys(sent)).toEqual(['files', 'analytics']);
+    expect(sent).toMatchObject({ analytics: charts });
+    const manifest = JSON.parse(
+      Buffer.from(sent.files['manifest.json'] ?? '', 'base64').toString(),
+    ) as { version: string; files: Record<string, string> };
+    expect(manifest.version).toBe('1.0.0');
+    expect(Object.keys(sent.files).sort()).toEqual(
+      [...Object.keys(manifest.files), 'manifest.json'].sort(),
+    );
+
+    // Without the file, the platform forgets the charts from before.
+    rmSync(path.join(folder, 'analytics.json'));
+    answer = { status: 200, body: { page, build: { version: '1.0.0' }, created: false } };
+    await run(['build', folder, '--upload', '--keep']);
+    expect(JSON.parse(asked[1]?.body ?? '')).toMatchObject({ analytics: null });
 
     answer = { status: 409, body: { error: 'Version 1.0.0 is here already.' } };
     expect(await messageOf(run(['build', folder, '--upload', '--keep']))).toMatch(

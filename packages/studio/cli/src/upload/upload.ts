@@ -5,17 +5,10 @@ import { Problem } from '@boardgame-studio/studio-project';
 import { ReportStore } from '../simulate/reports.js';
 import { uploadReport, type Platform } from './platform.js';
 
-/** Sends a report, and says in a few lines where to read it. Throws a `Problem`. */
+/** Sends a report, and says where to read it. Throws a `Problem`. */
 export async function upload(platform: Platform, report: SimulationReport): Promise<string> {
-  const { page, release, created } = await uploadReport(platform, report);
-  return [
-    `${created ? 'Uploaded' : 'The platform has this result already'}: ${page}`,
-    ...(release === null
-      ? [
-          'The platform does not have this build yet. The result finds it when you upload the build.',
-        ]
-      : []),
-  ].join('\n');
+  const { page, created } = await uploadReport(platform, report);
+  return `${created ? 'Uploaded' : 'The platform has this result already'}: ${page}`;
 }
 
 /**

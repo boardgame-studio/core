@@ -64,8 +64,6 @@ export interface BuildResult {
   readonly manifest: BundleManifest;
   /** Such as `hearts@3+0a1b2c3d4e5f`. */
   readonly name: string;
-  /** The files of the game folder that the build used, by their paths with "/". */
-  readonly sources: readonly string[];
 }
 
 /** The default folder of the bundle, in the game folder. */
@@ -212,7 +210,7 @@ async function buildInto(
       compareWith: nextVersionFacts(before, version === undefined ? undefined : { version, facts }),
     });
   }
-  return { folder: out, manifest, name: nameBundle(manifest), sources: Object.keys(sourceFiles) };
+  return { folder: out, manifest, name: nameBundle(manifest) };
 }
 
 /** What the build found, so that a part in a wrong place does not go unnoticed. */
