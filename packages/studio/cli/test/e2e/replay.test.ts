@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { copyGame, createFolder } from '../../../project/test/game-folder.js';
-import { edit, startMatch, startStudio, useBrowser } from './studio.js';
+import { choose, edit, startMatch, startStudio, useBrowser } from './studio.js';
 
 const open = useBrowser();
 
@@ -12,7 +12,7 @@ describe('the Replay Viewer', () => {
     copyGame('tic-tac-toe', folder);
     const studio = await open(await startStudio(folder));
     const { page, game } = studio;
-    await page.getByLabel('Who plays as player 2').selectOption('You');
+    await choose(page.getByLabel('Who plays as player 2'), 'You');
     await startMatch(studio);
     await page.getByRole('tab', { name: 'Commands' }).click();
     for (const cell of [0, 3, 1, 4, 2]) {
@@ -36,7 +36,7 @@ describe('the Replay Viewer', () => {
     await bar.getByText('Revision 1 of 5').waitFor();
     await bar.getByRole('button', { name: 'Back' }).click();
     await bar.getByText('Revision 0 of 5').waitFor();
-    await bar.getByLabel('Speed').selectOption('4×');
+    await choose(bar.getByLabel('Speed'), '4×');
     await bar.getByRole('button', { name: 'Play' }).click();
     await bar.getByRole('button', { name: 'Stop' }).waitFor();
     await bar.getByText('Revision 5 of 5').waitFor();
@@ -80,7 +80,7 @@ describe('the Replay Viewer', () => {
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await page.getByRole('button', { name: 'Replay Passing' }).click();
     await page.getByText('Revision 0 of 3').waitFor();
-    await page.getByLabel('Show as').selectOption('Player 3');
+    await choose(page.getByLabel('Show as'), 'Player 3');
     await game.getByText('Choose 3 more cards to pass to Player 4.').waitFor({ state: 'attached' });
   });
 

@@ -2,7 +2,15 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { copyGame, createFolder } from '../../../project/test/game-folder.js';
-import { edit, showMoreSettings, startMatch, startStudio, useBrowser } from './studio.js';
+import {
+  choose,
+  edit,
+  readOptions,
+  showMoreSettings,
+  startMatch,
+  startStudio,
+  useBrowser,
+} from './studio.js';
 
 const open = useBrowser();
 
@@ -15,7 +23,7 @@ describe('saves and undo', () => {
     const { page, game } = studio;
     await showMoreSettings(page);
     await page.getByLabel('Name of player 1').fill('Ana');
-    await page.getByLabel('Who plays as player 2').selectOption('You');
+    await choose(page.getByLabel('Who plays as player 2'), 'You');
     await startMatch(studio);
     await game.getByText('Your turn. You play X.').waitFor({ state: 'attached' });
     await game.locator('[data-cell="4"]').press('Enter');
@@ -83,12 +91,8 @@ describe('saves and undo', () => {
     await watch.first().waitFor();
     expect(await watch.count()).toBe(2);
     const select = replays.getByLabel('Filter by build');
-    expect(await select.locator('option').allInnerTexts()).toEqual([
-      'All builds',
-      '0.10.0',
-      '0.9.0',
-    ]);
-    await select.selectOption('0.9.0');
+    expect(await readOptions(select)).toEqual(['All builds', '0.10.0', '0.9.0']);
+    await choose(select, '0.9.0');
     expect(await watch.evaluateAll((all) => all.map(({ ariaLabel }) => ariaLabel))).toEqual([
       'Watch Old',
     ]);

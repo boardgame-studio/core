@@ -1,6 +1,7 @@
 import type { BuildInfo } from '@boardgame-studio/studio-protocol';
 import { createContext, use, useEffect, useId, useState } from 'react';
 import { listBuilds } from './api/client.js';
+import { Select } from './select.js';
 
 /** What the Studio plays: the files of the game folder as they are now, or one of its builds. */
 export interface BuildChoice {
@@ -53,20 +54,17 @@ export function BuildSelect() {
   return (
     <div className="field">
       <label htmlFor={id}>Build</label>
-      <select
+      <Select
         id={id}
         value={chosen ?? LATEST}
-        onChange={({ target }) => {
-          choose(target.value === LATEST ? null : target.value);
+        options={[
+          { value: LATEST, label: 'Latest (your files as they are now)' },
+          ...builds.map((build) => ({ value: build.version, label: describeBuild(build) })),
+        ]}
+        onChange={(next) => {
+          choose(next === LATEST ? null : next);
         }}
-      >
-        <option value={LATEST}>Latest (your files as they are now)</option>
-        {builds.map((build) => (
-          <option key={build.version} value={build.version}>
-            {describeBuild(build)}
-          </option>
-        ))}
-      </select>
+      />
       {builds.length === 0 && (
         <span className="hint">
           Each version that you build with <code>bgs build</code> joins this list.

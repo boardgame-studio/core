@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { copyGame, createFolder } from '../../../project/test/game-folder.js';
-import { startMatch, startStudio, useBrowser } from './studio.js';
+import { choose, startMatch, startStudio, useBrowser } from './studio.js';
 
 const open = useBrowser();
 
@@ -58,7 +58,7 @@ describe('the settings page', () => {
     await page.getByRole('status').getByText('The settings are saved.').waitFor();
 
     await page.goto(url);
-    await page.getByLabel('Who plays as player 2').selectOption('stuck');
+    await choose(page.getByLabel('Who plays as player 2'), /stuck/i);
     await startMatch(studio);
     await game.getByText('Your turn. You play X.').waitFor({ state: 'attached' });
     await game.locator('[data-cell="4"]').press('Enter');

@@ -1,6 +1,7 @@
 import type { MatchReport } from '@boardgame-studio/studio-protocol';
 import { useId } from 'react';
 import { SPEEDS, type Playback } from '../game/playback.js';
+import { Select } from '../select.js';
 
 /** Controls a recorded match like a film. */
 export function ReplayBar({
@@ -52,18 +53,14 @@ export function ReplayBar({
         </button>
         <label>
           Speed{' '}
-          <select
-            value={speed}
-            onChange={({ target }) => {
-              onSpeed(Number(target.value));
+          <Select
+            label="Speed"
+            value={String(speed)}
+            options={SPEEDS.map((option) => ({ value: String(option), label: `${option}×` }))}
+            onChange={(next) => {
+              onSpeed(Number(next));
             }}
-          >
-            {SPEEDS.map((option) => (
-              <option key={option} value={option}>
-                {option}×
-              </option>
-            ))}
-          </select>
+          />
         </label>
       </div>
       <div className="replay-position">

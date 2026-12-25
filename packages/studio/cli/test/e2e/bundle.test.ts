@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { copyGame, createFolder } from '../../../project/test/game-folder.js';
-import { main, startMatch, startStudio, useBrowser } from './studio.js';
+import { choose, main, startMatch, startStudio, useBrowser } from './studio.js';
 
 const open = useBrowser();
 
@@ -41,7 +41,7 @@ describe('a bundle in the Studio', () => {
     const studio = await open(await startStudio(bundle));
     const { page, game } = studio;
     await page.getByText(/^tic-tac-toe@1\+\w{12}$/).waitFor();
-    await page.getByLabel('Who plays as player 2').selectOption({ label: 'Bot: First free cell' });
+    await choose(page.getByLabel('Who plays as player 2'), 'Bot: First free cell');
     await startMatch(studio);
     await game.getByText('Your turn. You play X.').waitFor({ state: 'attached' });
     await game.locator('[data-cell="4"]').press('Enter');

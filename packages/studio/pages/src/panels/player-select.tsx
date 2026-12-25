@@ -1,5 +1,6 @@
 import type { MatchReport, MatchSettings } from '@boardgame-studio/studio-protocol';
 import { getPlayerName } from './players.js';
+import { Select } from '../select.js';
 
 /** Chooses one of `players`, by default of all in the match. */
 export function PlayerSelect({
@@ -20,18 +21,12 @@ export function PlayerSelect({
   return (
     <label className="player-select">
       {label}{' '}
-      <select
+      <Select
+        label={label}
         value={value}
-        onChange={({ target }) => {
-          onChange(target.value);
-        }}
-      >
-        {players.map((id) => (
-          <option key={id} value={id}>
-            {getPlayerName(settings, match, id)}
-          </option>
-        ))}
-      </select>
+        options={players.map((id) => ({ value: id, label: getPlayerName(settings, match, id) }))}
+        onChange={onChange}
+      />
     </label>
   );
 }

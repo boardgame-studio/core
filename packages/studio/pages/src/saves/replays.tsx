@@ -3,6 +3,7 @@ import { useId, useState } from 'react';
 import { MatchList } from './match-list.js';
 import { OpenFile } from './open-file.js';
 import { useMatches } from './use-matches.js';
+import { Select } from '../select.js';
 
 const ALL = '';
 
@@ -48,18 +49,15 @@ export function Replays({
         {versions.length > 0 && (
           <div className="field">
             <label htmlFor={id}>Filter by build</label>
-            <select
+            <Select
               id={id}
               value={build}
-              onChange={({ target }) => {
-                setChosen(target.value);
-              }}
-            >
-              <option value={ALL}>All builds</option>
-              {versions.map((version) => (
-                <option key={version}>{version}</option>
-              ))}
-            </select>
+              options={[
+                { value: ALL, label: 'All builds' },
+                ...versions.map((version) => ({ value: version, label: version })),
+              ]}
+              onChange={setChosen}
+            />
           </div>
         )}
         <MatchList

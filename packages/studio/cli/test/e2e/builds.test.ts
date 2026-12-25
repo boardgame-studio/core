@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { copyGame, createFolder } from '../../../project/test/game-folder.js';
-import { edit, main, startMatch, startStudio, useBrowser } from './studio.js';
+import { choose, edit, main, readOptions, startMatch, startStudio, useBrowser } from './studio.js';
 
 const open = useBrowser();
 
@@ -22,19 +22,16 @@ describe('the builds of a game in the Studio', () => {
     const { page, game } = studio;
     const select = page.getByLabel('Build', { exact: true });
     await select.waitFor();
-    expect(await select.locator('option').allInnerTexts()).toEqual([
-      'Latest (your files as they are now)',
-    ]);
+    expect(await readOptions(select)).toEqual(['Latest (your files as they are now)']);
     execFileSync(process.execPath, [main, 'build', '--keep'], { cwd: folder, stdio: 'pipe' });
     edit(file, 'Old name', 'New name');
     await page.getByRole('heading', { name: 'New name' }).waitFor();
     // The Studio looks again when the developer returns from the terminal.
     await page.evaluate(() => window.dispatchEvent(new Event('focus')));
-    const built = select.locator('option', { hasText: '0.1.0, built' });
-    await built.waitFor({ state: 'attached' });
-    expect(await select.inputValue()).toBe('');
+    await expect.poll(async () => (await readOptions(select)).length).toBe(2);
+    await select.getByText('Latest (your files as they are now)').waitFor();
 
-    await select.selectOption((await built.getAttribute('value')) ?? '');
+    await choose(select, /^0\.1\.0, built/);
     await page.getByRole('heading', { name: 'Old name' }).waitFor();
     await page.getByText('Against yourself').click();
     await startMatch(studio);
@@ -48,7 +45,7 @@ describe('the builds of a game in the Studio', () => {
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await page.getByRole('button', { name: 'Load Center' }).waitFor();
     await page.getByRole('button', { name: 'Leave match' }).click();
-    await select.selectOption('');
+    await choose(select, /^Latest/);
     await page.getByRole('heading', { name: 'New name' }).waitFor();
     await page.getByRole('button', { name: 'Continue Center' }).click();
     await page.getByText('Move 2: Player 2').waitFor();

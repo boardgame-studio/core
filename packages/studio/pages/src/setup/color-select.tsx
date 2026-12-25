@@ -1,4 +1,5 @@
 import type { PieceColor } from '@boardgame-studio/sdk';
+import { Select } from '../select.js';
 
 const FREE = '';
 
@@ -22,23 +23,24 @@ export function ColorSelect({
   return (
     <span className="color-select">
       <span aria-hidden="true" style={{ background: color?.value ?? 'transparent' }} />
-      <select
-        aria-label={label}
+      <Select
+        label={label}
         value={chosen ?? FREE}
-        onChange={({ target }) => {
-          onChoose(target.value === FREE ? null : target.value);
+        options={[
+          { value: FREE, label: 'Any color' },
+          ...colors.map(({ id, name }) => {
+            const owner = ownerOf(id);
+            return {
+              value: id,
+              label: owner === null ? name : `${name} (${owner})`,
+              isDisabled: owner !== null,
+            };
+          }),
+        ]}
+        onChange={(next) => {
+          onChoose(next === FREE ? null : next);
         }}
-      >
-        <option value={FREE}>Any color</option>
-        {colors.map(({ id, name }) => {
-          const owner = ownerOf(id);
-          return (
-            <option key={id} value={id} disabled={owner !== null}>
-              {owner === null ? name : `${name} (${owner})`}
-            </option>
-          );
-        })}
-      </select>
+      />
     </span>
   );
 }

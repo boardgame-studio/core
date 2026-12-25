@@ -2,7 +2,7 @@ import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { copyGame, createFolder } from '../../../project/test/game-folder.js';
-import { edit, startMatch, startStudio, useBrowser, type StudioPage } from './studio.js';
+import { choose, edit, startMatch, startStudio, useBrowser, type StudioPage } from './studio.js';
 
 const open = useBrowser();
 
@@ -23,7 +23,7 @@ async function openGame(name: string) {
 /** Starts Tic-Tac-Toe for two people. */
 async function openTwo() {
   const opened = await openGame('tic-tac-toe');
-  await opened.page.getByLabel('Who plays as player 2').selectOption('You');
+  await choose(opened.page.getByLabel('Who plays as player 2'), 'You');
   await startMatch(opened.studio);
   return opened;
 }
@@ -114,9 +114,9 @@ describe('the preview', () => {
     const { page, game } = await openTwo();
     const getSize = () => game.locator('#stage').evaluate(() => [innerWidth, innerHeight]);
     // The frame takes its new size a moment after the choice.
-    await page.getByLabel('Screen').selectOption('Phone, upright');
+    await choose(page.getByLabel('Screen'), 'Phone, upright');
     await expect.poll(getSize).toEqual([390, 844]);
-    await page.getByLabel('Screen').selectOption('Phone, sideways');
+    await choose(page.getByLabel('Screen'), 'Phone, sideways');
     await expect.poll(getSize).toEqual([844, 390]);
     // The screen is as large as a real phone, and the Studio makes it smaller when it must.
     await page.setViewportSize({ width: 700, height: 500 });
@@ -132,7 +132,7 @@ describe('the preview', () => {
     writeFileSync(path.join(folder, 'client/assets/other.png'), 'not a picture');
     const studio = await open(await startStudio(folder));
     // The Pixi client loads all the pictures at its start, and the HTML client only those it shows.
-    await studio.page.getByLabel('Renderer').selectOption('Pixi');
+    await choose(studio.page.getByLabel('Renderer'), 'Pixi');
     await startMatch(studio);
     await studio.page.getByText('The asset "die-1" cannot be loaded.').waitFor();
     await studio.page.getByText('The asset "other" cannot be loaded.').waitFor();

@@ -1,4 +1,5 @@
 import type { GameInfo } from '@boardgame-studio/studio-protocol';
+import { Select } from '../select.js';
 
 /** The renderers of a game that the Studio can run. The first one is the default. */
 export function listBrowserRenderers({ renderers }: GameInfo): string[] {
@@ -23,18 +24,14 @@ export function RendererSelect({
   return (
     <label>
       Renderer{' '}
-      <select
+      <Select
+        label="Renderer"
         value={value ?? first}
-        onChange={({ target }) => {
-          onChange(target.value === first ? null : target.value);
+        options={[first, ...others].map((name) => ({ value: name, label: name }))}
+        onChange={(next) => {
+          onChange(next === first ? null : next);
         }}
-      >
-        {[first, ...others].map((name) => (
-          <option key={name} value={name}>
-            {name}
-          </option>
-        ))}
-      </select>
+      />
     </label>
   );
 }

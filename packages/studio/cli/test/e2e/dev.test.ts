@@ -9,7 +9,7 @@ import {
   createFolder,
   linkPackage,
 } from '../../../project/test/game-folder.js';
-import { edit, main, startMatch, startStudio, useBrowser } from './studio.js';
+import { choose, edit, main, startMatch, startStudio, useBrowser } from './studio.js';
 
 const open = useBrowser();
 
@@ -53,7 +53,7 @@ describe('bgs dev', () => {
     const studio = await open(await startStudio(folder));
     const { page, game } = studio;
     // The Pixi client loads all the pictures at its start, and the HTML client only those it shows.
-    await page.getByLabel('Renderer').selectOption('Pixi');
+    await choose(page.getByLabel('Renderer'), 'Pixi');
     await startMatch(studio);
     await game.locator('[data-id="die"]').waitFor({ state: 'attached' });
     const asset = page.waitForRequest(/die-1\.svg/);

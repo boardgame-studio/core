@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { copyGame, createFolder } from '../../../project/test/game-folder.js';
-import { showMoreSettings, startMatch, startStudio, useBrowser } from './studio.js';
+import { choose, showMoreSettings, startMatch, startStudio, useBrowser } from './studio.js';
 
 const open = useBrowser();
 
@@ -14,7 +14,7 @@ describe('the start of a match', () => {
 
     await showMoreSettings(page);
     await page.getByLabel('Name of player 1').fill('Ana');
-    await page.getByLabel('Who plays as player 2').selectOption('You');
+    await choose(page.getByLabel('Who plays as player 2'), 'You');
     await page.getByLabel('Points to end').fill('20');
     await page.getByLabel('Seed').fill('same');
     await startMatch(studio);

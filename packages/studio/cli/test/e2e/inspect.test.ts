@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { copyGame, createFolder } from '../../../project/test/game-folder.js';
-import { startMatch, startStudio, useBrowser } from './studio.js';
+import { choose, startMatch, startStudio, useBrowser } from './studio.js';
 
 const open = useBrowser();
 
@@ -10,7 +10,7 @@ async function openForPeople(name: string, players: number) {
   copyGame(name, folder);
   const studio = await open(await startStudio(folder));
   for (let player = 2; player <= players; player++) {
-    await studio.page.getByLabel(`Who plays as player ${player}`).selectOption('You');
+    await choose(studio.page.getByLabel(`Who plays as player ${player}`), 'You');
   }
   await startMatch(studio);
   await studio.page.getByText(/^Move 1:/).waitFor();
@@ -40,11 +40,11 @@ describe('the inspectors', () => {
     await page.getByRole('tab', { name: 'Player view' }).click();
     const tree = page.getByRole('region', { name: 'View of the player' });
     const first = await tree.innerText();
-    await page.getByRole('tabpanel').getByRole('combobox').selectOption('Player 3');
+    await choose(page.getByRole('tabpanel').getByRole('combobox'), 'Player 3');
     await expect.poll(() => tree.innerText()).not.toBe(first);
 
     // The picture can stay with a player who is not at turn.
-    await page.getByLabel('Show as').selectOption('Player 3');
+    await choose(page.getByLabel('Show as'), 'Player 3');
     await game.getByText('Choose 3 more cards to pass to Player 4.').waitFor({ state: 'attached' });
   });
 
@@ -63,7 +63,7 @@ describe('the inspectors', () => {
     await page.getByRole('button', { name: 'Send', exact: true }).click();
     await answer.getByText('CELL_OCCUPIED').waitFor();
     await answer.getByText('This cell is already taken.').waitFor();
-    await page.getByLabel('Send as').selectOption('Player 1');
+    await choose(page.getByLabel('Send as'), 'Player 1');
     await page.getByText('It is not the turn of this player.').waitFor();
     await page.getByRole('button', { name: 'Send', exact: true }).click();
     await answer.getByText('NOT_ACTIVE').waitFor();
@@ -72,8 +72,12 @@ describe('the inspectors', () => {
   it('log the moves in words, and open the replay at a move', async () => {
     const { page } = await openForPeople('tic-tac-toe', 2);
     await page.getByRole('tab', { name: 'Commands' }).click();
-    for (const cell of [4, 0]) {
+    for (const [index, cell] of [4, 0].entries()) {
       const command = `{"type":"PLACE_MARK","cell":${cell}}`;
+      await page
+        .getByLabel('Send as')
+        .getByText(`Player ${index + 1}`)
+        .waitFor();
       await page.getByRole('button', { name: `Send ${command}` }).click();
       await page.getByRole('status').getByText(command).waitFor();
     }
@@ -112,7 +116,7 @@ describe('the inspectors', () => {
     await page.getByRole('tab', { name: 'Commands' }).click();
     // Everybody passes three cards. Only the two players of each pass may see them.
     for (let player = 1; player <= 4; player++) {
-      await page.getByLabel('Send as').selectOption(`Player ${player}`);
+      await choose(page.getByLabel('Send as'), `Player ${player}`);
       await page
         .getByRole('button', { name: /^Send \{/ })
         .first()

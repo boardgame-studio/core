@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import type { OptionField } from '@boardgame-studio/studio-protocol';
+import { Select } from '../select.js';
 
 /** One option of the game. */
 export function OptionInput({
@@ -50,21 +51,7 @@ export function OptionInput({
         />
       )}
       {field.kind === 'choice' && (
-        <select
-          id={id}
-          required
-          value={text}
-          onChange={({ target }) => {
-            onChange(target.value);
-          }}
-        >
-          {text === '' && <option value="" />}
-          {field.choices.map((choice) => (
-            <option key={choice.value} value={choice.value}>
-              {choice.label}
-            </option>
-          ))}
-        </select>
+        <Select id={id} value={text} options={field.choices} onChange={onChange} />
       )}
       {field.description !== null && <span className="hint">{field.description}</span>}
     </div>

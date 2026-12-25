@@ -4,6 +4,7 @@ import type { GameConnection } from './game/game-connection.js';
 import { SCREENS } from './game/screens.js';
 import { getPlayerName } from './panels/players.js';
 import { RendererSelect } from './setup/renderer-select.js';
+import { Select } from './select.js';
 
 /** Controls the match and its picture. */
 export function Toolbar({
@@ -79,19 +80,20 @@ export function Toolbar({
           {match && (
             <label>
               Show as{' '}
-              <select
+              <Select
+                label="Show as"
                 value={viewer ?? (isReplay ? match.viewer : '')}
-                onChange={({ target }) => {
-                  connection.setViewer(target.value === '' ? null : target.value);
+                options={[
+                  ...(isReplay ? [] : [{ value: '', label: 'Person at turn' }]),
+                  ...Object.keys(match.views).map((id) => ({
+                    value: id,
+                    label: getPlayerName(settings, match, id),
+                  })),
+                ]}
+                onChange={(next) => {
+                  connection.setViewer(next === '' ? null : next);
                 }}
-              >
-                {!isReplay && <option value="">Person at turn</option>}
-                {Object.keys(match.views).map((id) => (
-                  <option key={id} value={id}>
-                    {getPlayerName(settings, match, id)}
-                  </option>
-                ))}
-              </select>
+              />
             </label>
           )}
           {game && (
@@ -105,16 +107,12 @@ export function Toolbar({
           )}
           <label>
             Screen{' '}
-            <select
+            <Select
+              label="Screen"
               value={screen}
-              onChange={({ target }) => {
-                onScreen(target.value);
-              }}
-            >
-              {Object.keys(SCREENS).map((option) => (
-                <option key={option}>{option}</option>
-              ))}
-            </select>
+              options={Object.keys(SCREENS).map((name) => ({ value: name, label: name }))}
+              onChange={onScreen}
+            />
           </label>
         </>
       )}

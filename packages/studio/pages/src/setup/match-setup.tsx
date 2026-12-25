@@ -19,6 +19,7 @@ import {
   restoreSettings,
   type Company,
 } from './settings.js';
+import { Select } from '../select.js';
 
 const PERSON = '';
 
@@ -81,21 +82,22 @@ export function MatchSetup({
   const selectPlayer = (index: number, { bot }: Seat) => (
     <div key={index} className="field">
       <label htmlFor={`${id}-seat-${index}`}>Player {index + 1}</label>
-      <select
+      <Select
         id={`${id}-seat-${index}`}
-        aria-label={`Who plays as player ${index + 1}`}
+        label={`Who plays as player ${index + 1}`}
         value={bot ?? PERSON}
-        onChange={({ target }) => {
-          changeSeat(index, { bot: target.value === PERSON ? null : target.value });
+        options={[
+          { value: PERSON, label: 'You' },
+          ...game.bots.map(({ id: botId, name, description }) => ({
+            value: botId,
+            label: `Bot: ${name}`,
+            hint: description ?? undefined,
+          })),
+        ]}
+        onChange={(next) => {
+          changeSeat(index, { bot: next === PERSON ? null : next });
         }}
-      >
-        <option value={PERSON}>You</option>
-        {game.bots.map(({ id: botId, name, description }) => (
-          <option key={botId} value={botId} title={description ?? undefined}>
-            Bot: {name}
-          </option>
-        ))}
-      </select>
+      />
     </div>
   );
 
@@ -144,19 +146,19 @@ export function MatchSetup({
       {min !== max && (
         <div className="field">
           <label htmlFor={`${id}-count`}>Players</label>
-          <select
+          <Select
             id={`${id}-count`}
-            value={seats.length}
-            onChange={({ target }) => {
-              change({ seats: resizeSeats(game, seats, Number(target.value)) });
+            value={String(seats.length)}
+            options={Array.from({ length: max - min + 1 }, (_item, index) => min + index).map(
+              (count) => ({
+                value: String(count),
+                label: count === 1 ? '1 player' : `${count} players`,
+              }),
+            )}
+            onChange={(next) => {
+              change({ seats: resizeSeats(game, seats, Number(next)) });
             }}
-          >
-            {Array.from({ length: max - min + 1 }, (_item, index) => min + index).map((count) => (
-              <option key={count} value={count}>
-                {count === 1 ? '1 player' : `${count} players`}
-              </option>
-            ))}
-          </select>
+          />
         </div>
       )}
       {game.bots.length > 0 && otherSeats.map((seat, index) => selectPlayer(index + 1, seat))}

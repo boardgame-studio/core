@@ -91,8 +91,17 @@ function readUrl(server, output) {
   });
 }
 
+/** Chooses an option of a dropdown, by its text. */
+async function choose(select, name) {
+  await select.click();
+  await select.page().getByRole('option', { name, exact: true }).click();
+  // The dropdown gets the focus back in a timer that starts when its list closes.
+  await select.page().getByRole('listbox').waitFor({ state: 'detached' });
+  await select.page().evaluate(() => new Promise((resolve) => globalThis.setTimeout(resolve)));
+}
+
 async function startForTwo({ page }) {
-  await page.getByLabel('Who plays as player 2').selectOption('You');
+  await choose(page.getByLabel('Who plays as player 2'), 'You');
   await page.getByLabel('target').fill('10');
   // The form lies over the frame of the game. Chrome gives a click to the frame as long as it has not
   // painted the form, but a key always reaches the button.
@@ -188,7 +197,7 @@ async function useThePixiClient(studio) {
   await page.getByRole('button', { name: 'Close replay' }).click();
   await page.getByRole('button', { name: 'Continue Two rolls' }).press('Enter');
   await page.getByText('Move 3:').waitFor();
-  await page.getByLabel('Renderer').selectOption('Pixi');
+  await choose(page.getByLabel('Renderer'), 'Pixi');
   // The Pixi client says whose turn it is on its canvas, and to screen readers.
   await game.getByRole('img', { name: /^Your turn, Player \d\.$/ }).waitFor({ state: 'attached' });
   await act(studio, 'ROLL', 3);

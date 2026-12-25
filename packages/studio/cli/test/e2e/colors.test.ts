@@ -6,7 +6,7 @@ import {
   createFolder,
   linkPackage,
 } from '../../../project/test/game-folder.js';
-import { showMoreSettings, startMatch, startStudio, useBrowser } from './studio.js';
+import { choose, showMoreSettings, startMatch, startStudio, useBrowser } from './studio.js';
 
 const open = useBrowser();
 
@@ -55,15 +55,17 @@ describe('the colors of a game', () => {
     const { page, game } = studio;
     await showMoreSettings(page);
     const second = page.getByLabel('Color of player 2');
-    await second.selectOption('Red');
-    const taken = page.getByLabel('Color of player 1').getByRole('option', { name: /^Red/ });
+    await choose(second, 'Red');
+    await page.getByLabel('Color of player 1').click();
+    const taken = page.getByRole('option', { name: /^Red/ });
     expect(await taken.textContent()).toBe('Red (Player 2)');
     expect(await taken.isDisabled()).toBe(true);
+    await page.keyboard.press('Escape');
     await startMatch(studio);
     await game.getByText('Player 1 has Blue, Player 2 has Red').waitFor();
 
     // The Studio keeps the choice for the next match.
     await page.reload();
-    await expect.poll(() => second.inputValue()).toBe('red');
+    await expect.poll(() => second.textContent()).toBe('Red');
   });
 });
