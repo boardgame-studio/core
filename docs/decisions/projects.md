@@ -35,8 +35,17 @@ A plugin brings parts that several games need, such as a deck of cards: their lo
 
 ## The Studio
 
-- **One Studio for all games.** It keeps a list of folders in the home folder of the developer. Each game has a stable address, `http://localhost:4700/games/<id>`.
-- **It does not know where a game comes from.** It gets everything through the API of the local server, and git is only an addition.
+The Studio becomes an Electron app in a repository of its own, for people who code first, and later also for people who describe a game to an AI agent. The Studio in the browser stays here until the app replaces it.
+
+- **One Studio for all games.** It keeps a list of folders in the home folder of the developer.
+- **Each game brings its own tools.** The Studio starts the `bgs` that is installed in the game, so a game keeps working with the version of the core that it was made with. Node.js must be on the computer.
+- **It is no code editor, and needs no git.** It opens the game in VS Code or Cursor, shows files such as guides and 3D models, and has buttons for the scripts of the game.
+- **An AI agent works in the folder of the game,** with the designer's own key. It shows each change, and the designer can undo it.
+- **It works without a network,** apart from installing packages, uploads and the AI.
+- **It asks before it opens a folder that it did not make.** Games of other people are for the platform, which has a sandbox.
+
+These hold for the Studio in the browser, and the app keeps what they protect:
+
 - **The game runs in its own frame,** on another origin: `http://<id>.localhost:4700`. The Studio talks to it with messages of `studio-protocol`, in plain JSON, and both sides check their origin and content. So:
   - the page of a game cannot use the API of the local server;
   - a broken or half loaded game does not break the Studio, and an endless loop in the rules does not freeze it. After one, the Studio uses a new address, such as `<id>--2.localhost`;
@@ -72,4 +81,6 @@ The reference games are in a repository of their own and install the core from n
 - **Each game must be a git repository:** it stops people who only try an idea.
 - **Plugins of the Studio, for all games:** the same game would then behave differently on two computers.
 - **Plugins that register themselves in code:** a tool would have to run a plugin to learn what it adds.
+- **An editor in the Studio:** designers who code have one that they like, and the others work with the agent.
+- **One version of the core for all games:** less to install, but an update of the Studio could break an older game.
 - **The game inside the page of the Studio:** less code, but a broken game would break the Studio too.
