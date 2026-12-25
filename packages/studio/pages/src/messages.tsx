@@ -1,3 +1,4 @@
+import { useHost } from './host.js';
 import type { GameConnection, GameState } from './game/game-connection.js';
 
 /** Everything that went wrong, from the most to the least important. */
@@ -11,6 +12,11 @@ export function Messages({
   projectProblem: string | null;
   connection: GameConnection;
 }) {
+  const { endGamePage } = useHost();
+  const replacePage = async () => {
+    await endGamePage?.();
+    connection.replacePage();
+  };
   // Without a match, the form shows it.
   const shownRefusal = settings ? refusal : null;
   const problem = [shownRefusal, projectProblem].filter((text) => text !== null).join('\n\n');
@@ -23,7 +29,7 @@ export function Messages({
           <button
             type="button"
             onClick={() => {
-              connection.replacePage();
+              void replacePage();
             }}
           >
             Load the game again

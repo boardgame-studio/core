@@ -1,6 +1,7 @@
 import type { GameManifest } from '@boardgame-studio/sdk';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useGameApi } from '../api/client.js';
+import { useHost } from '../host.js';
 import { parseMarkdown, type Block, type Inline } from './markdown.js';
 
 /** The buttons that open the guides of the game, such as the rules. */
@@ -133,14 +134,32 @@ function renderInline(content: readonly Inline[], getAssetUrl: AssetUrl): ReactN
       case 'image':
         return <img key={at} src={getAssetUrl(part.asset)} alt={part.alt} />;
       case 'link':
-        // Only links to websites, which open in another tab.
         return /^https?:\/\//.test(part.href) ? (
-          <a key={at} href={part.href} target="_blank" rel="noreferrer noopener">
+          <Website key={at} url={part.href}>
             {renderInline(part.children, getAssetUrl)}
-          </a>
+          </Website>
         ) : (
           <span key={at}>{renderInline(part.children, getAssetUrl)}</span>
         );
     }
   });
+}
+
+/** A guide links only to websites, and not to other pages of the Studio. */
+function Website({ url, children }: { url: string; children: ReactNode }) {
+  const { openWebsite } = useHost();
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noreferrer noopener"
+      onClick={(event) => {
+        if (!openWebsite) return;
+        event.preventDefault();
+        openWebsite(url);
+      }}
+    >
+      {children}
+    </a>
+  );
 }

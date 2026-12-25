@@ -1,6 +1,6 @@
-import { GAMES_PAGE, type GameInfo, type ProjectInfo } from '@boardgame-studio/studio-protocol';
+import type { GameInfo, ProjectInfo } from '@boardgame-studio/studio-protocol';
 import type { ReactNode } from 'react';
-import { Link } from './navigation.js';
+import { useHost } from './host.js';
 
 /** Names the open project and the exact version of its code. */
 export function Header({
@@ -13,10 +13,11 @@ export function Header({
   /** Buttons for the open game, such as its guides. */
   children?: ReactNode;
 }) {
+  const { gamesLink } = useHost();
   const { manifest, code, bundle, platformVersion } = project;
   return (
     <header className="header">
-      <Link to={GAMES_PAGE}>All games</Link>
+      {gamesLink}
       <h1>{manifest.name}</h1>
       <p className="description">{manifest.description}</p>
       {children}

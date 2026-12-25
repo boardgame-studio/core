@@ -2,21 +2,16 @@ import { createContext, use } from 'react';
 import {
   API_PATH,
   getGameApi,
-  type AddFolderRequest,
   type GuideText,
   type ApiError,
-  type AiProvider,
-  type KeyRequest,
-  type LocalSettings,
-  type SettingsInfo,
-  type LibraryFolder,
   type ProjectInfo,
   type SaveInfo,
+  type SettingsInfo,
   type ServerEvent,
 } from '@boardgame-studio/studio-protocol';
 
 /** Sends a request to the local server. Throws an error with a message for the developer. */
-async function request(method: string, path: string, body?: unknown): Promise<unknown> {
+export async function request(method: string, path: string, body?: unknown): Promise<unknown> {
   let response: Response;
   try {
     response = await fetch(`${API_PATH}${path}`, {
@@ -27,9 +22,7 @@ async function request(method: string, path: string, body?: unknown): Promise<un
       }),
     });
   } catch {
-    throw new Error(
-      'The local server does not answer. Is the Studio still running in the terminal?',
-    );
+    throw new Error('The local server does not answer. Is it still running?');
   }
   const text = await response.text();
   const content: unknown = text === '' ? null : JSON.parse(text);
@@ -39,29 +32,8 @@ async function request(method: string, path: string, body?: unknown): Promise<un
 
 const getSavePath = (name: string) => `saves/${encodeURIComponent(name)}`;
 
-/** The list of all games. */
-export const libraryApi = {
-  readLibrary: () => request('GET', 'library') as Promise<LibraryFolder[]>,
-  addFolder: async (folder: string): Promise<void> => {
-    await request('POST', 'library', { folder } satisfies AddFolderRequest);
-  },
-  removeFolder: async (folder: string): Promise<void> => {
-    await request('DELETE', `library/${encodeURIComponent(folder)}`);
-  },
-};
-
-/** The settings of the local server. Keys go there, and never come back. */
-export const settingsApi = {
-  read: () => request('GET', 'settings') as Promise<SettingsInfo>,
-  change: (change: Partial<LocalSettings>) =>
-    request('PUT', 'settings', change) as Promise<SettingsInfo>,
-  setKey: async (provider: AiProvider, key: string): Promise<void> => {
-    await request('PUT', `keys/${provider}`, { key } satisfies KeyRequest);
-  },
-  removeKey: async (provider: AiProvider): Promise<void> => {
-    await request('DELETE', `keys/${provider}`);
-  },
-};
+/** The settings of the local server. */
+export const readSettings = () => request('GET', 'settings') as Promise<SettingsInfo>;
 
 /** The API of one game. */
 export function createGameApi(id: string) {

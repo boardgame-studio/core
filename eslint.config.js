@@ -33,6 +33,9 @@ export default defineConfig(
       '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
     },
   },
-  { files: ['apps/studio/**/*.tsx'], ...reactHooks.configs.flat['recommended-latest'] },
+  {
+    files: ['apps/studio/**/*.tsx', 'packages/studio/pages/**/*.tsx'],
+    ...reactHooks.configs.flat['recommended-latest'],
+  },
   { files: deterministicFiles, rules: determinismRules },
 );

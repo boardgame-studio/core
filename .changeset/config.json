@@ -10,6 +10,7 @@
       "@boardgame-studio/runtime-*",
       "@boardgame-studio/renderer-*",
       "@boardgame-studio/studio-cli",
+      "@boardgame-studio/studio-pages",
       "@boardgame-studio/studio-project",
       "@boardgame-studio/studio-protocol",
       "@boardgame-studio/plugin-*"

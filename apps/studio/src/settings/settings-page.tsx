@@ -5,7 +5,7 @@ import {
   type SettingsInfo,
 } from '@boardgame-studio/studio-protocol';
 import { useEffect, useState, type SubmitEvent } from 'react';
-import { settingsApi as api } from '../api/client.js';
+import { settingsApi as api } from '../api.js';
 import { Link } from '../navigation.js';
 
 const KEY_STATUS: Record<KeyStatus, string> = {

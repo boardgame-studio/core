@@ -1,0 +1,51 @@
+{
+  "name": "@boardgame-studio/studio-pages",
+  "version": "0.1.0-next.26",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/boardgame-studio/core.git",
+    "directory": "packages/studio/pages"
+  },
+  "homepage": "https://github.com/boardgame-studio/core/blob/main/docs/STUDIO.md",
+  "bugs": "https://github.com/boardgame-studio/core/issues",
+  "description": "The page around a running game: matches, replays, saves and the tools beside it",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./style.css": "./src/style.css"
+  },
+  "files": [
+    "dist",
+    "!dist/.tsbuildinfo",
+    "src/style.css"
+  ],
+  "dependencies": {
+    "@boardgame-studio/core-engine": "workspace:*",
+    "@boardgame-studio/sdk": "workspace:*",
+    "@boardgame-studio/studio-protocol": "workspace:*",
+    "radix-ui": "1.9.0"
+  },
+  "peerDependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

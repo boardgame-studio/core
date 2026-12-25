@@ -13,7 +13,7 @@
 - **Everything that needs accounts, shared storage or our compute is the platform.**
 - The open core is never weakened to sell the platform. The platform depends on the core like any other user, and the core never depends on the platform.
 - **The core knows no users.** It knows a game by its `id` and the version of its rules, and players only as seats (`p1`, `p2`, …). Accounts, namespaces and tiers are the platform's.
-- **The Studio is an app of its own.** It uses `bgs` as any other program could, and has no way into the engine that others do not have. Until the app can replace it, the Studio in the browser (`bgs studio` and `bgs dev`) stays in this repository.
+- **The Studio is an app of its own.** It uses `bgs` as any other program could, and has no way into the engine that others do not have. The Studio in the browser (`bgs studio` and `bgs dev`) stays here for people who work in a terminal, and both show the same page around a game, `studio-pages`.
 - **The source of a game stays with its designer.** The platform gets finished bundles, and results of simulations for them.
 - **The packages are on npm and GitHub Packages,** published from CI with trusted publishing. This is a published core, and not an announced product.
 - **Your own keys.** Locally, a designer uses their own API keys. Settings and keys are in `~/.boardgame-studio`, and never in the folder of a game or on its page.
@@ -25,7 +25,7 @@ These cross the border between repositories, so each has a version.
 | Contract                                  | Version              | Who must read which versions                                                                            |
 | ----------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------- |
 | The SDK and all other packages            | One semantic version | `platform` in `game.json` names the range that a game works with                                        |
-| What the Studio asks of `bgs`             | A whole number       | The app speaks with every version that it supports, because each game has its own `bgs`                 |
+| What the Studio asks of `bgs`             | A whole number       | The same on both sides, until the first public release. The app says which side to update               |
 | Game bundle                               | `bundleVersion`      | A host runs every version that it ever accepted, because published games and their matches live on      |
 | Renderer protocol                         | A whole number       | The host and the client speak the same one. A host refuses another, and the Studio explains how to move |
 | Sandbox contract                          | A whole number       | The runtime and the host that calls it are built from the same version of the core                      |
