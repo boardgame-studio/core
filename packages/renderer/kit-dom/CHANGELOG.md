@@ -1,5 +1,12 @@
 # @boardgame-studio/renderer-kit-dom
 
+## 0.1.0-next.25
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @boardgame-studio/renderer-protocol@0.1.0-next.25
+
 ## 0.1.0-next.24
 
 ### Patch Changes
