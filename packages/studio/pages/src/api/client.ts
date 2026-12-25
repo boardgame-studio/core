@@ -3,7 +3,9 @@ import {
   API_PATH,
   getGameApi,
   type GuideText,
+  type MatchInfo,
   type ApiError,
+  type BuildInfo,
   type ProjectInfo,
   type SaveInfo,
   type SettingsInfo,
@@ -30,30 +32,53 @@ export async function request(method: string, path: string, body?: unknown): Pro
   return content;
 }
 
-const getSavePath = (name: string) => `saves/${encodeURIComponent(name)}`;
+/** Names a kept match. */
+export type SaveKey = Pick<SaveInfo, 'version' | 'name'>;
+
+/** Reads and writes the matches of one kind. */
+function createStore(base: string) {
+  const pathOf = ({ version, name }: SaveKey) => `${base}/${version}/${encodeURIComponent(name)}`;
+  return {
+    read: (key: SaveKey) => request('GET', pathOf(key)),
+    write: async (key: SaveKey, content: object): Promise<void> => {
+      await request('PUT', pathOf(key), content);
+    },
+    delete: async (key: SaveKey): Promise<void> => {
+      await request('DELETE', pathOf(key));
+    },
+  };
+}
 
 /** The settings of the local server. */
 export const readSettings = () => request('GET', 'settings') as Promise<SettingsInfo>;
 
-/** The API of one game. */
-export function createGameApi(id: string) {
-  const base = getGameApi(id).slice(API_PATH.length);
+/** The builds of a game on this computer, the newest first. */
+export const listBuilds = (id: string) =>
+  request('GET', `${getGameApi(id).slice(API_PATH.length)}builds`) as Promise<BuildInfo[]>;
+
+/**
+ * The API of one game. `played` is the id of what the Studio plays: the game itself, or one of its
+ * builds. The matches belong to the game, so all of them see the same ones.
+ */
+export function createGameApi(id: string, played: string) {
+  const base = getGameApi(played).slice(API_PATH.length);
+  const own = getGameApi(id).slice(API_PATH.length);
   return {
     getProject: () => request('GET', `${base}project`) as Promise<ProjectInfo>,
     readGuide: (index: number) => request('GET', `${base}guides/${index}`) as Promise<GuideText>,
     /** The address of the file of an image asset, for the images of the guides. */
-    getAssetUrl: (asset: string) => `${getGameApi(id)}assets/${encodeURIComponent(asset)}`,
-    listSaves: () => request('GET', `${base}saves`) as Promise<SaveInfo[]>,
-    readSave: (name: string) => request('GET', `${base}${getSavePath(name)}`),
-    writeSave: async (name: string, content: object): Promise<void> => {
-      await request('PUT', `${base}${getSavePath(name)}`, content);
+    getAssetUrl: (asset: string) => `${getGameApi(played)}assets/${encodeURIComponent(asset)}`,
+    saves: {
+      ...createStore(`${own}saves`),
+      list: () => request('GET', `${own}saves`) as Promise<MatchInfo[]>,
     },
-    deleteSave: async (name: string): Promise<void> => {
-      await request('DELETE', `${base}${getSavePath(name)}`);
+    playtests: {
+      ...createStore(`${own}playtests`),
+      list: () => request('GET', `${own}playtests`) as Promise<MatchInfo[]>,
     },
     /** Reports changes of the project and of jobs. Returns a function that stops it. */
     watch: (onEvent: (event: ServerEvent) => void): (() => void) => {
-      const source = new EventSource(`${getGameApi(id)}events`);
+      const source = new EventSource(`${getGameApi(played)}events`);
       source.addEventListener('message', ({ data }) => {
         onEvent(JSON.parse(data as string) as ServerEvent);
       });

@@ -23,7 +23,7 @@ async function openGame(name: string) {
 /** Starts Tic-Tac-Toe for two people. */
 async function openTwo() {
   const opened = await openGame('tic-tac-toe');
-  await opened.page.getByLabel('Who plays as player 2').selectOption('Person');
+  await opened.page.getByLabel('Who plays as player 2').selectOption('You');
   await startMatch(opened.studio);
   return opened;
 }

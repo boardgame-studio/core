@@ -1,12 +1,7 @@
-import {
-  getGamePage,
-  SETTINGS_PAGE,
-  type GameEntry,
-  type LibraryFolder,
-} from '@boardgame-studio/studio-protocol';
+import { getGamePage, type GameEntry, type LibraryFolder } from '@boardgame-studio/studio-protocol';
 import { useEffect, useState, type ReactNode } from 'react';
 import { TopBar } from '@boardgame-studio/studio-pages';
-import { Link, navigate } from '../navigation.js';
+import { navigate, SettingsLink } from '../navigation.js';
 import { useLibrary, type LibraryState } from './use-library.js';
 
 /** The list of all games of the developer. */
@@ -19,7 +14,7 @@ export function GamesPage() {
   return (
     <>
       <TopBar>
-        <Link to={SETTINGS_PAGE}>Settings</Link>
+        <SettingsLink />
       </TopBar>
       <main className="games">
         <h1>Games</h1>

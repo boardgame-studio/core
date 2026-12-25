@@ -4,14 +4,17 @@ import '@boardgame-studio/studio-pages/style.css';
 import { StrictMode, useSyncExternalStore } from 'react';
 import { createRoot } from 'react-dom/client';
 import { GamesPage } from './games/games-page.js';
-import { getPath, Link, subscribeToPath } from './navigation.js';
+import { getPath, Link, SettingsLink, subscribeToPath } from './navigation.js';
 import { SettingsPage } from './settings/settings-page.js';
 import './style.css';
 
 const root = document.querySelector('#root');
 if (!root) throw new Error('The page has no #root.');
 
-const host: StudioHost = { gamesLink: <Link to={GAMES_PAGE}>All games</Link> };
+const host: StudioHost = {
+  gamesLink: <Link to={GAMES_PAGE}>All games</Link>,
+  settingsLink: <SettingsLink />,
+};
 
 /** The Studio stays loaded, and shows the list of games or one game. */
 function Studio() {

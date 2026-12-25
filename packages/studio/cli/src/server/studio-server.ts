@@ -1,26 +1,33 @@
+import { statSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import path from 'node:path';
+import { BUNDLE_MANIFEST } from '@boardgame-studio/sdk';
 import {
   addFolderSchema,
-  AI_PROVIDERS,
+  KEY_NAMES,
+  type KeyName,
   aiRequestSchema,
   keyRequestSchema,
   localSettingsSchema,
   API_PATH,
   GAMES_PAGE,
   getGamePage,
+  readBuildId,
   readGameHost,
   type LibraryFolder,
   type LocalSettings,
-  type SettingsInfo,
 } from '@boardgame-studio/studio-protocol';
 import {
-  ANTHROPIC_KEY,
+  describeSettings,
+  removeKey,
+  storeKey,
   describeGame,
   findGames,
   GameIds,
   type Library,
   isBundle,
+  listBuilds,
   readBundle,
   readProject,
   type SettingsStore,
@@ -65,11 +72,6 @@ export async function startStudioServer(
     readonly createClient?: CreateClient;
   },
 ): Promise<StudioServer> {
-  const describeSettings = (): SettingsInfo => ({
-    settings: settings.read(),
-    keys: { anthropic: settings.getKey(ANTHROPIC_KEY)?.source ?? 'none' },
-  });
-
   const ids = new GameIds();
   const servers = new Map<string, Promise<DevServer>>();
   /** Games that were opened directly, also when the list could not be saved. */
@@ -93,24 +95,30 @@ export async function startStudioServer(
     return folders;
   };
 
-  /** Returns the folder of a game in the list, or `null`. */
+  /** Returns the folder of a game in the list, or of one of its builds, or `null`. */
   const findGame = (id: string): string | null => {
     const games = new Set([...readLibrary().flatMap(({ games }) => games), ...opened]);
     const folder = ids.folderOf(id);
-    return folder !== null && games.has(folder) ? folder : null;
+    if (folder !== null) return games.has(folder) ? folder : null;
+    const named = readBuildId(id);
+    const game = named && ids.folderOf(named.game);
+    if (!named || game === null || !games.has(game)) return null;
+    return listBuilds(game).find((build) => build.version === named.version)?.folder ?? null;
   };
 
   const startGame = (folder: string): Promise<DevServer> => {
-    let server = servers.get(folder);
+    // A new build of the same version takes the place of the one before.
+    const key = isBundle(folder) ? `${folder}@${readBuildTime(folder)}` : folder;
+    let server = servers.get(key);
     if (!server) {
       server = Promise.resolve().then(() =>
         isBundle(folder)
           ? startBundleServer(readBundle(folder), { studioPort: usedPort })
           : startDevServer(readProject(folder), { studioPort: usedPort }),
       );
-      servers.set(folder, server);
+      servers.set(key, server);
       // After a problem, the developer can try again.
-      server.catch(() => servers.delete(folder));
+      server.catch(() => servers.delete(key));
     }
     return server;
   };
@@ -165,7 +173,7 @@ export async function startStudioServer(
       library.remove(name);
       response.writeHead(204).end();
     } else if (route === 'GET settings' && name === undefined) {
-      sendJson(response, 200, describeSettings());
+      sendJson(response, 200, describeSettings(settings));
     } else if (route === 'PUT settings' && name === undefined) {
       const parsed = localSettingsSchema.partial().safeParse(JSON.parse(await readJson(request)));
       if (!parsed.success) throw new HttpError(400, readIssue(parsed.error));
@@ -173,14 +181,14 @@ export async function startStudioServer(
         Object.entries(parsed.data).filter(([, value]) => value !== undefined),
       ) as Partial<LocalSettings>;
       settings.change(change);
-      sendJson(response, 200, describeSettings());
-    } else if (resource === 'keys' && (AI_PROVIDERS as readonly string[]).includes(name ?? '')) {
+      sendJson(response, 200, describeSettings(settings));
+    } else if (resource === 'keys' && isKeyName(name)) {
       if (request.method === 'PUT') {
         const parsed = keyRequestSchema.safeParse(JSON.parse(await readJson(request)));
         if (!parsed.success) throw new HttpError(400, 'Give the key.');
-        settings.setKey(ANTHROPIC_KEY, parsed.data.key);
+        storeKey(settings, name, parsed.data.key);
       } else if (request.method === 'DELETE') {
-        settings.removeKey(ANTHROPIC_KEY);
+        removeKey(settings, name);
       } else throw notFound();
       response.writeHead(204).end();
     } else if (route === 'POST ai' && name === 'messages') {
@@ -270,6 +278,15 @@ export async function startStudioServer(
       await Promise.allSettled([...servers.values()].map(async (game) => (await game).close()));
     },
   };
+}
+
+function isKeyName(name: string | undefined): name is KeyName {
+  return (KEY_NAMES as readonly (string | undefined)[]).includes(name);
+}
+
+/** Changes with each build in a folder. */
+function readBuildTime(folder: string): number {
+  return statSync(path.join(folder, BUNDLE_MANIFEST)).mtimeMs;
 }
 
 async function listen(server: Server, port: number): Promise<number> {

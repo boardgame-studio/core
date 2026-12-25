@@ -26,13 +26,28 @@ describe('the settings page', () => {
     const url = await startStudio(createGame(), { home });
     const studio = await open(url);
     const { page, game } = studio;
-    await page.goto(new URL('/settings', url).href);
+    await page.getByRole('link', { name: 'Settings' }).click();
+    await page.getByRole('heading', { name: 'Settings', exact: true }).waitFor();
 
-    const key = page.getByLabel('API key');
+    const uploads = page.getByRole('form', { name: 'Uploads' });
+    await uploads.getByLabel('Upload key').fill('wrong');
+    await uploads.getByRole('button', { name: 'Store key' }).click();
+    await page
+      .getByRole('alert')
+      .getByText(/not an upload key/)
+      .waitFor();
+    // What the platform offers to copy.
+    await uploads.getByLabel('Upload key').fill('BGS_UPLOAD_KEY=bgs_upload_e2e');
+    await uploads.getByRole('button', { name: 'Store key' }).click();
+    await uploads.getByText(/A key is stored in/).waitFor();
+    expect(readFileSync(path.join(home, '.env'), 'utf8')).toContain('=bgs_upload_e2e\n');
+
+    const anthropic = page.getByRole('form', { name: 'Anthropic' });
+    const key = anthropic.getByLabel('API key');
     await key.fill('sk-ant-test-e2e');
-    await page.getByRole('button', { name: 'Store key' }).click();
+    await anthropic.getByRole('button', { name: 'Store key' }).click();
     await page.getByRole('status').getByText('The key is stored.').waitFor();
-    await page.getByText(/A key is stored in/).waitFor();
+    await anthropic.getByText(/A key is stored in/).waitFor();
     expect(await key.inputValue()).toBe('');
     expect(await page.content()).not.toContain('sk-ant-test-e2e');
     expect(readFileSync(path.join(home, '.env'), 'utf8')).toContain('sk-ant-test-e2e');

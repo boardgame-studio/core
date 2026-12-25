@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import path from 'node:path';
@@ -82,7 +82,7 @@ describe('the project', () => {
     git('add', '.');
     git('commit', '-q', '-m', 'Start');
     const commit = git('rev-parse', 'HEAD');
-    await request('PUT', 'saves/one', {});
+    await request('PUT', 'saves/0.1.0/one', {});
     expect((await request('GET', 'project')).body).toMatchObject({
       code: { commit, hasChanges: false },
     });
@@ -177,29 +177,47 @@ describe('saves', () => {
     const { request, folder } = await start();
     expect((await request('GET', 'saves')).body).toEqual([]);
     const name = encodeURIComponent('Kraj čekića (2)');
-    expect((await request('PUT', `saves/${name}`, { revision: 1 })).status).toBe(204);
-    await request('PUT', `saves/${name}`, { revision: 2 });
-    expect((await request('GET', 'saves')).body).toEqual([
-      { name: 'Kraj čekića (2)', savedAt: expect.any(String) as string },
-    ]);
-    expect(await request('GET', `saves/${name}`)).toEqual({ status: 200, body: { revision: 2 } });
-    expect(readFileSync(path.join(folder, '.bgs/saves/Kraj čekića (2).json'), 'utf8')).toBe(
-      '{"revision":2}',
+    expect((await request('PUT', `saves/0.1.0/${name}`, { players: [], revision: 1 })).status).toBe(
+      204,
     );
-    expect((await request('DELETE', `saves/${name}`)).status).toBe(204);
-    expect((await request('GET', `saves/${name}`)).status).toBe(404);
+    await request('PUT', `saves/0.1.0/${name}`, { players: [], revision: 2 });
+    expect((await request('GET', 'saves')).body).toEqual([
+      {
+        version: '0.1.0',
+        name: 'Kraj čekića (2)',
+        savedAt: expect.any(String) as string,
+        moves: 2,
+        seats: [],
+        winners: null,
+      },
+    ]);
+    expect(await request('GET', `saves/0.1.0/${name}`)).toEqual({
+      status: 200,
+      body: { players: [], revision: 2 },
+    });
+    expect(readFileSync(path.join(folder, '.bgs/0.1.0/saves/Kraj čekića (2).json'), 'utf8')).toBe(
+      '{"players":[],"revision":2}',
+    );
+    expect((await request('DELETE', `saves/0.1.0/${name}`)).status).toBe(204);
+    expect((await request('GET', `saves/0.1.0/${name}`)).status).toBe(404);
   });
 
   it('cannot leave the game folder', async () => {
     const { request, folder } = await start();
     for (const name of ['..%2F..%2Fgame', '%2Fetc%2Fpasswd', '..%5Cgame', '%00', '%E0%A4%A']) {
-      expect((await request('PUT', `saves/${name}`, {})).status).toBe(400);
-      expect((await request('GET', `saves/${name}`)).status).toBe(400);
+      expect((await request('PUT', `saves/0.1.0/${name}`, {})).status).toBe(400);
+      expect((await request('GET', `saves/0.1.0/${name}`)).status).toBe(400);
     }
     const outside = createFolder();
-    mkdirSync(path.join(folder, '.bgs'));
-    symlinkSync(outside, path.join(folder, '.bgs/saves'), 'junction');
-    expect(await request('PUT', 'saves/one', {})).toMatchObject({
+    for (const version of ['..', '1', '0.1.0-next', 'saves']) {
+      expect(
+        (await request('PUT', `saves/${encodeURIComponent(version)}/one`, {})).status,
+      ).not.toBe(204);
+    }
+    expect(existsSync(path.join(folder, '.bgs'))).toBe(false);
+    mkdirSync(path.join(folder, '.bgs/0.1.0'), { recursive: true });
+    symlinkSync(outside, path.join(folder, '.bgs/0.1.0/saves'), 'junction');
+    expect(await request('PUT', 'saves/0.1.0/one', {})).toMatchObject({
       status: 400,
       body: { message: expect.stringContaining('not a link') as string },
     });
@@ -208,9 +226,40 @@ describe('saves', () => {
   it('must be JSON', async () => {
     const { origin } = await start();
     const put = (type: string, body: string) =>
-      fetch(`${origin}/api/saves/one`, { method: 'PUT', headers: { 'content-type': type }, body });
+      fetch(`${origin}/api/saves/0.1.0/one`, {
+        method: 'PUT',
+        headers: { 'content-type': type },
+        body,
+      });
     expect((await put('text/plain', '{}')).status).toBe(415);
     expect((await put('application/json', '{')).status).toBe(400);
+  });
+});
+
+describe('playtests', () => {
+  it('say who plays, and who has won', async () => {
+    const { request } = await start();
+    const match = {
+      players: ['player-1', 'player-2'],
+      revision: 5,
+      seats: [
+        { name: 'Ana', bot: null },
+        { name: 'Player 2', bot: 'first' },
+      ],
+    };
+    await request('PUT', 'playtests/0.2.0/one', { ...match, winners: ['player-1'] });
+    await request('PUT', 'playtests/0.2.0/other', { no: 'match' });
+    expect((await request('GET', 'playtests')).body).toEqual([
+      {
+        version: '0.2.0',
+        name: 'one',
+        savedAt: expect.any(String) as string,
+        moves: 5,
+        seats: match.seats,
+        winners: ['Ana'],
+      },
+    ]);
+    expect((await request('GET', 'saves')).body).toEqual([]);
   });
 });
 
@@ -282,7 +331,7 @@ describe('the server', () => {
   it('refuses other websites, and the page of the game', async () => {
     const { request, origin } = await start();
     const status = async (headers: object) =>
-      (await request('PUT', 'saves/one', {}, headers)).status;
+      (await request('PUT', 'saves/0.1.0/one', {}, headers)).status;
     expect(await status({ origin })).toBe(204);
     expect(await status({ origin: 'https://evil.example' })).toBe(403);
     expect(await status({ origin: origin.replace('localhost', '127.0.0.1') })).toBe(403);
@@ -295,7 +344,8 @@ describe('the server', () => {
     const { request, origin } = await start();
     expect((await request('GET', 'other')).status).toBe(404);
     expect((await request('POST', 'project', {})).status).toBe(404);
-    expect((await request('GET', 'saves/a/b')).status).toBe(404);
+    expect((await request('GET', 'saves/0.1.0/a/b')).status).toBe(404);
+    expect((await request('GET', 'project/0.1.0/a')).status).toBe(404);
     expect((await fetch(`${origin}/other`)).status).toBe(418);
   });
 });

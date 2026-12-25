@@ -60,6 +60,7 @@ export {
 export { findNonJson, isJsonValue, type JsonValue } from './json.js';
 export { describeEventByDefault, type DescribeEvent, type EventContext } from './log.js';
 export {
+  gameVersion,
   parseManifest,
   type GameManifest,
   type ManifestResult,

@@ -4,7 +4,9 @@ import { listBrowserRenderers } from '../src/setup/renderer-select.js';
 import { readMatchFile } from '../src/saves/match-file.js';
 import {
   chooseColor,
+  chooseCompany,
   createTutorialSettings,
+  readCompany,
   resizeSeats,
   restoreSettings,
 } from '../src/setup/settings.js';
@@ -93,6 +95,28 @@ describe('the settings of a match', () => {
     const seats = [{ name: 'Ana', bot: null }];
     expect(resizeSeats(game, seats, 2).map(({ name }) => name)).toEqual(['Ana', 'Player 2']);
     expect(resizeSeats(game, resizeSeats(game, seats, 2), 1)).toEqual(seats);
+  });
+});
+
+describe('the company of the designer', () => {
+  const botsOf = (seats: readonly { readonly bot: string | null }[]) => seats.map(({ bot }) => bot);
+  const { seats } = restoreSettings(game, {}, null);
+
+  it('are bots, or the designer in every seat', () => {
+    expect(readCompany(seats)).toBe('bots');
+    const alone = chooseCompany(game, seats, 'yourself');
+    expect(botsOf(alone)).toEqual([null, null]);
+    expect(readCompany(alone)).toBe('yourself');
+    expect(botsOf(chooseCompany(game, alone, 'bots'))).toEqual([null, 'Random']);
+  });
+
+  it('needs a second seat, and nobody in a game for one without bots', () => {
+    const solo: GameInfo = { ...game, players: { min: 1, max: 4 }, bots: [] };
+    const one = resizeSeats(solo, [], 1);
+    expect(readCompany(one)).toBe('bots');
+    const two = chooseCompany(solo, one, 'yourself');
+    expect(two).toHaveLength(2);
+    expect(chooseCompany(solo, two, 'bots')).toHaveLength(1);
   });
 });
 

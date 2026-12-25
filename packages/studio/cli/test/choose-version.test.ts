@@ -145,6 +145,7 @@ describe('the version of a build', () => {
     await expect(run(['build', folder, '--major'])).rejects.toThrow(/default export/);
     expect(read()).toBe(text);
     // The next build finds no half bundle.
-    expect(existsSync(path.join(folder, '.bgs/bundle'))).toBe(false);
+    expect(existsSync(path.join(folder, '.bgs/unfinished-build'))).toBe(false);
+    expect(existsSync(path.join(folder, '.bgs/1.0.0'))).toBe(false);
   });
 });

@@ -12,7 +12,7 @@ describe('the Replay Viewer', () => {
     copyGame('tic-tac-toe', folder);
     const studio = await open(await startStudio(folder));
     const { page, game } = studio;
-    await page.getByLabel('Who plays as player 2').selectOption('Person');
+    await page.getByLabel('Who plays as player 2').selectOption('You');
     await startMatch(studio);
     await page.getByRole('tab', { name: 'Commands' }).click();
     for (const cell of [0, 3, 1, 4, 2]) {

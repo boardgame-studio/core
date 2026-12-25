@@ -32,7 +32,7 @@ describe('bgs simulate', () => {
       summary: { matches: 40, endings: { failed: 0 } },
     });
     expect(progress).toHaveBeenLastCalledWith('40 of 40 matches, 100%');
-    expect(files.data).toBe(path.join(folder, '.bgs/reports/first.json'));
+    expect(files.data).toBe(path.join(folder, '.bgs/0.0.0/simulations/first.json'));
     expect(readFileSync(files.page, 'utf8')).toContain('Wins by seat');
     expect(describeReport(report)).toMatch(
       /^40 matches in \d+ seconds?\nWins by seat, with the range of the real rate:\n {2}Seat 1 +\d+%/,

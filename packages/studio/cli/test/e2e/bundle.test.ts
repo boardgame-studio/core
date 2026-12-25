@@ -37,13 +37,11 @@ describe('a bundle in the Studio', () => {
     });
     expect(output).toMatch(/Built Tic-tac-toe as tic-tac-toe@1\+\w{12} in /);
 
-    const bundle = path.join(folder, '.bgs/bundle');
+    const bundle = path.join(folder, '.bgs/0.0.0/build');
     const studio = await open(await startStudio(bundle));
     const { page, game } = studio;
     await page.getByText(/^tic-tac-toe@1\+\w{12}$/).waitFor();
-    await page
-      .getByLabel('Who plays as player 2')
-      .selectOption({ label: 'Computer: First free cell' });
+    await page.getByLabel('Who plays as player 2').selectOption({ label: 'Bot: First free cell' });
     await startMatch(studio);
     await game.getByText('Your turn. You play X.').waitFor({ state: 'attached' });
     await game.locator('[data-cell="4"]').press('Enter');

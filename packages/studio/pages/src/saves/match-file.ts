@@ -13,10 +13,15 @@ import {
  */
 export interface MatchFile extends SavedMatch {
   readonly seats: MatchSettings['seats'];
+  /** Those who have won, or `null` while the match is not over. */
+  readonly winners: readonly string[] | null;
 }
 
-export function createMatchFile({ seats }: MatchSettings, { saved }: MatchReport): MatchFile {
-  return { ...saved, seats };
+export function createMatchFile(
+  { seats }: MatchSettings,
+  { saved, result }: MatchReport,
+): MatchFile {
+  return { ...saved, seats, winners: result?.winners ?? null };
 }
 
 /**

@@ -7,7 +7,7 @@ import { z } from '@boardgame-studio/sdk';
  * Both sides must have the same one. Increase it when a game from before no longer works with the
  * app, or the other way round.
  */
-export const CONTRACT_VERSION = 3;
+export const CONTRACT_VERSION = 4;
 
 const lineSchema = z.object({ source: z.literal('bgs serve'), contract: z.int() });
 

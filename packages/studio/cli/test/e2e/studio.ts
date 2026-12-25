@@ -81,10 +81,15 @@ export function useBrowser(): (url: string) => Promise<StudioPage> {
   };
 }
 
+/** Shows the names, the colors, the seed and who plays as player 1. */
+export async function showMoreSettings(page: Page): Promise<void> {
+  await page.getByText('More settings').click();
+}
+
 export async function startMatch({ page }: StudioPage): Promise<void> {
   // The form lies over the frame of the game. Chrome gives a click to the frame as long as it has not
   // painted the form, but a key always reaches the button.
-  await page.getByRole('button', { name: 'Start match' }).press('Enter');
+  await page.getByRole('button', { name: 'Start the playtest' }).press('Enter');
 }
 
 export function edit(file: string, from: string, to: string): void {

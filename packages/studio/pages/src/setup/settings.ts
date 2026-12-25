@@ -10,7 +10,7 @@ export function createSeed(): string {
   return crypto.randomUUID().slice(0, 8);
 }
 
-/** The first seat is for the developer, and the others are for computer players, if possible. */
+/** The first seat is for the designer, and the others are for bots, if possible. */
 function createSeat({ bots }: GameInfo, index: number): Seat {
   return { name: `Player ${index + 1}`, bot: index === 0 ? null : (bots[0]?.id ?? null) };
 }
@@ -29,6 +29,27 @@ export function createTutorialSettings(game: GameInfo): MatchSettings | null {
 /** Adds or removes seats at the end. */
 export function resizeSeats(game: GameInfo, seats: readonly Seat[], count: number): Seat[] {
   return Array.from({ length: count }, (_item, index) => seats[index] ?? createSeat(game, index));
+}
+
+/** Who plays with the designer. */
+export type Company = 'bots' | 'yourself';
+
+/** Who the seats say plays with the designer, who has the first one. */
+export function readCompany([, ...others]: readonly Seat[]): Company {
+  return others.some(({ bot }) => bot === null) ? 'yourself' : 'bots';
+}
+
+/** Gives the other seats to bots or to the designer. */
+export function chooseCompany(game: GameInfo, seats: readonly Seat[], company: Company): Seat[] {
+  const [bot] = game.bots;
+  // Alone, there is nobody to play against. Without bots, only one person can play alone.
+  const count =
+    company === 'yourself' ? Math.max(seats.length, 2) : bot ? seats.length : game.players.min;
+  return resizeSeats(game, seats, count).map((seat, index) =>
+    index === 0
+      ? { ...seat, bot: null }
+      : { ...seat, bot: company === 'bots' ? (bot?.id ?? null) : null },
+  );
 }
 
 /** Gives a seat a color, or takes its choice back with `null`. */

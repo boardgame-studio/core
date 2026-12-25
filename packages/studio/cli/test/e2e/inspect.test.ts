@@ -10,7 +10,7 @@ async function openForPeople(name: string, players: number) {
   copyGame(name, folder);
   const studio = await open(await startStudio(folder));
   for (let player = 2; player <= players; player++) {
-    await studio.page.getByLabel(`Who plays as player ${player}`).selectOption('Person');
+    await studio.page.getByLabel(`Who plays as player ${player}`).selectOption('You');
   }
   await startMatch(studio);
   await studio.page.getByText(/^Move 1:/).waitFor();

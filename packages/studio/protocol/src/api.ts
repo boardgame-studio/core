@@ -1,4 +1,5 @@
 import { z, type GameManifest } from '@boardgame-studio/sdk';
+import type { Seat } from './messages.js';
 
 /**
  * The API of the local server. The Studio gets everything about a project from here, and does not
@@ -10,17 +11,21 @@ import { z, type GameManifest } from '@boardgame-studio/sdk';
  * | `GET assets`             | `AssetInfo[]`                                   |
  * | `GET assets/<id>`        | The file of an image asset                      |
  * | `GET guides/<index>`     | `GuideText` of a guide in `game.json`           |
- * | `GET saves`              | `SaveInfo[]`                                    |
- * | `GET saves/<name>`       | The saved JSON                                  |
- * | `PUT saves/<name>`       | Saves the JSON of the request                   |
- * | `DELETE saves/<name>`    | Deletes it                                      |
+ * | `GET builds`             | `BuildInfo[]`, the newest first                 |
+ * | `GET saves`              | `MatchInfo[]` of all versions, the newest first |
+ * | `GET saves/<v>/<name>`   | The saved JSON of a version of the game         |
+ * | `PUT saves/<v>/<name>`   | Saves the JSON of the request                   |
+ * | `DELETE saves/<v>/<name>`| Deletes it                                      |
+ * | `GET playtests`          | `MatchInfo[]`, the same for the playtests       |
+ * | `playtests/<v>/<name>`   | `GET`, `PUT` and `DELETE` as for `saves`        |
  * | `GET jobs`               | `Job[]`                                         |
  * | `POST jobs`              | Starts a `JobRequest`, and answers with a `Job` |
  * | `DELETE jobs/<id>`       | Cancels the job                                 |
  * | `GET events`             | A stream of `ServerEvent`                       |
  *
  * The requests above are for one game, below `games/<id>/`. The Studio forwards them to the server of
- * the game, and starts it when needed. The Studio itself knows these:
+ * the game, and starts it when needed. A build of the game has the same ones, with the id of
+ * `getBuildId`. The Studio itself knows these:
  *
  * | Request                    | Answer                                                      |
  * | -------------------------- | ----------------------------------------------------------- |
@@ -29,11 +34,11 @@ import { z, type GameManifest } from '@boardgame-studio/sdk';
  * | `DELETE library/<folder>`  | Removes a folder from the list. The files stay as they are  |
  * | `GET settings`             | `SettingsInfo`                                              |
  * | `PUT settings`             | Changes some of the `LocalSettings`, answers `SettingsInfo` |
- * | `PUT keys/<provider>`      | Stores the key of a `KeyRequest`                            |
- * | `DELETE keys/<provider>`   | Removes the stored key                                      |
+ * | `PUT keys/<name>`          | Stores the `KeyRequest` under a `KeyName`                   |
+ * | `DELETE keys/<name>`       | Removes the stored key                                      |
  * | `POST ai/messages`         | Asks the model an `AiRequest`, and answers with `AiAnswer`  |
  *
- * No answer contains a key. Only the local server calls a model provider, so a key never reaches a
+ * No answer contains a key. Only the local server uses them, so a key never reaches a
  * page.
  *
  * A failed request has an `ApiError` and a status that is not 2xx.
@@ -111,6 +116,20 @@ export function readGamePage(pathname: string): string | null {
   return new RegExp(`^${GAMES_PAGE}/(${GAME_ID})$`).exec(pathname)?.[1] ?? null;
 }
 
+/** Names the build of a version in its addresses, as the id of a game does. */
+export function getBuildId(game: string, version: string): string {
+  return `${game}-build-${version.replaceAll('.', '-')}`;
+}
+
+/** Returns the game and the version of `getBuildId`, or `null` for any other id. */
+export function readBuildId(
+  id: string,
+): { readonly game: string; readonly version: string } | null {
+  const [, game, version] = /^(.+)-build-(\d+-\d+-\d+)$/.exec(id) ?? [];
+  if (game === undefined || version === undefined) return null;
+  return { game, version: version.replaceAll('-', '.') };
+}
+
 /** The address of the API of one game, below `API_PATH`. */
 export function getGameApi(id: string): string {
   return `${API_PATH}games/${id}/`;
@@ -138,10 +157,39 @@ export interface AssetInfo {
   readonly size: number;
 }
 
+/** A build of the game on this computer, which `bgs build` made. */
+export interface BuildInfo {
+  /** Such as `0.3.0`. Each version has one build, the last one. */
+  readonly version: string;
+  /** An ISO date. */
+  readonly builtAt: string;
+}
+
+/** The version of a game that names none. */
+export const NO_VERSION = '0.0.0';
+
 export interface SaveInfo {
+  /** The version of the game that was played. */
+  readonly version: string;
   readonly name: string;
   /** An ISO date. */
   readonly savedAt: string;
+}
+
+/** What a list says about a match in a file. The Studio also keeps each playtest as it goes on. */
+export interface MatchInfo extends SaveInfo {
+  readonly moves: number;
+  readonly seats: readonly Seat[];
+  /** The names of the winners, or `null` while the match is not over. */
+  readonly winners: readonly string[] | null;
+}
+
+/** A time as a name that a file can have, such as `2026-12-23 17-05-09`. */
+export function nameOfTime(date: Date): string {
+  const two = (value: number) => String(value).padStart(2, '0');
+  const day = [date.getFullYear(), two(date.getMonth() + 1), two(date.getDate())].join('-');
+  const time = [date.getHours(), date.getMinutes(), date.getSeconds()].map(two).join('-');
+  return `${day} ${time}`;
 }
 
 /** Names that work as a file name on every system. */
@@ -188,19 +236,21 @@ export const localSettingsSchema = z.strictObject({
 });
 export type LocalSettings = z.infer<typeof localSettingsSchema>;
 
-/** The model providers that the local server can call. Only Anthropic for now. */
-export const AI_PROVIDERS = ['anthropic'] as const;
-export type AiProvider = (typeof AI_PROVIDERS)[number];
+/** The keys that the Studio can keep: the one for uploads to the platform, and the one of a model provider. */
+export const KEY_NAMES = ['platform', 'anthropic'] as const;
+export type KeyName = (typeof KEY_NAMES)[number];
 
 /**
- * Where the key of a provider comes from: an environment variable of the server, the file of the
- * Studio, or neither. Without a key, the server can still use a sign-in of the provider's own tools.
+ * Where a key comes from: an environment variable of the server, the file of the Studio, or neither.
+ * Without a key of a model provider, the server can still use a sign-in of the provider's own tools.
  */
 export type KeyStatus = 'environment' | 'file' | 'none';
 
 export interface SettingsInfo {
   readonly settings: LocalSettings;
-  readonly keys: Readonly<Record<AiProvider, KeyStatus>>;
+  readonly keys: Readonly<Record<KeyName, KeyStatus>>;
+  /** The address of the platform that uploads go to, or `null` when the chosen one is not possible. */
+  readonly platform: string | null;
 }
 
 export const keyRequestSchema = z.strictObject({ key: z.string().trim().min(1).max(500) });

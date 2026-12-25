@@ -6,7 +6,7 @@ import {
   createFolder,
   linkPackage,
 } from '../../../project/test/game-folder.js';
-import { startMatch, startStudio, useBrowser } from './studio.js';
+import { showMoreSettings, startMatch, startStudio, useBrowser } from './studio.js';
 
 const open = useBrowser();
 
@@ -53,6 +53,7 @@ describe('the colors of a game', () => {
     });
     const studio = await open(await startStudio(folder));
     const { page, game } = studio;
+    await showMoreSettings(page);
     const second = page.getByLabel('Color of player 2');
     await second.selectOption('Red');
     const taken = page.getByLabel('Color of player 1').getByRole('option', { name: /^Red/ });

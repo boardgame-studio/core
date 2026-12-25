@@ -70,13 +70,13 @@ A game whose players have pieces can let them choose a color. List the colors in
 ]
 ```
 
-The form for a new match then asks for the color of each seat. Nobody can have a color that another seat has, and a seat without a choice gets the first one that is free. On the platform each player chooses their own, and the first one to choose a color has it.
+The form for a new playtest then asks for the color of each seat, under **More settings**. Nobody can have a color that another seat has, and a seat without a choice gets the first one that is free. On the platform each player chooses their own, and the first one to choose a color has it.
 
 A color is only for the eyes. Clients get it with every update, beside the names ([CLIENTS.md](CLIENTS.md)). The rules, the bots, and saved matches do not know it, so a color must not mean anything in the rules, such as who starts.
 
 ## Renderers
 
-A game can have several clients: the renderers in its `client` folder, or in packages. The first one is the default, in the order of the table above and then by name. `defaultClient` in `game.json` names another default, such as `"Pixi"`. When a game has several, choose one under **Renderer** in the form for a new match, or in the tools during a match. The match continues from where it is with the other renderer, and the Studio remembers the choice for the game. The tabs of the tools talk to the core, so they work the same with every renderer.
+A game can have several clients: the renderers in its `client` folder, or in packages. The first one is the default, in the order of the table above and then by name. `defaultClient` in `game.json` names another default, such as `"Pixi"`. When a game has several, choose one under **Renderer** in the form for a new playtest, or in the tools during a match. The match continues from where it is with the other renderer, and the Studio remembers the choice for the game. The tabs of the tools talk to the core, so they work the same with every renderer.
 
 To use a package, or to choose the names and the order, list the clients in `game.json`. Then only those are built, and `bgs build` mentions a folder in `client` that the list leaves out.
 
@@ -93,13 +93,26 @@ To use a package, or to choose the names and the order, list the clients in `gam
 
 The default export is a renderer from `defineRenderer`. [CLIENTS.md](CLIENTS.md) explains how to write one. A game without clients shows a list of its commands. [decisions/clients.md](decisions/clients.md) explains the boundary between the core and a renderer.
 
+## Everything in one folder for each version
+
+What the tools make for a game is in `.bgs` in its folder, sorted by the `version` in `game.json`. A game without a version uses `0.0.0`. Git ignores `.bgs`.
+
+| Folder                   | What is in it                                        |
+| ------------------------ | ---------------------------------------------------- |
+| `.bgs/0.3.0/build`       | The last build of the version                        |
+| `.bgs/0.3.0/playtests`   | Each playtest, as it was left or as it ended         |
+| `.bgs/0.3.0/saves`       | The matches that you saved under a name              |
+| `.bgs/0.3.0/simulations` | The reports of `bgs simulate`, as data and as a page |
+
+The lists of the Studio show the files of all versions. Delete the folder of a version when you no longer need it.
+
 ## Build a bundle
 
 ```sh
 bgs build games/hearts
 ```
 
-`bgs build` writes the bundle of a game to `.bgs/bundle` in its folder, or to the folder of `--out`: the rules and the bots as modules without imports, the built clients, the assets, and a manifest with the hash of every file. Then it loads the bundle and plays a match with it. `bgs dev .bgs/bundle` opens the bundle in the Studio. [BUNDLE.md](BUNDLE.md) describes the format.
+`bgs build` writes the bundle of a game to the folder of its version, such as `.bgs/0.3.0/build`, or to the folder of `--out`: the rules and the bots as modules without imports, the built clients, the assets, and a manifest with the hash of every file. Then it loads the bundle and plays a match with it. Each version keeps its last build, so that you can [choose it for a playtest](#play). `bgs dev .bgs/0.3.0/build` opens the bundle in the Studio. [BUNDLE.md](BUNDLE.md) describes the format.
 
 It asks what the build changes, and writes the next version to `game.json`:
 
@@ -176,7 +189,7 @@ To work on the Studio with the reference games, clone [boardgame-studio/games](h
 
 ## Settings and keys
 
-**Settings**, above the list of games, holds the settings of the local server for all games:
+The cog at the right end of the bar leads to the settings. The page holds the settings of the local server for all games:
 
 - the port, which applies the next time the Studio starts, unless `--port` names one;
 - the time that a computer player has for one move (5 seconds by default);
@@ -191,7 +204,7 @@ The page can also store your key for Anthropic. It goes to `.boardgame-studio/.e
 With an upload key, `bgs` sends builds and results of simulations to the platform.
 
 1. Make an upload key on the settings page of the platform, and choose what it may do: upload builds, results, or both. No key can release a build or read anything.
-2. Run `bgs login --upload-key` and paste the key. It goes to `~/.boardgame-studio/.env`.
+2. Paste it in the settings of the Studio, or run `bgs login --upload-key`. It goes to `~/.boardgame-studio/.env`.
 
 ```sh
 bgs build --upload
@@ -216,7 +229,11 @@ bgs upload "2026-12-23 17-05-09"
 
 ## Play
 
-Choose the players, the options, and the seed, and start a match. A person or a computer player can sit in each seat. The same seed and settings always give the same start.
+Choose how you want to play, and start:
+
+- **With bots** gives the other seats to bots. **Against yourself** gives you all the seats. You can also choose for each seat, and mix both.
+- **Build** says what you play. **Latest** is your files as they are now, and follows when you save. Below it are your builds, the newest first. All of them share the playtests and saved matches of the game.
+- **More settings** has the names, the colors and the seed, and a bot for your own seat. The same seed and settings always give the same start.
 
 | Control  | What it does                                                         |
 | -------- | -------------------------------------------------------------------- |
@@ -226,6 +243,10 @@ Choose the players, the options, and the seed, and start a match. A person or a 
 | Show as  | Keeps the picture of one player, also when it is not their turn      |
 | Screen   | Shows the game as on a phone or a tablet, upright or sideways        |
 | Renderer | Shows the match with another renderer of the game, if it has several |
+
+The button at the end of this row hides the tools, and leaves a narrow bar with undo, pause, restart and leave. The Studio remembers it.
+
+The Studio keeps each playtest as it goes on, from the first move, in `.bgs/<version>/playtests`. To keep one position under a name, use the tab **Saves** during the match. Below the form for a new playtest, **Continue a match** lists what has no end yet: playtests that you left, and saved positions. **Replays** lists all of them, also the finished ones and those of one build, to watch them again.
 
 When the game has a [tutorial](GAME_SDK.md#a-tutorial), **Learn to play** starts it, with you in the first seat and bots in the others. What you read is above the game, unless the client of the game shows it itself. Undo, saves and replays work as in any match.
 
@@ -252,7 +273,7 @@ The Studio shows mistakes in the code, broken assets, and problems with `game.js
 | Timeline    | All commands and events, and who can see each event                                                                  |
 | State       | The complete state with all secrets. Changes since the last revision are marked                                      |
 | Player view | Exactly what the game tells one player                                                                               |
-| Saves       | Matches under a name. They are files in `.bgs/saves`                                                                 |
+| Saves       | Matches under a name. They are files in `.bgs/<version>/saves`                                                       |
 
 ## Replays
 

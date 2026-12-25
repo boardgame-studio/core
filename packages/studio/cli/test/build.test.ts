@@ -19,7 +19,7 @@ import {
   toGameManifest,
 } from '@boardgame-studio/studio-project';
 import { buildGame } from '../src/build/build-game.js';
-import { BUILD_SOURCE, type BuildSource } from '../src/build/build-source.js';
+import type { BuildSource } from '../src/build/build-source.js';
 import { loadBundle } from '../src/build/load-bundle.js';
 import { createTaughtGame } from './add-tutorial.js';
 import { copyGame, createFolder } from '../../project/test/game-folder.js';
@@ -90,7 +90,7 @@ export default defineMetrics([{ id: 'goal', name: 'Goal', description: 'The goal
     const lines: string[] = [];
     const built = await buildGame(folder, { log: (line) => lines.push(line) });
 
-    expect(built.folder).toBe(path.join(folder, '.bgs/bundle'));
+    expect(built.folder).toBe(path.join(folder, '.bgs/0.0.0/build'));
     expect(built.name).toMatch(/^gem-rivals@1\+[A-Za-z0-9]{12}$/);
     expect(lines.at(-1)).toMatch(/^Played a match of \d+ moves to its end\.$/);
     const json: unknown = JSON.parse(
@@ -165,7 +165,9 @@ export default defineMetrics([{ id: 'goal', name: 'Goal', description: 'The goal
       guides: [{ title: 'The rules' }, { title: 'Player aid' }],
     });
     expect(metrics === undefined).toBe(built.manifest.metrics === undefined);
-    const source = JSON.parse(readFileSync(path.join(folder, BUILD_SOURCE), 'utf8')) as BuildSource;
+    const source = JSON.parse(
+      readFileSync(path.join(folder, '.bgs/0.0.0/build-source.json'), 'utf8'),
+    ) as BuildSource;
     expect(source.folders).toEqual(expect.arrayContaining(['client/assets', 'docs/guides']));
 
     // The same files with another description are another build.
@@ -208,7 +210,9 @@ export default defineMetrics([{ id: 'goal', name: 'Goal', description: 'The goal
     const folder = createFolder();
     copyGame('gem-rivals', folder);
     const readSource = () =>
-      JSON.parse(readFileSync(path.join(folder, BUILD_SOURCE), 'utf8')) as BuildSource;
+      JSON.parse(
+        readFileSync(path.join(folder, '.bgs/0.0.0/build-source.json'), 'utf8'),
+      ) as BuildSource;
     mkdirSync(path.join(folder, 'core/test'), { recursive: true });
     writeFileSync(path.join(folder, 'core/test/rules.test.ts'), '// A test.\n');
     const first = await buildGame(folder);

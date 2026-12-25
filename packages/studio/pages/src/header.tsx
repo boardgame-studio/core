@@ -3,6 +3,16 @@ import { ChevronLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useHost } from './host.js';
 
+/** The way to the list of games. */
+export function BackLink({ children }: { children: ReactNode }) {
+  return (
+    <div className="back">
+      <ChevronLeft aria-hidden size={20} />
+      {children}
+    </div>
+  );
+}
+
 /** Names the open project and the exact version of its code. */
 export function Header({
   project,
@@ -14,14 +24,11 @@ export function Header({
   /** Buttons for the open game, such as its guides. */
   children?: ReactNode;
 }) {
-  const { gamesLink } = useHost();
+  const { gamesLink, settingsLink } = useHost();
   const { manifest, code, bundle, platformVersion } = project;
   return (
     <header className="header">
-      <div className="back">
-        <ChevronLeft aria-hidden size={20} />
-        {gamesLink}
-      </div>
+      <BackLink>{gamesLink}</BackLink>
       <h1>{manifest.name}</h1>
       <p className="description">{manifest.description}</p>
       {children}
@@ -43,7 +50,7 @@ export function Header({
           </div>
         ) : (
           <div>
-            <dt>Bundle</dt>
+            <dt>Build</dt>
             <dd>{bundle}</dd>
           </div>
         )}
@@ -52,6 +59,7 @@ export function Header({
           <dd>{platformVersion}</dd>
         </div>
       </dl>
+      {settingsLink}
     </header>
   );
 }

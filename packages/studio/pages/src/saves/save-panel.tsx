@@ -11,17 +11,20 @@ import { SavesList } from './saves-list.js';
 
 /** Saves the match under a name, and loads earlier ones. */
 export function SavePanel({
+  gameVersion,
   settings,
   match,
   onLoad,
   onWatch,
 }: {
+  /** The version of the game that is played. */
+  gameVersion: string;
   settings: MatchSettings;
   match: MatchReport;
   onLoad: (file: unknown) => void;
   onWatch: (file: unknown) => void;
 }) {
-  const api = useGameApi();
+  const { saves } = useGameApi();
   const id = useId();
   const [name, setName] = useState('');
   const [message, setMessage] = useState<string | null>(null);
@@ -34,7 +37,8 @@ export function SavePanel({
         onSubmit={(event) => {
           event.preventDefault();
           if (!parsed.success) return;
-          api.writeSave(parsed.data, createMatchFile(settings, match)).then(
+          const key = { version: gameVersion, name: parsed.data };
+          saves.write(key, createMatchFile(settings, match)).then(
             () => {
               setMessage(`Saved "${parsed.data}" at revision ${match.revision}.`);
               setVersion((count) => count + 1);
@@ -61,7 +65,7 @@ export function SavePanel({
         )}
       </form>
       <p role="status">{message}</p>
-      <p className="hint">A save with the same name is replaced.</p>
+      <p className="hint">A save of version {gameVersion} with the same name is replaced.</p>
       <p>
         <button
           type="button"

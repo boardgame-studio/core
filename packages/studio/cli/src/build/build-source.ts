@@ -2,13 +2,13 @@ import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Plugin } from 'vite';
 import { findBreakingChanges, mayBreak, type GameFacts } from '@boardgame-studio/sdk';
-import { hashBytes, sortRecord } from '@boardgame-studio/studio-project';
+import { hashBytes, listBuilds, sortRecord } from '@boardgame-studio/studio-project';
 
-/** Where a build says which source it came from, in the game folder. */
-export const BUILD_SOURCE = '.bgs/build-source.json';
+/** Where a build says which source it came from, in the folder of its version. */
+const BUILD_SOURCE = 'build-source.json';
 
 /**
- * The source of the bundle in `.bgs/bundle`, so that a host can tell whether the build is out of
+ * The source of the build of a version, so that a host can tell whether the build is out of
  * date. File times cannot: a branch switch changes them too. It is beside the bundle and not in it,
  * because sources that differ in a comment give the same bundle, which has one manifest.
  */
@@ -86,9 +86,11 @@ export class SourceFiles {
 }
 
 /** The build that the next one is compared with, or `undefined` when there is none. */
-export function readVersionFacts(folder: string): VersionFacts | undefined {
+export function readVersionFacts(gameFolder: string): VersionFacts | undefined {
+  const [newest] = listBuilds(gameFolder);
+  if (!newest) return undefined;
   try {
-    const text = readFileSync(path.join(folder, BUILD_SOURCE), 'utf8');
+    const text = readFileSync(path.join(newest.folder, '..', BUILD_SOURCE), 'utf8');
     return (JSON.parse(text) as BuildSource).compareWith;
   } catch {
     return undefined;
@@ -110,6 +112,7 @@ export function nextVersionFacts(
   return isHidden ? before : now;
 }
 
+/** `folder` is the one of the version. */
 export function writeBuildSource(folder: string, source: BuildSource): void {
   writeFileSync(path.join(folder, BUILD_SOURCE), `${JSON.stringify(source, null, 2)}\n`);
 }

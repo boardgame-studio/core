@@ -11,6 +11,7 @@ import {
   type ToGame,
 } from '@boardgame-studio/studio-protocol';
 
+import type { SaveKey } from '../api/client.js';
 import { Player, type Playback } from './playback.js';
 
 export interface GameState {
@@ -21,6 +22,8 @@ export interface GameState {
   /** The settings of the running match, or `null`. */
   readonly settings: MatchSettings | null;
   readonly match: MatchReport | null;
+  /** Where the Studio keeps the running match, or `null` when it does not. */
+  readonly playtest: SaveKey | null;
   /** The player whose picture stays on the screen, or `null` when it follows the turns. */
   readonly viewer: string | null;
   /** Why the last match could not start. An earlier match continues. */
@@ -48,6 +51,7 @@ const LOST_PINGS = 3;
 export class GameConnection {
   readonly #port: string;
   readonly #id: string;
+  readonly #played: string;
   readonly #listeners = new Set<() => void>();
   #state: GameState;
   #frame: HTMLIFrameElement | null = null;
@@ -64,7 +68,7 @@ export class GameConnection {
   /** Questions without an answer since the page said something. `null` until it has said something. */
   #openPings: number | null = null;
   /** What applies as soon as the game page has started the match. */
-  #next: Pick<GameState, 'settings' | 'viewer'> | null = null;
+  #next: Pick<GameState, 'settings' | 'viewer' | 'playtest'> | null = null;
   /** Waits for the answers to commands. */
   readonly #waiting = new Map<number, (problem: CommandProblem | null) => void>();
   #lastCommand = 0;
@@ -80,14 +84,19 @@ export class GameConnection {
     return this.#botTimeLimit === null ? {} : { botTimeLimit: this.#botTimeLimit };
   }
 
-  /** `port` is the port of the Studio, and `id` names the game. */
-  constructor(port: string, id: string) {
+  /**
+   * `port` is the port of the Studio, and `id` names the game. `played` is the id of what the page
+   * runs: the game itself, or one of its builds.
+   */
+  constructor(port: string, id: string, played: string) {
     this.#port = port;
     this.#id = id;
+    this.#played = played;
     this.#state = {
       url: this.#getUrl(),
       game: null,
       settings: null,
+      playtest: null,
       isStuck: false,
       viewer: null,
       playback: { isPlaying: false, speed: 1 },
@@ -136,10 +145,17 @@ export class GameConnection {
     };
   };
 
-  /** Starts a match, and ends the one before. With `saved`, it continues that match. */
-  start(settings: MatchSettings, saved: SavedMatch | null = null): void {
+  /**
+   * Starts a match, and ends the one before. With `saved`, it continues that match. `playtest` says
+   * where the Studio keeps it.
+   */
+  start(
+    settings: MatchSettings,
+    saved: SavedMatch | null = null,
+    playtest: SaveKey | null = null,
+  ): void {
     const from = saved && ({ saved, how: 'load' } as const);
-    this.#next = { settings, viewer: null };
+    this.#next = { settings, viewer: null, playtest };
     // A computer player must not move before the developer has seen the loaded position.
     this.#send({
       type: 'start',
@@ -169,14 +185,14 @@ export class GameConnection {
 
   /** Continues the match from its last position, for example after a bug has stopped it. */
   resume(): void {
-    const { settings, viewer, match } = this.#state;
+    const { settings, viewer, match, playtest } = this.#state;
     if (!settings) return;
     if (match?.replay) {
       this.#openReplay(settings, match.saved, match.revision, viewer);
       return;
     }
     const from = match && ({ saved: match.saved, how: 'repeat' } as const);
-    this.#next = { settings, viewer };
+    this.#next = { settings, viewer, playtest };
     this.#send({
       type: 'start',
       settings,
@@ -188,7 +204,6 @@ export class GameConnection {
     });
   }
 
-  /** Opens a recorded match from its start. */
   /** Opens a recorded match as a replay, at the start or at another revision. */
   watch(settings: MatchSettings, saved: SavedMatch, revision = 0): void {
     this.#openReplay(settings, saved, revision, null);
@@ -201,7 +216,7 @@ export class GameConnection {
     viewer: string | null,
   ): void {
     this.#player.stop();
-    this.#next = { settings, viewer };
+    this.#next = { settings, viewer, playtest: null };
     this.#send({
       type: 'replay',
       settings,
@@ -255,7 +270,7 @@ export class GameConnection {
   leave(): void {
     this.#player.stop();
     this.#next = null;
-    this.#change({ settings: null, ...NO_MATCH });
+    this.#change({ settings: null, playtest: null, ...NO_MATCH });
     this.#send({ type: 'leave' });
   }
 
@@ -267,7 +282,7 @@ export class GameConnection {
   }
 
   get #origin(): string {
-    return `http://${getGameHost(this.#id, this.#pageNumber)}:${this.#port}`;
+    return `http://${getGameHost(this.#played, this.#pageNumber)}:${this.#port}`;
   }
 
   #getUrl(): string {
@@ -306,7 +321,7 @@ export class GameConnection {
       case 'refused':
         this.#next = null;
         this.#change({
-          ...(!message.hasMatch && { settings: null, ...NO_MATCH }),
+          ...(!message.hasMatch && { settings: null, playtest: null, ...NO_MATCH }),
           refusal: message.message,
         });
         return;

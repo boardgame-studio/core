@@ -1,8 +1,8 @@
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { copyGame, createFolder } from '../../../project/test/game-folder.js';
-import { edit, startMatch, startStudio, useBrowser } from './studio.js';
+import { edit, showMoreSettings, startMatch, startStudio, useBrowser } from './studio.js';
 
 const open = useBrowser();
 
@@ -13,8 +13,9 @@ describe('saves and undo', () => {
     const url = await startStudio(folder);
     const studio = await open(url);
     const { page, game } = studio;
+    await showMoreSettings(page);
     await page.getByLabel('Name of player 1').fill('Ana');
-    await page.getByLabel('Who plays as player 2').selectOption('Person');
+    await page.getByLabel('Who plays as player 2').selectOption('You');
     await startMatch(studio);
     await game.getByText('Your turn. You play X.').waitFor({ state: 'attached' });
     await game.locator('[data-cell="4"]').press('Enter');
@@ -26,7 +27,7 @@ describe('saves and undo', () => {
     await page.getByLabel('Name', { exact: true }).fill('Center taken');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await page.getByText('Saved "Center taken" at revision 1.').waitFor();
-    const file = path.join(folder, '.bgs/saves/Center taken.json');
+    const file = path.join(folder, '.bgs/0.0.0/saves/Center taken.json');
     expect(JSON.parse(readFileSync(file, 'utf8'))).toMatchObject({ revision: 1 });
 
     // An undo goes back one command, and all tools show it.
@@ -41,7 +42,7 @@ describe('saves and undo', () => {
 
     // The save is there also after a restart of the Studio, and knows the names.
     await page.reload();
-    await page.getByRole('button', { name: 'Load Center taken' }).press('Enter');
+    await page.getByRole('button', { name: 'Continue Center taken' }).press('Enter');
     await page.getByText('Move 2: Player 2').waitFor();
     await page.getByRole('rowheader', { name: 'Ana' }).waitFor();
     await game.getByText('Your turn. You play O.').waitFor({ state: 'attached' });
@@ -64,6 +65,63 @@ describe('saves and undo', () => {
     await page.getByText('There are no saved matches.').waitFor();
   });
 
+  it('can be watched, also only those of one build', async () => {
+    const folder = createFolder();
+    copyGame('tic-tac-toe', folder);
+    // Files that two versions of the game have left.
+    for (const [version, name, revision] of [
+      ['0.9.0', 'Old', 0],
+      ['0.10.0', 'New', 0],
+    ] as const) {
+      const place = path.join(folder, '.bgs', version, 'saves');
+      mkdirSync(place, { recursive: true });
+      writeFileSync(path.join(place, `${name}.json`), JSON.stringify({ players: [], revision }));
+    }
+    const { page } = await open(await startStudio(folder));
+    const replays = page.getByRole('region', { name: 'Replays' });
+    const watch = replays.getByRole('button', { name: /^Watch / });
+    await watch.first().waitFor();
+    expect(await watch.count()).toBe(2);
+    const select = replays.getByLabel('Build');
+    expect(await select.locator('option').allInnerTexts()).toEqual([
+      'All builds',
+      '0.10.0',
+      '0.9.0',
+    ]);
+    await select.selectOption('0.9.0');
+    expect(await watch.evaluateAll((all) => all.map(({ ariaLabel }) => ariaLabel))).toEqual([
+      'Watch Old',
+    ]);
+  });
+
+  it('are possible with the tools hidden, as far as a match needs them', async () => {
+    const folder = createFolder();
+    copyGame('tic-tac-toe', folder);
+    const studio = await open(await startStudio(folder));
+    const { page, game } = studio;
+    await page.getByText('Against yourself').click();
+    await startMatch(studio);
+    await page.getByRole('button', { name: 'Hide the tools' }).click();
+    const buttons = page.getByRole('toolbar', { name: 'Match' }).getByRole('button');
+    const names = ['Show the tools', 'Undo', 'Pause', 'Restart', 'Leave match'];
+    for (const [index, name] of names.entries()) {
+      expect(await buttons.nth(index).getAttribute('aria-label')).toBe(name);
+    }
+    expect(await buttons.count()).toBe(names.length);
+    expect(await buttons.allInnerTexts()).toEqual(names.map(() => ''));
+    expect(await page.getByRole('tab').count()).toBe(0);
+    await game.locator('[data-cell="4"]').press('Enter');
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await game.getByText('Your turn. You play X.').waitFor({ state: 'attached' });
+
+    // The next match has it as the designer left it.
+    await page.reload();
+    await startMatch(studio);
+    await page.getByRole('button', { name: 'Show the tools' }).click();
+    await page.getByRole('tab', { name: 'Match' }).waitFor();
+    expect(await page.getByRole('button', { name: 'Undo' }).innerText()).toBe('Undo');
+  });
+
   it('let computer players wait', async () => {
     const folder = createFolder();
     copyGame('tic-tac-toe', folder);
@@ -80,5 +138,46 @@ describe('saves and undo', () => {
     await page.getByText('Move 4: Player 2').waitFor();
     await pause.click();
     await page.getByText('Move 5: Player 1').waitFor();
+  });
+  it('keep each playtest as it goes on', async () => {
+    const folder = createFolder();
+    copyGame('tic-tac-toe', folder);
+    const studio = await open(await startStudio(folder));
+    const { page, game } = studio;
+    await page.getByText('Against yourself').click();
+    await startMatch(studio);
+    await game.locator('[data-cell="4"]').press('Enter');
+    await page.getByText('Move 2: Player 2').waitFor();
+    // The last move is kept also when the designer leaves at once.
+    await page.getByRole('button', { name: 'Leave match' }).click();
+    const list = page.getByRole('region', { name: 'Unfinished matches' });
+    await list.getByText('In progress').waitFor();
+    await list.getByText(/^Version 0\.0\.0, Player 1, Player 2, 1 move$/).waitFor();
+
+    await page.reload();
+    await list.getByRole('button', { name: /^Continue/ }).click();
+    await page.getByRole('button', { name: 'Pause', pressed: true }).click();
+    for (const [index, cell] of [0, 1, 2, 7].entries()) {
+      const turn = `Your turn. You play ${index % 2 === 0 ? 'O' : 'X'}.`;
+      await game.getByText(turn).waitFor({ state: 'attached' });
+      await game.locator(`[data-cell="${cell}"]`).press('Enter');
+    }
+    await page.getByRole('dialog').getByText('Player 1 wins').waitFor();
+    await page.getByRole('button', { name: 'Leave match' }).click();
+    // A match with an end is only among the replays.
+    const replays = page.getByRole('region', { name: 'Replays' });
+    await replays.getByText('Finished').waitFor();
+    await replays.getByText(/5 moves\. Won by Player 1$/).waitFor();
+    await list.waitFor({ state: 'detached' });
+    // It went on in the same file.
+    const kept = readdirSync(path.join(folder, '.bgs/0.0.0/playtests'));
+    expect(kept).toEqual([expect.stringMatching(/^\d{4}-\d\d-\d\d \d\d-\d\d-\d\d\.json$/)]);
+
+    await replays.getByRole('button', { name: /^Watch/ }).click();
+    await page.getByRole('region', { name: 'Replay', exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Close replay' }).click();
+    await replays.getByRole('button', { name: /^Delete/ }).click();
+    await replays.getByRole('button', { name: /^Really delete/ }).click();
+    await replays.getByText(/^None yet/).waitFor();
   });
 });

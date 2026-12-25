@@ -141,12 +141,54 @@ button.primary {
 }
 
 .top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   display: flex;
   gap: 10px;
   align-items: center;
   min-height: 64px;
   padding: 0 24px;
+  background: var(--background);
   border-bottom: 1px solid var(--line);
+}
+
+/* The cog at the right end of both bars. */
+:is(.top-bar, .header) :has(> .settings-icon) {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  margin-left: auto;
+  color: var(--quiet);
+  background: none;
+  border: 0;
+  border-radius: 10px;
+}
+
+:is(.top-bar, .header) :has(> .settings-icon):is(:hover, [aria-current]) {
+  color: var(--text);
+  background: var(--raised);
+}
+
+.settings-page {
+  display: grid;
+  gap: 20px;
+  width: min(720px, 100%);
+  padding: 32px 24px 48px;
+  margin: 0 auto;
+}
+
+.settings-page form {
+  display: grid;
+  gap: 10px;
+}
+
+.settings-page label {
+  display: grid;
+  gap: 4px;
 }
 
 .top-bar .brand {
@@ -410,6 +452,9 @@ dt {
 }
 
 .notice {
+  display: grid;
+  gap: 16px;
+  max-width: 640px;
   padding: 24px;
 }
 
@@ -444,9 +489,8 @@ dt {
   max-width: 80ch;
 }
 
-.learn {
-  display: grid;
-  gap: 10px;
+.learn button {
+  justify-self: start;
 }
 
 .game-space iframe {
@@ -475,21 +519,184 @@ dt {
   position: absolute;
   inset: 0;
   overflow: auto;
-  display: grid;
-  place-items: center;
-  padding: 24px;
   background: var(--background);
+}
+
+/* The page Playtest of the site, and the one with the replays. */
+:is(.playtest, .replays) {
+  display: grid;
+  gap: 20px;
+  max-width: 920px;
+  padding: 32px 36px 64px;
+}
+
+/* Without the menu, there is nothing to stand next to. */
+.studio:not(:has(.menu)) :is(.playtest, .replays) {
+  margin: 0 auto;
+}
+
+@media (max-width: 800px) {
+  :is(.playtest, .replays) {
+    padding: 24px 20px 48px;
+  }
+}
+
+:is(.playtest, .replays) .intro {
+  display: grid;
+  gap: 6px;
+}
+
+:is(.playtest, .replays) .intro h2 {
+  font-size: 28px;
+}
+
+:is(.playtest, .replays) .intro p {
+  font-size: 16px;
+  color: var(--quiet);
+}
+
+:is(.playtest, .replays) h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+:is(.playtest, .replays) .card {
+  display: grid;
+  gap: 12px;
 }
 
 .setup {
   display: grid;
-  gap: 14px;
+  gap: 18px;
 }
 
-.welcome {
+/* A label stands over its input, which is as wide as the form. */
+.setup .field {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 8px;
+}
+
+.setup .field:not(:has(*)) {
+  display: none;
+}
+
+.setup .field > label {
+  grid-column: 1 / -1;
+  font-weight: 600;
+}
+
+.setup .field > label > select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  font-weight: 400;
+}
+
+.setup .field > :is(.hint, .problem, textarea) {
+  grid-column: 1 / -1;
+}
+
+.setup .field > :is(input, select):last-child,
+.setup .field > select:not(:has(~ button)) {
+  grid-column: 1 / -1;
+}
+
+.setup :is(select, input:not([type='checkbox'], [type='radio'])) {
+  min-height: 44px;
+}
+
+.setup .field:has(> input[type='checkbox']) {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.setup .field:has(> input[type='checkbox']) > label {
+  grid-column: 2;
+}
+
+.setup .field > input[type='checkbox'] {
+  grid-area: 1 / 1;
+  width: 18px;
+  height: 18px;
+}
+
+.setup button.primary {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+}
+
+.choices {
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 12px;
+}
+
+.choices label {
+  position: relative;
   display: grid;
-  gap: 16px;
-  width: min(440px, 100%);
+  gap: 6px;
+  align-content: start;
+  padding: 16px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.choices label:hover {
+  border-color: var(--quiet);
+}
+
+.choices label:has(:checked) {
+  border-color: var(--play);
+}
+
+.choices label:has(:focus-visible) {
+  outline: 2px solid var(--play);
+  outline-offset: 2px;
+}
+
+.choices label:has(:disabled) {
+  color: var(--quiet);
+  border-color: var(--line);
+  cursor: not-allowed;
+}
+
+/* The card is the button. */
+.choices input {
+  position: absolute;
+  opacity: 0;
+}
+
+.choices svg {
+  color: var(--play);
+}
+
+.choices strong {
+  font-size: 17px;
+}
+
+.choices span {
+  font-size: 15px;
+  color: var(--quiet);
+}
+
+.more summary {
+  width: fit-content;
+  font-weight: 600;
+  color: var(--quiet);
+  cursor: pointer;
+}
+
+.more summary:hover {
+  color: var(--text);
+}
+
+.more .settings {
+  display: grid;
+  gap: 18px;
+  padding-top: 18px;
 }
 
 .setup,
@@ -519,23 +726,8 @@ legend {
 
 .seat {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
   gap: 8px;
-}
-
-.seat.has-color {
-  grid-template-columns: 0.6fr 1.1fr 0.9fr;
-}
-
-@media (max-width: 480px) {
-  .seat.has-color {
-    grid-template-columns: 1fr 1fr;
-    margin-bottom: 8px;
-  }
-
-  .seat.has-color > .color-select {
-    grid-column: span 2;
-  }
 }
 
 .seat > * {
@@ -613,6 +805,40 @@ legend {
   flex-wrap: wrap;
   gap: 8px;
   padding: 10px 12px;
+}
+
+.tool {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.tool.icon-only {
+  justify-content: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+
+/* The one that hides the tools is apart from the commands of the match. */
+.side:not(.collapsed) .toolbar {
+  position: relative;
+  padding-right: 60px;
+}
+
+.side:not(.collapsed) .tool.icon-only {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+}
+
+.side.collapsed {
+  width: auto;
+}
+
+.side.collapsed .toolbar {
+  flex-flow: column;
+  padding: 10px 8px;
 }
 
 .tabs {
@@ -868,10 +1094,24 @@ tr.active {
   overflow-wrap: anywhere;
 }
 
-.saves time {
+.saves .when {
   display: block;
   font-size: 12px;
   color: var(--quiet);
+}
+
+.saves .state {
+  padding: 1px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--play);
+  background: rgb(255 159 82 / 12%);
+  border-radius: 6px;
+}
+
+.saves .state.over {
+  color: var(--ok);
+  background: rgb(95 211 151 / 12%);
 }
 
 .replay-bar {
@@ -951,12 +1191,12 @@ tr.active {
     grid-template-areas: 'header header' 'menu messages' 'menu stage';
   }
 
-  .studio:has(.side) {
+  .studio:has(.side:not(.collapsed)) {
     grid-template: auto auto minmax(0, 3fr) minmax(0, 2fr) / auto minmax(0, 1fr);
     grid-template-areas: 'header header' 'menu messages' 'menu stage' 'menu side';
   }
 
-  .side {
+  .side:not(.collapsed) {
     width: auto;
     border-top: 1px solid var(--line);
     border-left: 0;

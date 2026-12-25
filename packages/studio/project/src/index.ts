@@ -8,6 +8,14 @@ export {
   toGameManifest,
   type Bundle,
 } from './bundle.js';
+export {
+  getVersionFolder,
+  listBuilds,
+  listVersions,
+  OUTPUT_FOLDER,
+  type KeptBuild,
+  type OutputKind,
+} from './builds.js';
 export { getCodeVersion } from './code-version.js';
 export { describeGame, findGames, isGame } from './find-games.js';
 export { findPackage, readVersion, type InstalledPackage } from './find-package.js';
@@ -35,3 +43,11 @@ export {
   SettingsStore,
   type KeySource,
 } from './settings.js';
+export {
+  describeSettings,
+  getPlatformAddress,
+  isUploadKey,
+  removeKey,
+  storeKey,
+  UPLOAD_KEY,
+} from './keys.js';

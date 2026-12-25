@@ -32,7 +32,7 @@ describe('the tutorial of a game', () => {
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await page.getByText('Saved "Lesson 2" at revision 2.').waitFor();
     await page.reload();
-    await page.getByRole('button', { name: 'Load Lesson 2' }).press('Enter');
+    await page.getByRole('button', { name: 'Continue Lesson 2' }).press('Enter');
     await lesson.getByText('Step 2 of 3').waitFor();
 
     // Computer players wait after a load.
@@ -55,7 +55,7 @@ describe('the tutorial of a game', () => {
       encoding: 'utf8',
     });
     expect(output).toContain('Playing the tutorial…\nPlayed a match of 5 moves to its end.');
-    const studio = await open(await startStudio(path.join(folder, '.bgs/bundle')));
+    const studio = await open(await startStudio(path.join(folder, '.bgs/0.0.0/build')));
     await learn(studio);
     await studio.page.getByRole('heading', { name: 'A corner' }).waitFor();
   });
@@ -64,7 +64,7 @@ describe('the tutorial of a game', () => {
     const folder = createFolder();
     copyGame('tic-tac-toe', folder);
     const { page } = await open(await startStudio(folder));
-    await page.getByRole('button', { name: 'Start match' }).waitFor();
+    await page.getByRole('button', { name: 'Start the playtest' }).waitFor();
     expect(await page.getByRole('button', { name: 'Learn to play' }).count()).toBe(0);
   });
 });

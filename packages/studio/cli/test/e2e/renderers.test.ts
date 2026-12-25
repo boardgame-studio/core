@@ -6,7 +6,13 @@ import {
   createFolder,
   linkPackage,
 } from '../../../project/test/game-folder.js';
-import { startMatch, startStudio, useBrowser, type StudioPage } from './studio.js';
+import {
+  showMoreSettings,
+  startMatch,
+  startStudio,
+  useBrowser,
+  type StudioPage,
+} from './studio.js';
 
 const open = useBrowser();
 
@@ -55,6 +61,7 @@ describe('the renderers of a game', () => {
     const studio = await open(await startStudio(folder));
     const { page, game } = studio;
     // Two computer players make the moves.
+    await showMoreSettings(page);
     await page.getByLabel('Who plays as player 1').selectOption({ index: 1 });
     await page.getByLabel('Renderer').selectOption('HTML');
     await startMatch(studio);

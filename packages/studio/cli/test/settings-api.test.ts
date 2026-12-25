@@ -45,7 +45,8 @@ describe('the settings of the local server', () => {
     const first = await request('GET', 'settings');
     expect(first.body).toEqual({
       settings: { port: 4700, botTimeLimit: 5000, aiModel: 'claude-opus-5-5' },
-      keys: { anthropic: 'none' },
+      keys: { platform: 'none', anthropic: 'none' },
+      platform: 'https://cardboardgames.dev',
     } satisfies SettingsInfo);
     const changed = await request('PUT', 'settings', { botTimeLimit: 2500 });
     expect((changed.body as SettingsInfo).settings.botTimeLimit).toBe(2500);
@@ -64,6 +65,10 @@ describe('the settings of the local server', () => {
     expect(readFileSync(path.join(home, '.env'), 'utf8')).toContain(KEY);
     expect((await request('DELETE', 'keys/anthropic')).status).toBe(204);
     expect(((await request('GET', 'settings')).body as SettingsInfo).keys.anthropic).toBe('none');
+    expect((await request('PUT', 'keys/platform', { key: KEY })).status).toBe(400);
+    const upload = { key: 'bgs_upload_test' };
+    expect((await request('PUT', 'keys/platform', upload)).status).toBe(204);
+    expect(((await request('GET', 'settings')).body as SettingsInfo).keys.platform).toBe('file');
     expect((await request('PUT', 'keys/openai', { key: KEY })).status).toBe(404);
   });
 

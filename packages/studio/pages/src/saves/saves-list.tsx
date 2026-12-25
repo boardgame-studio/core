@@ -1,9 +1,9 @@
-import type { SaveInfo } from '@boardgame-studio/studio-protocol';
-import { useEffect, useState } from 'react';
 import { useGameApi } from '../api/client.js';
+import { DeleteButton } from './delete-button.js';
 import { OpenFile } from './open-file.js';
+import { useKept } from './use-kept.js';
 
-/** Lists the saved matches of the project. */
+/** Lists the matches that the designer has saved, of all versions of the game. */
 export function SavesList({
   version,
   onLoad,
@@ -15,35 +15,8 @@ export function SavesList({
   /** Opens the match as a replay. */
   onWatch: (file: unknown) => void;
 }) {
-  const api = useGameApi();
-  const [saves, setSaves] = useState<readonly SaveInfo[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  /** The save that a second click deletes. */
-  const [doomed, setDoomed] = useState<string | null>(null);
-  const [deleted, setDeleted] = useState(0);
-
-  useEffect(() => {
-    let isActive = true;
-    api.listSaves().then(
-      (list) => {
-        if (isActive) setSaves(list);
-      },
-      (reason: unknown) => {
-        if (isActive) setError(String(reason));
-      },
-    );
-    return () => {
-      isActive = false;
-    };
-  }, [api, version, deleted]);
-
-  const run = (work: Promise<void>) => {
-    setError(null);
-    work.catch((reason: unknown) => {
-      setError(reason instanceof Error ? reason.message : String(reason));
-    });
-  };
-
+  const { saves } = useGameApi();
+  const { items, error, run, reload } = useKept(saves, version);
   return (
     <section className="saves" aria-label="Saved matches">
       {error !== null && (
@@ -51,52 +24,41 @@ export function SavesList({
           {error}
         </p>
       )}
-      {saves.length === 0 && <p className="hint">There are no saved matches.</p>}
+      {items?.length === 0 && <p className="hint">There are no saved matches.</p>}
       <ul>
-        {saves.map(({ name, savedAt }) => (
-          <li key={name}>
+        {items?.map((save) => (
+          <li key={`${save.version}/${save.name}`}>
             <span className="name">
-              {name} <time dateTime={savedAt}>{new Date(savedAt).toLocaleString()}</time>
+              {save.name}{' '}
+              <span className="when">
+                Version {save.version},{' '}
+                <time dateTime={save.savedAt}>{new Date(save.savedAt).toLocaleString()}</time>
+              </span>
             </span>
             <button
               type="button"
-              aria-label={`Load ${name}`}
+              aria-label={`Load ${save.name}`}
               onClick={() => {
-                run(api.readSave(name).then(onLoad));
+                run(saves.read(save).then(onLoad));
               }}
             >
               Load
             </button>
             <button
               type="button"
-              aria-label={`Replay ${name}`}
+              aria-label={`Replay ${save.name}`}
               onClick={() => {
-                run(api.readSave(name).then(onWatch));
+                run(saves.read(save).then(onWatch));
               }}
             >
               Replay
             </button>
-            <button
-              type="button"
-              aria-label={doomed === name ? `Really delete ${name}` : `Delete ${name}`}
-              onBlur={() => {
-                setDoomed(null);
+            <DeleteButton
+              name={save.name}
+              onDelete={() => {
+                run(saves.delete(save).then(reload));
               }}
-              onClick={() => {
-                if (doomed !== name) {
-                  setDoomed(name);
-                  return;
-                }
-                setDoomed(null);
-                run(
-                  api.deleteSave(name).then(() => {
-                    setDeleted((count) => count + 1);
-                  }),
-                );
-              }}
-            >
-              {doomed === name ? 'Really delete?' : 'Delete'}
-            </button>
+            />
           </li>
         ))}
       </ul>
