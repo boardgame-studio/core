@@ -1,16 +1,30 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/schibsted-grotesk';
+@import '@fontsource-variable/jetbrains-mono';
+
+/*
+ * The theme of the platform's site (apps/site/src/app/globals.css there), so that both look alike.
+ * A color is a role: `play` is playing, `accent` is code and what is chosen, `ok` is success.
+ */
 :root {
-  color-scheme: light dark;
-  --background: light-dark(#f5f7fa, #171c22);
-  --surface: light-dark(#ffffff, #212830);
-  --text: light-dark(#1f2933, #e4e7eb);
-  --quiet: light-dark(#52606d, #a6b1bd);
-  --line: light-dark(#cbd2d9, #3e4c59);
-  --accent: light-dark(#1a56db, #76a9fa);
-  --on-accent: light-dark(#ffffff, #10151b);
-  --problem: light-dark(#b42318, #ff9c8f);
-  --changed: light-dark(#fff1c2, #57430f);
+  color-scheme: dark;
+  --background: #0f1115;
+  --surface: #171a20;
+  --raised: #1f232b;
+  --line: #2c323d;
+  --text: #eceef2;
+  --quiet: #a4adbb;
+  --play: #ff9f52;
+  --on-play: #1f1004;
+  --accent: #7db2ff;
+  --ok: #5fd397;
+  --problem: #ff8f85;
+  --changed: rgb(255 159 82 / 22%);
+  --display: 'Schibsted Grotesk Variable', system-ui, sans-serif;
+  --mono: 'JetBrains Mono Variable', ui-monospace, monospace;
   font:
-    14px/1.45 system-ui,
+    14px/1.5 'Inter Variable',
+    system-ui,
     sans-serif;
   color: var(--text);
   background: var(--background);
@@ -31,20 +45,65 @@ fieldset {
   margin: 0;
 }
 
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
 button,
 input,
 select,
 textarea {
+  min-height: 36px;
+  padding: 6px 12px;
   font: inherit;
   color: inherit;
   background: var(--surface);
+  border: 1px solid rgb(164 173 187 / 60%);
+  border-radius: 8px;
+}
+
+/* The arrow of the browser stands too close to the edge. */
+select {
+  padding-right: 34px;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a4adbb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 16px;
+}
+
+input::file-selector-button {
+  margin-right: 10px;
+  padding: 2px 10px;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  background: var(--raised);
   border: 1px solid var(--line);
   border-radius: 6px;
-  padding: 5px 10px;
+}
+
+input[type='checkbox'],
+input[type='radio'],
+input[type='range'] {
+  min-height: 0;
+  accent-color: var(--play);
 }
 
 button {
+  font-weight: 600;
+  background: var(--raised);
+  border-color: var(--line);
   cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  filter: brightness(1.1);
 }
 
 button:disabled {
@@ -53,26 +112,50 @@ button:disabled {
 }
 
 button[aria-pressed='true'] {
-  color: var(--on-accent);
-  background: var(--accent);
+  color: var(--accent);
+  background: rgb(125 178 255 / 12%);
+  border-color: var(--accent);
 }
 
 button.primary {
-  color: var(--on-accent);
-  background: var(--accent);
-  border-color: var(--accent);
-  font-weight: 600;
+  min-height: 44px;
+  padding: 6px 18px;
+  font-size: 15px;
+  color: var(--on-play);
+  background: var(--play);
+  border-color: var(--play);
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.top-bar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 64px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.top-bar .brand {
+  flex: 1;
+  font: 700 18px/1.25 var(--display);
 }
 
 code,
 pre,
 textarea {
-  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-family: var(--mono);
   font-size: 12px;
 }
 
@@ -83,19 +166,45 @@ textarea {
   height: 100dvh;
 }
 
+/* One line, as the bar of a match on the site. */
 .header {
   grid-area: header;
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  align-items: baseline;
+  gap: 16px;
+  align-items: center;
+  min-height: 60px;
   padding: 8px 16px;
-  background: var(--surface);
   border-bottom: 1px solid var(--line);
 }
 
+.header .back {
+  position: relative;
+  display: flex;
+  align-items: center;
+  color: var(--quiet);
+}
+
+/* The whole of it leads back, also the arrow. */
+.header .back > :is(a, button) {
+  min-height: 44px;
+  margin-left: -20px;
+  padding: 0 8px 0 24px;
+  font-weight: 500;
+  line-height: 44px;
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+  background: none;
+  border: 0;
+}
+
+.header .back:hover {
+  color: var(--text);
+}
+
 .header h1 {
-  font-size: 16px;
+  font-size: 17px;
+  white-space: nowrap;
 }
 
 a {
@@ -104,31 +213,57 @@ a {
 
 .games {
   display: grid;
-  gap: 16px;
-  width: min(680px, 100%);
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 20px;
+  width: min(1240px, 100%);
   margin: 0 auto;
-  padding: 24px;
+  padding: 44px 24px 64px;
+}
+
+.games h1 {
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+/* Only games stand side by side. A folder uses the same columns for its own. */
+.games > :not(.game) {
+  grid-column: 1 / -1;
 }
 
 .games section {
   display: grid;
-  gap: 12px;
+  grid-template-columns: subgrid;
+  gap: 12px 20px;
+}
+
+.games section > :not(.game) {
+  grid-column: 1 / -1;
 }
 
 .games .game {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.games .game > :first-child {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 8px 16px;
-  align-items: center;
+  flex: 1;
+  gap: 8px;
+  align-content: start;
+}
+
+.games .game p {
+  color: var(--quiet);
 }
 
 .games .actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-}
-
-.games .problem {
-  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: flex-end;
 }
 
 .games pre {
@@ -136,7 +271,8 @@ a {
   overflow-wrap: anywhere;
 }
 
-.games .hint {
+.games .game .hint {
+  font: 12px/1.5 var(--mono);
   overflow-wrap: anywhere;
 }
 
@@ -148,19 +284,25 @@ a {
 }
 
 .folder h2 {
-  font-size: 14px;
+  font: 500 13px/1.5 var(--mono);
+  color: var(--quiet);
   overflow-wrap: anywhere;
 }
 
 .header .description {
   flex: 1;
+  min-width: 0;
+  overflow: hidden;
   color: var(--quiet);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .header dl {
   display: flex;
   gap: 16px;
-  font-size: 12px;
+  font-size: 13px;
+  white-space: nowrap;
 }
 
 .header dl div {
@@ -248,7 +390,7 @@ dt {
 .game-space.device {
   position: relative;
   overflow: hidden;
-  background: light-dark(#dde2e8, #0d1115);
+  background: var(--raised);
 }
 
 .game-space.device iframe {
@@ -285,12 +427,12 @@ dt {
   padding: 24px;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 12px;
 }
 
 .setup h2,
 .card h2 {
-  font-size: 18px;
+  font-size: 20px;
 }
 
 fieldset {
@@ -384,7 +526,7 @@ legend {
 
 .hint {
   color: var(--quiet);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .side {
@@ -418,6 +560,10 @@ legend {
 }
 
 .tab-list button {
+  min-height: 38px;
+  padding: 6px 9px;
+  font-weight: 500;
+  color: var(--quiet);
   border: 0;
   border-bottom: 2px solid transparent;
   border-radius: 0;
@@ -425,8 +571,8 @@ legend {
 }
 
 .tab-list button[data-state='active'] {
-  border-bottom-color: var(--accent);
-  font-weight: 600;
+  color: var(--text);
+  border-bottom-color: var(--text);
 }
 
 .tabs [role='tabpanel'] {
@@ -486,6 +632,10 @@ tr.active {
   min-width: 100px;
 }
 
+.json-tree > ul {
+  font: 13px/1.6 var(--mono);
+}
+
 .json-tree ul {
   margin: 0;
   padding-left: 16px;
@@ -497,6 +647,8 @@ tr.active {
 }
 
 .json-tree li button {
+  min-height: 0;
+  font-weight: inherit;
   padding: 1px 4px 1px 0;
   border: 0;
   background: none;
@@ -688,11 +840,24 @@ tr.active {
 }
 
 .timeline button {
+  min-height: 0;
   padding: 0 8px;
 }
 
+/* What the versions say does not fit next to the guides. */
+@media (max-width: 1100px) {
+  .header dl {
+    display: none;
+  }
+}
+
 @media (max-width: 800px) {
-  .studio {
+  .studio:not(:has(.side)) {
+    grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr);
+    grid-template-areas: 'header' 'messages' 'stage';
+  }
+
+  .studio:has(.side) {
     grid-template: auto auto minmax(0, 3fr) minmax(0, 2fr) / minmax(0, 1fr);
     grid-template-areas: 'header' 'messages' 'stage' 'side';
   }
@@ -744,9 +909,9 @@ tr.active {
   margin-left: 8px;
   padding: 1px 8px;
   font-size: 12px;
-  color: #3b2a00;
-  background: #f7c948;
-  border-radius: 999px;
+  color: var(--play);
+  background: rgb(255 159 82 / 12%);
+  border-radius: 6px;
 }
 
 .end-screen .actions {
@@ -774,6 +939,8 @@ tr.active {
 }
 
 .move-log button {
+  min-height: 0;
+  border-radius: 0;
   display: flex;
   gap: 8px;
   width: 100%;
@@ -807,11 +974,7 @@ tr.active {
 .guide-buttons {
   display: flex;
   gap: 6px;
-}
-
-.guide-buttons button[aria-pressed='true'] {
-  color: var(--surface);
-  background: var(--accent);
+  white-space: nowrap;
 }
 
 /* Next to the table on a wide screen. On a narrow one, it covers the table. */
@@ -824,7 +987,7 @@ tr.active {
   width: min(440px, 100%);
   background: var(--surface);
   border-right: 1px solid var(--line);
-  box-shadow: 4px 0 16px rgb(0 0 0 / 15%);
+  box-shadow: 4px 0 16px rgb(0 0 0 / 40%);
 }
 
 .guide-head {

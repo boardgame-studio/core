@@ -5,6 +5,7 @@ import {
   type LibraryFolder,
 } from '@boardgame-studio/studio-protocol';
 import { useEffect, useState, type ReactNode } from 'react';
+import { TopBar } from '@boardgame-studio/studio-pages';
 import { Link, navigate } from '../navigation.js';
 import { useLibrary, type LibraryState } from './use-library.js';
 
@@ -16,23 +17,25 @@ export function GamesPage() {
     document.title = 'Games - Boardgame Studio';
   }, []);
   return (
-    <main className="games">
-      <p>
+    <>
+      <TopBar>
         <Link to={SETTINGS_PAGE}>Settings</Link>
-      </p>
-      <h1>Games</h1>
-      {error !== null && (
-        <pre role="alert" className="problem">
-          {error}
-        </pre>
-      )}
-      {folders === null && error === null && <p role="status">Looking for games…</p>}
-      {folders?.length === 0 && <p>There are no games yet. Add the folder of your first game.</p>}
-      {folders?.map((folder) => (
-        <Folder key={folder.folder} folder={folder} library={library} />
-      ))}
-      <AddFolder library={library} />
-    </main>
+      </TopBar>
+      <main className="games">
+        <h1>Games</h1>
+        {error !== null && (
+          <pre role="alert" className="problem">
+            {error}
+          </pre>
+        )}
+        {folders === null && error === null && <p role="status">Looking for games…</p>}
+        {folders?.length === 0 && <p>There are no games yet. Add the folder of your first game.</p>}
+        {folders?.map((folder) => (
+          <Folder key={folder.folder} folder={folder} library={library} />
+        ))}
+        <AddFolder library={library} />
+      </main>
+    </>
   );
 }
 

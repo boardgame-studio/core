@@ -44,7 +44,7 @@ export const layers = {
   // do comes from outside (host.ts).
   'studio-pages': {
     platform: ['sdk', 'core-engine', 'studio-protocol'],
-    npm: ['react', 'react-dom', 'radix-ui'],
+    npm: ['react', 'react-dom', 'radix-ui', 'lucide-react'],
   },
 
   // The model of a game project on disk: game.json, plugins, clients and the library of folders.

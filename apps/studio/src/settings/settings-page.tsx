@@ -4,6 +4,7 @@ import {
   type LocalSettings,
   type SettingsInfo,
 } from '@boardgame-studio/studio-protocol';
+import { TopBar } from '@boardgame-studio/studio-pages';
 import { useEffect, useState, type SubmitEvent } from 'react';
 import { settingsApi as api } from '../api.js';
 import { Link } from '../navigation.js';
@@ -44,45 +45,47 @@ export function SettingsPage() {
   };
 
   return (
-    <main className="games settings">
-      <p>
+    <>
+      <TopBar>
         <Link to={GAMES_PAGE}>Games</Link>
-      </p>
-      <h1>Settings</h1>
-      {error !== null && (
-        <pre role="alert" className="problem">
-          {error}
-        </pre>
-      )}
-      {notice !== null && <p role="status">{notice}</p>}
-      {info === null && error === null && <p role="status">Reading the settings…</p>}
-      {info && (
-        <>
-          <SettingsForm
-            key={JSON.stringify(info.settings)}
-            settings={info.settings}
-            isBusy={isBusy}
-            save={(change) => run(() => api.change(change), 'The settings are saved.')}
-          />
-          <KeyForm
-            status={info.keys.anthropic}
-            isBusy={isBusy}
-            save={(key) =>
-              run(async () => {
-                await api.setKey('anthropic', key);
-                return null;
-              }, 'The key is stored.')
-            }
-            remove={() =>
-              run(async () => {
-                await api.removeKey('anthropic');
-                return null;
-              }, 'The key is removed.')
-            }
-          />
-        </>
-      )}
-    </main>
+      </TopBar>
+      <main className="games settings">
+        <h1>Settings</h1>
+        {error !== null && (
+          <pre role="alert" className="problem">
+            {error}
+          </pre>
+        )}
+        {notice !== null && <p role="status">{notice}</p>}
+        {info === null && error === null && <p role="status">Reading the settings…</p>}
+        {info && (
+          <>
+            <SettingsForm
+              key={JSON.stringify(info.settings)}
+              settings={info.settings}
+              isBusy={isBusy}
+              save={(change) => run(() => api.change(change), 'The settings are saved.')}
+            />
+            <KeyForm
+              status={info.keys.anthropic}
+              isBusy={isBusy}
+              save={(key) =>
+                run(async () => {
+                  await api.setKey('anthropic', key);
+                  return null;
+                }, 'The key is stored.')
+              }
+              remove={() =>
+                run(async () => {
+                  await api.removeKey('anthropic');
+                  return null;
+                }, 'The key is removed.')
+              }
+            />
+          </>
+        )}
+      </main>
+    </>
   );
 }
 

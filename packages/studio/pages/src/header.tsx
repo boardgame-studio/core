@@ -1,4 +1,5 @@
 import type { GameInfo, ProjectInfo } from '@boardgame-studio/studio-protocol';
+import { ChevronLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useHost } from './host.js';
 
@@ -17,7 +18,10 @@ export function Header({
   const { manifest, code, bundle, platformVersion } = project;
   return (
     <header className="header">
-      {gamesLink}
+      <div className="back">
+        <ChevronLeft aria-hidden size={20} />
+        {gamesLink}
+      </div>
       <h1>{manifest.name}</h1>
       <p className="description">{manifest.description}</p>
       {children}
