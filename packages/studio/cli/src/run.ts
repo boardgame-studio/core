@@ -13,6 +13,7 @@ import {
   SettingsStore,
 } from '@boardgame-studio/studio-project';
 import { openBrowser } from './server/open-browser.js';
+import { serveGame } from './server/serve-game.js';
 import { startStudioServer } from './server/studio-server.js';
 import { createGame } from './create/create-game.js';
 import { playGame } from './play/play-game.js';
@@ -29,6 +30,8 @@ const HELP = `Usage:
   bgs dev [folder]     Open one game in the Studio, and add it to the list. The default is the
                        current folder. The folder can also contain several games, or be a
                        bundle of bgs build
+  bgs serve [folder]   Run one game for the Studio app, without the list of your games. It stops
+                       when its standard input ends. The default is the current folder
   bgs create <folder>  Create a folder with a small game to start from
   bgs build [folder]   Build the bundle of a game: its rules, bots, clients and assets, with the
                        hash of every file. Then play a match with it. It asks for the version of
@@ -44,9 +47,9 @@ const HELP = `Usage:
   bgs login --upload-key
                        Keep the key for uploads on this computer. It asks for the key
 
-Options for studio and dev:
+Options for studio, dev and serve:
   --port <number>  The port of the local server. The default comes from the settings of the
-                   Studio, or is 4700
+                   Studio, or is 4700. For serve, it is any free port
   --no-open        Do not open the browser
 
 Options for create:
@@ -110,6 +113,15 @@ export async function run(args: readonly string[]): Promise<void> {
     await open(null, options);
   } else if (command === 'dev' && rest.length === 0) {
     await open(folder ?? '.', options);
+  } else if (command === 'serve' && rest.length === 0) {
+    await serveGame(readGame(folder ?? '.'), {
+      port: options.port ?? 0,
+      settings: new SettingsStore(),
+      input: process.stdin,
+      print: (line) => {
+        console.log(line);
+      },
+    });
   } else if (command === 'play' && rest.length === 0) {
     await playGame(folder ?? '.', { client: values.client, seed: values.seed });
   } else if (command === 'build' && rest.length === 0) {

@@ -52,7 +52,7 @@ type Target = { readonly kind: 'studio' } | { readonly kind: 'game'; readonly id
  * `<id>.localhost`, and its API below `/api/games/<id>/`.
  */
 export async function startStudioServer(
-  library: Library,
+  library: Pick<Library, 'folders' | 'add' | 'remove'>,
   {
     port,
     settings,

@@ -166,6 +166,14 @@ The list is in `.boardgame-studio` in your home folder. The variable `BGS_HOME` 
 
 To work on the Studio with the reference games, clone [boardgame-studio/games](https://github.com/boardgame-studio/games) and run `bgs dev` there.
 
+### For the Studio app
+
+`bgs serve` runs one game for the Studio app, which starts the `bgs` that is installed in the game. It does not read or change the list of your games.
+
+- It uses any free port, or the one of `--port`.
+- It prints one line of JSON when the game is ready. `readServedGame` of `@boardgame-studio/studio-protocol` reads it, and says when the app and the game do not fit together.
+- It stops when its standard input ends. So it also ends when the app crashes, and a script must keep the input open.
+
 ## Settings and keys
 
 **Settings**, above the list of games, holds the settings of the local server for all games:
