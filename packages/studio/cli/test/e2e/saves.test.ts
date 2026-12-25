@@ -101,9 +101,31 @@ describe('saves and undo', () => {
     const { page, game } = studio;
     await page.getByText('Against yourself').click();
     await startMatch(studio);
-    await page.getByRole('button', { name: 'Hide the tools' }).click();
+    const tools = page.getByRole('complementary', { name: 'Tools' });
+    const edge = page.getByRole('separator', { name: 'Edge of the tools' });
+    const widthOf = async () => (await tools.boundingBox())?.width ?? 0;
+    /** Drags the edge to the left, or to the right with a negative number. Below it is the game. */
+    const drag = async (way: number) => {
+      const box = await edge.boundingBox();
+      if (!box) throw new Error('There is no edge.');
+      const [x, y] = [box.x + box.width / 2, box.y + 300];
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x - way / 2, y, { steps: 5 });
+      await page.mouse.move(x - way, y, { steps: 5 });
+      await page.mouse.up();
+    };
+    const before = await widthOf();
+    await drag(100);
+    expect(await widthOf()).toBeCloseTo(before + 100, -1);
+    await drag(-before);
+    await page.getByRole('tab').first().waitFor({ state: 'detached' });
+    await drag(before);
+    await page.getByRole('tab', { name: 'Match' }).waitFor();
+    await edge.dblclick();
+    await page.getByRole('tab').first().waitFor({ state: 'detached' });
     const buttons = page.getByRole('toolbar', { name: 'Match' }).getByRole('button');
-    const names = ['Show the tools', 'Undo', 'Pause', 'Restart', 'Leave match'];
+    const names = ['Undo', 'Pause', 'Restart', 'Leave match'];
     for (const [index, name] of names.entries()) {
       expect(await buttons.nth(index).getAttribute('aria-label')).toBe(name);
     }
@@ -117,9 +139,38 @@ describe('saves and undo', () => {
     // The next match has it as the designer left it.
     await page.reload();
     await startMatch(studio);
-    await page.getByRole('button', { name: 'Show the tools' }).click();
+    expect(await page.getByRole('tab').count()).toBe(0);
+    await edge.press('Enter');
     await page.getByRole('tab', { name: 'Match' }).waitFor();
     expect(await page.getByRole('button', { name: 'Undo' }).innerText()).toBe('Undo');
+  });
+
+  it('have the tools below the game in a narrow window, also with an edge to drag', async () => {
+    const folder = createFolder();
+    copyGame('tic-tac-toe', folder);
+    const studio = await open(await startStudio(folder));
+    const { page } = studio;
+    await page.setViewportSize({ width: 640, height: 800 });
+    await startMatch(studio);
+    const tools = page.getByRole('complementary', { name: 'Tools' });
+    const edge = page.getByRole('separator', { name: 'Edge of the tools' });
+    await tools.waitFor();
+    const drag = async (to: number) => {
+      const box = await edge.boundingBox();
+      if (!box) throw new Error('There is no edge.');
+      await page.mouse.move(400, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(400, to, { steps: 5 });
+      await page.mouse.up();
+    };
+    await drag(400);
+    expect((await tools.boundingBox())?.height).toBeCloseTo(400, -1);
+    await drag(780);
+    await page.getByRole('tab').first().waitFor({ state: 'detached' });
+    // Then they are a narrow bar at the side of the game.
+    expect((await tools.boundingBox())?.width).toBeLessThan(70);
+    await edge.dblclick();
+    expect((await tools.boundingBox())?.height).toBeCloseTo(400, -1);
   });
 
   it('let computer players wait', async () => {

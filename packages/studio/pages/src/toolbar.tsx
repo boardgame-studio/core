@@ -1,13 +1,4 @@
-import {
-  LogOut,
-  PanelRightClose,
-  PanelRightOpen,
-  Pause,
-  Play,
-  RotateCcw,
-  Undo2,
-  type LucideIcon,
-} from 'lucide-react';
+import { LogOut, Pause, Play, RotateCcw, Undo2, type LucideIcon } from 'lucide-react';
 import type { GameInfo, MatchReport, MatchSettings } from '@boardgame-studio/studio-protocol';
 import type { GameConnection } from './game/game-connection.js';
 import { SCREENS } from './game/screens.js';
@@ -26,7 +17,6 @@ export function Toolbar({
   onScreen,
   onRestart,
   isCollapsed,
-  onCollapse,
 }: {
   connection: GameConnection;
   game: GameInfo | null;
@@ -41,18 +31,11 @@ export function Toolbar({
   onRestart: () => void;
   /** Shows only the basic commands, as icons. */
   isCollapsed: boolean;
-  onCollapse: () => void;
 }) {
   const isReplay = match?.replay != null;
   const isPaused = match?.isPaused ?? false;
   return (
     <div className="toolbar" role="toolbar" aria-label="Match">
-      <ToolButton
-        icon={isCollapsed ? PanelRightOpen : PanelRightClose}
-        name={isCollapsed ? 'Show the tools' : 'Hide the tools'}
-        isCollapsed
-        onClick={onCollapse}
-      />
       {!isReplay && (
         <>
           <ToolButton

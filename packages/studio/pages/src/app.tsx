@@ -26,10 +26,8 @@ import { readMatchFile } from './saves/match-file.js';
 import { Replays } from './saves/replays.js';
 import { SavePanel } from './saves/save-panel.js';
 import { Playtest } from './setup/playtest.js';
+import { SidePanel } from './side-panel.js';
 import { Toolbar } from './toolbar.js';
-
-/** Remembers that the tools at the side show only the basic commands. */
-const COLLAPSED = 'bgs:tools-collapsed';
 
 /** The game is in the middle, and the tools are at the side. */
 export function App({ connection }: { connection: GameConnection }) {
@@ -49,7 +47,6 @@ export function App({ connection }: { connection: GameConnection }) {
     if (connection.getState().match?.replay) connection.leave();
   }, [section, isCovered, connection]);
   const [screen, setScreen] = useState(DEFAULT_SCREEN);
-  const [isCollapsed, setCollapsed] = useState(() => localStorage.getItem(COLLAPSED) !== null);
   /** The match whose end screen the developer has closed. */
   const [closedEnd, setClosedEnd] = useState<object | null>(null);
   /** The guide of the game that is open, by its place in `game.json`. */
@@ -205,108 +202,105 @@ export function App({ connection }: { connection: GameConnection }) {
         )}
       </main>
       {settings && (
-        <aside
-          className={isCollapsed ? 'side collapsed' : 'side'}
-          aria-label="Tools"
-          inert={hasCover}
-        >
-          <Toolbar
-            connection={connection}
-            game={game}
-            renderer={renderer}
-            settings={settings}
-            match={match}
-            viewer={viewer}
-            screen={screen}
-            onScreen={setScreen}
-            isCollapsed={isCollapsed}
-            onCollapse={() => {
-              if (isCollapsed) localStorage.removeItem(COLLAPSED);
-              else localStorage.setItem(COLLAPSED, 'yes');
-              setCollapsed(!isCollapsed);
-            }}
-            onRestart={() => {
-              if (settings.tutorial) connection.start(settings);
-              else play(settings);
-            }}
-          />
-          {!isCollapsed && (
-            <>
-              {match && replay && (
-                <ReplayBar
-                  match={match}
-                  replay={replay}
-                  playback={playback}
-                  onShow={showRevision}
-                  onPlay={(isPlaying) => {
-                    connection.setPlaying(isPlaying);
-                  }}
-                  onSpeed={(speed) => {
-                    connection.setSpeed(speed);
-                  }}
-                />
-              )}
-              <Tabs.Root
-                value={shownTab}
-                onValueChange={(name) => {
-                  setTab({ replay: Boolean(replay), name });
+        <SidePanel name="tools" side="right" label="the tools" className="side" isInert={hasCover}>
+          {(isCollapsed) => (
+            <aside aria-label="Tools">
+              <Toolbar
+                connection={connection}
+                game={game}
+                renderer={renderer}
+                settings={settings}
+                match={match}
+                viewer={viewer}
+                screen={screen}
+                onScreen={setScreen}
+                isCollapsed={isCollapsed}
+                onRestart={() => {
+                  if (settings.tutorial) connection.start(settings);
+                  else play(settings);
                 }}
-                className="tabs"
-              >
-                <Tabs.List aria-label="Tools" className="tab-list">
-                  <Tabs.Trigger value="log">Log</Tabs.Trigger>
-                  <Tabs.Trigger value="match">Match</Tabs.Trigger>
-                  {!replay && <Tabs.Trigger value="commands">Commands</Tabs.Trigger>}
-                  <Tabs.Trigger value="timeline">Timeline</Tabs.Trigger>
-                  <Tabs.Trigger value="state">State</Tabs.Trigger>
-                  <Tabs.Trigger value="view">Player view</Tabs.Trigger>
-                  <Tabs.Trigger value="saves">Saves</Tabs.Trigger>
-                </Tabs.List>
-                <Tabs.Content value="log">
-                  {match && <LogPanel settings={settings} match={match} onOpen={openMove} />}
-                </Tabs.Content>
-                <Tabs.Content value="match">
-                  {match && (
-                    <MatchPanel bots={game?.bots ?? []} settings={settings} match={match} />
-                  )}
-                </Tabs.Content>
-                <Tabs.Content value="commands">
-                  {match && (
-                    <CommandPanel
-                      settings={settings}
+              />
+              {!isCollapsed && (
+                <>
+                  {match && replay && (
+                    <ReplayBar
                       match={match}
-                      onSend={(player, command) => connection.submit(player, command)}
+                      replay={replay}
+                      playback={playback}
+                      onShow={showRevision}
+                      onPlay={(isPlaying) => {
+                        connection.setPlaying(isPlaying);
+                      }}
+                      onSpeed={(speed) => {
+                        connection.setSpeed(speed);
+                      }}
                     />
                   )}
-                </Tabs.Content>
-                <Tabs.Content value="timeline">
-                  {match && (
-                    <TimelinePanel
-                      settings={settings}
-                      match={match}
-                      onShow={replay && showRevision}
-                    />
-                  )}
-                </Tabs.Content>
-                <Tabs.Content value="state">{match && <StatePanel match={match} />}</Tabs.Content>
-                <Tabs.Content value="view">
-                  {match && <ViewPanel settings={settings} match={match} />}
-                </Tabs.Content>
-                <Tabs.Content value="saves">
-                  {match && (
-                    <SavePanel
-                      gameVersion={gameVersion}
-                      settings={settings}
-                      match={match}
-                      onLoad={load}
-                      onWatch={watch}
-                    />
-                  )}
-                </Tabs.Content>
-              </Tabs.Root>
-            </>
+                  <Tabs.Root
+                    value={shownTab}
+                    onValueChange={(name) => {
+                      setTab({ replay: Boolean(replay), name });
+                    }}
+                    className="tabs"
+                  >
+                    <Tabs.List aria-label="Tools" className="tab-list">
+                      <Tabs.Trigger value="log">Log</Tabs.Trigger>
+                      <Tabs.Trigger value="match">Match</Tabs.Trigger>
+                      {!replay && <Tabs.Trigger value="commands">Commands</Tabs.Trigger>}
+                      <Tabs.Trigger value="timeline">Timeline</Tabs.Trigger>
+                      <Tabs.Trigger value="state">State</Tabs.Trigger>
+                      <Tabs.Trigger value="view">Player view</Tabs.Trigger>
+                      <Tabs.Trigger value="saves">Saves</Tabs.Trigger>
+                    </Tabs.List>
+                    <Tabs.Content value="log">
+                      {match && <LogPanel settings={settings} match={match} onOpen={openMove} />}
+                    </Tabs.Content>
+                    <Tabs.Content value="match">
+                      {match && (
+                        <MatchPanel bots={game?.bots ?? []} settings={settings} match={match} />
+                      )}
+                    </Tabs.Content>
+                    <Tabs.Content value="commands">
+                      {match && (
+                        <CommandPanel
+                          settings={settings}
+                          match={match}
+                          onSend={(player, command) => connection.submit(player, command)}
+                        />
+                      )}
+                    </Tabs.Content>
+                    <Tabs.Content value="timeline">
+                      {match && (
+                        <TimelinePanel
+                          settings={settings}
+                          match={match}
+                          onShow={replay && showRevision}
+                        />
+                      )}
+                    </Tabs.Content>
+                    <Tabs.Content value="state">
+                      {match && <StatePanel match={match} />}
+                    </Tabs.Content>
+                    <Tabs.Content value="view">
+                      {match && <ViewPanel settings={settings} match={match} />}
+                    </Tabs.Content>
+                    <Tabs.Content value="saves">
+                      {match && (
+                        <SavePanel
+                          gameVersion={gameVersion}
+                          settings={settings}
+                          match={match}
+                          onLoad={load}
+                          onWatch={watch}
+                        />
+                      )}
+                    </Tabs.Content>
+                  </Tabs.Root>
+                </>
+              )}
+            </aside>
           )}
-        </aside>
+        </SidePanel>
       )}
     </div>
   );

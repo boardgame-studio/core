@@ -201,16 +201,25 @@ textarea {
   height: 100dvh;
 }
 
-/* The menu of a project on the site. */
+/* The menu of a project on the site. Its width decides how the names look, as it can be dragged. */
 .menu {
+  position: relative;
+  z-index: 5;
   grid-area: menu;
+  container: menu / inline-size;
+  width: var(--chosen-width, 236px);
+  max-width: 40vw;
+  min-height: 0;
+  border-right: 1px solid var(--line);
+}
+
+.menu > nav {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  width: 236px;
+  height: 100%;
   padding: 16px 12px;
-  overflow: auto;
-  border-right: 1px solid var(--line);
+  overflow: hidden auto;
 }
 
 .menu button {
@@ -783,12 +792,20 @@ legend {
 }
 
 .side {
+  position: relative;
+  z-index: 5;
   grid-area: side;
-  display: flex;
-  flex-direction: column;
-  width: clamp(300px, 34vw, 480px);
+  width: var(--chosen-width, clamp(300px, 34vw, 480px));
+  max-width: 60vw;
+  min-height: 0;
   background: var(--surface);
   border-left: 1px solid var(--line);
+}
+
+.side > aside {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 
 .toolbar {
@@ -809,18 +826,6 @@ legend {
   width: 44px;
   min-height: 44px;
   padding: 0;
-}
-
-/* The one that hides the tools is apart from the commands of the match. */
-.side:not(.collapsed) .toolbar {
-  position: relative;
-  padding-right: 60px;
-}
-
-.side:not(.collapsed) .tool.icon-only {
-  position: absolute;
-  top: 6px;
-  right: 8px;
 }
 
 .side.collapsed {
@@ -1155,7 +1160,12 @@ tr.active {
 /* A window is often half of a screen. The menu stays at the side, and leaves room for the game. */
 @media (max-width: 1100px) {
   .menu {
-    width: 84px;
+    width: var(--chosen-width, 84px);
+  }
+}
+
+@container menu (max-width: 180px) {
+  .menu > nav {
     padding: 8px 6px;
   }
 
@@ -1178,12 +1188,14 @@ tr.active {
 
 /* Only the icons. Each button still has its name for screen readers and as a tooltip. */
 .menu.collapsed {
-  width: auto;
+  width: 61px;
+}
+
+.menu.collapsed > nav {
   padding: 10px 8px;
 }
 
 .menu.collapsed button {
-  justify-content: center;
   width: 44px;
   min-height: 44px;
   padding: 0;
@@ -1193,12 +1205,63 @@ tr.active {
   display: none;
 }
 
-.menu .collapse {
-  align-self: flex-end;
-  justify-content: center;
-  width: 44px;
-  min-height: 44px;
-  padding: 0;
+/* The border of a panel, which can be dragged. It is easier to hit than the line that it shows. */
+.edge {
+  position: absolute;
+  z-index: 5;
+  touch-action: none;
+}
+
+.edge:is(.left, .right) {
+  inset-block: 0;
+  width: 11px;
+  cursor: col-resize;
+}
+
+.edge.right {
+  right: -6px;
+}
+
+.edge.left {
+  left: -6px;
+}
+
+.edge.top {
+  inset-inline: 0;
+  top: -6px;
+  height: 11px;
+  cursor: row-resize;
+}
+
+.edge::after {
+  position: absolute;
+  inset: 0 4px;
+  content: '';
+  background: var(--accent);
+  border-radius: 2px;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+.edge.top::after {
+  inset: 4px 0;
+}
+
+.edge:is(:hover, :focus-visible, .dragging)::after {
+  opacity: 1;
+}
+
+.edge:focus-visible {
+  outline: none;
+}
+
+/* The game must not take the pointer while it moves over it. */
+.studio:has(.edge.dragging) {
+  user-select: none;
+}
+
+.studio:has(.edge.dragging) iframe {
+  pointer-events: none;
 }
 
 @media (max-width: 800px) {
@@ -1208,12 +1271,15 @@ tr.active {
   }
 
   .studio:has(.side:not(.collapsed)) {
-    grid-template: auto auto minmax(0, 3fr) minmax(0, 2fr) / auto minmax(0, 1fr);
+    grid-template: auto auto minmax(0, 1fr) auto / auto minmax(0, 1fr);
     grid-template-areas: 'header header' 'menu messages' 'menu stage' 'menu side';
   }
 
   .side:not(.collapsed) {
     width: auto;
+    max-width: none;
+    height: var(--chosen-height, 38dvh);
+    max-height: 70dvh;
     border-top: 1px solid var(--line);
     border-left: 0;
   }

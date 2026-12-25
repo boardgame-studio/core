@@ -244,7 +244,7 @@ Choose how you want to play, and start:
 | Screen   | Shows the game as on a phone or a tablet, upright or sideways        |
 | Renderer | Shows the match with another renderer of the game, if it has several |
 
-The button at the end of this row hides the tools, and leaves a narrow bar with undo, pause, restart and leave. The Studio remembers it.
+Drag the border of the tools to change their size. Drag it past a point, or double-click it, and a narrow bar with undo, pause, restart and leave is left. The Studio remembers it.
 
 The Studio keeps each playtest as it goes on, from the first move, in `.bgs/<version>/playtests`. To keep one position under a name, use the tab **Saves** during the match. Below the form for a new playtest, **Continue a match** lists what has no end yet: playtests that you left, and saved positions. **Replays** lists all of them, also the finished ones and those of one build, to watch them again.
 
