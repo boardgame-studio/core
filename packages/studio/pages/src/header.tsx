@@ -24,7 +24,7 @@ export function Header({
   /** Buttons for the open game, such as its guides. */
   children?: ReactNode;
 }) {
-  const { gamesLink, settingsLink } = useHost();
+  const { gamesLink } = useHost();
   const { manifest, code, bundle, platformVersion } = project;
   return (
     <header className="header">
@@ -59,7 +59,6 @@ export function Header({
           <dd>{platformVersion}</dd>
         </div>
       </dl>
-      {settingsLink}
     </header>
   );
 }

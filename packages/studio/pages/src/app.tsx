@@ -33,7 +33,7 @@ const COLLAPSED = 'bgs:tools-collapsed';
 
 /** The game is in the middle, and the tools are at the side. */
 export function App({ connection }: { connection: GameConnection }) {
-  const { menu, page, gamesLink, settingsLink, section } = useHost();
+  const { menu, page, gamesLink, section } = useHost();
   const { chosen } = useBuildChoice();
   const { project, error } = useProject();
   const state = useSyncExternalStore(connection.subscribe, connection.getState);
@@ -72,7 +72,6 @@ export function App({ connection }: { connection: GameConnection }) {
       <div className="studio">
         <header className="header">
           <BackLink>{gamesLink}</BackLink>
-          {settingsLink}
         </header>
         {menu}
         {isCovered && <main className="page">{page}</main>}

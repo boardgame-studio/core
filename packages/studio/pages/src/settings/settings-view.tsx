@@ -19,12 +19,15 @@ export function SettingsView({
   api,
   inApp = false,
   openWebsite,
+  children,
 }: {
   api: SettingsApi;
-  /** Leaves out what only concerns the Studio in a browser. */
+  /** Is a page of a game then, and leaves out what only concerns the Studio in a browser. */
   inApp?: boolean;
   /** Without it, a link to a website opens another tab. */
   openWebsite?: (url: string) => void;
+  /** More below the settings. */
+  children?: ReactNode;
 }) {
   const [info, setInfo] = useState<SettingsInfo | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -63,7 +66,7 @@ export function SettingsView({
 
   return (
     <div className="settings-page">
-      <h1>Settings</h1>
+      {inApp ? <h2>Settings</h2> : <h1>Settings</h1>}
       {error !== null && (
         <pre role="alert" className="problem">
           {error}
@@ -123,6 +126,7 @@ export function SettingsView({
           )}
         </>
       )}
+      {children}
     </div>
   );
 }

@@ -1,5 +1,3 @@
-import { SettingsIcon } from '@boardgame-studio/studio-pages';
-import { SETTINGS_PAGE } from '@boardgame-studio/studio-protocol';
 import type { MouseEvent, ReactNode } from 'react';
 
 const CHANGE = 'bgs:navigate';
@@ -23,17 +21,7 @@ export function subscribeToPath(listener: () => void): () => void {
 export const getPath = (): string => location.pathname;
 
 /** A link to another page of the Studio. A new tab still works as usual. */
-export function Link({
-  to,
-  children,
-  ...rest
-}: {
-  to: string;
-  children: ReactNode;
-  'aria-label'?: string;
-  'aria-current'?: 'page' | undefined;
-  title?: string;
-}) {
+export function Link({ to, children }: { to: string; children: ReactNode }) {
   const follow = (event: MouseEvent<HTMLAnchorElement>) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
       return;
@@ -42,22 +30,8 @@ export function Link({
     navigate(to);
   };
   return (
-    <a href={to} onClick={follow} {...rest}>
+    <a href={to} onClick={follow}>
       {children}
     </a>
-  );
-}
-
-/** The cog at the right end of the bar. */
-export function SettingsLink({ isCurrent = false }: { isCurrent?: boolean }) {
-  return (
-    <Link
-      to={SETTINGS_PAGE}
-      aria-label="Settings"
-      title="Settings"
-      aria-current={isCurrent ? 'page' : undefined}
-    >
-      <SettingsIcon />
-    </Link>
   );
 }

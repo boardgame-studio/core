@@ -153,32 +153,23 @@ button.primary {
   border-bottom: 1px solid var(--line);
 }
 
-/* The cog at the right end of both bars. */
-:is(.top-bar, .header) :has(> .settings-icon) {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 44px;
-  min-height: 44px;
-  padding: 0;
-  margin-left: auto;
-  color: var(--quiet);
-  background: none;
-  border: 0;
-  border-radius: 10px;
-}
-
-:is(.top-bar, .header) :has(> .settings-icon):is(:hover, [aria-current]) {
-  color: var(--text);
-  background: var(--raised);
-}
-
 .settings-page {
   display: grid;
   gap: 20px;
   width: min(720px, 100%);
   padding: 32px 24px 48px;
   margin: 0 auto;
+}
+
+/* Beside a menu, it is one of the pages of a game. */
+.page > .settings-page {
+  width: min(920px, 100%);
+  padding: 32px 36px 64px;
+  margin: 0;
+}
+
+.page > .settings-page > h2 {
+  font-size: 28px;
 }
 
 .settings-page form {
@@ -1183,6 +1174,31 @@ tr.active {
   .menu .soon {
     display: none;
   }
+}
+
+/* Only the icons. Each button still has its name for screen readers and as a tooltip. */
+.menu.collapsed {
+  width: auto;
+  padding: 10px 8px;
+}
+
+.menu.collapsed button {
+  justify-content: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+
+.menu.collapsed :is(.name, .soon) {
+  display: none;
+}
+
+.menu .collapse {
+  align-self: flex-end;
+  justify-content: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
 }
 
 @media (max-width: 800px) {

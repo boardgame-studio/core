@@ -189,7 +189,7 @@ To work on the Studio with the reference games, clone [boardgame-studio/games](h
 
 ## Settings and keys
 
-The cog at the right end of the bar leads to the settings. The page holds the settings of the local server for all games:
+**Settings**, above the list of games and in the menu of a game in the Studio app, holds the settings of the local server for all games:
 
 - the port, which applies the next time the Studio starts, unless `--port` names one;
 - the time that a computer player has for one move (5 seconds by default);

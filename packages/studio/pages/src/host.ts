@@ -4,8 +4,6 @@ import { createContext, use, type ReactNode } from 'react';
 export interface StudioHost {
   /** Leads to the list of games. */
   readonly gamesLink: ReactNode;
-  /** Leads to the settings, at the right end of the bar. Its content is a `SettingsIcon`. */
-  readonly settingsLink?: ReactNode;
   /** The menu with the pages of a game, at its side. */
   readonly menu?: ReactNode;
   /**

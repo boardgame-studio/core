@@ -26,6 +26,7 @@ describe('the settings page', () => {
     const url = await startStudio(createGame(), { home });
     const studio = await open(url);
     const { page, game } = studio;
+    await page.getByRole('link', { name: 'All games' }).click();
     await page.getByRole('link', { name: 'Settings' }).click();
     await page.getByRole('heading', { name: 'Settings', exact: true }).waitFor();
 
