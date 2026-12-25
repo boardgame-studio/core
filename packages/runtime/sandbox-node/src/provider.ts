@@ -120,6 +120,7 @@ class Sandbox {
       rules: bundle.rules,
       bots: bundle.bots,
       metrics: bundle.metrics ?? null,
+      tutorial: bundle.tutorial ?? null,
     };
     this.#worker = new Worker(WORKER_URL, {
       workerData,

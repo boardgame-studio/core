@@ -1,4 +1,10 @@
-import { z, type JsonValue, type PlayerId, type TimeLimit } from '@boardgame-studio/sdk';
+import {
+  TUTORIAL_LIMITS,
+  z,
+  type JsonValue,
+  type PlayerId,
+  type TimeLimit,
+} from '@boardgame-studio/sdk';
 import type { PlayerUpdate, SavedMatch } from '@boardgame-studio/core-engine';
 
 /**
@@ -23,6 +29,8 @@ const base = {
   contractVersion: z.literal(SANDBOX_CONTRACT_VERSION),
   bots: botSeats,
   names: names.optional(),
+  /** Plays the tutorial of the game. Every step of such a match says so. */
+  tutorial: z.literal(true).optional(),
 };
 
 /**
@@ -97,6 +105,17 @@ const update = z.strictObject({
   names,
   remainingMs: z.null(),
   commandId: z.string().nullable(),
+  /** What the player reads now, only in a tutorial. */
+  lesson: z
+    .strictObject({
+      step: z.int().min(1),
+      steps: z.int().min(1).max(TUTORIAL_LIMITS.steps),
+      title: z.string().max(TUTORIAL_LIMITS.title),
+      text: z.string().max(TUTORIAL_LIMITS.text),
+      hints: z.record(z.string(), z.string().max(TUTORIAL_LIMITS.text)).optional(),
+      isOver: z.boolean(),
+    })
+    .optional(),
 });
 
 const historyEntry = z.looseObject({
