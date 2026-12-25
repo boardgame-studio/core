@@ -4,6 +4,10 @@ import { createContext, use, type ReactNode } from 'react';
 export interface StudioHost {
   /** Leads to the list of games. */
   readonly gamesLink: ReactNode;
+  /** The menu with the pages of a game, at its side. */
+  readonly menu?: ReactNode;
+  /** Another page of the menu, instead of the game. A match goes on behind it. */
+  readonly page?: ReactNode;
   /** Opens a website from a guide of the game. Without it, a link opens another tab. */
   readonly openWebsite?: (url: string) => void;
   /**

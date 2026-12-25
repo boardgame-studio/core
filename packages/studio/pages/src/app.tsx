@@ -6,6 +6,7 @@ import { GameFrame } from './game/game-frame.js';
 import { DEFAULT_SCREEN, SCREENS } from './game/screens.js';
 import { GuideButtons, GuideDrawer } from './guides/guide-drawer.js';
 import { Header } from './header.js';
+import { useHost } from './host.js';
 import { Messages } from './messages.js';
 import { CommandPanel } from './panels/command-panel.js';
 import { EndScreen } from './panels/end-screen.js';
@@ -25,6 +26,7 @@ import { Toolbar } from './toolbar.js';
 
 /** The game is in the middle, and the tools are at the side. */
 export function App({ connection }: { connection: GameConnection }) {
+  const { menu, page } = useHost();
   const { project, error } = useProject();
   const state = useSyncExternalStore(connection.subscribe, connection.getState);
   const { url, game, settings, match, refusal, failure, viewer, playback, renderer } = state;
@@ -55,6 +57,7 @@ export function App({ connection }: { connection: GameConnection }) {
     );
   }
 
+  const isCovered = page !== undefined;
   const lessons = game && createTutorialSettings(game);
   const load = (file: unknown) => {
     if (!game) return;
@@ -82,10 +85,14 @@ export function App({ connection }: { connection: GameConnection }) {
   return (
     <div className="studio">
       <Header project={project} game={game}>
-        <GuideButtons guides={project.manifest.guides} open={guide} onOpen={setGuide} />
+        {!isCovered && (
+          <GuideButtons guides={project.manifest.guides} open={guide} onOpen={setGuide} />
+        )}
       </Header>
+      {menu}
       <Messages state={state} projectProblem={project.problem ?? error} connection={connection} />
-      <main className="stage">
+      {isCovered && <main className="page">{page}</main>}
+      <main className="stage" inert={isCovered}>
         {guide !== null && guide < project.manifest.guides.length && (
           <GuideDrawer
             index={guide}
@@ -160,7 +167,7 @@ export function App({ connection }: { connection: GameConnection }) {
         )}
       </main>
       {settings && (
-        <aside className="side" aria-label="Tools">
+        <aside className="side" aria-label="Tools" inert={isCovered}>
           <Toolbar
             connection={connection}
             game={game}

@@ -4,7 +4,8 @@
 
 /*
  * The theme of the platform's site (apps/site/src/app/globals.css there), so that both look alike.
- * A color is a role: `play` is playing, `accent` is code and what is chosen, `ok` is success.
+ * A color is a role: `play` is playing, `accent` is code and what is chosen, `lab` is
+ * what helps to design, `ok` is success.
  */
 :root {
   color-scheme: dark;
@@ -17,6 +18,7 @@
   --play: #ff9f52;
   --on-play: #1f1004;
   --accent: #7db2ff;
+  --lab: #bda4ff;
   --ok: #5fd397;
   --problem: #ff8f85;
   --changed: rgb(255 159 82 / 22%);
@@ -161,9 +163,77 @@ textarea {
 
 .studio {
   display: grid;
-  grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) auto;
-  grid-template-areas: 'header header' 'messages messages' 'stage side';
+  grid-template: auto auto minmax(0, 1fr) / auto minmax(0, 1fr) auto;
+  grid-template-areas: 'header header header' 'menu messages messages' 'menu stage side';
   height: 100dvh;
+}
+
+/* The menu of a project on the site. */
+.menu {
+  grid-area: menu;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 236px;
+  padding: 16px 12px;
+  overflow: auto;
+  border-right: 1px solid var(--line);
+}
+
+.menu button {
+  display: flex;
+  flex: none;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--quiet);
+  text-align: left;
+  white-space: nowrap;
+  background: none;
+  border: 0;
+}
+
+.menu button:hover {
+  color: var(--text);
+}
+
+.menu button[aria-current] {
+  color: var(--text);
+  background: var(--raised);
+}
+
+.menu svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.menu .soon {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--lab);
+}
+
+.menu hr {
+  width: 100%;
+  margin: 10px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+/* It takes the place of the game and of its tools. They keep their size, so the game does not notice. */
+.page {
+  grid-row: stage-start / -1;
+  grid-column: stage-start / -1;
+  overflow: auto;
+}
+
+.studio > [inert] {
+  visibility: hidden;
 }
 
 /* One line, as the bar of a match on the site. */
@@ -851,15 +921,39 @@ tr.active {
   }
 }
 
+/* A window is often half of a screen. The menu stays at the side, and leaves room for the game. */
+@media (max-width: 1100px) {
+  .menu {
+    width: 84px;
+    padding: 8px 6px;
+  }
+
+  .menu button {
+    flex-direction: column;
+    gap: 4px;
+    justify-content: center;
+    min-height: 60px;
+    padding: 6px 2px;
+    font-size: 11px;
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .menu .soon {
+    display: none;
+  }
+}
+
 @media (max-width: 800px) {
   .studio:not(:has(.side)) {
-    grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr);
-    grid-template-areas: 'header' 'messages' 'stage';
+    grid-template: auto auto minmax(0, 1fr) / auto minmax(0, 1fr);
+    grid-template-areas: 'header header' 'menu messages' 'menu stage';
   }
 
   .studio:has(.side) {
-    grid-template: auto auto minmax(0, 3fr) minmax(0, 2fr) / minmax(0, 1fr);
-    grid-template-areas: 'header' 'messages' 'stage' 'side';
+    grid-template: auto auto minmax(0, 3fr) minmax(0, 2fr) / auto minmax(0, 1fr);
+    grid-template-areas: 'header header' 'menu messages' 'menu stage' 'menu side';
   }
 
   .side {
