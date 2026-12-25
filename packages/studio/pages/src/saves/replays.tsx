@@ -47,7 +47,7 @@ export function Replays({
         )}
         {versions.length > 0 && (
           <div className="field">
-            <label htmlFor={id}>Build</label>
+            <label htmlFor={id}>Filter by build</label>
             <select
               id={id}
               value={build}

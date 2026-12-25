@@ -82,7 +82,7 @@ describe('saves and undo', () => {
     const watch = replays.getByRole('button', { name: /^Watch / });
     await watch.first().waitFor();
     expect(await watch.count()).toBe(2);
-    const select = replays.getByLabel('Build');
+    const select = replays.getByLabel('Filter by build');
     expect(await select.locator('option').allInnerTexts()).toEqual([
       'All builds',
       '0.10.0',
