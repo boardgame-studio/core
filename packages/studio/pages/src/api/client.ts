@@ -4,6 +4,7 @@ import {
   getGameApi,
   type GuideText,
   type MatchInfo,
+  type MatchNumbers,
   type ApiError,
   type BuildInfo,
   type ProjectInfo,
@@ -42,6 +43,8 @@ function createStore(base: string) {
   const pathOf = ({ version, name }: SaveKey) => `${base}/${version}/${encodeURIComponent(name)}`;
   return {
     read: (key: SaveKey) => request('GET', pathOf(key)),
+    /** Plays it again, so it can take a moment. */
+    measure: (key: SaveKey) => request('GET', `${pathOf(key)}/numbers`) as Promise<MatchNumbers>,
     write: async (key: SaveKey, content: object): Promise<void> => {
       await request('PUT', pathOf(key), content);
     },

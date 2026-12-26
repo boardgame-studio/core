@@ -40,6 +40,7 @@ export function useMatches(version: number) {
           }),
       );
     },
+    measure: (match: KeptMatch) => storeOf(match).measure(match),
     remove: (match: KeptMatch) => {
       run(storeOf(match).delete(match).then(reload));
     },

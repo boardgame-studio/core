@@ -23,6 +23,7 @@ import { JobRunner, type JobType } from './jobs.js';
 import { listMatches } from './matches.js';
 import { SaveStore } from './saves.js';
 import { listSimulations, readSimulation } from './simulations.js';
+import { measureMatch } from '../simulate/measure-match.js';
 import { playAgain } from '../simulate/play-again.js';
 import { ReportStore } from '../simulate/reports.js';
 
@@ -71,6 +72,12 @@ export class StudioApi {
           sendJson(response, 200, await playAgain(this.#simulations, this.#project.folder, place));
           return;
         }
+      }
+      if (store && name !== undefined && file !== undefined && rest.join('/') === 'numbers') {
+        if (request.method !== 'GET') throw notFound();
+        const place = { version: name, name: file };
+        sendJson(response, 200, await measureMatch(store, this.#project.folder, place));
+        return;
       }
       if (rest.length > 0) throw notFound();
       if (name !== undefined && file !== undefined) {

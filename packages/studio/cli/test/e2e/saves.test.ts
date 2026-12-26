@@ -1,6 +1,9 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { playAgain } from '../../src/simulate/play-again.js';
+import { ReportStore } from '../../src/simulate/reports.js';
+import { simulateGame } from '../../src/simulate/simulate-game.js';
 import { copyGame, createFolder } from '../../../project/test/game-folder.js';
 import {
   choose,
@@ -96,6 +99,28 @@ describe('saves and undo', () => {
     expect(await watch.evaluateAll((all) => all.map(({ ariaLabel }) => ariaLabel))).toEqual([
       'Watch Old',
     ]);
+  });
+
+  it('open to show the numbers of the match', async () => {
+    const folder = createFolder();
+    copyGame('tic-tac-toe', folder);
+    // The simulation makes the build, which measures the match.
+    const { report } = await simulateGame(folder, { matches: 1, workers: 1, name: 'first' });
+    const at = { version: '0.0.0', name: 'first', index: 0 };
+    const match = await playAgain(new ReportStore(folder), folder, at);
+    mkdirSync(path.join(folder, '.bgs/0.0.0/playtests'));
+    writeFileSync(path.join(folder, '.bgs/0.0.0/playtests/one.json'), JSON.stringify(match));
+
+    const { page } = await open(await startStudio(folder));
+    const replays = page.getByRole('region', { name: 'Replays' });
+    const row = replays.getByRole('button', { expanded: false });
+    await row.click();
+    const count = report.matches[0]?.commands ?? 0;
+    await replays.getByText(`${count} turns`, { exact: true }).waitFor();
+    const moves = replays.getByRole('row', { name: /^Moves/ }).getByRole('cell');
+    expect((await moves.allTextContents()).map(Number).reduce((a, b) => a + b, 0)).toBe(count);
+    await replays.getByRole('button', { expanded: true }).click();
+    expect(await replays.getByRole('table').isVisible()).toBe(false);
   });
 
   it('are possible with the tools hidden, as far as a match needs them', async () => {

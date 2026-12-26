@@ -1,14 +1,14 @@
-import type { GameInfo } from '@boardgame-studio/studio-protocol';
+import type { GameInfo, MatchNumbers } from '@boardgame-studio/studio-protocol';
+import { ChevronRight } from 'lucide-react';
+import { useId, useState } from 'react';
 import { DeleteButton } from './delete-button.js';
+import { NumbersTable } from './numbers-table.js';
 import type { KeptMatch } from './use-matches.js';
 
-/** Matches in files, with one thing to do with each. */
+/** Matches in files, with one thing to do with each. A row opens to show the numbers of its match. */
 export function MatchList({
   matches,
-  bots,
-  action,
-  onOpen,
-  onDelete,
+  ...rest
 }: {
   matches: readonly KeptMatch[];
   bots: GameInfo['bots'];
@@ -16,49 +16,100 @@ export function MatchList({
   action: string;
   onOpen: (match: KeptMatch) => void;
   onDelete: (match: KeptMatch) => void;
+  /** Plays the match again to measure it. */
+  measure: (match: KeptMatch) => Promise<MatchNumbers>;
 }) {
   return (
     <ul>
-      {matches.map((match) => {
-        const { kind, version, name, savedAt, winners } = match;
-        const time = <time dateTime={savedAt}>{new Date(savedAt).toLocaleString()}</time>;
-        return (
-          <li key={`${kind}/${version}/${name}`}>
-            <span className="name">
-              {kind === 'save' ? name : time}{' '}
-              <span className={winners ? 'state over' : 'state'}>
-                {winners ? 'Finished' : 'In progress'}
-              </span>
-              <span className="when">{describe(match, bots)}</span>
-              {kind === 'save' && <span className="when">Saved {time}</span>}
-            </span>
-            <button
-              type="button"
-              aria-label={`${action} ${name}`}
-              onClick={() => {
-                onOpen(match);
-              }}
-            >
-              {action}
-            </button>
-            <DeleteButton
-              name={name}
-              onDelete={() => {
-                onDelete(match);
-              }}
-            />
-          </li>
-        );
-      })}
+      {matches.map((match) => (
+        // A playtest that goes on has other numbers.
+        <Row
+          key={`${match.kind}/${match.version}/${match.name}/${match.savedAt}`}
+          match={match}
+          {...rest}
+        />
+      ))}
     </ul>
   );
 }
 
+function Row({
+  match,
+  bots,
+  action,
+  onOpen,
+  onDelete,
+  measure,
+}: Omit<Parameters<typeof MatchList>[0], 'matches'> & { match: KeptMatch }) {
+  const { kind, name, savedAt, seats, winners } = match;
+  const id = useId();
+  const [isOpen, setOpen] = useState(false);
+  const [numbers, setNumbers] = useState<MatchNumbers | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  const time = <time dateTime={savedAt}>{new Date(savedAt).toLocaleString()}</time>;
+  const toggle = () => {
+    setOpen(!isOpen);
+    if (isOpen || numbers) return;
+    setProblem(null);
+    measure(match).then(setNumbers, (reason: unknown) => {
+      setProblem(reason instanceof Error ? reason.message : String(reason));
+    });
+  };
+  return (
+    <li>
+      <button
+        type="button"
+        className="row"
+        aria-expanded={isOpen}
+        aria-controls={id}
+        onClick={toggle}
+      >
+        <ChevronRight aria-hidden size={18} />
+        <span className="name">
+          {kind === 'save' ? name : time}{' '}
+          <span className={winners ? 'state over' : 'state'}>
+            {winners ? 'Finished' : 'In progress'}
+          </span>
+          <span className="when">{describe(match, bots)}</span>
+          {kind === 'save' && <span className="when">Saved {time}</span>}
+        </span>
+      </button>
+      <button
+        type="button"
+        aria-label={`${action} ${name}`}
+        onClick={() => {
+          onOpen(match);
+        }}
+      >
+        {action}
+      </button>
+      <DeleteButton
+        name={name}
+        onDelete={() => {
+          onDelete(match);
+        }}
+      />
+      <div id={id} className="numbers" hidden={!isOpen}>
+        {numbers && (
+          <NumbersTable
+            numbers={numbers}
+            players={seats.map((seat) => nameOf(seat, bots))}
+            isOver={winners !== null}
+          />
+        )}
+        {problem !== null && <p className="hint">{problem}</p>}
+        {!numbers && problem === null && <p className="hint">Playing the match again…</p>}
+      </div>
+    </li>
+  );
+}
+
+function nameOf({ name, bot }: KeptMatch['seats'][number], bots: GameInfo['bots']): string {
+  return bot === null ? name : `${name} (${bots.find(({ id }) => id === bot)?.name ?? bot})`;
+}
+
 function describe({ version, seats, moves, winners }: KeptMatch, bots: GameInfo['bots']): string {
-  const players = seats.map(({ name, bot }) => {
-    if (bot === null) return name;
-    return `${name} (${bots.find(({ id }) => id === bot)?.name ?? bot})`;
-  });
+  const players = seats.map((seat) => nameOf(seat, bots));
   const parts = [`Version ${version}`, ...players, `${moves} ${moves === 1 ? 'move' : 'moves'}`];
   if (winners === null) return parts.join(', ');
   const end = winners.length === 0 ? 'No winner' : `Won by ${winners.join(' and ')}`;

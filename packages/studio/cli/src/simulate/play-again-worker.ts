@@ -9,6 +9,7 @@ import {
   type GameDefinition,
   type GameEvent,
 } from '@boardgame-studio/sdk';
+import type { WorkerAnswer } from './run-worker.js';
 
 export interface PlayAgainData {
   /** The built modules of the game, by their paths. */
@@ -19,16 +20,17 @@ export interface PlayAgainData {
   readonly index: number;
 }
 
-export type PlayAgainMessage =
-  | { readonly ok: true; readonly match: SavedMatch; readonly winners: readonly string[] | null }
-  | { readonly ok: false; readonly problem: string };
+export interface PlayedAgain {
+  readonly match: SavedMatch;
+  readonly winners: readonly string[] | null;
+}
 
 type AnyGame = GameDefinition<unknown, GameCommand, GameEvent, unknown, unknown, GameEvent>;
 
 const load = async (file: string) =>
   (await import(pathToFileURL(file).href)) as Readonly<Record<string, unknown>>;
 
-async function play(): Promise<PlayAgainMessage> {
+async function play(): Promise<WorkerAnswer<PlayedAgain>> {
   const { rules, bots, experiment, index } = workerData as PlayAgainData;
   try {
     const session = await replayBatchMatch(
@@ -39,7 +41,10 @@ async function play(): Promise<PlayAgainMessage> {
       experiment,
       index,
     );
-    return { ok: true, match: session.save(), winners: session.result?.winners ?? null };
+    return {
+      ok: true,
+      result: { match: session.save(), winners: session.result?.winners ?? null },
+    };
   } catch (error) {
     return { ok: false, problem: error instanceof Error ? error.message : String(error) };
   }
