@@ -251,7 +251,7 @@ The bar above the match shows the players in the order of their seats, and marks
 
 Drag the border of the tools to change their size. Drag it past a point, or double-click it, and a narrow bar with undo, pause, restart and leave is left. The Studio remembers it.
 
-The Studio keeps each playtest as it goes on, from the first move, in `.bgs/<version>/playtests`. To keep one position under a name, use the tab **Saves** during the match. Below the form for a new playtest, **Continue a match** lists what has no end yet: playtests that you left, and saved positions. **Replays** lists all of them, also the finished ones and those of one build, to watch them again.
+The Studio keeps each playtest as it goes on, from the first move, in `.bgs/<version>/playtests`. To keep one position under a name, use the tab **Saves** during the match. Below the form for a new playtest, **Continue a match** lists what has no end yet: playtests that you left, and saved positions. **Replays** lists all of them, also the finished ones and those of one build, to watch them again. A playtest waits while you watch a replay, and goes on when you close it.
 
 When the game has a [tutorial](GAME_SDK.md#a-tutorial), **Learn to play** starts it, with you in the first seat and bots in the others. What you read is above the game, unless the client of the game shows it itself. Undo, saves and replays work as in any match.
 

@@ -20,7 +20,12 @@ export function useRecording(
   const wasShown = useRef(false);
   useEffect(() => {
     if (recording) {
-      if (!game || chosen !== recording.version || opened.current === recording) return;
+      if (chosen !== recording.version) {
+        // Another build comes, with a page of its own.
+        connection.setAside();
+        return;
+      }
+      if (!game || opened.current === recording) return;
       opened.current = recording;
       wasShown.current = false;
       const { settings, saved } = readMatchFile(game, recording.file);

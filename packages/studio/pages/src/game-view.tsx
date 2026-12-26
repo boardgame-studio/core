@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { createGameApi, GameApiContext, readSettings } from './api/client.js';
 import { App } from './app.js';
 import { BuildChoiceContext, useBuilds, type BuildChoice } from './builds.js';
-import { GameConnection } from './game/game-connection.js';
+import { GameConnection, type Shelf } from './game/game-connection.js';
 import { StudioHostContext, type StudioHost } from './host.js';
 
 /** One game in the Studio. `id` is the one in its addresses, and does not change. */
@@ -14,23 +14,24 @@ export function GameView({ id, host }: { id: string; host: StudioHost }) {
     (): BuildChoice => ({ builds, chosen, choose, refresh }),
     [builds, chosen, refresh],
   );
+  const [shelf] = useState<Shelf>(() => ({ waiting: null }));
   // A new build of the same version is another game to load.
   const builtAt = builds.find(({ version }) => version === chosen)?.builtAt;
   return (
     <StudioHostContext value={host}>
       <BuildChoiceContext value={choice}>
-        <PlayedGame key={`${chosen ?? ''} ${builtAt ?? ''}`} id={id} build={chosen} />
+        <PlayedGame key={`${chosen ?? ''} ${builtAt ?? ''}`} id={id} build={chosen} shelf={shelf} />
       </BuildChoiceContext>
     </StudioHostContext>
   );
 }
 
 /** The files of the game as they are now, or one of its builds. */
-function PlayedGame({ id, build }: { id: string; build: string | null }) {
+function PlayedGame({ id, build, shelf }: { id: string; build: string | null; shelf: Shelf }) {
   const played = build === null ? id : getBuildId(id, build);
   const api = useMemo(() => createGameApi(id, played), [id, played]);
   // The game has another origin than the Studio, so it cannot use the API of the server.
-  const [connection] = useState(() => new GameConnection(location.port, id, played));
+  const [connection] = useState(() => new GameConnection(location.port, id, played, shelf));
   useEffect(() => {
     // Without the settings, the game page uses its default limit.
     readSettings().then(

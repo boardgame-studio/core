@@ -37,7 +37,8 @@ export function App({ connection }: { connection: GameConnection }) {
   const { chosen } = useBuildChoice();
   const { project, error } = useProject();
   const state = useSyncExternalStore(connection.subscribe, connection.getState);
-  const { url, game, settings, match, refusal, failure, viewer, playback, renderer } = state;
+  const { url, game, settings, match, refusal, failure, viewer, playback, renderer, isReturning } =
+    state;
   const { written, problem: keepProblem } = useKeptPlaytest(state);
   const replay = match?.replay ?? null;
   const isCovered = page !== undefined;
@@ -191,12 +192,17 @@ export function App({ connection }: { connection: GameConnection }) {
         )}
         {!settings && (
           <div className="cover">
+            {isReturning && (
+              <div className="notice">
+                <p role="status">Back to the playtest…</p>
+              </div>
+            )}
             {recording && !refusal && !failure && (
               <div className="notice">
                 <p role="status">Opening the match…</p>
               </div>
             )}
-            {(!recording || refusal !== null) && (game ?? !failure) && (
+            {!isReturning && (!recording || refusal !== null) && (game ?? !failure) && (
               <Playtest
                 name={project.manifest.name}
                 game={game}

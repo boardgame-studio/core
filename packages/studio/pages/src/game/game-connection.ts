@@ -34,10 +34,30 @@ export interface GameState {
   readonly failure: { readonly message: string; readonly stack: string | null } | null;
   /** How a recorded match plays. */
   readonly playback: Playback;
+  /** The playtest from before a replay comes back. */
+  readonly isReturning: boolean;
   /** Says that the page does not answer, for example because of an endless loop. */
   readonly isStuck: boolean;
   /** The renderer that the developer has chosen, or `null` for the default of the game. */
   readonly renderer: string | null;
+}
+
+/** A playtest that waits while the designer watches a replay. */
+interface Waiting extends Pick<GameState, 'settings' | 'viewer' | 'playtest'> {
+  /** The id of what played it: the game itself, or one of its builds. */
+  readonly played: string;
+  readonly settings: MatchSettings;
+  readonly saved: SavedMatch;
+  readonly isPaused: boolean;
+}
+
+/**
+ * The place for the playtest that waits. A page holds one match, so a replay takes the place of the
+ * playtest. A replay of another build even has a page and a connection of its own, so the
+ * connections of a game share this.
+ */
+export interface Shelf {
+  waiting: Waiting | null;
 }
 
 const NO_MATCH = { match: null, refusal: null, notices: [], failure: null } as const;
@@ -52,6 +72,7 @@ export class GameConnection {
   readonly #port: string;
   readonly #id: string;
   readonly #played: string;
+  readonly #shelf: Shelf;
   readonly #listeners = new Set<() => void>();
   #state: GameState;
   #frame: HTMLIFrameElement | null = null;
@@ -86,17 +107,19 @@ export class GameConnection {
 
   /**
    * `port` is the port of the Studio, and `id` names the game. `played` is the id of what the page
-   * runs: the game itself, or one of its builds.
+   * runs: the game itself, or one of its builds. The connections of a game share a `shelf`.
    */
-  constructor(port: string, id: string, played: string) {
+  constructor(port: string, id: string, played: string, shelf: Shelf = { waiting: null }) {
     this.#port = port;
     this.#id = id;
     this.#played = played;
+    this.#shelf = shelf;
     this.#state = {
       url: this.#getUrl(),
       game: null,
       settings: null,
       playtest: null,
+      isReturning: false,
       isStuck: false,
       viewer: null,
       playback: { isPlaying: false, speed: 1 },
@@ -154,6 +177,7 @@ export class GameConnection {
     saved: SavedMatch | null = null,
     playtest: SaveKey | null = null,
   ): void {
+    this.#shelf.waiting = null;
     const from = saved && ({ saved, how: 'load' } as const);
     this.#next = { settings, viewer: null, playtest };
     // A computer player must not move before the developer has seen the loaded position.
@@ -204,9 +228,38 @@ export class GameConnection {
     });
   }
 
-  /** Opens a recorded match as a replay, at the start or at another revision. */
+  /** Opens a recorded match as a replay, at the start or at another revision. A playtest waits. */
   watch(settings: MatchSettings, saved: SavedMatch, revision = 0): void {
+    this.setAside();
     this.#openReplay(settings, saved, revision, null);
+  }
+
+  /** Remembers the running playtest, to go on with it after a replay. One that is over is not. */
+  setAside(): void {
+    const { settings, viewer, playtest, match } = this.#state;
+    if (!settings || !match || match.replay || match.result) return;
+    const { saved, isPaused } = match;
+    this.#shelf.waiting = { played: this.#played, settings, viewer, playtest, saved, isPaused };
+  }
+
+  /** Goes on with the playtest that waits, if this page played it. */
+  #takeBack(): void {
+    const { waiting } = this.#shelf;
+    if (waiting?.played !== this.#played) return;
+    this.#shelf.waiting = null;
+    const { settings, viewer, playtest, saved, isPaused } = waiting;
+    this.#next = { settings, viewer, playtest };
+    this.#change({ isReturning: true });
+    this.#send({
+      type: 'start',
+      settings,
+      // As after a change of the code, which can have come during the replay.
+      from: { saved, how: 'repeat' },
+      viewer,
+      isPaused,
+      renderer: this.#state.renderer,
+      ...this.#limits(),
+    });
   }
 
   #openReplay(
@@ -267,11 +320,15 @@ export class GameConnection {
     });
   }
 
+  /** Ends the match. After a replay, the playtest from before goes on. */
   leave(): void {
+    const isReplay = Boolean(this.#state.match?.replay);
+    if (!isReplay) this.#shelf.waiting = null;
     this.#player.stop();
     this.#next = null;
     this.#change({ settings: null, playtest: null, ...NO_MATCH });
     this.#send({ type: 'leave' });
+    if (isReplay) this.#takeBack();
   }
 
   /** Replaces a page that is stuck. The match continues from its last known revision. */
@@ -308,10 +365,11 @@ export class GameConnection {
           failure: null,
         });
         // The page was loaded again during a match, because the code has changed.
-        this.resume();
+        if (settings) this.resume();
+        else this.#takeBack();
         return;
       case 'started':
-        if (this.#next) this.#change({ ...this.#next, ...NO_MATCH });
+        if (this.#next) this.#change({ ...this.#next, ...NO_MATCH, isReturning: false });
         this.#next = null;
         return;
       case 'match':
@@ -320,9 +378,12 @@ export class GameConnection {
         return;
       case 'refused':
         this.#next = null;
+        // The match from before goes on, so nothing waits.
+        if (message.hasMatch) this.#shelf.waiting = null;
         this.#change({
           ...(!message.hasMatch && { settings: null, playtest: null, ...NO_MATCH }),
           refusal: message.message,
+          isReturning: false,
         });
         return;
       case 'notice':
