@@ -24,7 +24,7 @@ export function Replays({
   onWatch: (file: unknown) => void;
 }) {
   const id = useId();
-  const { matches, error, open, remove } = useMatches(version);
+  const { matches, error, open, remove, measure } = useMatches(version);
   const [chosen, setChosen] = useState(() => sessionStorage.getItem(FILTER) ?? ALL);
   const versions = [...new Set(matches?.map((match) => match.version))].sort((a, b) =>
     b.localeCompare(a, 'en', { numeric: true }),
@@ -73,6 +73,7 @@ export function Replays({
             open(match, onWatch);
           }}
           onDelete={remove}
+          measure={measure}
         />
       </div>
       <div className="card">

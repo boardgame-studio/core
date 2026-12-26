@@ -187,6 +187,26 @@ export interface MatchInfo extends SaveInfo {
   readonly winners: readonly string[] | null;
 }
 
+/**
+ * What a match looks like in numbers, after it was played again with its build:
+ * `GET playtests/<version>/<name>/numbers`, and the same for `saves`.
+ */
+export interface MatchNumbers {
+  /** A turn is a row of moves of one player. */
+  readonly turns: number;
+  /** Those of each seat, without the ones that were undone. */
+  readonly moves: readonly number[];
+  /** Those of each seat, or `null` without a result or for a game without scores. */
+  readonly scores: readonly (number | null)[] | null;
+  /** What the game tracks. Each one has one value, or one for each seat. */
+  readonly metrics: readonly {
+    readonly name: string;
+    readonly values: readonly (number | boolean | string | null)[];
+  }[];
+  /** Why the game could not measure something. */
+  readonly problems: readonly string[];
+}
+
 /** What a list says about the report of `bgs simulate`. */
 export interface SimulationInfo extends SaveInfo {
   /** The names of the bots, one for each seat. */

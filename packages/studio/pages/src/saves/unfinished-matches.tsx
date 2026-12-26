@@ -14,7 +14,7 @@ export function UnfinishedMatches({
   version: number;
   onContinue: (file: unknown, playtest?: SaveKey) => void;
 }) {
-  const { matches, error, open, remove } = useMatches(version);
+  const { matches, error, open, remove, measure } = useMatches(version);
   const unfinished = matches?.filter(({ winners }) => winners === null) ?? [];
   if (unfinished.length === 0 && error === null) return null;
   return (
@@ -33,6 +33,7 @@ export function UnfinishedMatches({
           open(match, onContinue);
         }}
         onDelete={remove}
+        measure={measure}
       />
     </section>
   );

@@ -4,7 +4,7 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 import { z } from '@boardgame-studio/sdk';
-import type { Job, ServerEvent } from '@boardgame-studio/studio-protocol';
+import type { Job, MatchNumbers, ServerEvent } from '@boardgame-studio/studio-protocol';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import {
   OpenProject,
@@ -235,6 +235,34 @@ describe('saves', () => {
     expect((await put('text/plain', '{}')).status).toBe(415);
     expect((await put('application/json', '{')).status).toBe(400);
   });
+});
+
+describe('the numbers of a kept match', () => {
+  it('come from its build', async () => {
+    const { folder, request } = await start({ name: 'tic-tac-toe' });
+    // The simulation makes the build, and gives a finished match.
+    const { report } = await simulateGame(folder, { matches: 1, workers: 1, name: 'first' });
+    const { body: match } = await request('GET', 'simulations/0.0.0/first/matches/0');
+    await request('PUT', 'playtests/0.0.0/one', match);
+    const played = report.matches[0];
+    const at = 'playtests/0.0.0/one/numbers';
+    const { status, body } = await request('GET', at);
+    expect(status).toBe(200);
+    const { moves, turns } = body as MatchNumbers;
+    expect(moves).toHaveLength(2);
+    expect(moves.reduce((sum, count) => sum + count, 0)).toBe(played?.commands);
+    // The players take turns after each move.
+    expect(turns).toBe(played?.commands);
+    expect(body).toMatchObject({ problems: [] });
+
+    expect((await request('GET', 'playtests/0.0.0/other/numbers')).status).toBe(404);
+    expect((await request('DELETE', at)).status).toBe(404);
+    await request('PUT', 'playtests/0.9.0/one', match);
+    expect(await request('GET', 'playtests/0.9.0/one/numbers')).toMatchObject({
+      status: 409,
+      body: { message: 'Make a build of version 0.9.0 to see the numbers of this match.' },
+    });
+  }, 60_000);
 });
 
 describe('playtests', () => {

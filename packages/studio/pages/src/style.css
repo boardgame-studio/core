@@ -1287,8 +1287,45 @@ tr.active {
   overflow-wrap: anywhere;
 }
 
+.saves .row {
+  display: flex;
+  flex: 1 1 240px;
+  gap: 8px;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 6px 4px;
+  text-align: left;
+  background: none;
+  border-color: transparent;
+}
+
+.saves .row > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--quiet);
+}
+
+.saves .row[aria-expanded='true'] > svg {
+  transform: rotate(90deg);
+}
+
+.saves .numbers {
+  flex-basis: 100%;
+  padding: 4px 0 14px 30px;
+}
+
+.saves .numbers > .wide {
+  overflow-x: auto;
+}
+
+.saves .numbers :is(td, thead th) {
+  min-width: 90px;
+  font-variant-numeric: tabular-nums;
+}
+
 .saves .when {
   display: block;
+  font-weight: 400;
   font-size: 12px;
   color: var(--quiet);
 }
