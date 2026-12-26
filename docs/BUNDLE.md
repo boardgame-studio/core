@@ -3,7 +3,7 @@
 `bgs build` turns a game folder into a **bundle**: one folder that holds everything a host needs to run the game, without Vite, Node.js or the source. The decision is [decisions/bundles.md](decisions/bundles.md). This page describes version 3 of the format.
 
 ```sh
-bgs build games/hearts                # writes games/hearts/.bgs/bundle
+bgs build games/hearts                # writes games/hearts/.bgs/0.3.0/build
 bgs build games/hearts --out bundle   # writes ./bundle
 bgs build games/hearts --minor        # with the next minor version, without the question
 ```
@@ -69,7 +69,7 @@ The message names the file or the package that uses it. A module may use such a 
 
 ## Which source a build came from
 
-A build in the default folder also writes `.bgs/build-source.json`, beside the bundle. It has the `contentHash` of the bundle, and in `files` the hash of each file of the game folder that the build used: `game.json`, the modules, the assets and guides, and each `package.json` and `tsconfig.json` that applies to them. Tests are not in it. A new file in one of its `folders` counts as a change too, also when the folder did not exist: these are the standard places that the game does not use yet. A host that gets the whole game folder compares these hashes to tell whether the build is out of date, which file times cannot tell after a branch switch. When its `contentHash` is of another bundle, it says nothing.
+A build in the default folder also writes `build-source.json` beside the bundle, such as `.bgs/0.3.0/build-source.json`. It has the `contentHash` of the bundle, and in `files` the hash of each file of the game folder that the build used: `game.json`, the modules, the assets and guides, and each `package.json` and `tsconfig.json` that applies to them. Tests are not in it. A new file in one of its `folders` counts as a change too, also when the folder did not exist: these are the standard places that the game does not use yet. A host that gets the whole game folder compares these hashes to tell whether the build is out of date, which file times cannot tell after a branch switch. When its `contentHash` is of another bundle, it says nothing.
 
 Its `compareWith` is for the next build: the version, the players, the version of the rules and the options, so that `bgs build` can say when a change needs a major version. `findBreakingChanges` of the SDK compares them, and the platform uses it too.
 
@@ -86,9 +86,9 @@ A host that must not run the code of a game itself asks a sandbox for its bots, 
 ## Playing a bundle in the Studio
 
 ```sh
-bgs dev games/hearts/.bgs/bundle
+bgs dev games/hearts/.bgs/0.3.0/build
 ```
 
-The local server opens a bundle as it opens a game folder, and the Studio can keep one in its list. It serves the files of the bundle as they are, and the page of the game uses the SDK of `bgs`. The header shows the name of the bundle instead of the commit. A bundle does not change, so the Studio does not watch it. Saves go to `.bgs/saves` in the bundle, as in a game folder, and the hashes leave `.bgs` out.
+The local server opens a bundle as it opens a game folder, and the Studio can keep one in its list. It serves the files of the bundle as they are, and the page of the game uses the SDK of `bgs`. The header shows the name of the bundle instead of the commit. A bundle does not change, so the Studio does not watch it. Matches in a bundle in its default folder go to the folder of its version, as those of the game itself. Any other bundle keeps them in a `.bgs` of its own, which the hashes leave out.
 
 The games repository builds the bundle of every reference game in its CI. The template test builds the bundle of a new game outside the repository, and plays a whole match with it in the Studio.

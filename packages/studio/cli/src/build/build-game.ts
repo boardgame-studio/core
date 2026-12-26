@@ -4,6 +4,7 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  renameSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
@@ -21,6 +22,7 @@ import {
   type GameManifest,
 } from '@boardgame-studio/sdk';
 import {
+  getVersionFolder,
   hashBytes,
   inspectFolder,
   listAssets,
@@ -36,6 +38,7 @@ import {
   readVersionFacts,
   SourceFiles,
   writeBuildSource,
+  type BuildSource,
   type VersionFacts,
 } from './build-source.js';
 import { gamePeers } from './game-peers.js';
@@ -45,7 +48,7 @@ import { checkGame, type LoadedGame } from '@boardgame-studio/studio-protocol';
 import { importModule, loadBundle, playBundle, toProblem } from './load-bundle.js';
 
 export interface BuildOptions {
-  /** Where the bundle goes. The default is `.bgs/bundle` in the game folder. */
+  /** Where the bundle goes. The default is the folder of its version, such as `.bgs/0.3.0/build`. */
   readonly out?: string | undefined;
   /** Shows what the build does. The default writes nothing. */
   readonly log?: (line: string) => void;
@@ -66,25 +69,45 @@ export interface BuildResult {
   readonly name: string;
 }
 
-/** The default folder of the bundle, in the game folder. */
-const BUNDLE_FOLDER = '.bgs/bundle';
+/** Where a build is made before it moves to the folder of its version, which it learns on the way. */
+const UNFINISHED = '.bgs/unfinished-build';
 
 /**
  * Builds a game bundle (docs/decisions/bundles.md): the rules and the bots as modules without imports, the clients,
  * the assets, and `manifest.json` with the hash of every file. Then it loads the bundle and plays a
- * match with it. The same sources give the same bytes. A build in the default folder also writes
- * which source it used, in `.bgs/build-source.json`. Throws a `Problem` that says what is wrong.
+ * match with it. The same sources give the same bytes. Without `out`, the build goes to the folder of
+ * its version, and `build-source.json` beside it says which source it used. A build that fails leaves
+ * the one before as it is. Throws a `Problem` that says what is wrong.
  */
 export async function buildGame(folder: string, options: BuildOptions = {}): Promise<BuildResult> {
   const project = readProject(folder);
-  const out = path.resolve(options.out ?? path.join(project.folder, BUNDLE_FOLDER));
-  prepareFolder(out);
+  if (options.out !== undefined) {
+    const out = path.resolve(options.out);
+    prepareFolder(out);
+    try {
+      return (await buildInto(out, project, options)).result;
+    } catch (error) {
+      // Half a bundle would look like files of someone else to the next build.
+      if (!existsSync(path.join(out, BUNDLE_MANIFEST))) {
+        rmSync(out, { recursive: true, force: true });
+      }
+      throw error;
+    }
+  }
+  const unfinished = path.join(project.folder, UNFINISHED);
+  rmSync(unfinished, { recursive: true, force: true });
+  mkdirSync(unfinished, { recursive: true });
   try {
-    return await buildInto(out, project, options);
-  } catch (error) {
-    // Half a bundle would look like files of someone else to the next build.
-    if (!existsSync(path.join(out, BUNDLE_MANIFEST))) rmSync(out, { recursive: true, force: true });
-    throw error;
+    const { result, source } = await buildInto(unfinished, project, options);
+    const place = getVersionFolder(project.folder, result.manifest.version);
+    const target = path.join(place, 'build');
+    mkdirSync(place, { recursive: true });
+    rmSync(target, { recursive: true, force: true });
+    renameSync(unfinished, target);
+    writeBuildSource(place, source);
+    return { ...result, folder: target };
+  } finally {
+    rmSync(unfinished, { recursive: true, force: true });
   }
 }
 
@@ -92,7 +115,7 @@ async function buildInto(
   out: string,
   project: Project,
   options: BuildOptions,
-): Promise<BuildResult> {
+): Promise<{ readonly result: BuildResult; readonly source: BuildSource }> {
   const log = options.log ?? (() => undefined);
   log(describeParts(project.manifest));
   for (const note of inspectFolder(project.folder).notes) log(`Note: ${note}`);
@@ -198,8 +221,9 @@ async function buildInto(
     log('Playing the tutorial…');
     log(await playBundle(loaded.tutorial.game, new Map()));
   }
-  if (out === path.join(project.folder, BUNDLE_FOLDER)) {
-    writeBuildSource(project.folder, {
+  return {
+    result: { folder: out, manifest, name: nameBundle(manifest) },
+    source: {
       version: 1,
       contentHash: manifest.contentHash,
       files: sourceFiles,
@@ -208,9 +232,8 @@ async function buildInto(
         ...listUnusedPlaces(gameManifest),
       ],
       compareWith: nextVersionFacts(before, version === undefined ? undefined : { version, facts }),
-    });
-  }
-  return { folder: out, manifest, name: nameBundle(manifest) };
+    },
+  };
 }
 
 /** What the build found, so that a part in a wrong place does not go unnoticed. */

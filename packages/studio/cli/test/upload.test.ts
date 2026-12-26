@@ -11,7 +11,8 @@ import { run } from '../src/run.js';
 import { ReportStore } from '../src/simulate/reports.js';
 import { simulateGame } from '../src/simulate/simulate-game.js';
 import { keepUploadKey } from '../src/upload/login.js';
-import { addressOf, findPlatform, uploadReport } from '../src/upload/platform.js';
+import { getPlatformAddress } from '@boardgame-studio/studio-project';
+import { findPlatform, uploadReport } from '../src/upload/platform.js';
 import { findReport } from '../src/upload/upload.js';
 import { copyGame, createFolder } from '../../project/test/game-folder.js';
 
@@ -68,8 +69,8 @@ const messageOf = (promise: Promise<unknown>) =>
 
 describe('the platform for uploads', () => {
   it('has a default address, and only takes a safe one', () => {
-    expect(addressOf(store())).toBe('https://cardboardgames.dev');
-    const at = (url: string) => addressOf(store({ BGS_PLATFORM_URL: url }));
+    expect(getPlatformAddress(store())).toBe('https://cardboardgames.dev');
+    const at = (url: string) => getPlatformAddress(store({ BGS_PLATFORM_URL: url }));
     expect(at('https://test.example/')).toBe('https://test.example');
     expect(at('http://localhost:8788')).toBe('http://localhost:8788');
     expect(() => at('http://test.example')).toThrow(/needs an address with https/);
@@ -137,19 +138,19 @@ describe('bgs login --upload-key', () => {
 describe('bgs upload', () => {
   it('finds a report by name, by file, or the newest', TIMEOUT, async () => {
     expect((await findReport(game, 'first')).report).toEqual(report);
-    const file = path.join(game, '.bgs/reports/first.json');
+    const file = path.join(game, '.bgs/0.0.0/simulations/first.json');
     expect((await findReport('.', file)).report).toEqual(report);
     const reports = new ReportStore(game);
-    await reports.write('second', { ...report, cancelled: true });
+    await reports.write('0.2.0', 'second', { ...report, cancelled: true });
     expect((await findReport(game, undefined)).name).toBe('second');
-    await reports.delete('second');
+    await reports.delete('0.2.0', 'second');
     await expect(findReport(game, 'third')).rejects.toThrow('The latest are: "first".');
     await expect(findReport(createFolder(), undefined)).rejects.toThrow(/Run bgs simulate first/);
   });
 
   it('says where the result is', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
-    const file = path.join(game, '.bgs/reports/first.json');
+    const file = path.join(game, '.bgs/0.0.0/simulations/first.json');
     await run(['upload', file]);
     expect(log.mock.lastCall?.[0]).toBe(`Uploaded: ${address()}${PAGE}`);
     answer = { status: 200, body: { page: PAGE, created: false } };
@@ -224,7 +225,7 @@ describe('bgs simulate --upload', () => {
 
     answer = { status: 401, body: { error: 'The upload key is not valid.' } };
     const message = await messageOf(simulate('kept'));
-    const file = path.join(game, '.bgs/reports/kept.json');
+    const file = path.join(game, '.bgs/0.0.0/simulations/kept.json');
     expect(message).toContain(`says: The upload key is not valid.\nIt is still on your computer.`);
     expect(message).toContain(`bgs upload "${file}"`);
     expect(parseReport(JSON.parse(readFileSync(file, 'utf8'))).matches).toHaveLength(2);

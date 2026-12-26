@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { copyGame, createFolder } from '../../../project/test/game-folder.js';
-import { startMatch, startStudio, useBrowser } from './studio.js';
+import { choose, startMatch, startStudio, useBrowser } from './studio.js';
 
 const open = useBrowser();
 
@@ -26,13 +26,29 @@ describe('the settings page', () => {
     const url = await startStudio(createGame(), { home });
     const studio = await open(url);
     const { page, game } = studio;
-    await page.goto(new URL('/settings', url).href);
+    await page.getByRole('link', { name: 'All games' }).click();
+    await page.getByRole('link', { name: 'Settings' }).click();
+    await page.getByRole('heading', { name: 'Settings', exact: true }).waitFor();
 
-    const key = page.getByLabel('API key');
+    const uploads = page.getByRole('form', { name: 'Uploads' });
+    await uploads.getByLabel('Upload key').fill('wrong');
+    await uploads.getByRole('button', { name: 'Store key' }).click();
+    await page
+      .getByRole('alert')
+      .getByText(/not an upload key/)
+      .waitFor();
+    // What the platform offers to copy.
+    await uploads.getByLabel('Upload key').fill('BGS_UPLOAD_KEY=bgs_upload_e2e');
+    await uploads.getByRole('button', { name: 'Store key' }).click();
+    await uploads.getByText(/A key is stored in/).waitFor();
+    expect(readFileSync(path.join(home, '.env'), 'utf8')).toContain('=bgs_upload_e2e\n');
+
+    const anthropic = page.getByRole('form', { name: 'Anthropic' });
+    const key = anthropic.getByLabel('API key');
     await key.fill('sk-ant-test-e2e');
-    await page.getByRole('button', { name: 'Store key' }).click();
+    await anthropic.getByRole('button', { name: 'Store key' }).click();
     await page.getByRole('status').getByText('The key is stored.').waitFor();
-    await page.getByText(/A key is stored in/).waitFor();
+    await anthropic.getByText(/A key is stored in/).waitFor();
     expect(await key.inputValue()).toBe('');
     expect(await page.content()).not.toContain('sk-ant-test-e2e');
     expect(readFileSync(path.join(home, '.env'), 'utf8')).toContain('sk-ant-test-e2e');
@@ -42,7 +58,7 @@ describe('the settings page', () => {
     await page.getByRole('status').getByText('The settings are saved.').waitFor();
 
     await page.goto(url);
-    await page.getByLabel('Who plays as player 2').selectOption('stuck');
+    await choose(page.getByLabel('Who plays as player 2'), /stuck/i);
     await startMatch(studio);
     await game.getByText('Your turn. You play X.').waitFor({ state: 'attached' });
     await game.locator('[data-cell="4"]').press('Enter');

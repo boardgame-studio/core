@@ -1,0 +1,64 @@
+import type { GameInfo, ProjectInfo } from '@boardgame-studio/studio-protocol';
+import { ChevronLeft } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { useHost } from './host.js';
+
+/** The way to the list of games. */
+export function BackLink({ children }: { children: ReactNode }) {
+  return (
+    <div className="back">
+      <ChevronLeft aria-hidden size={20} />
+      {children}
+    </div>
+  );
+}
+
+/** Names the open project and the exact version of its code. */
+export function Header({
+  project,
+  game,
+  children,
+}: {
+  project: ProjectInfo;
+  game: GameInfo | null;
+  /** Buttons for the open game, such as its guides. */
+  children?: ReactNode;
+}) {
+  const { gamesLink } = useHost();
+  const { manifest, code, bundle, platformVersion } = project;
+  return (
+    <header className="header">
+      <BackLink>{gamesLink}</BackLink>
+      <h1>{manifest.name}</h1>
+      <p className="description">{manifest.description}</p>
+      {children}
+      <dl>
+        {game && (
+          <div>
+            <dt>Rules</dt>
+            <dd>version {game.version}</dd>
+          </div>
+        )}
+        {bundle === null ? (
+          <div>
+            <dt>Code</dt>
+            <dd>
+              {code === null
+                ? 'unknown version, without git'
+                : `${code.commit.slice(0, 7)}${code.hasChanges ? ' with changes' : ''}`}
+            </dd>
+          </div>
+        ) : (
+          <div>
+            <dt>Build</dt>
+            <dd>{bundle}</dd>
+          </div>
+        )}
+        <div>
+          <dt>Platform</dt>
+          <dd>{platformVersion}</dd>
+        </div>
+      </dl>
+    </header>
+  );
+}

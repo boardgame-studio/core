@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { chromium, type Browser, type FrameLocator, type Page } from 'playwright';
+import { chromium, type Browser, type FrameLocator, type Page, type Locator } from 'playwright';
 import { afterAll, beforeAll, onTestFailed, onTestFinished } from 'vitest';
 import { createFolder } from '../../../project/test/game-folder.js';
 
@@ -81,10 +81,42 @@ export function useBrowser(): (url: string) => Promise<StudioPage> {
   };
 }
 
+/** Shows the names, the colors, the seed and who plays as player 1. */
+export async function showMoreSettings(page: Page): Promise<void> {
+  await page.getByText('More settings').click();
+}
+
+/** Chooses an option of a dropdown, by its text. */
+export async function choose(select: Locator, option: string | RegExp): Promise<void> {
+  await select.click();
+  await select.page().getByRole('option', { name: option, exact: true }).click();
+  await waitForClosedList(select.page());
+}
+
+/** Opens a dropdown, reads the texts of its options, and closes it. */
+export async function readOptions(select: Locator): Promise<string[]> {
+  await select.click();
+  const options = select.page().getByRole('option');
+  await options.first().waitFor();
+  const texts = await options.allInnerTexts();
+  await select.page().keyboard.press('Escape');
+  await waitForClosedList(select.page());
+  return texts;
+}
+
+/**
+ * The dropdown gets the focus back in a timer that starts when its list closes. A key that is pressed
+ * before that would open the list again.
+ */
+async function waitForClosedList(page: Page): Promise<void> {
+  await page.getByRole('listbox').waitFor({ state: 'detached' });
+  await page.evaluate(() => new Promise((resolve) => setTimeout(resolve)));
+}
+
 export async function startMatch({ page }: StudioPage): Promise<void> {
   // The form lies over the frame of the game. Chrome gives a click to the frame as long as it has not
   // painted the form, but a key always reaches the button.
-  await page.getByRole('button', { name: 'Start match' }).press('Enter');
+  await page.getByRole('button', { name: 'Start the playtest' }).press('Enter');
 }
 
 export function edit(file: string, from: string, to: string): void {

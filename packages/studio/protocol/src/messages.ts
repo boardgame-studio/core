@@ -33,6 +33,15 @@ export const matchSettingsSchema = z.object({
 });
 export type MatchSettings = z.infer<typeof matchSettingsSchema>;
 
+/** What a list reads of a match in a file. The rest is a `SavedMatch`, which other programs can write too. */
+export const matchFileSchema = z.object({
+  players: z.array(z.string()),
+  revision: z.int(),
+  seats: z.array(seatSchema).default([]),
+  /** The winners by their player IDs, or `null` while the match is not over. */
+  winners: z.array(z.string()).nullable().default(null),
+});
+
 /** Complete matches are checked by the engine, which knows their format. */
 const savedMatchSchema = z.custom<SavedMatch>(
   (value) => typeof value === 'object' && value !== null,

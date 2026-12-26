@@ -30,9 +30,10 @@ export async function playInStudio(project) {
   });
 }
 
-/** Plays the bundle that `bgs build` wrote to `.bgs/bundle` of the project. */
+/** Plays the bundle that `bgs build` wrote for the version of the project. */
 export async function playBundleInStudio(project) {
-  await useStudio(project, '.bgs/bundle', async (studio) => {
+  const { version = '0.0.0' } = JSON.parse(readFileSync(path.join(project, 'game.json'), 'utf8'));
+  await useStudio(project, `.bgs/${version}/build`, async (studio) => {
     await startForTwo(studio);
     await playToTheEnd(studio);
     console.log('- A complete match works with the bundle.');
@@ -90,12 +91,21 @@ function readUrl(server, output) {
   });
 }
 
+/** Chooses an option of a dropdown, by its text. */
+async function choose(select, name) {
+  await select.click();
+  await select.page().getByRole('option', { name, exact: true }).click();
+  // The dropdown gets the focus back in a timer that starts when its list closes.
+  await select.page().getByRole('listbox').waitFor({ state: 'detached' });
+  await select.page().evaluate(() => new Promise((resolve) => globalThis.setTimeout(resolve)));
+}
+
 async function startForTwo({ page }) {
-  await page.getByLabel('Who plays as player 2').selectOption('Person');
+  await choose(page.getByLabel('Who plays as player 2'), 'You');
   await page.getByLabel('target').fill('10');
   // The form lies over the frame of the game. Chrome gives a click to the frame as long as it has not
   // painted the form, but a key always reaches the button.
-  await page.getByRole('button', { name: 'Start match' }).press('Enter');
+  await page.getByRole('button', { name: 'Start the playtest' }).press('Enter');
   await page.getByText('Move 1: Player 1').waitFor();
 }
 
@@ -169,7 +179,7 @@ async function saveAndLoad({ page }) {
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await page.getByText('Saved "Two rolls" at revision 2.').waitFor();
   await page.getByRole('button', { name: 'Leave match' }).click();
-  await page.getByRole('button', { name: 'Load Two rolls' }).press('Enter');
+  await page.getByRole('button', { name: 'Continue Two rolls' }).press('Enter');
   await page.getByText('Move 3:').waitFor();
 }
 
@@ -185,9 +195,9 @@ async function useThePixiClient(studio) {
   const { page, game } = studio;
   // Closing the replay leaves it, as "Leave match" leaves a match.
   await page.getByRole('button', { name: 'Close replay' }).click();
-  await page.getByRole('button', { name: 'Load Two rolls' }).press('Enter');
+  await page.getByRole('button', { name: 'Continue Two rolls' }).press('Enter');
   await page.getByText('Move 3:').waitFor();
-  await page.getByLabel('Renderer').selectOption('Pixi');
+  await choose(page.getByLabel('Renderer'), 'Pixi');
   // The Pixi client says whose turn it is on its canvas, and to screen readers.
   await game.getByRole('img', { name: /^Your turn, Player \d\.$/ }).waitFor({ state: 'attached' });
   await act(studio, 'ROLL', 3);

@@ -35,7 +35,7 @@ A plugin brings parts that several games need, such as a deck of cards: their lo
 
 ## The Studio
 
-The Studio becomes an Electron app in a repository of its own, for people who code first, and later also for people who describe a game to an AI agent. The Studio in the browser stays here until the app replaces it.
+The Studio becomes an Electron app in a repository of its own, for people who code first, and later also for people who describe a game to an AI agent. The Studio in the browser stays here, for people who work in a terminal. Both show the same page around a game, the package `studio-pages`.
 
 - **One Studio for all games.** It keeps a list of folders in the home folder of the developer.
 - **Each game brings its own tools.** The Studio starts the `bgs` that is installed in the game, so a game keeps working with the version of the core that it was made with. It runs with the Node.js inside Electron, so nobody has to install one to use the Studio.

@@ -1,0 +1,204 @@
+import {
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+} from 'react';
+
+/** What the designer chose for a panel. Without a size, the style decides. */
+interface Choice {
+  readonly isCollapsed: boolean;
+  readonly width?: number;
+  readonly height?: number;
+}
+
+/** In pixels. Dragging below `collapse` leaves only the icons. */
+interface Limits {
+  readonly min: number;
+  readonly max: number;
+  readonly collapse: number;
+}
+
+/** Where the edge is that moves. The tools are below the game in a narrow window, so theirs is on top. */
+type Edge = 'left' | 'right' | 'top';
+
+const LIMITS: Readonly<Record<Edge, Limits>> = {
+  right: { min: 84, max: 360, collapse: 72 },
+  left: { min: 280, max: 720, collapse: 200 },
+  top: { min: 160, max: 900, collapse: 110 },
+};
+/** How far a key moves the edge, in pixels. */
+const STEP = 16;
+/** A shorter way of the pointer is a click, in pixels. */
+const CLICK = 3;
+
+/**
+ * A panel at the side, whose edge the designer can drag. Past a point, or after a double click on the
+ * edge, only its icons are left. The browser remembers it.
+ */
+export function SidePanel({
+  name,
+  side,
+  label,
+  className,
+  isInert = false,
+  children,
+}: {
+  /** The name under which the choice is kept. */
+  name: string;
+  /** The side of the window. In a narrow window, the one on the right is below the game. */
+  side: 'left' | 'right';
+  /** What the panel is, in the name of its edge. */
+  label: string;
+  className: string;
+  isInert?: boolean;
+  children: (isCollapsed: boolean) => ReactNode;
+}) {
+  const key = `bgs:side:${name}`;
+  const [choice, setChoice] = useState(() => readChoice(key));
+  const { isCollapsed, width, height } = choice;
+  const isNarrow = useSyncExternalStore(subscribeToWidth, () => NARROW.matches);
+  const panel = useRef<HTMLDivElement>(null);
+  /** The edge stays the same one during a drag, also when the panel moves to another place. */
+  const drag = useRef<{
+    edge: Edge;
+    box: DOMRect;
+    x: number;
+    y: number;
+    moved: boolean;
+    before: Choice;
+  } | null>(null);
+  const [isDragging, setDragging] = useState(false);
+  const edge: Edge = side === 'left' ? 'right' : isNarrow && !isCollapsed ? 'top' : 'left';
+
+  const choose = (next: Choice) => {
+    setChoice(next);
+    localStorage.setItem(key, JSON.stringify(next));
+  };
+  /** Gives the panel a size, as the edge asks for it. */
+  const resize = (edge: Edge, wanted: number) => {
+    const { min, max, collapse } = LIMITS[edge];
+    if (wanted < collapse) {
+      // The way there went through small sizes. It opens again with the size from before.
+      choose({ ...(drag.current?.before ?? choice), isCollapsed: true });
+      return;
+    }
+    const size = Math.round(Math.min(Math.max(wanted, min), max));
+    choose({ ...choice, isCollapsed: false, [edge === 'top' ? 'height' : 'width']: size });
+  };
+  const toggle = () => {
+    choose({ ...choice, isCollapsed: !isCollapsed });
+  };
+
+  const move = ({ clientX, clientY }: PointerEvent) => {
+    const { current } = drag;
+    if (!current) return;
+    const { edge, box, x, y } = current;
+    current.moved ||= Math.hypot(clientX - x, clientY - y) > CLICK;
+    if (!current.moved) return;
+    if (edge === 'right') resize(edge, clientX - box.left);
+    else if (edge === 'left') resize(edge, box.right - clientX);
+    else resize(edge, box.bottom - clientY);
+  };
+  const press = (event: KeyboardEvent) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      toggle();
+      return;
+    }
+    const [more, less] = {
+      right: ['ArrowRight', 'ArrowLeft'],
+      left: ['ArrowLeft', 'ArrowRight'],
+      top: ['ArrowUp', 'ArrowDown'],
+    }[edge];
+    if (event.key !== more && event.key !== less) return;
+    event.preventDefault();
+    if (isCollapsed) {
+      if (event.key === more) toggle();
+      return;
+    }
+    const box = panel.current?.getBoundingClientRect();
+    const size = (edge === 'top' ? box?.height : box?.width) ?? 0;
+    // From the smallest size, one more step collapses it.
+    if (event.key === less && size <= LIMITS[edge].min) toggle();
+    else resize(edge, Math.max(size + (event.key === more ? STEP : -STEP), LIMITS[edge].min));
+  };
+  const stop = () => {
+    drag.current = null;
+    setDragging(false);
+  };
+
+  return (
+    <div
+      ref={panel}
+      className={`${className}${isCollapsed ? ' collapsed' : ''}`}
+      inert={isInert}
+      style={
+        {
+          ...(width !== undefined && { '--chosen-width': `${width}px` }),
+          ...(height !== undefined && { '--chosen-height': `${height}px` }),
+        } as CSSProperties
+      }
+    >
+      {children(isCollapsed)}
+      <div
+        role="separator"
+        tabIndex={0}
+        aria-label={`Edge of ${label}`}
+        aria-orientation={edge === 'top' ? 'horizontal' : 'vertical'}
+        aria-valuetext={isCollapsed ? 'Only icons' : 'Open'}
+        title={`Drag to change the size. Double-click to ${isCollapsed ? 'open' : 'collapse'}`}
+        className={`edge ${edge}${isDragging ? ' dragging' : ''}`}
+        onPointerDown={(event) => {
+          const box = panel.current?.getBoundingClientRect();
+          if (event.button !== 0 || !box) return;
+          event.currentTarget.setPointerCapture(event.pointerId);
+          drag.current = {
+            edge,
+            box,
+            x: event.clientX,
+            y: event.clientY,
+            moved: false,
+            before: choice,
+          };
+          setDragging(true);
+        }}
+        onPointerMove={move}
+        onPointerUp={stop}
+        onPointerCancel={stop}
+        onLostPointerCapture={stop}
+        onDoubleClick={toggle}
+        onKeyDown={press}
+      />
+    </div>
+  );
+}
+
+/** The same width as in the style, where the tools move below the game. */
+const NARROW = window.matchMedia('(max-width: 800px)');
+
+function subscribeToWidth(listener: () => void): () => void {
+  NARROW.addEventListener('change', listener);
+  return () => {
+    NARROW.removeEventListener('change', listener);
+  };
+}
+
+function readChoice(key: string): Choice {
+  try {
+    const { isCollapsed, width, height } = JSON.parse(localStorage.getItem(key) ?? '{}') as Record<
+      string,
+      unknown
+    >;
+    return {
+      isCollapsed: isCollapsed === true,
+      ...(typeof width === 'number' && { width }),
+      ...(typeof height === 'number' && { height }),
+    };
+  } catch {
+    return { isCollapsed: false };
+  }
+}

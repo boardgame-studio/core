@@ -1,8 +1,9 @@
 import path from 'node:path';
-import type { CodeVersion } from '@boardgame-studio/studio-protocol';
+import type { BuildInfo, CodeVersion } from '@boardgame-studio/studio-protocol';
 import {
   getCodeVersion,
   listAssets,
+  listBuilds,
   toGameManifest,
   type Bundle,
   type OpenProject,
@@ -22,7 +23,7 @@ interface AssetPlace {
  * `bgs build` wrote.
  */
 export interface GameSource {
-  /** The folder of the game or of the bundle. Saves go to `.bgs/saves` there. */
+  /** The folder of the game or of the bundle. Its `.bgs` keeps the matches. */
   readonly folder: string;
   readonly manifest: GameManifest;
   /** What keeps the game from loading, or `null`. A bundle is checked before it opens. */
@@ -33,6 +34,8 @@ export interface GameSource {
   onChange(listener: () => void): () => void;
   /** Each asset by its ID. */
   listAssets(): Readonly<Record<string, AssetPlace>>;
+  /** The builds of a game folder, the newest first. */
+  listBuilds(): BuildInfo[];
   /** The commit of the code, or `null` when it is unknown. */
   readCodeVersion(): Promise<CodeVersion | null>;
 }
@@ -61,6 +64,8 @@ export function createProjectSource(project: OpenProject): GameSource {
           },
         ]),
       ),
+    listBuilds: () =>
+      listBuilds(project.folder).map(({ version, builtAt }) => ({ version, builtAt })),
     readCodeVersion: () => getCodeVersion(project.folder),
   };
 }
@@ -81,6 +86,7 @@ export function createBundleSource(bundle: Bundle): GameSource {
           { file: path.join(bundle.folder, file), shown: file },
         ]),
       ),
+    listBuilds: () => [],
     readCodeVersion: () => Promise.resolve(null),
   };
 }

@@ -10,10 +10,8 @@
     "dev": "vite build --watch"
   },
   "dependencies": {
-    "@boardgame-studio/sdk": "workspace:*",
-    "@boardgame-studio/core-engine": "workspace:*",
+    "@boardgame-studio/studio-pages": "workspace:*",
     "@boardgame-studio/studio-protocol": "workspace:*",
-    "radix-ui": "1.9.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

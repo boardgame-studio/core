@@ -1,8 +1,13 @@
 import { createInterface } from 'node:readline/promises';
 import { Writable } from 'node:stream';
 import { text as readAll } from 'node:stream/consumers';
-import { Problem, type SettingsStore } from '@boardgame-studio/studio-project';
-import { addressOf, isUploadKey, UPLOAD_KEY } from './platform.js';
+import {
+  getPlatformAddress,
+  Problem,
+  storeKey,
+  UPLOAD_KEY,
+  type SettingsStore,
+} from '@boardgame-studio/studio-project';
 
 /**
  * Asks for an upload key and keeps it in `~/.boardgame-studio/.env`. Returns what to tell the
@@ -13,14 +18,9 @@ export async function keepUploadKey(
   read: (question: string) => Promise<string> = readSecret,
 ): Promise<string> {
   const given = await read(
-    `Make a key at ${addressOf(settings)}/settings and paste it here. It is not shown: `,
+    `Make a key at ${getPlatformAddress(settings)}/settings and paste it here. It is not shown: `,
   );
-  // The platform offers the whole line of the file to copy.
-  const key = given.trim().replace(/^BGS_UPLOAD_KEY=/, '');
-  if (!isUploadKey(key)) {
-    throw new Problem('That is not an upload key. It begins with "bgs_upload_". Nothing changed.');
-  }
-  settings.setKey(UPLOAD_KEY, key);
+  storeKey(settings, 'platform', given);
   return settings.getKey(UPLOAD_KEY)?.source === 'environment'
     ? `Saved. But ${UPLOAD_KEY} is also set in this terminal, and that one wins.`
     : 'Saved. Now bgs build --upload and bgs simulate --upload send to the platform.';

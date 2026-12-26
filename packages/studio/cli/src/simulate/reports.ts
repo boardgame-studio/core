@@ -1,20 +1,18 @@
 import { rm, writeFile } from 'node:fs/promises';
-import path from 'node:path';
 import { parseReport, type SimulationReport } from '@boardgame-studio/runtime-batch';
 import { Problem } from '@boardgame-studio/studio-project';
 import { saveNameSchema, type SaveInfo } from '@boardgame-studio/studio-protocol';
 import { SaveStore } from '../server/saves.js';
 
-const REPORTS = '.bgs/reports';
-
-/** Keeps the simulation reports of a game as JSON files in `.bgs/reports` of its folder. */
+/**
+ * Keeps the simulation reports of a game as JSON files, each with the version that played, such as in
+ * `.bgs/0.3.0/simulations`. A report is found by its name in all versions. The newest one wins.
+ */
 export class ReportStore {
   readonly #files: SaveStore;
-  readonly #folder: string;
 
   constructor(gameFolder: string) {
-    this.#files = new SaveStore(gameFolder, REPORTS);
-    this.#folder = path.join(gameFolder, REPORTS);
+    this.#files = new SaveStore(gameFolder, 'simulations');
   }
 
   /** The newest first. */
@@ -24,7 +22,11 @@ export class ReportStore {
 
   /** Returns `null` when there is no such report. */
   async read(name: string): Promise<SimulationReport | null> {
-    const json = await this.#files.read(name);
+    if (!this.isName(name)) {
+      throw new Problem(saveNameSchema.safeParse(name).error?.issues[0]?.message ?? name);
+    }
+    const found = (await this.list()).find((report) => report.name === name);
+    const json = found ? await this.#files.read(found.version, name) : null;
     if (json === null) return null;
     try {
       return parseReport(JSON.parse(json));
@@ -34,22 +36,22 @@ export class ReportStore {
     }
   }
 
-  /** Replaces an older report with the same name. */
-  write(name: string, report: SimulationReport): Promise<void> {
-    return this.#files.write(name, `${JSON.stringify(report)}\n`);
+  /** Replaces an older report with the same name in the same version. */
+  write(version: string, name: string, report: SimulationReport): Promise<void> {
+    return this.#files.write(version, name, `${JSON.stringify(report)}\n`);
   }
 
   /** Keeps the page of a report beside it, and returns its file. */
-  async writePage(name: string, html: string): Promise<string> {
+  async writePage(version: string, name: string, html: string): Promise<string> {
     // Writing the report has checked the folder and the name.
-    const file = this.#pageOf(name);
+    const file = `${this.#files.placeOf(version, name)}.html`;
     await writeFile(file, html);
     return file;
   }
 
-  async delete(name: string): Promise<void> {
-    await this.#files.delete(name);
-    await rm(this.#pageOf(name), { force: true });
+  async delete(version: string, name: string): Promise<void> {
+    await this.#files.delete(version, name);
+    await rm(`${this.#files.placeOf(version, name)}.html`, { force: true });
   }
 
   isName(name: string): boolean {
@@ -57,11 +59,7 @@ export class ReportStore {
   }
 
   /** The file of a report. */
-  fileOf(name: string): string {
-    return path.join(this.#folder, `${name}.json`);
-  }
-
-  #pageOf(name: string): string {
-    return path.join(this.#folder, `${name}.html`);
+  fileOf(version: string, name: string): string {
+    return `${this.#files.placeOf(version, name)}.json`;
   }
 }

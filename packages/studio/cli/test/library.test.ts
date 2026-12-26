@@ -193,9 +193,9 @@ describe('the Studio server', () => {
     );
     expect(hearts).toMatchObject({ manifest: { name: 'Hearts' } });
     expect(oware).toMatchObject({ manifest: { name: 'Oware' } });
-    expect((await request('PUT', 'games/oware/saves/one', { a: 1 })).status).toBe(204);
-    expect((await request('GET', 'games/oware/saves/one')).body).toEqual({ a: 1 });
-    expect((await request('GET', 'games/hearts/saves/one')).status).toBe(404);
+    expect((await request('PUT', 'games/oware/saves/0.1.0/one', { a: 1 })).status).toBe(204);
+    expect((await request('GET', 'games/oware/saves/0.1.0/one')).body).toEqual({ a: 1 });
+    expect((await request('GET', 'games/hearts/saves/0.1.0/one')).status).toBe(404);
 
     expect((await request('GET', 'games/other/project')).status).toBe(404);
     const { port } = new URL(studio.url);

@@ -6,7 +6,14 @@ import {
   createFolder,
   linkPackage,
 } from '../../../project/test/game-folder.js';
-import { startMatch, startStudio, useBrowser, type StudioPage } from './studio.js';
+import {
+  choose,
+  showMoreSettings,
+  startMatch,
+  startStudio,
+  useBrowser,
+  type StudioPage,
+} from './studio.js';
 
 const open = useBrowser();
 
@@ -55,8 +62,9 @@ describe('the renderers of a game', () => {
     const studio = await open(await startStudio(folder));
     const { page, game } = studio;
     // Two computer players make the moves.
-    await page.getByLabel('Who plays as player 1').selectOption({ index: 1 });
-    await page.getByLabel('Renderer').selectOption('HTML');
+    await showMoreSettings(page);
+    await choose(page.getByLabel('Who plays as player 1'), /^Bot: Random/);
+    await choose(page.getByLabel('Renderer'), 'HTML');
     await startMatch(studio);
     await page.getByText(/^Move 5:/).waitFor();
     await page.getByRole('button', { name: 'Pause' }).click();
@@ -68,7 +76,7 @@ describe('the renderers of a game', () => {
     expect(log).toMatch(/played/);
 
     // The match continues from where it is, with the other renderer.
-    await page.getByLabel('Renderer').selectOption('Text');
+    await choose(page.getByLabel('Renderer'), 'Text');
     await game.getByText(/^Text view of/).waitFor({ state: 'attached' });
     // The page sends its report of the match a moment after the renderer has started.
     await expect.poll(() => readTab(studio, 'Log')).toBe(log);
@@ -83,7 +91,7 @@ describe('the renderers of a game', () => {
       .poll(() => readTab(studio, 'Timeline'), { timeout: 15_000 })
       .toMatch(/DEPLOY|PLAY/);
     const replayed = await readTab(studio, 'Timeline');
-    await page.getByLabel('Renderer').selectOption('HTML');
+    await choose(page.getByLabel('Renderer'), 'HTML');
     await game.getByText(/^Text view of/).waitFor({ state: 'detached' });
     // The renderer loads the source of the game, which takes longer on a busy machine.
     await expect.poll(() => readTab(studio, 'Timeline'), { timeout: 15_000 }).toBe(replayed);

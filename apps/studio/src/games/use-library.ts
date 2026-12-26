@@ -1,6 +1,6 @@
 import type { LibraryFolder } from '@boardgame-studio/studio-protocol';
 import { useCallback, useEffect, useState } from 'react';
-import { libraryApi as api } from '../api/client.js';
+import { libraryApi as api } from '../api.js';
 
 export interface LibraryState {
   /** `null` while the list is loading. */

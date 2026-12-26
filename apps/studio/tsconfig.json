@@ -10,16 +10,13 @@
     "outDir": "${configDir}/.tsbuild",
     "tsBuildInfoFile": "${configDir}/.tsbuild/.tsbuildinfo"
   },
-  "include": ["src", "test"],
+  "include": ["src"],
   "references": [
     {
-      "path": "../../packages/sdk"
+      "path": "../../packages/studio/pages"
     },
     {
       "path": "../../packages/studio/protocol"
-    },
-    {
-      "path": "../../packages/core/engine"
     }
   ]
 }

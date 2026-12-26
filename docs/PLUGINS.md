@@ -240,7 +240,7 @@ export default defineBots([
 ]);
 ```
 
-Each bot in the list is one choice in "Who plays as" in the Studio, so levels are bots with different names, such as `Easy` for the game's own greedy player.
+Each bot in the list is one choice in each seat of a playtest in the Studio, so levels are bots with different names, such as `Easy` for the game's own greedy player.
 
 - `iterations` is the number of simulations for each move. More is stronger and slower. Choose it so that a move takes at most about two seconds.
 - `playout` chooses the moves of the quick matches. A policy that is better than random makes the search stronger with fewer simulations.

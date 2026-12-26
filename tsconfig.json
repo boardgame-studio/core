@@ -39,6 +39,8 @@
     { "path": "packages/renderer/kit-dom/test" },
     { "path": "packages/renderer/kit-pixi" },
     { "path": "packages/renderer/kit-pixi/test" },
+    { "path": "packages/studio/pages" },
+    { "path": "packages/studio/pages/test" },
     { "path": "packages/studio/protocol" },
     { "path": "packages/studio/protocol/test" },
     { "path": "plugins/board-graph" },

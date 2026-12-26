@@ -59,7 +59,7 @@ Options for create:
                    the client
 
 Options for build:
-  --out <folder>   Where the bundle goes. The default is .bgs/bundle in the game folder
+  --out <folder>   Where the bundle goes. The default is .bgs/<version>/build
   --patch, --minor, --major, --keep
                    What the build changes, instead of the question: a repair, something new, a game
                    that plays differently, or nothing. The new version goes to game.json. Without a

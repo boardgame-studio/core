@@ -11,6 +11,7 @@ import {
 } from '@boardgame-studio/runtime-batch';
 import { RANDOM_BOT } from '@boardgame-studio/sdk';
 import { getCodeVersion, isBundle, Problem } from '@boardgame-studio/studio-project';
+import { nameOfTime, NO_VERSION } from '@boardgame-studio/studio-protocol';
 import { buildGame } from '../build/build-game.js';
 import { loadBundle } from '../build/load-bundle.js';
 import { readAnalytics } from '../build/read-analytics.js';
@@ -51,8 +52,8 @@ export interface SimulateResult {
 
 const DEFAULT_MATCHES = 1000;
 /**
- * Builds a game, plays many matches of its bots, and keeps the report in `.bgs/reports` of the
- * game folder. Throws a `Problem` when no match can run.
+ * Builds a game, plays many matches of its bots, and keeps the report with the version of the game,
+ * such as in `.bgs/0.3.0/simulations`. Throws a `Problem` when no match can run.
  */
 export async function simulateGame(
   givenFolder: string,
@@ -61,7 +62,7 @@ export async function simulateGame(
   const { log = () => undefined, progress = () => undefined, signal, again } = options;
   const folder = path.resolve(givenFolder);
   const store = new ReportStore(folder);
-  const name = options.name ?? nameOf(new Date());
+  const name = options.name ?? nameOfTime(new Date());
   // Checked first: a name that is not possible must not cost a long run.
   await store.read(name).catch((error: unknown) => {
     // An older file with this name that nobody can read is replaced.
@@ -147,10 +148,11 @@ export async function simulateGame(
     },
     run.records,
   );
-  await store.write(name, report);
-  const page = await store.writePage(name, renderReportPage(report, settings));
+  const { version: played = NO_VERSION } = manifest;
+  await store.write(played, name, report);
+  const page = await store.writePage(played, name, renderReportPage(report, settings));
   if (earlier) log(compare(earlier, report));
-  return { report, name, files: { data: store.fileOf(name), page } };
+  return { report, name, files: { data: store.fileOf(played, name), page } };
 }
 
 function chooseBots(
@@ -186,14 +188,6 @@ function chooseBots(
     throw new Problem(`${game.name} needs ${range} players, but this is ${String(count)}.`);
   }
   return chosen.length > 1 ? [...chosen] : Array.from({ length: count }, () => first);
-}
-
-/** The time as a name that a file can have, such as `2026-12-23 17-05-09`. */
-function nameOf(date: Date): string {
-  const two = (value: number) => String(value).padStart(2, '0');
-  const day = [date.getFullYear(), two(date.getMonth() + 1), two(date.getDate())].join('-');
-  const time = [date.getHours(), date.getMinutes(), date.getSeconds()].map(two).join('-');
-  return `${day} ${time}`;
 }
 
 const randomSeed = () => Math.random().toString(36).slice(2, 10);

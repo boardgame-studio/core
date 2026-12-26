@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { copyGame, createFolder } from '../../../project/test/game-folder.js';
-import { startMatch, startStudio, useBrowser, type StudioPage } from './studio.js';
+import { choose, startMatch, startStudio, useBrowser, type StudioPage } from './studio.js';
 
 const open = useBrowser();
 
 /** Player 1 wins Tic-Tac-Toe in the top row. */
 async function playToTheEnd(studio: StudioPage): Promise<void> {
   const { page, game } = studio;
-  await page.getByLabel('Who plays as player 2').selectOption('Person');
+  await choose(page.getByLabel('Who plays as player 2'), 'You');
   await startMatch(studio);
   for (const [move, cell] of [0, 3, 1, 4, 2].entries()) {
     const player = (move % 2) + 1;
@@ -51,6 +51,6 @@ describe('the end of a match', () => {
     await page.getByRole('button', { name: 'Close replay' }).click();
     await playToTheEnd(studio);
     await end.getByRole('button', { name: 'New match' }).press('Enter');
-    await page.getByRole('button', { name: 'Start match' }).waitFor();
+    await page.getByRole('button', { name: 'Start the playtest' }).waitFor();
   });
 });

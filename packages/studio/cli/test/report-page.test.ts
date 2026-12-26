@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -132,18 +133,19 @@ describe('the store of reports', () => {
     const store = new ReportStore(folder);
     const report = await create({ matches: 5 });
     expect(await store.read('night')).toBeNull();
-    await store.write('night', report);
+    await store.write('0.1.0', 'night', report);
     expect((await store.list()).map(({ name }) => name)).toEqual(['night']);
     expect(await store.read('night')).toEqual(report);
-    await store.delete('night');
+    expect(existsSync(path.join(folder, '.bgs/0.1.0/simulations/night.json'))).toBe(true);
+    await store.delete('0.1.0', 'night');
     expect(await store.list()).toEqual([]);
   });
 
   it('explains a damaged file, and refuses names that lead elsewhere', async () => {
     const store = new ReportStore(folder);
-    await mkdir(path.join(folder, '.bgs/reports'), { recursive: true });
-    await writeFile(path.join(folder, '.bgs/reports/old.json'), '{"a":1}');
-    await writeFile(path.join(folder, '.bgs/reports/cut.json'), '{"a":');
+    await mkdir(path.join(folder, '.bgs/0.1.0/simulations'), { recursive: true });
+    await writeFile(path.join(folder, '.bgs/0.1.0/simulations/old.json'), '{"a":1}');
+    await writeFile(path.join(folder, '.bgs/0.1.0/simulations/cut.json'), '{"a":');
     await expect(store.read('old')).rejects.toThrow(/"old" cannot be read: .*not a simulation/);
     await expect(store.read('cut')).rejects.toThrow(/"cut" cannot be read/);
     await expect(store.read('../secret')).rejects.toThrow(/Use letters/);

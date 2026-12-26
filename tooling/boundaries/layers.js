@@ -40,6 +40,13 @@ export const layers = {
   // It also checks the modules of a game, and so knows the version of the renderer protocol.
   'studio-protocol': { platform: ['sdk', 'core-engine', 'renderer-protocol'], npm: [] },
 
+  // The page around a running game. The Studio app and `bgs dev` show it. What only one of them can
+  // do comes from outside (host.ts).
+  'studio-pages': {
+    platform: ['sdk', 'core-engine', 'studio-protocol'],
+    npm: ['react', 'react-dom', 'radix-ui', 'lucide-react'],
+  },
+
   // The model of a game project on disk: game.json, plugins, clients and the library of folders.
   // It runs in Node.js, and never loads the code of a game.
   'studio-project': {

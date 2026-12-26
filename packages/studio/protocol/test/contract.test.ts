@@ -20,7 +20,7 @@ describe('the contract with the Studio app', () => {
     // The messages have changed when this fails. Increase CONTRACT_VERSION if a game with the old
     // ones no longer works, and then write the new hash here.
     expect({ version: CONTRACT_VERSION, messages: messages.slice(0, 16) }).toEqual({
-      version: 3,
+      version: 4,
       messages: '834f06b9b390f8a1',
     });
   });

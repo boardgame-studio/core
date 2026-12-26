@@ -20,6 +20,7 @@ import {
   sendJson,
 } from './http.js';
 import { JobRunner, type JobType } from './jobs.js';
+import { listMatches } from './matches.js';
 import { SaveStore } from './saves.js';
 
 const IMAGE_TYPES: Readonly<Record<string, string>> = {
@@ -34,13 +35,15 @@ const IMAGE_TYPES: Readonly<Record<string, string>> = {
 export class StudioApi {
   readonly #project: GameSource;
   readonly #saves: SaveStore;
+  readonly #playtests: SaveStore;
   readonly #jobs: JobRunner;
   readonly #streams = new Set<ServerResponse>();
   #announcement: NodeJS.Timeout | null = null;
 
   constructor(project: GameSource, jobTypes: Readonly<Record<string, JobType<unknown>>> = {}) {
     this.#project = project;
-    this.#saves = new SaveStore(project.folder);
+    this.#saves = new SaveStore(project.folder, 'saves');
+    this.#playtests = new SaveStore(project.folder, 'playtests');
     this.#jobs = new JobRunner(jobTypes, (job) => {
       this.#send({ type: 'job-changed', job });
     });
@@ -53,8 +56,13 @@ export class StudioApi {
   async handle(request: IncomingMessage, response: ServerResponse): Promise<boolean> {
     if (!isApiRequest(request)) return false;
     await answerRequest(request, response, async ([resource = '', ...names]) => {
-      if (names.length > 1) throw notFound();
-      await this.#answer(`${request.method ?? ''} ${resource}`, names[0], request, response);
+      const [name, file, ...rest] = names;
+      const store = { saves: this.#saves, playtests: this.#playtests }[resource];
+      if (rest.length > 0) throw notFound();
+      if (name !== undefined && file !== undefined) {
+        if (!store) throw notFound();
+        await this.#answerFile(store, name, file, request, response);
+      } else await this.#answer(`${request.method ?? ''} ${resource}`, name, request, response);
     });
     return true;
   }
@@ -87,8 +95,14 @@ export class StudioApi {
         case 'GET assets':
           sendJson(response, 200, await this.#getAssets());
           return;
+        case 'GET builds':
+          sendJson(response, 200, this.#project.listBuilds());
+          return;
         case 'GET saves':
-          sendJson(response, 200, await this.#saves.list());
+          sendJson(response, 200, await listMatches(this.#saves));
+          return;
+        case 'GET playtests':
+          sendJson(response, 200, await listMatches(this.#playtests));
           return;
         case 'GET jobs':
           sendJson(response, 200, this.#jobs.list());
@@ -106,20 +120,6 @@ export class StudioApi {
       throw notFound();
     }
     switch (route) {
-      case 'GET saves': {
-        const json = await this.#saves.read(name);
-        if (json === null) throw new HttpError(404, `There is no save "${name}".`);
-        send(response, 200, json);
-        return;
-      }
-      case 'PUT saves':
-        await this.#saves.write(name, await readJson(request));
-        response.writeHead(204).end();
-        return;
-      case 'DELETE saves':
-        await this.#saves.delete(name);
-        response.writeHead(204).end();
-        return;
       case 'GET guides': {
         const guide = this.#project.manifest.guides[Number(name)];
         if (!/^\d+$/.test(name) || !guide) throw new HttpError(404, `There is no guide ${name}.`);
@@ -132,6 +132,32 @@ export class StudioApi {
         return;
       case 'DELETE jobs':
         if (!this.#jobs.cancel(name)) throw new HttpError(404, 'There is no such job.');
+        response.writeHead(204).end();
+        return;
+    }
+    throw notFound();
+  }
+
+  async #answerFile(
+    store: SaveStore,
+    version: string,
+    name: string,
+    request: IncomingMessage,
+    response: ServerResponse,
+  ): Promise<void> {
+    switch (request.method) {
+      case 'GET': {
+        const json = await store.read(version, name);
+        if (json === null) throw new HttpError(404, `There is no match "${name}".`);
+        send(response, 200, json);
+        return;
+      }
+      case 'PUT':
+        await store.write(version, name, await readJson(request));
+        response.writeHead(204).end();
+        return;
+      case 'DELETE':
+        await store.delete(version, name);
         response.writeHead(204).end();
         return;
     }
