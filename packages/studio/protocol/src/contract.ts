@@ -7,7 +7,13 @@ import { z } from '@boardgame-studio/sdk';
  * Both sides must have the same one. Increase it when a game from before no longer works with the
  * app, or the other way round.
  */
-export const CONTRACT_VERSION = 4;
+export const CONTRACT_VERSION = 5;
+
+/**
+ * The file descriptor of `bgs serve` with its connections. The app opens a session of HTTP/2 there,
+ * and one stream (`CONNECT`) for each connection to its port.
+ */
+export const SERVE_CHANNEL = 3;
 
 const lineSchema = z.object({ source: z.literal('bgs serve'), contract: z.int() });
 

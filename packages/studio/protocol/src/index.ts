@@ -44,7 +44,13 @@ export {
   type SaveInfo,
   type ServerEvent,
 } from './api.js';
-export { CONTRACT_VERSION, readServedGame, writeServedGame, type ServedGame } from './contract.js';
+export {
+  CONTRACT_VERSION,
+  readServedGame,
+  SERVE_CHANNEL,
+  writeServedGame,
+  type ServedGame,
+} from './contract.js';
 export {
   createOptionForm,
   type OptionChoice,

@@ -103,6 +103,7 @@ What the tools make for a game is in `.bgs` in its folder, sorted by the `versio
 | `.bgs/0.3.0/playtests`   | Each playtest, as it was left or as it ended                             |
 | `.bgs/0.3.0/saves`       | The matches that you saved under a name                                  |
 | `.bgs/0.3.0/simulations` | The reports of `bgs simulate`, and their pages when it ran with `--page` |
+| `.bgs/cache`             | What the server of the game prepared, for a faster start                 |
 
 The lists of the Studio show the files of all versions. Delete the folder of a version when you no longer need it.
 
@@ -183,7 +184,7 @@ To work on the Studio with the reference games, clone [boardgame-studio/games](h
 
 `bgs serve` runs one game for the Studio app, which starts the `bgs` that is installed in the game. It does not read or change the list of your games.
 
-- It uses any free port, or the one of `--port`.
+- It opens no port, so that it can run in a sandbox. The app holds the port, names it with `--port`, and passes each connection as a stream of HTTP/2 through a pipe, the file descriptor 3.
 - It prints one line of JSON when the game is ready. `readServedGame` of `@boardgame-studio/studio-protocol` reads it, and says when the app and the game do not fit together.
 - It stops when its standard input ends. So it also ends when the app crashes, and a script must keep the input open.
 

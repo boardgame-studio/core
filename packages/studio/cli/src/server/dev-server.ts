@@ -1,16 +1,22 @@
 import { existsSync } from 'node:fs';
+import {
+  createServer as createHttpServer,
+  type IncomingMessage,
+  type ServerResponse,
+} from 'node:http';
 import path from 'node:path';
+import type { Duplex } from 'node:stream';
 import { createServer, normalizePath, searchForWorkspaceRoot, type ViteDevServer } from 'vite';
 import { gamePeers } from '../build/game-peers.js';
 import { createGamePlugin, PAGES } from './game-plugin.js';
 import { OpenProject, type Project } from '@boardgame-studio/studio-project';
 import { StudioApi } from './api.js';
 import { createProjectSource } from './game-source.js';
-import { GAME_SERVER_HOST } from './forward.js';
 
 export interface DevServer {
-  /** The Studio forwards to this port. Nobody else uses it. */
-  readonly port: number;
+  answer(request: IncomingMessage, response: ServerResponse): void;
+  /** Connects a websocket, such as the one that loads the game again after a change. */
+  connect(request: IncomingMessage, socket: Duplex, head: Buffer): void;
   close(): Promise<void>;
 }
 
@@ -19,7 +25,7 @@ export interface DevServerOptions {
   readonly studioPort: number;
 }
 
-/** Starts the server of one game. Only the Studio uses it, and only this computer can reach it. */
+/** Starts the server of one game. It has no port: the Studio gives it the requests. */
 export async function startDevServer(
   project: Project,
   { studioPort }: DevServerOptions,
@@ -27,10 +33,14 @@ export async function startDevServer(
   const { folder, manifest } = project;
   const openProject = new OpenProject(project);
   const api = new StudioApi(createProjectSource(openProject));
+  // It never listens. Vite finds the websockets here.
+  const sockets = createHttpServer();
   const server: ViteDevServer = await createServer({
     // The game has no Vite config of its own, also when another tool left one in its folder.
     configFile: false,
     root: folder,
+    // Not in `node_modules`: the games of a repository would share it, and a sandbox protects it.
+    cacheDir: path.join(folder, '.bgs/cache'),
     appType: 'custom',
     clearScreen: false,
     logLevel: 'warn',
@@ -44,13 +54,11 @@ export async function startDevServer(
       dedupe: ['@boardgame-studio/sdk', '@boardgame-studio/renderer-protocol'],
     },
     server: {
-      host: GAME_SERVER_HOST,
-      // Any free port.
-      port: 0,
+      middlewareMode: true,
       // The Studio shows mistakes in the code.
       hmr: { overlay: false },
       // The page reaches this server through the Studio.
-      ws: { clientPort: studioPort },
+      ws: { clientPort: studioPort, server: sockets },
       fs: { allow: [searchForWorkspaceRoot(folder), PAGES] },
       watch: { ignored: ['**/.bgs/**'] },
     },
@@ -68,16 +76,26 @@ export async function startDevServer(
       ].flat(),
     },
   });
-  await server.listen();
-  const address = server.httpServer?.address();
-  if (typeof address !== 'object' || !address)
-    throw new Error('The server of the game has no port.');
+  return toDevServer(server, sockets, api);
+}
+
+/** Makes a server from its parts, without a port. */
+export function toDevServer(
+  vite: ViteDevServer,
+  sockets: ReturnType<typeof createHttpServer>,
+  api: StudioApi,
+): DevServer {
   return {
-    port: address.port,
+    answer: (request, response) => {
+      vite.middlewares(request, response);
+    },
+    connect: (request, socket, head) => {
+      sockets.emit('upgrade', request, socket, head);
+    },
     close: () => {
-      // Open event streams would keep the server alive.
+      // Open event streams would keep the Studio alive.
       api.close();
-      return server.close();
+      return vite.close();
     },
   };
 }

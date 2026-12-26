@@ -1,9 +1,12 @@
-import type { IncomingMessage, ServerResponse } from 'node:http';
+import {
+  createServer as createHttpServer,
+  type IncomingMessage,
+  type ServerResponse,
+} from 'node:http';
 import { createServer, searchForWorkspaceRoot, type Plugin, type ViteDevServer } from 'vite';
 import { toGameManifest, type Bundle } from '@boardgame-studio/studio-project';
 import { StudioApi } from './api.js';
-import type { DevServer, DevServerOptions } from './dev-server.js';
-import { GAME_SERVER_HOST } from './forward.js';
+import { toDevServer, type DevServer, type DevServerOptions } from './dev-server.js';
 import {
   BOT_WORKER,
   createHtml,
@@ -24,6 +27,7 @@ export async function startBundleServer(
   { studioPort }: DevServerOptions,
 ): Promise<DevServer> {
   const api = new StudioApi(createBundleSource(bundle));
+  const sockets = createHttpServer();
   const server: ViteDevServer = await createServer({
     configFile: false,
     root: bundle.folder,
@@ -32,10 +36,9 @@ export async function startBundleServer(
     logLevel: 'warn',
     plugins: [createBundlePlugin(bundle, api)],
     server: {
-      host: GAME_SERVER_HOST,
-      port: 0,
+      middlewareMode: true,
       hmr: { overlay: false },
-      ws: { clientPort: studioPort },
+      ws: { clientPort: studioPort, server: sockets },
       fs: { allow: [bundle.folder, PAGES, searchForWorkspaceRoot(PAGES)] },
       // A bundle does not change.
       watch: null,
@@ -43,18 +46,7 @@ export async function startBundleServer(
     // The bundle holds its packages, and the page finds the SDK of this command when it starts.
     optimizeDeps: { noDiscovery: true, include: [] },
   });
-  await server.listen();
-  const address = server.httpServer?.address();
-  if (typeof address !== 'object' || !address) {
-    throw new Error('The server of the bundle has no port.');
-  }
-  return {
-    port: address.port,
-    close: () => {
-      api.close();
-      return server.close();
-    },
-  };
+  return toDevServer(server, sockets, api);
 }
 
 /** The modules that the page of the game imports, made from the manifest of the bundle. */

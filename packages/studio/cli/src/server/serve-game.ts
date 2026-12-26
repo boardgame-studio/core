@@ -1,4 +1,4 @@
-import type { Readable } from 'node:stream';
+import type { Duplex, Readable } from 'node:stream';
 import { Problem, PLATFORM_VERSION, type SettingsStore } from '@boardgame-studio/studio-project';
 import { readGamePage, writeServedGame } from '@boardgame-studio/studio-protocol';
 import { startStudioServer } from './studio-server.js';
@@ -8,6 +8,9 @@ import { startStudioServer } from './studio-server.js';
  * line when the game is ready (`readServedGame` of `studio-protocol`), and returns when the server
  * has stopped.
  *
+ * It opens no port, because it can run in a sandbox. The app holds the port, and passes each
+ * connection through `channel`.
+ *
  * It stops when `input` ends. The app holds the other side, so the server also ends when the app
  * crashes. The app keeps the list of games, so this one neither reads nor changes the list of
  * `bgs studio`.
@@ -16,12 +19,14 @@ export async function serveGame(
   game: { readonly folder: string; readonly name: string },
   {
     port,
+    channel,
     settings,
     input,
     print,
   }: {
-    /** 0 takes a free one. The next free port is used when this one is busy. */
+    /** The port of the app, which is part of all addresses. */
     readonly port: number;
+    readonly channel: Duplex;
     readonly settings: SettingsStore;
     readonly input: Readable;
     readonly print: (line: string) => void;
@@ -34,7 +39,7 @@ export async function serveGame(
       });
   });
   input.resume();
-  const studio = await startStudioServer(NO_LIBRARY, { port, settings });
+  const studio = await startStudioServer(NO_LIBRARY, { port, channel, settings });
   try {
     const page = new URL(await studio.openGame(game.folder));
     const id = readGamePage(page.pathname);

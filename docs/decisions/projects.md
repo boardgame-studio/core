@@ -40,12 +40,13 @@ The Studio becomes an Electron app in a repository of its own, for people who co
 - **One Studio for all games.** It keeps a list of folders in the home folder of the developer.
 - **Each game brings its own tools.** The Studio starts the `bgs` that is installed in the game, so a game keeps working with the version of the core that it was made with. It runs with the Node.js inside Electron, so nobody has to install one to use the Studio.
 - **The app and the game have the same contract.** `studio-protocol` has one version number for the line of `bgs serve`, the messages and the local API. When the numbers differ, the app says which side to update. It does not support older contracts before the first public release.
+- **`bgs serve` opens no port.** Its connections come through a pipe from the app, so it can run in a sandbox without any network.
 - **`bgs serve` ends with the app,** also after a crash: it runs as long as its standard input is open.
 - **It has only a small code editor, and needs no git.** The editor is for small changes, and it shows what the AI changed. For more, the Studio opens the game in VS Code or Cursor. It also shows guides and 3D models, and has buttons for the scripts of the game.
-- **A game has no internet there.** Its page reaches only its own files, and not the other programs on the computer. This locks the page only: a build, a test or a simulation runs the code of the game with the permissions of the designer.
+- **A game has no internet there.** Its page reaches only its own files, and not the other programs on the computer. Builds, tests, simulations and `bgs serve` run in a sandbox of the app, where the system has one.
 - **An AI agent works in the folder of the game,** with the designer's own key. It shows each change, and the designer can undo it.
 - **It works without a network,** apart from installing packages, uploads and the AI.
-- **It asks before it opens a folder that it did not make.** Games of other people are for the platform, which has a sandbox.
+- **Without a sandbox, it asks before it opens a folder.** An upload runs outside the sandbox, so it asks before the first one everywhere. Games of other people are for the platform, which has a sandbox.
 
 These hold for the Studio in the browser, and the app keeps what they protect:
 
