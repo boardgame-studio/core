@@ -1,5 +1,12 @@
 # @boardgame-studio/runtime-remote
 
+## 0.1.0-next.33
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @boardgame-studio/renderer-protocol@0.1.0-next.33
+
 ## 0.1.0-next.32
 
 ### Patch Changes
