@@ -1,5 +1,18 @@
 # @boardgame-studio/studio-protocol
 
+## 0.1.0-next.29
+
+### Minor Changes
+
+- [#177](https://github.com/boardgame-studio/core/pull/177) [`4231057`](https://github.com/boardgame-studio/core/commit/42310579f47e17423e94a9d6eb020d276fe2e824) Thanks [@maleksandar](https://github.com/maleksandar)! - A row in the lists of matches opens to show the numbers of its match: turns, moves, scores, and what the game tracks. The Studio plays the match again with its build for it.
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @boardgame-studio/core-engine@0.1.0-next.29
+  - @boardgame-studio/renderer-protocol@0.1.0-next.29
+  - @boardgame-studio/sdk@0.1.0-next.29
+
 ## 0.1.0-next.28
 
 ### Patch Changes
