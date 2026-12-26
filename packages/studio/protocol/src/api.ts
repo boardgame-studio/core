@@ -20,6 +20,7 @@ import type { Seat } from './messages.js';
  * | `playtests/<v>/<name>`   | `GET`, `PUT` and `DELETE` as for `saves`        |
  * | `GET simulations`        | `SimulationInfo[]`, the newest first            |
  * | `simulations/<v>/<name>` | `GET` a `SimulationResult`, or `DELETE` it      |
+ * | `GET simulations/<v>/<name>/matches/<index>` | A match of it, played again, as the JSON of a save |
  * | `GET jobs`               | `Job[]`                                         |
  * | `POST jobs`              | Starts a `JobRequest`, and answers with a `Job` |
  * | `DELETE jobs/<id>`       | Cancels the job                                 |

@@ -19,7 +19,8 @@ import { createGame } from './create/create-game.js';
 import { playGame } from './play/play-game.js';
 import { buildGame } from './build/build-game.js';
 import { changeOf, chooseVersion, findBreak, terminalQuestion } from './build/choose-version.js';
-import { describeReport, simulateGame } from './simulate/simulate-game.js';
+import { writeSimulationProgress } from '@boardgame-studio/studio-protocol';
+import { describeProgress, describeReport, simulateGame } from './simulate/simulate-game.js';
 import { keepUploadKey } from './upload/login.js';
 import { findPlatform } from './upload/platform.js';
 import { findBuild, uploadBuild } from './upload/upload-build.js';
@@ -83,7 +84,7 @@ Options for simulate:
   --again <name>   Run the experiment of this report again, and say whether it went the same
   --workers <number>  How many matches at the same time. The default is one for each processor core
   --timeout <seconds>  Stop a match after this time. The default is 300
-  --progress       Write how far the run is as lines, for a program that reads them
+  --progress       Write how far each thread is as lines of JSON, for a program that reads them
   --upload         Send the report to the Simulation Lab of the platform when the run ends
   It ends with the code 1 when a match failed
 
@@ -231,9 +232,9 @@ async function simulate(folder: string, values: ReturnType<typeof parse>['values
         console.log(line);
       },
       // A log file does not need a line for each step.
-      progress: (text) => {
-        if (values.progress) console.log(`Progress: ${text}`);
-        else if (live) process.stdout.write(`\r\u001b[K${text}`);
+      progress: (now) => {
+        if (values.progress) console.log(writeSimulationProgress(now));
+        else if (live) process.stdout.write(`\r\u001b[K${describeProgress(now)}`);
       },
     });
   } finally {

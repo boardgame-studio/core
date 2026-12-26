@@ -974,6 +974,31 @@ legend {
   align-items: center;
 }
 
+/* What a control does, as a color. The names are in tool-button.tsx. */
+.tool[data-tone] {
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 12%, var(--surface));
+  border-color: color-mix(in srgb, var(--tone) 38%, var(--surface));
+}
+.tool[data-tone]:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--tone) 22%, var(--surface));
+}
+.tool[data-tone='go'] {
+  --tone: var(--ok);
+}
+.tool[data-tone='hold'] {
+  --tone: var(--play);
+}
+.tool[data-tone='step'] {
+  --tone: var(--accent);
+}
+.tool[data-tone='again'] {
+  --tone: var(--lab);
+}
+.tool[data-tone='leave'] {
+  --tone: var(--problem);
+}
+
 .tool.icon-only {
   justify-content: center;
   width: 44px;
@@ -983,6 +1008,25 @@ legend {
 
 .side.collapsed {
   width: auto;
+}
+
+.side.collapsed .replay-buttons {
+  flex-flow: column;
+}
+
+.side.collapsed .replay-bar {
+  padding: 10px 8px;
+}
+
+.replay-place {
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.replay-place span {
+  display: block;
+  color: var(--quiet);
 }
 
 .side.collapsed .toolbar {

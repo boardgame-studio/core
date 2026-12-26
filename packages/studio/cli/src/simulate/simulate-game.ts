@@ -11,7 +11,7 @@ import {
 } from '@boardgame-studio/runtime-batch';
 import { RANDOM_BOT } from '@boardgame-studio/sdk';
 import { getCodeVersion, isBundle, Problem } from '@boardgame-studio/studio-project';
-import { nameOfTime, NO_VERSION } from '@boardgame-studio/studio-protocol';
+import { NO_VERSION, type SimulationProgress } from '@boardgame-studio/studio-protocol';
 import { buildGame } from '../build/build-game.js';
 import { loadBundle } from '../build/load-bundle.js';
 import { readAnalytics } from '../build/read-analytics.js';
@@ -39,8 +39,8 @@ export interface SimulateOptions {
   readonly again?: string | undefined;
   readonly signal?: AbortSignal | undefined;
   readonly log?: (line: string) => void;
-  /** Shows how far the run is. A new text replaces the one before. */
-  readonly progress?: (text: string) => void;
+  /** Called before the first match, and then while the matches run. */
+  readonly progress?: (progress: SimulationProgress) => void;
 }
 
 export interface SimulateResult {
@@ -62,7 +62,7 @@ export async function simulateGame(
   const { log = () => undefined, progress = () => undefined, signal, again } = options;
   const folder = path.resolve(givenFolder);
   const store = new ReportStore(folder);
-  const name = options.name ?? nameOfTime(new Date());
+  const name = options.name ?? (await store.nameOf(new Date()));
   // Checked first: a name that is not possible must not cost a long run.
   await store.read(name).catch((error: unknown) => {
     // An older file with this name that nobody can read is replaced.
@@ -116,15 +116,15 @@ export async function simulateGame(
       ...(options.workers === undefined ? {} : { workers: options.workers }),
       ...(options.timeout === undefined ? {} : { matchTimeout: options.timeout * 1000 }),
       ...(signal === undefined ? {} : { signal }),
-      onProgress: (done, { failure }) => {
-        if (failure) failed += 1;
+      onProgress: (threads, record) => {
+        if (record?.failure) failed += 1;
+        const { matches } = experiment;
+        const done = threads.reduce((sum, count) => sum + count, 0);
         const now = performance.now();
-        if (now - shown < 100 && done < experiment.matches) return;
+        if (now - shown < 100 && done < matches) return;
         shown = now;
-        const left = ((now - start) / done) * (experiment.matches - done);
-        progress(
-          `${format(done)} of ${format(experiment.matches)} matches, ${percent(done / experiment.matches)}${failed > 0 ? `, ${format(failed)} failed` : ''}${left > 2000 ? `, about ${duration(left)} left` : ''}`,
-        );
+        const left = done === 0 ? null : ((now - start) / done) * (matches - done);
+        progress({ done, matches, failed, left, threads });
       },
     },
   );
@@ -191,6 +191,16 @@ function chooseBots(
 }
 
 const randomSeed = () => Math.random().toString(36).slice(2, 10);
+
+/** Such as `40 of 1,000 matches, 4.0%, about 20 seconds left`. */
+export function describeProgress({ done, matches, failed, left }: SimulationProgress): string {
+  return [
+    `${format(done)} of ${format(matches)} matches`,
+    percent(done / matches),
+    ...(failed > 0 ? [`${format(failed)} failed`] : []),
+    ...(left !== null && left > 2000 ? [`about ${duration(left)} left`] : []),
+  ].join(', ');
+}
 
 function duration(ms: number): string {
   const seconds = Math.round(ms / 1000);

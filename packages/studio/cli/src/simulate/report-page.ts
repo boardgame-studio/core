@@ -2,6 +2,7 @@ import {
   createView,
   drawChart,
   escape,
+  findKeyMatches,
   format,
   percent,
   plural,
@@ -28,7 +29,7 @@ export function renderReportPage(report: SimulationReport, settings?: AnalyticsS
   const sections = [
     ...createView(view, settings).map(({ title, cards }) => section(title, ...cards.map(card))),
     section('Metrics that broke', metricProblems(report)),
-    section('Matches to look at', notable(report), failures(report)),
+    section('Matches to look at', keyMatches(report), failures(report)),
     definitions(report),
   ];
 
@@ -122,37 +123,25 @@ function metricProblems({ metrics, summary }: SimulationReport): string {
   )}</article>`;
 }
 
+const REASONS = {
+  quickest: 'Quickest',
+  longest: 'Longest',
+  closest: 'Closest',
+  clearest: 'Clearest win',
+};
+
 /** Matches at the ends of the scale, which a designer may want to replay. */
-function notable({ matches }: SimulationReport): string {
-  const finished = matches.filter(({ winners }) => winners !== null);
-  if (finished.length === 0) return '';
-  const gap = ({ scores, winners }: (typeof matches)[number]) => {
-    const known = scores ?? [];
-    const best = known.find((score, seat) => winners?.includes(seat) && score !== null);
-    const others = known.filter((score, seat) => !winners?.includes(seat) && score !== null);
-    return typeof best === 'number' && others.length > 0
-      ? Math.min(...others.map((score) => Math.abs((score ?? 0) - best)))
-      : null;
-  };
-  const extreme = (valueOf: (match: (typeof matches)[number]) => number | null, sign: 1 | -1) =>
-    finished.reduce<{ match: (typeof matches)[number]; value: number } | null>((found, match) => {
-      const value = valueOf(match);
-      if (value === null || (found && sign * value <= sign * found.value)) return found;
-      return { match, value };
-    }, null);
-  const rows = (
-    [
-      ['Shortest', extreme(({ turns }) => turns, -1), 'turn', 'turns'],
-      ['Longest', extreme(({ turns }) => turns, 1), 'turn', 'turns'],
-      ['Closest', extreme(gap, -1), 'point apart', 'points apart'],
-      ['Clearest', extreme(gap, 1), 'point apart', 'points apart'],
-    ] as const
-  ).flatMap(([name, found, one, many]) =>
-    found
-      ? [[name, String(found.match.index), found.match.seed, plural(found.value, one, many)]]
-      : [],
-  );
-  return `<article><h3>Unusual matches</h3><p>The same seed and bots give the same match again.</p>${table({ head: ['', 'Match', 'Seed', ''], rows })}</article>`;
+function keyMatches({ matches }: SimulationReport): string {
+  const found = findKeyMatches(matches);
+  if (found.length === 0) return '';
+  const rows = found.map(({ reasons, match: { index, seed, turns }, gap }) => [
+    reasons.map((reason) => REASONS[reason]).join(', '),
+    String(index),
+    seed,
+    turns === null ? '' : plural(turns, 'turn'),
+    gap === null ? '' : plural(gap, 'point apart', 'points apart'),
+  ]);
+  return `<article><h3>Key matches</h3><p>The same seed and bots give the same match again.</p>${table({ head: ['', 'Match', 'Seed', 'Length', 'End'], rows })}</article>`;
 }
 
 function failures({ matches, summary }: SimulationReport): string {

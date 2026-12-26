@@ -83,6 +83,9 @@ export function createGameApi(id: string, played: string) {
     simulations: {
       list: () => request('GET', `${own}simulations`) as Promise<SimulationInfo[]>,
       read: (key: SaveKey) => request('GET', simulationOf(key)) as Promise<SimulationResult>,
+      /** Plays a match of it again, by its number from 0, and gives it as the file of a match. */
+      playAgain: (key: SaveKey, index: number) =>
+        request('GET', `${simulationOf(key)}/matches/${index}`),
       delete: async (key: SaveKey): Promise<void> => {
         await request('DELETE', simulationOf(key));
       },

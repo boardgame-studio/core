@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import path from 'node:path';
@@ -282,6 +282,44 @@ describe('simulations', () => {
     expect((await request('GET', 'simulations/..%2f/first')).status).toBeGreaterThan(399);
     expect((await request('DELETE', 'simulations/0.0.0/first')).status).toBe(204);
     expect(existsSync(path.join(folder, '.bgs/0.0.0/simulations/first.html'))).toBe(false);
+  }, 60_000);
+});
+
+describe('a match of a simulation', () => {
+  it('is played again with the build that played it', async () => {
+    const { folder, request } = await start({ name: 'tic-tac-toe' });
+    const { report } = await simulateGame(folder, { matches: 4, workers: 1, name: 'first' });
+    const at = (index: number | string) => `simulations/0.0.0/first/matches/${index}`;
+    const { status, body } = await request('GET', at(1));
+    expect(status).toBe(200);
+    const { commands, seed, winners } = report.matches[1] ?? {};
+    expect(body).toMatchObject({
+      seed,
+      revision: commands,
+      // The bots change seats after each match.
+      seats: [
+        { name: 'Random 2', bot: 'Random' },
+        { name: 'Random 1', bot: 'Random' },
+      ],
+      winners: winners?.map((seat) => `p${seat + 1}`),
+    });
+    expect((await request('GET', at(4))).status).toBe(404);
+    expect((await request('GET', at('x'))).status).toBe(404);
+    expect((await request('DELETE', at(1))).status).toBe(404);
+    expect((await request('GET', 'simulations/0.0.0/other/matches/1')).status).toBe(404);
+
+    const file = path.join(folder, 'core/src/rules/index.ts');
+    writeFileSync(file, `${readFileSync(file, 'utf8')}\nexport const changed = 'yes';\n`);
+    await simulateGame(folder, { matches: 1, workers: 1, name: 'second' });
+    expect(await request('GET', at(1))).toMatchObject({
+      status: 409,
+      body: { message: expect.stringContaining('has other code now') as string },
+    });
+    rmSync(path.join(folder, '.bgs/0.0.0/build'), { recursive: true });
+    expect(await request('GET', at(1))).toMatchObject({
+      status: 409,
+      body: { message: expect.stringContaining('is gone') as string },
+    });
   }, 60_000);
 });
 
