@@ -193,9 +193,8 @@ async function watchReplay({ page }) {
 
 async function useThePixiClient(studio) {
   const { page, game } = studio;
-  // Closing the replay leaves it, as "Leave match" leaves a match.
+  // The match waited while the replay was open, and goes on.
   await page.getByRole('button', { name: 'Close replay' }).click();
-  await page.getByRole('button', { name: 'Continue Two rolls' }).press('Enter');
   await page.getByText('Move 3:').waitFor();
   await choose(page.getByLabel('Renderer'), 'Pixi');
   // The Pixi client says whose turn it is on its canvas, and to screen readers.
