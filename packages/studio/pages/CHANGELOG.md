@@ -1,5 +1,16 @@
 # @boardgame-studio/studio-pages
 
+## 0.1.0-next.28
+
+### Patch Changes
+
+- [#174](https://github.com/boardgame-studio/core/pull/174) [`aed5760`](https://github.com/boardgame-studio/core/commit/aed5760dda4eb4ffcd603b657791b009a7a80d21) Thanks [@maleksandar](https://github.com/maleksandar)! - The dropdowns beside a match open above the tools again, on a page that uses `tools.css`.
+- Updated dependencies []:
+  - @boardgame-studio/core-engine@0.1.0-next.28
+  - @boardgame-studio/runtime-batch@0.1.0-next.28
+  - @boardgame-studio/sdk@0.1.0-next.28
+  - @boardgame-studio/studio-protocol@0.1.0-next.28
+
 ## 0.1.0-next.27
 
 ### Patch Changes
