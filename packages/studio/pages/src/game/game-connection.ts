@@ -90,6 +90,8 @@ export class GameConnection {
   #openPings: number | null = null;
   /** What applies as soon as the game page has started the match. */
   #next: Pick<GameState, 'settings' | 'viewer' | 'playtest'> | null = null;
+  /** The match that the page was asked for, until it answers. A page that still loads hears nothing. */
+  #asked: ToGame | null = null;
   /** Waits for the answers to commands. */
   readonly #waiting = new Map<number, (problem: CommandProblem | null) => void>();
   #lastCommand = 0;
@@ -181,7 +183,7 @@ export class GameConnection {
     const from = saved && ({ saved, how: 'load' } as const);
     this.#next = { settings, viewer: null, playtest };
     // A computer player must not move before the developer has seen the loaded position.
-    this.#send({
+    this.#ask({
       type: 'start',
       settings,
       from,
@@ -217,7 +219,7 @@ export class GameConnection {
     }
     const from = match && ({ saved: match.saved, how: 'repeat' } as const);
     this.#next = { settings, viewer, playtest };
-    this.#send({
+    this.#ask({
       type: 'start',
       settings,
       from,
@@ -250,7 +252,7 @@ export class GameConnection {
     const { settings, viewer, playtest, saved, isPaused } = waiting;
     this.#next = { settings, viewer, playtest };
     this.#change({ isReturning: true });
-    this.#send({
+    this.#ask({
       type: 'start',
       settings,
       // As after a change of the code, which can have come during the replay.
@@ -270,7 +272,7 @@ export class GameConnection {
   ): void {
     this.#player.stop();
     this.#next = { settings, viewer, playtest: null };
-    this.#send({
+    this.#ask({
       type: 'replay',
       settings,
       saved,
@@ -326,6 +328,7 @@ export class GameConnection {
     if (!isReplay) this.#shelf.waiting = null;
     this.#player.stop();
     this.#next = null;
+    this.#asked = null;
     this.#change({ settings: null, playtest: null, ...NO_MATCH });
     this.#send({ type: 'leave' });
     if (isReplay) this.#takeBack();
@@ -335,6 +338,8 @@ export class GameConnection {
   replacePage(): void {
     // The browser would run a new page of the same website in the process that is stuck.
     this.#pageNumber++;
+    // The match that made the page stuck would do it again.
+    this.#asked = null;
     this.#change({ url: this.#getUrl(), isStuck: false });
   }
 
@@ -364,13 +369,15 @@ export class GameConnection {
           notices: [],
           failure: null,
         });
+        if (this.#asked) this.#send(this.#asked);
         // The page was loaded again during a match, because the code has changed.
-        if (settings) this.resume();
+        else if (settings) this.resume();
         else this.#takeBack();
         return;
       case 'started':
         if (this.#next) this.#change({ ...this.#next, ...NO_MATCH, isReturning: false });
         this.#next = null;
+        this.#asked = null;
         return;
       case 'match':
         // It can be a late message of a match that the developer has left already.
@@ -378,6 +385,7 @@ export class GameConnection {
         return;
       case 'refused':
         this.#next = null;
+        this.#asked = null;
         // The match from before goes on, so nothing waits.
         if (message.hasMatch) this.#shelf.waiting = null;
         this.#change({
@@ -390,6 +398,7 @@ export class GameConnection {
         this.#change({ notices: [...this.#state.notices, message.message] });
         return;
       case 'failed':
+        this.#asked = null;
         this.#change({ failure: { message: message.message, stack: message.stack } });
         return;
       case 'answer':
@@ -401,6 +410,12 @@ export class GameConnection {
         return;
       case 'pong':
     }
+  }
+
+  /** Asks for a match. The page gets it again when it has loaded, if it could not hear it. */
+  #ask(message: ToGame): void {
+    this.#asked = message;
+    this.#send(message);
   }
 
   #send(message: ToGame): void {
