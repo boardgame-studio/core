@@ -4,14 +4,14 @@ import {
   getEntryEvents,
   getPlayerUpdate,
   getViewers,
+  MoveLog,
   replayMatch,
+  SightFinder,
   viewOf,
   type Replay,
 } from '@boardgame-studio/core-engine';
 import type { MatchPosition, MatchReport, ToGame } from '@boardgame-studio/studio-protocol';
 import { colorSeats, describeLesson, type MatchTableOptions } from './match-table.js';
-import { MoveLog } from './move-log.js';
-import { SightFinder } from './sights.js';
 
 export type ReplayMessage = Extract<ToGame, { type: 'replay' }>;
 

@@ -43,7 +43,7 @@ export const layers = {
   // The page around a running game. The Studio app and `bgs dev` show it. What only one of them can
   // do comes from outside (host.ts).
   'studio-pages': {
-    platform: ['sdk', 'core-engine', 'studio-protocol'],
+    platform: ['sdk', 'core-engine', 'runtime-batch', 'studio-protocol'],
     npm: ['react', 'react-dom', 'radix-ui', 'lucide-react'],
   },
 

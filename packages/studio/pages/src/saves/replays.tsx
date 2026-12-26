@@ -6,6 +6,8 @@ import { useMatches } from './use-matches.js';
 import { Select } from '../select.js';
 
 const ALL = '';
+/** The filter stays while the designer watches one of them, or is on another page. */
+const FILTER = 'bgs:replays:build';
 
 /** All matches in files, finished or not, to watch them again. */
 export function Replays({
@@ -23,7 +25,7 @@ export function Replays({
 }) {
   const id = useId();
   const { matches, error, open, remove } = useMatches(version);
-  const [chosen, setChosen] = useState(ALL);
+  const [chosen, setChosen] = useState(() => sessionStorage.getItem(FILTER) ?? ALL);
   const versions = [...new Set(matches?.map((match) => match.version))].sort((a, b) =>
     b.localeCompare(a, 'en', { numeric: true }),
   );
@@ -56,7 +58,10 @@ export function Replays({
                 { value: ALL, label: 'All builds' },
                 ...versions.map((version) => ({ value: version, label: version })),
               ]}
-              onChange={setChosen}
+              onChange={(next) => {
+                sessionStorage.setItem(FILTER, next);
+                setChosen(next);
+              }}
             />
           </div>
         )}

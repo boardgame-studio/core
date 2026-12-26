@@ -2,13 +2,24 @@ import {
   describeEventByDefault,
   type DescribeEvent,
   type GameCommand,
+  type GameDefinition,
   type GameEvent,
+  type PlayerId,
 } from '@boardgame-studio/sdk';
-import { eventsOf, type HistoryEntry } from '@boardgame-studio/core-engine';
-import type { LogEntry } from '@boardgame-studio/studio-protocol';
-import type { AnyGame } from './game-modules.js';
+import type { HistoryEntry } from './history.js';
+import { eventsOf } from './player-update.js';
 
+type AnyGame = GameDefinition<unknown, GameCommand, GameEvent, unknown, unknown, GameEvent>;
 type Entry = HistoryEntry<GameCommand, GameEvent>;
+
+/** One command or timeout, as one player may read it. */
+export interface MoveLogEntry {
+  readonly revision: number;
+  /** The player who sent the command, or `null` for a timeout. */
+  readonly player: PlayerId | null;
+  /** One sentence for each event that the viewer sees, in the words of the game. */
+  readonly lines: string[];
+}
 
 /**
  * Writes the log of moves in the words of the game, for one player at a time. Each line comes from
@@ -33,8 +44,8 @@ export class MoveLog {
   }
 
   /** Returns one entry for each command or timeout. An undo has no entry. */
-  write(history: readonly Entry[], viewer: string): LogEntry[] {
-    return history.flatMap((entry): LogEntry[] => {
+  write(history: readonly Entry[], viewer: string): MoveLogEntry[] {
+    return history.flatMap((entry): MoveLogEntry[] => {
       if (entry.kind === 'undo') return [];
       return [
         {

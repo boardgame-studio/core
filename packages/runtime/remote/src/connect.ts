@@ -61,6 +61,11 @@ export interface RemoteMatch<View = unknown, Command = unknown, Event = unknown>
   readonly status: ConnectionStatus;
   /** Calls the listener with the status now and after every change. Returns a function to stop. */
   readonly onStatus: (listener: (status: ConnectionStatus) => void) => () => void;
+  /**
+   * Opens a new connection with a new ticket, such as for another seat of the same person. Commands
+   * without an answer are dropped, since they were of the seat before.
+   */
+  readonly reconnect: () => void;
   /** Closes the socket for good. */
   readonly close: () => void;
 }
@@ -111,6 +116,8 @@ export function connectMatch<View = unknown, Command = unknown, Event = unknown>
   let timer: ReturnType<typeof setTimeout> | undefined;
   let status: ConnectionStatus = { state: 'connecting', attempt: 1 };
   let stopped = false;
+  /** Counts the tries to connect, so that only the newest one opens a socket. */
+  let round = 0;
   // Read after an await, where another call may have stopped the match.
   const isStopped = () => stopped;
 
@@ -168,14 +175,16 @@ export function connectMatch<View = unknown, Command = unknown, Event = unknown>
     if (stopped) return;
     clearTimeout(timer);
     setStatus({ state: 'connecting', attempt: attempt + 1 });
+    const mine = ++round;
+    const isOld = () => isStopped() || mine !== round;
     let ticket: string;
     try {
       ticket = await getTicket();
     } catch {
-      retry();
+      if (!isOld()) retry();
       return;
     }
-    if (isStopped()) return;
+    if (isOld()) return;
     let opened: SocketLike;
     try {
       opened = openSocket(url, [SOCKET_PROTOCOL, `ticket.${ticket}`]);
@@ -231,6 +240,16 @@ export function connectMatch<View = unknown, Command = unknown, Event = unknown>
       return () => {
         listeners.delete(listener);
       };
+    },
+    reconnect: () => {
+      if (stopped) return;
+      const current = socket;
+      socket = null;
+      ready = false;
+      attempt = 0;
+      unanswered = [];
+      current?.close(1000, 'Another connection follows.');
+      void connect();
     },
     close: () => {
       events.removeEventListener?.('online', online);

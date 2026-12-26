@@ -60,7 +60,7 @@ export function SidePanel({
   const key = `bgs:side:${name}`;
   const [choice, setChoice] = useState(() => readChoice(key));
   const { isCollapsed, width, height } = choice;
-  const isNarrow = useSyncExternalStore(subscribeToWidth, () => NARROW.matches);
+  const isNarrow = useSyncExternalStore(subscribeToWidth, isWindowNarrow, () => false);
   const panel = useRef<HTMLDivElement>(null);
   /** The edge stays the same one during a drag, also when the panel moves to another place. */
   const drag = useRef<{
@@ -178,12 +178,14 @@ export function SidePanel({
 }
 
 /** The same width as in the style, where the tools move below the game. */
-const NARROW = window.matchMedia('(max-width: 800px)');
+const NARROW = '(max-width: 800px)';
+const isWindowNarrow = () => window.matchMedia(NARROW).matches;
 
 function subscribeToWidth(listener: () => void): () => void {
-  NARROW.addEventListener('change', listener);
+  const query = window.matchMedia(NARROW);
+  query.addEventListener('change', listener);
   return () => {
-    NARROW.removeEventListener('change', listener);
+    query.removeEventListener('change', listener);
   };
 }
 

@@ -14,8 +14,10 @@ import { startLocalMatch } from '@boardgame-studio/runtime-local';
 import {
   createSession,
   getViewers,
+  MoveLog,
   rebuildSession,
   restoreSession,
+  SightFinder,
   type GameSession,
   type ReplayDifference,
 } from '@boardgame-studio/core-engine';
@@ -27,8 +29,6 @@ import type {
   ToGame,
 } from '@boardgame-studio/studio-protocol';
 import type { AnyGame, AnyRenderer } from './game-modules.js';
-import { MoveLog } from './move-log.js';
-import { SightFinder } from './sights.js';
 
 export interface MatchTableOptions {
   readonly stage: HTMLElement;

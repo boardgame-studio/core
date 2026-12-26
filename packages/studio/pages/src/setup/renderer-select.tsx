@@ -2,7 +2,7 @@ import type { GameInfo } from '@boardgame-studio/studio-protocol';
 import { Select } from '../select.js';
 
 /** The renderers of a game that the Studio can run. The first one is the default. */
-export function listBrowserRenderers({ renderers }: GameInfo): string[] {
+export function listBrowserRenderers({ renderers }: Pick<GameInfo, 'renderers'>): string[] {
   return renderers.filter(({ kind }) => kind === 'browser').map(({ name }) => name);
 }
 
@@ -15,7 +15,7 @@ export function RendererSelect({
   value,
   onChange,
 }: {
-  game: GameInfo;
+  game: Pick<GameInfo, 'renderers'>;
   value: string | null;
   onChange: (renderer: string | null) => void;
 }) {
