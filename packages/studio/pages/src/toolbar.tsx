@@ -1,10 +1,11 @@
-import { LogOut, Pause, Play, RotateCcw, Undo2, type LucideIcon } from 'lucide-react';
+import { LogOut, Pause, Play, RotateCcw, Undo2 } from 'lucide-react';
 import type { GameInfo, MatchReport, MatchSettings } from '@boardgame-studio/studio-protocol';
 import type { GameConnection } from './game/game-connection.js';
 import { SCREENS } from './game/screens.js';
 import { getPlayerName } from './panels/players.js';
 import { RendererSelect } from './setup/renderer-select.js';
 import { Select } from './select.js';
+import { ToolButton } from './tool-button.js';
 
 /** Controls the match and its picture. */
 export function Toolbar({
@@ -42,6 +43,7 @@ export function Toolbar({
           <ToolButton
             icon={Undo2}
             name="Undo"
+            tone="step"
             isCollapsed={isCollapsed}
             disabled={!match || match.undoableSteps === 0}
             onClick={() => {
@@ -51,6 +53,7 @@ export function Toolbar({
           <ToolButton
             icon={isPaused ? Play : Pause}
             name="Pause"
+            tone={isPaused ? 'go' : 'hold'}
             isCollapsed={isCollapsed}
             aria-pressed={isPaused}
             disabled={!match}
@@ -62,6 +65,7 @@ export function Toolbar({
           <ToolButton
             icon={RotateCcw}
             name="Restart"
+            tone="again"
             isCollapsed={isCollapsed}
             onClick={onRestart}
           />
@@ -70,6 +74,7 @@ export function Toolbar({
       <ToolButton
         icon={LogOut}
         name={isReplay ? 'Close replay' : 'Leave match'}
+        tone="leave"
         isCollapsed={isCollapsed}
         onClick={() => {
           connection.leave();
@@ -117,36 +122,5 @@ export function Toolbar({
         </>
       )}
     </div>
-  );
-}
-
-/** A button with an icon and its name. Only the icon shows when the tools are collapsed. */
-function ToolButton({
-  icon: Icon,
-  name,
-  hint,
-  isCollapsed,
-  ...rest
-}: {
-  icon: LucideIcon;
-  name: string;
-  /** What it does, when the name does not say it. */
-  hint?: string;
-  isCollapsed: boolean;
-  disabled?: boolean;
-  'aria-pressed'?: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      className={isCollapsed ? 'tool icon-only' : 'tool'}
-      aria-label={name}
-      title={hint === undefined ? name : `${name}: ${hint}`}
-      {...rest}
-    >
-      <Icon aria-hidden size={18} />
-      {!isCollapsed && name}
-    </button>
   );
 }

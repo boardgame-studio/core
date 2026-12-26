@@ -241,22 +241,23 @@ export function App({ connection }: { connection: GameConnection }) {
                   else play(settings);
                 }}
               />
+              {match && replay && (
+                <ReplayBar
+                  isCollapsed={isCollapsed}
+                  match={match}
+                  replay={replay}
+                  playback={playback}
+                  onShow={showRevision}
+                  onPlay={(isPlaying) => {
+                    connection.setPlaying(isPlaying);
+                  }}
+                  onSpeed={(speed) => {
+                    connection.setSpeed(speed);
+                  }}
+                />
+              )}
               {!isCollapsed && (
                 <>
-                  {match && replay && (
-                    <ReplayBar
-                      match={match}
-                      replay={replay}
-                      playback={playback}
-                      onShow={showRevision}
-                      onPlay={(isPlaying) => {
-                        connection.setPlaying(isPlaying);
-                      }}
-                      onSpeed={(speed) => {
-                        connection.setSpeed(speed);
-                      }}
-                    />
-                  )}
                   <Tabs.Root
                     value={shownTab}
                     onValueChange={(name) => {

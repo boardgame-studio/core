@@ -50,6 +50,20 @@ describe('the Replay Viewer', () => {
     await bar.getByText('Revision 2 of 5').waitFor();
     await bar.getByRole('slider').fill('4');
     await bar.getByText('Revision 4 of 5').waitFor();
+
+    // Collapsed, the replay keeps its controls.
+    const edge = page.getByRole('separator', { name: 'Edge of the tools' });
+    await edge.dblclick();
+    await bar.getByRole('slider').waitFor({ state: 'detached' });
+    await bar.getByRole('button', { name: 'Back' }).click();
+    await bar.getByTitle('Revision 3 of 5').waitFor();
+    await bar.getByRole('button', { name: 'Speed: 4×' }).click();
+    await bar.getByRole('button', { name: 'Speed: 0.5×' }).waitFor();
+    await bar.getByRole('button', { name: 'Play' }).click();
+    await bar.getByRole('button', { name: 'Stop' }).click();
+    expect(await page.getByRole('button', { name: 'Close replay' }).isVisible()).toBe(true);
+    await edge.dblclick();
+    await bar.getByRole('slider').waitFor();
     await page.getByRole('tab', { name: 'State' }).click();
     await page.getByText('changed, was null').waitFor();
 
