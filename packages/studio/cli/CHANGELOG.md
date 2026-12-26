@@ -1,5 +1,23 @@
 # @boardgame-studio/studio-cli
 
+## 0.1.0-next.33
+
+### Minor Changes
+
+- [#191](https://github.com/boardgame-studio/core/pull/191) [`0765a61`](https://github.com/boardgame-studio/core/commit/0765a61d75bb4b7f78232cd54e603a7d3df13b51) Thanks [@maleksandar](https://github.com/maleksandar)! - `bgs serve` opens no port. Its connections come from the Studio app through a pipe, so it can run in a sandbox. The servers of the games in `bgs dev` and `bgs studio` have no ports of their own either.
+
+### Patch Changes
+
+- Updated dependencies [[`0765a61`](https://github.com/boardgame-studio/core/commit/0765a61d75bb4b7f78232cd54e603a7d3df13b51)]:
+  - @boardgame-studio/studio-protocol@0.1.0-next.33
+  - @boardgame-studio/studio-project@0.1.0-next.33
+  - @boardgame-studio/core-engine@0.1.0-next.33
+  - @boardgame-studio/renderer-protocol@0.1.0-next.33
+  - @boardgame-studio/runtime-batch@0.1.0-next.33
+  - @boardgame-studio/runtime-headless@0.1.0-next.33
+  - @boardgame-studio/runtime-local@0.1.0-next.33
+  - @boardgame-studio/sdk@0.1.0-next.33
+
 ## 0.1.0-next.32
 
 ### Minor Changes
