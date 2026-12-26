@@ -63,9 +63,13 @@ export class ReportStore {
     return file;
   }
 
+  async deletePage(version: string, name: string): Promise<void> {
+    await rm(`${this.#files.placeOf(version, name)}.html`, { force: true });
+  }
+
   async delete(version: string, name: string): Promise<void> {
     await this.#files.delete(version, name);
-    await rm(`${this.#files.placeOf(version, name)}.html`, { force: true });
+    await this.deletePage(version, name);
   }
 
   isName(name: string): boolean {

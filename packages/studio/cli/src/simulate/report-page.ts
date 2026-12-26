@@ -13,7 +13,17 @@ import {
   type SimulationReport,
   type ViewCard,
 } from '@boardgame-studio/runtime-batch';
+import { createHash } from 'node:crypto';
 import { SCRIPT, STYLE } from './report-style.js';
+
+/** Only the script of this page runs, and it loads nothing. Text of a game could not run even if it were not escaped. */
+const POLICY = [
+  "default-src 'none'",
+  "style-src 'unsafe-inline'",
+  `script-src 'sha256-${createHash('sha256').update(SCRIPT).digest('base64')}'`,
+  "base-uri 'none'",
+  "form-action 'none'",
+].join('; ');
 
 /** How many failed matches the page lists. The report file has all of them. */
 const MAX_FAILURES = 50;
@@ -40,6 +50,7 @@ export function renderReportPage(report: SimulationReport, settings?: AnalyticsS
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="${POLICY}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escape(title)}</title>
 <style>${STYLE}</style>

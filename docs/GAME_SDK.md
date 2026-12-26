@@ -374,7 +374,7 @@ A good tutorial is short. Explain one rule in each step, just before the player 
 
 ## Simulations and their charts
 
-`bgs simulate` builds the game, lets its bots play many matches, and writes a report with charts to the folder of the version, such as `.bgs/0.3.0/simulations`. The page needs no server and no internet.
+`bgs simulate` builds the game, lets its bots play many matches, and writes a report to the folder of the version, such as `.bgs/0.3.0/simulations`. The Studio shows it with charts. With `--page`, there is also an HTML page of it, which needs no server and no internet.
 
 ```sh
 bgs simulate --matches 5000 --bots easy,hard

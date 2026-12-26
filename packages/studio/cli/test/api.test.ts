@@ -296,7 +296,7 @@ describe('simulations', () => {
   it('are listed, read with the charts of the game, and deleted', async () => {
     const { folder, request } = await start({ name: 'tic-tac-toe' });
     expect(await request('GET', 'simulations')).toEqual({ status: 200, body: [] });
-    await simulateGame(folder, { matches: 3, workers: 1, name: 'first' });
+    await simulateGame(folder, { matches: 3, workers: 1, name: 'first', page: true });
     writeFileSync(path.join(folder, '.bgs/0.0.0/simulations/broken.json'), '{}');
     writeFileSync(path.join(folder, 'analytics.json'), '{"version":1,"hide":["turns"]}');
     expect((await request('GET', 'simulations')).body).toMatchObject([
