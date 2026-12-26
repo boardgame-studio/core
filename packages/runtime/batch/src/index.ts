@@ -56,6 +56,8 @@ export {
   type RecordOutcome,
   type RecordRequest,
 } from './record.js';
+export { pairViews, type PairedCard, type PairedSection } from './pair-views.js';
+export { findKeyMatches, type KeyMatch, type KeyMatchReason } from './key-matches.js';
 export { shareRange, type Distribution } from './statistics.js';
 export {
   replayBatchMatch,

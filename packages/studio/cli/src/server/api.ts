@@ -23,6 +23,7 @@ import { JobRunner, type JobType } from './jobs.js';
 import { listMatches } from './matches.js';
 import { SaveStore } from './saves.js';
 import { listSimulations, readSimulation } from './simulations.js';
+import { playAgain } from '../simulate/play-again.js';
 import { ReportStore } from '../simulate/reports.js';
 
 const IMAGE_TYPES: Readonly<Record<string, string>> = {
@@ -62,6 +63,15 @@ export class StudioApi {
     await answerRequest(request, response, async ([resource = '', ...names]) => {
       const [name, file, ...rest] = names;
       const store = { saves: this.#saves, playtests: this.#playtests }[resource];
+      const [part, index = '', ...more] = rest;
+      if (resource === 'simulations' && name !== undefined && file !== undefined) {
+        const isMatch = part === 'matches' && /^\d{1,6}$/.test(index) && more.length === 0;
+        if (isMatch && request.method === 'GET') {
+          const place = { version: name, name: file, index: Number(index) };
+          sendJson(response, 200, await playAgain(this.#simulations, this.#project.folder, place));
+          return;
+        }
+      }
       if (rest.length > 0) throw notFound();
       if (name !== undefined && file !== undefined) {
         if (resource === 'simulations') {

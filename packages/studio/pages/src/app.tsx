@@ -6,6 +6,7 @@ import type { SaveKey } from './api/client.js';
 import { useProject } from './api/use-project.js';
 import type { GameConnection } from './game/game-connection.js';
 import { GameFrame } from './game/game-frame.js';
+import { useRecording } from './game/use-recording.js';
 import { DEFAULT_SCREEN, SCREENS } from './game/screens.js';
 import { GuideButtons, GuideDrawer } from './guides/guide-drawer.js';
 import { BuildSelect, useBuildChoice } from './builds.js';
@@ -32,7 +33,7 @@ import { Toolbar } from './toolbar.js';
 
 /** The game is in the middle, and the tools are at the side. */
 export function App({ connection }: { connection: GameConnection }) {
-  const { menu, page, gamesLink, section } = useHost();
+  const { menu, page, gamesLink, section, recording } = useHost();
   const { chosen } = useBuildChoice();
   const { project, error } = useProject();
   const state = useSyncExternalStore(connection.subscribe, connection.getState);
@@ -47,6 +48,7 @@ export function App({ connection }: { connection: GameConnection }) {
     isFromReplays.current = false;
     if (connection.getState().match?.replay) connection.leave();
   }, [section, isCovered, connection]);
+  useRecording(connection, recording);
   const [screen, setScreen] = useState(DEFAULT_SCREEN);
   /** The match whose end screen the developer has closed. */
   const [closedEnd, setClosedEnd] = useState<object | null>(null);
@@ -189,7 +191,12 @@ export function App({ connection }: { connection: GameConnection }) {
         )}
         {!settings && (
           <div className="cover">
-            {(game ?? !failure) && (
+            {recording && !refusal && !failure && (
+              <div className="notice">
+                <p role="status">Opening the match…</p>
+              </div>
+            )}
+            {(!recording || refusal !== null) && (game ?? !failure) && (
               <Playtest
                 name={project.manifest.name}
                 game={game}

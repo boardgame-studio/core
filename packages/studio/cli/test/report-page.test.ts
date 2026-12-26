@@ -129,6 +129,19 @@ describe('the store of reports', () => {
   });
   afterEach(() => rm(folder, { recursive: true }));
 
+  it('gives two results of the same second a name each', async () => {
+    const store = new ReportStore(folder);
+    const report = await create({ matches: 1 });
+    const time = new Date(2026, 0, 2, 3, 4, 5);
+    const names: string[] = [];
+    for (let count = 0; count < 3; count += 1) {
+      const name = await store.nameOf(time);
+      names.push(name);
+      await store.write('0.1.0', name, report);
+    }
+    expect(names).toEqual(['', ' (2)', ' (3)'].map((end) => `2026-01-02 03-04-05${end}`));
+  });
+
   it('keeps reports in the folder of the game', async () => {
     const store = new ReportStore(folder);
     const report = await create({ matches: 5 });

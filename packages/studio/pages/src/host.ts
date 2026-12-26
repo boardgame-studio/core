@@ -1,6 +1,16 @@
 import type { GameInfo } from '@boardgame-studio/studio-protocol';
 import { createContext, use, type ReactNode } from 'react';
 
+/** A match that the program around the pages opens as a replay. Another object opens it again. */
+export interface HostRecording {
+  /** The build that played it. */
+  readonly version: string;
+  /** The file of the match. */
+  readonly file: unknown;
+  /** The designer has left the replay, or plays on from one of its moves. */
+  readonly onEnd: (isPlaying: boolean) => void;
+}
+
 /** What the program around the pages does for them. */
 export interface StudioHost {
   /** Leads to the list of games. */
@@ -14,6 +24,8 @@ export interface StudioHost {
   readonly section?: 'playtest' | 'replays';
   /** Another page of the menu, instead of the game. A match goes on behind it. */
   readonly page?: ReactNode;
+  /** A match to watch now, such as one of a simulation. Without it, the replay ends. */
+  readonly recording?: HostRecording | undefined;
   /** Opens a website from a guide of the game. Without it, a link opens another tab. */
   readonly openWebsite?: (url: string) => void;
   /**

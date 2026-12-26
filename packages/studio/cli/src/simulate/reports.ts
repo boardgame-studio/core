@@ -1,7 +1,7 @@
 import { rm, writeFile } from 'node:fs/promises';
 import { parseReport, type SimulationReport } from '@boardgame-studio/runtime-batch';
 import { Problem } from '@boardgame-studio/studio-project';
-import { saveNameSchema, type SaveInfo } from '@boardgame-studio/studio-protocol';
+import { nameOfTime, saveNameSchema, type SaveInfo } from '@boardgame-studio/studio-protocol';
 import { SaveStore } from '../server/saves.js';
 
 /**
@@ -39,6 +39,15 @@ export class ReportStore {
       const reason = error instanceof Error ? error.message : String(error);
       throw new Problem(`The report "${name}" cannot be read: ${reason}`);
     }
+  }
+
+  /** A name for a report of this time. Two short runs can start in the same second. */
+  async nameOf(date: Date): Promise<string> {
+    const known = new Set((await this.list()).map(({ name }) => name));
+    const first = nameOfTime(date);
+    let name = first;
+    for (let count = 2; known.has(name); count += 1) name = `${first} (${count})`;
+    return name;
   }
 
   /** Replaces an older report with the same name in the same version. */

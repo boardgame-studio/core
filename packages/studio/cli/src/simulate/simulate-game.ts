@@ -11,7 +11,7 @@ import {
 } from '@boardgame-studio/runtime-batch';
 import { RANDOM_BOT } from '@boardgame-studio/sdk';
 import { getCodeVersion, isBundle, Problem } from '@boardgame-studio/studio-project';
-import { nameOfTime, NO_VERSION, type SimulationProgress } from '@boardgame-studio/studio-protocol';
+import { NO_VERSION, type SimulationProgress } from '@boardgame-studio/studio-protocol';
 import { buildGame } from '../build/build-game.js';
 import { loadBundle } from '../build/load-bundle.js';
 import { readAnalytics } from '../build/read-analytics.js';
@@ -62,7 +62,7 @@ export async function simulateGame(
   const { log = () => undefined, progress = () => undefined, signal, again } = options;
   const folder = path.resolve(givenFolder);
   const store = new ReportStore(folder);
-  const name = options.name ?? nameOfTime(new Date());
+  const name = options.name ?? (await store.nameOf(new Date()));
   // Checked first: a name that is not possible must not cost a long run.
   await store.read(name).catch((error: unknown) => {
     // An older file with this name that nobody can read is replaced.

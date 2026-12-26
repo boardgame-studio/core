@@ -27,7 +27,8 @@ export interface Chart {
   };
 }
 
-const WIDTH = 560;
+/** The usual width. Everything is drawn for the width, so the texts keep their size. */
+const USUAL_WIDTH = 560;
 const LABEL = 132;
 const ROW = 34;
 
@@ -40,8 +41,8 @@ const line = (x1: number, y1: number, x2: number, y2: number, kind: string) =>
   `<line x1="${at(x1)}" y1="${at(y1)}" x2="${at(x2)}" y2="${at(y2)}" class="${kind}"/>`;
 const cut = (label: string, length = 19) =>
   label.length > length ? `${label.slice(0, length - 1)}…` : label;
-const svg = (height: number, name: string, content: string) =>
-  `<svg viewBox="0 0 ${WIDTH} ${Math.ceil(height)}" role="group" aria-label="${escape(name)}">${content}</svg>`;
+const svg = (wide: number, height: number, name: string, content: string) =>
+  `<svg viewBox="0 0 ${wide} ${Math.ceil(height)}" role="group" aria-label="${escape(name)}">${content}</svg>`;
 
 /** Round numbers from at most `min` to at least `max`. */
 function ticksOf(min: number, max: number, wanted = 4): number[] {
@@ -81,6 +82,8 @@ export type ChartSpec =
       readonly rows: readonly ShareRow[];
       /** The share of everyone if all were the same. */
       readonly even?: number;
+      /** The end of the scale, when it is not the largest share. */
+      readonly to?: number;
       /** The heads of the table: the row, the share, and the detail. */
       readonly head?: readonly string[];
     }
@@ -91,8 +94,16 @@ export type ChartSpec =
       readonly step: number;
       readonly bins: readonly number[];
       readonly median: number;
+      /** Shows shares and not counts, on a scale that ends at this share. */
+      readonly shareTo?: number;
     }
-  | { readonly type: 'spread'; readonly rows: readonly Spread[] }
+  | {
+      readonly type: 'spread';
+      readonly rows: readonly Spread[];
+      /** The ends of the scale, when they are not those of the rows. */
+      readonly from?: number;
+      readonly to?: number;
+    }
   | ({
       readonly type: 'lines';
       readonly series: readonly Series[];
@@ -110,6 +121,8 @@ export type ChartSpec =
       readonly type: 'pairs';
       readonly names: readonly [string, string];
       readonly rows: readonly { readonly label: string; readonly a: number; readonly b: number }[];
+      /** The end of the scale, when it is not the largest share. */
+      readonly to?: number;
     }
   | {
       readonly type: 'grid';
@@ -125,30 +138,32 @@ export type ChartSpec =
       readonly rows: readonly (readonly string[])[];
     };
 
-/** Draws a chart. A table has no picture. */
-export function drawChart(name: string, spec: ChartSpec): Chart {
+/** Draws a chart for a place of this width, in pixels. A table has no picture. */
+export function drawChart(name: string, spec: ChartSpec, width = USUAL_WIDTH): Chart {
   switch (spec.type) {
     case 'bars':
-      return shareBars(name, spec.rows, spec);
+      return shareBars(name, width, spec.rows, spec);
     case 'histogram':
-      return histogram(name, spec.unit, spec, spec.median);
+      return histogram(name, width, spec);
     case 'spread':
-      return spreads(name, spec.rows);
+      return spreads(name, width, spec);
     case 'lines':
-      return lines(name, spec.series, spec.points, {
+      return lines(name, width, spec.series, spec.points, {
         ...spec,
         write: spec.percent === true ? percent : format,
       });
     case 'stacked':
-      return stackedShares(name, spec.series, spec.columns, spec.axis);
+      return stackedShares(name, width, spec.series, spec.columns, spec.axis);
     case 'pairs':
-      return pairs(name, spec.names, spec.rows);
+      return pairs(name, width, spec);
     case 'grid':
-      return heatmap(name, spec.columns, spec.rows);
+      return heatmap(name, width, spec.columns, spec.rows);
     case 'table':
       return { svg: null, table: { head: spec.head, rows: spec.rows } };
   }
 }
+
+type SpecOf<Type extends ChartSpec['type']> = Extract<ChartSpec, { readonly type: Type }>;
 
 export interface ShareRow {
   readonly label: string;
@@ -161,13 +176,19 @@ export interface ShareRow {
 /** Shares as bars, each with its range, and a line for what would be even. */
 function shareBars(
   name: string,
+  wide: number,
   rows: readonly ShareRow[],
-  { even, head = ['', 'Share', ''] }: { even?: number; head?: readonly string[] } = {},
+  { even, to, head = ['', 'Share', ''] }: Pick<SpecOf<'bars'>, 'even' | 'to' | 'head'>,
 ): Chart {
   const ranged = rows.some(({ range }) => range);
-  const max = Math.max(...rows.map(({ share, range }) => range?.[1] ?? share), even ?? 0, 0.01);
+  const max = Math.max(
+    ...rows.map(({ share, range }) => range?.[1] ?? share),
+    even ?? 0,
+    to ?? 0,
+    0.01,
+  );
   const ticks = ticksOf(0, Math.min(1, max));
-  const x = scale(ticks, LABEL, WIDTH - 52);
+  const x = scale(ticks, LABEL, wide - 52);
   const height = rows.length * ROW + 8;
   const top = even === undefined ? 0 : 18;
   const marks = rows.map(({ label, share, range, detail }, index) => {
@@ -183,11 +204,12 @@ function shareBars(
       (share > 0 ? barRight(x(0), y, x(share) - x(0), 18, 'fill-1', '') : '') +
       whisker +
       text(x(range?.[1] ?? share) + 8, y + 13, percent(share), 'value') +
-      `<rect x="0" y="${y - 7}" width="${WIDTH}" height="${ROW}" class="hit" ${tip(tipText)}/>`
+      `<rect x="0" y="${y - 7}" width="${wide}" height="${ROW}" class="hit" ${tip(tipText)}/>`
     );
   });
   return {
     svg: svg(
+      wide,
       top + height + 18,
       name,
       ticks
@@ -218,16 +240,20 @@ function shareBars(
 /** How often each size happens. `marks` are named lines, such as the median. */
 function histogram(
   name: string,
-  unit: string,
-  { start, step, bins }: { start: number; step: number; bins: readonly number[] },
-  median: number,
+  wide: number,
+  { unit, start, step, bins, median, shareTo }: SpecOf<'histogram'>,
 ): Chart {
   const total = bins.reduce((sum, count) => sum + count, 0);
-  const max = Math.max(...bins);
-  const ticks = ticksOf(0, max, 3);
+  // The scale counts matches, also when it shows shares.
+  const ticks =
+    shareTo === undefined
+      ? ticksOf(0, Math.max(...bins), 3)
+      : ticksOf(0, Math.min(1, shareTo), 3).map((share) => share * Math.max(total, 1));
+  const write = (count: number) =>
+    shareTo === undefined ? format(count) : percent(count / Math.max(total, 1));
   const [top, base] = [22, 172];
   const y = scale(ticks, base, top);
-  const slot = (WIDTH - 60) / bins.length;
+  const slot = (wide - 60) / bins.length;
   const width = Math.min(24, slot - 2);
   const nameOf = (bar: number) =>
     step === 1 && Number.isInteger(start)
@@ -239,13 +265,14 @@ function histogram(
   const xOf = (value: number) => 48 + ((value - start) / step + (single ? 0.5 : 0)) * slot;
   return {
     svg: svg(
+      wide,
       212,
       name,
       ticks
         .map(
           (tick) =>
-            line(48, y(tick), WIDTH - 12, y(tick), tick === 0 ? 'axis' : 'grid') +
-            text(40, y(tick) + 4, format(tick), 'tick', 'end'),
+            line(48, y(tick), wide - 12, y(tick), tick === 0 ? 'axis' : 'grid') +
+            text(40, y(tick) + 4, write(tick), 'tick', 'end'),
         )
         .join('') +
         bins
@@ -273,7 +300,7 @@ function histogram(
           .join('') +
         line(xOf(median), 16, xOf(median), base, 'reference') +
         text(xOf(median), 11, `Median ${format(median)}`, 'tick', 'middle') +
-        text((48 + WIDTH) / 2, 206, unit, 'tick', 'middle'),
+        text((48 + wide) / 2, 206, unit, 'tick', 'middle'),
     ),
     table: {
       head: [unit, 'How often', 'Share'],
@@ -299,15 +326,16 @@ export interface Spread {
 }
 
 /** Where the numbers of each group are: most of them, the middle half, and the median. */
-function spreads(name: string, rows: readonly Spread[]): Chart {
+function spreads(name: string, wide: number, { rows, from, to }: SpecOf<'spread'>): Chart {
   const ticks = ticksOf(
-    Math.min(...rows.map(({ p5 }) => p5)),
-    Math.max(...rows.map(({ p95 }) => p95)),
+    from ?? Math.min(...rows.map(({ p5 }) => p5)),
+    to ?? Math.max(...rows.map(({ p95 }) => p95)),
   );
-  const x = scale(ticks, LABEL, WIDTH - 24);
+  const x = scale(ticks, LABEL, wide - 24);
   const height = rows.length * ROW + 8;
   return {
     svg: svg(
+      wide,
       height + 18,
       name,
       ticks
@@ -327,7 +355,7 @@ function spreads(name: string, rows: readonly Spread[]): Chart {
               line(x(row.p5), middle, x(row.p95), middle, 'thin-1') +
               `<rect x="${at(x(row.p25))}" y="${middle - 8}" width="${at(width)}" height="16" rx="4" class="soft-1"/>` +
               `<circle cx="${at(x(row.median))}" cy="${middle}" r="5" class="dot-1"/>` +
-              `<rect x="0" y="${middle - 17}" width="${WIDTH}" height="${ROW}" class="hit" ${tip(tipText)}/>`
+              `<rect x="0" y="${middle - 17}" width="${wide}" height="${ROW}" class="hit" ${tip(tipText)}/>`
             );
           })
           .join(''),
@@ -362,6 +390,7 @@ interface LineOptions {
 /** Lines over the course of something. One hover shows every line at that point. */
 function lines(
   name: string,
+  wide: number,
   series: readonly Series[],
   points: readonly string[],
   {
@@ -380,7 +409,7 @@ function lines(
   const ticks = ticksOf(from ?? Math.min(...known), to ?? Math.max(...known));
   const [top, base] = [16, 180];
   const y = scale(ticks, base, top);
-  const slot = (WIDTH - 72) / Math.max(1, points.length - 1);
+  const slot = (wide - 72) / Math.max(1, points.length - 1);
   const x = (point: number) => 52 + point * slot;
   const path = (values: readonly (number | null)[]) => {
     let pen = 'M';
@@ -408,12 +437,13 @@ function lines(
   const every = Math.ceil(points.length / 6);
   return {
     svg: svg(
+      wide,
       218,
       name,
       ticks
         .map(
           (tick) =>
-            line(52, y(tick), WIDTH - 20, y(tick), tick === ticks[0] ? 'axis' : 'grid') +
+            line(52, y(tick), wide - 20, y(tick), tick === ticks[0] ? 'axis' : 'grid') +
             text(44, y(tick) + 4, write(tick), 'tick', 'end'),
         )
         .join('') +
@@ -422,16 +452,16 @@ function lines(
             point % every === 0 ? text(x(point), base + 16, label, 'tick', 'middle') : '',
           )
           .join('') +
-        text((52 + WIDTH - 20) / 2, 212, axis, 'tick', 'middle') +
+        text((52 + wide - 20) / 2, 212, axis, 'tick', 'middle') +
         series
           .map(({ band }, index) =>
             band ? `<path d="${area(band)}" class="band-${index + 1}"/>` : '',
           )
           .join('') +
         (reference
-          ? line(52, y(reference.value), WIDTH - 20, y(reference.value), 'reference') +
+          ? line(52, y(reference.value), wide - 20, y(reference.value), 'reference') +
             text(
-              WIDTH - 20,
+              wide - 20,
               y(reference.value) - 6,
               `${reference.name} ${write(reference.value)}`,
               'tick',
@@ -480,12 +510,13 @@ function lines(
 /** What each part of something is made of. The columns all have the same height. */
 function stackedShares(
   name: string,
+  wide: number,
   series: readonly { readonly name: string; readonly counts: readonly number[] }[],
   columns: readonly string[],
   axis: string,
 ): Chart {
   const [top, base] = [8, 172];
-  const slot = (WIDTH - 60) / columns.length;
+  const slot = (wide - 60) / columns.length;
   const width = Math.min(40, slot - 8);
   const totals = columns.map((_name, column) =>
     series.reduce((sum, { counts }) => sum + (counts[column] ?? 0), 0),
@@ -494,13 +525,14 @@ function stackedShares(
     totals[column] ? (counts[column] ?? 0) / totals[column] : 0;
   return {
     svg: svg(
+      wide,
       210,
       name,
       [0, 0.5, 1]
         .map((tick) => {
           const y = base - tick * (base - top);
           return (
-            line(48, y, WIDTH - 12, y, tick === 0 ? 'axis' : 'grid') +
+            line(48, y, wide - 12, y, tick === 0 ? 'axis' : 'grid') +
             text(40, y + 4, percent(tick), 'tick', 'end')
           );
         })
@@ -524,7 +556,7 @@ function stackedShares(
             );
           })
           .join('') +
-        text((48 + WIDTH) / 2, 204, axis, 'tick', 'middle'),
+        text((48 + wide) / 2, 204, axis, 'tick', 'middle'),
     ),
     legend: series.map(({ name: own }, index) => ({ name: own, color: index + 1 })),
     table: {
@@ -540,14 +572,15 @@ function stackedShares(
 /** Two shares of the same thing, joined by a line. */
 function pairs(
   name: string,
-  [first, second]: readonly [string, string],
-  rows: readonly { readonly label: string; readonly a: number; readonly b: number }[],
+  wide: number,
+  { names: [first, second], rows, to = 0 }: SpecOf<'pairs'>,
 ): Chart {
-  const ticks = ticksOf(0, Math.max(0.01, ...rows.flatMap(({ a, b }) => [a, b])));
-  const x = scale(ticks, LABEL, WIDTH - 24);
+  const ticks = ticksOf(0, Math.max(0.01, to, ...rows.flatMap(({ a, b }) => [a, b])));
+  const x = scale(ticks, LABEL, wide - 24);
   const height = rows.length * ROW + 8;
   return {
     svg: svg(
+      wide,
       height + 18,
       name,
       ticks
@@ -564,7 +597,7 @@ function pairs(
               text(LABEL - 10, y + 4, cut(label), 'label', 'end') +
               line(x(a), y, x(b), y, 'join') +
               `<circle cx="${at(x(b))}" cy="${y}" r="5" class="dot-2"/><circle cx="${at(x(a))}" cy="${y}" r="5" class="dot-1"/>` +
-              `<rect x="0" y="${y - 17}" width="${WIDTH}" height="${ROW}" class="hit" ${tip(`${label}. ${first}: ${percent(a)}, ${second}: ${percent(b)}`)}/>`
+              `<rect x="0" y="${y - 17}" width="${wide}" height="${ROW}" class="hit" ${tip(`${label}. ${first}: ${percent(a)}, ${second}: ${percent(b)}`)}/>`
             );
           })
           .join(''),
@@ -583,16 +616,18 @@ function pairs(
 /** A grid of shares, darker where the share is higher. */
 function heatmap(
   name: string,
+  wide: number,
   columns: readonly string[],
   rows: readonly {
     readonly label: string;
     readonly cells: readonly { readonly share: number; readonly detail: string }[];
   }[],
 ): Chart {
-  const slot = Math.min(104, (WIDTH - LABEL - 12) / columns.length);
+  const slot = Math.min(104, (wide - LABEL - 12) / columns.length);
   const size = 40;
   return {
     svg: svg(
+      wide,
       rows.length * size + 26,
       name,
       columns
