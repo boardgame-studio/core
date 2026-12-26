@@ -1,5 +1,6 @@
 import { Check, ChevronDown } from 'lucide-react';
 import { Select as Radix } from 'radix-ui';
+import { useState } from 'react';
 
 export interface SelectOption {
   readonly value: string;
@@ -25,6 +26,7 @@ export function Select({
   options: readonly SelectOption[];
   onChange: (value: string) => void;
 }) {
+  const [trigger, setTrigger] = useState<HTMLElement | null>(null);
   return (
     <Radix.Root
       value={options.some((option) => option.value === value) ? toItem(value) : ''}
@@ -33,7 +35,7 @@ export function Select({
         if (item !== '') onChange(item.slice(1));
       }}
     >
-      <Radix.Trigger id={id} aria-label={label} className="select">
+      <Radix.Trigger ref={setTrigger} id={id} aria-label={label} className="select">
         <span className="chosen">
           <Radix.Value />
         </span>
@@ -41,7 +43,8 @@ export function Select({
           <ChevronDown aria-hidden />
         </Radix.Icon>
       </Radix.Trigger>
-      <Radix.Portal>
+      {/* `tools.css` has a style only for what is inside `studio-tools`. */}
+      <Radix.Portal container={trigger?.closest<HTMLElement>('.studio-tools') ?? null}>
         <Radix.Content position="popper" sideOffset={6} className="select-list">
           <Radix.Viewport>
             {options.map(({ value: option, label: text, hint, isDisabled = false }) => (
