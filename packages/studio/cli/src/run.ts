@@ -4,6 +4,7 @@ import { parseArgs } from 'node:util';
 import {
   DEFAULT_SETTINGS,
   findGames,
+  findPlatform,
   isBundle,
   isGame,
   Library,
@@ -23,7 +24,6 @@ import { changeOf, chooseVersion, findBreak, terminalQuestion } from './build/ch
 import { SERVE_CHANNEL, writeSimulationProgress } from '@boardgame-studio/studio-protocol';
 import { describeProgress, describeReport, simulateGame } from './simulate/simulate-game.js';
 import { keepUploadKey } from './upload/login.js';
-import { findPlatform } from './upload/platform.js';
 import { findBuild, uploadBuild } from './upload/upload-build.js';
 import { findReport, upload } from './upload/upload.js';
 

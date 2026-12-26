@@ -1,12 +1,8 @@
-import type { SimulationReport } from '@boardgame-studio/runtime-batch';
 import { z } from '@boardgame-studio/sdk';
-import {
-  getPlatformAddress,
-  isUploadKey,
-  Problem,
-  UPLOAD_KEY,
-  type SettingsStore,
-} from '@boardgame-studio/studio-project';
+import { getPlatformAddress, isUploadKey, UPLOAD_KEY } from './keys.js';
+import type { PackedBuild } from './pack-build.js';
+import { Problem } from './problem.js';
+import type { SettingsStore } from './settings.js';
 
 /** In milliseconds. A report has a few megabytes at most, and a build has all of its images. */
 const LONGEST = { report: 60_000, build: 300_000 };
@@ -53,23 +49,25 @@ export function findPlatform(settings: SettingsStore): Platform {
   return { url: getPlatformAddress(settings), key: key.value };
 }
 
-/** Sends a report to the platform. Throws a `Problem`, which never contains the key. */
-export function uploadReport(platform: Platform, report: SimulationReport): Promise<UploadResult> {
-  return send(platform, 'simulations', report, answerSchema, LONGEST.report);
+/** Sends a report of a simulation. Throws a `Problem`, which never contains the key. */
+export function sendReport(
+  platform: Platform,
+  report: unknown,
+  signal?: AbortSignal,
+): Promise<UploadResult> {
+  return send(platform, 'simulations', report, answerSchema, LONGEST.report, signal);
 }
 
 /**
- * Sends a build: the files of its bundle, each in base64 by its path, and the text of the game's
- * `analytics.json`, or `null` without one. Throws a `Problem`, which never contains the key.
+ * Sends a build. The platform does not release it: that takes a person on the site. Throws a
+ * `Problem`, which never contains the key.
  */
 export function sendBuild(
   platform: Platform,
-  build: {
-    readonly files: Readonly<Record<string, string>>;
-    readonly analytics: string | null;
-  },
+  { files, analytics }: PackedBuild,
+  signal?: AbortSignal,
 ): Promise<BuildUpload> {
-  return send(platform, 'builds', build, buildAnswerSchema, LONGEST.build);
+  return send(platform, 'builds', { files, analytics }, buildAnswerSchema, LONGEST.build, signal);
 }
 
 async function send<T extends { readonly page: string }>(
@@ -78,6 +76,7 @@ async function send<T extends { readonly page: string }>(
   content: unknown,
   schema: z.ZodType<T>,
   longest: number,
+  stop?: AbortSignal,
 ): Promise<T> {
   let response;
   let body: unknown;
@@ -88,10 +87,11 @@ async function send<T extends { readonly page: string }>(
       body: JSON.stringify(content),
       // The key goes to this address and no other.
       redirect: 'manual',
-      signal: AbortSignal.timeout(longest),
+      signal: AbortSignal.any([AbortSignal.timeout(longest), ...(stop ? [stop] : [])]),
     });
     body = await response.json().catch(() => null);
   } catch (error) {
+    if (stop?.aborted === true) throw new Problem('The upload was cancelled.');
     const timedOut = error instanceof Error && error.name === 'TimeoutError';
     throw new Problem(`${url} ${timedOut ? 'took too long to answer' : 'cannot be reached'}.`);
   }

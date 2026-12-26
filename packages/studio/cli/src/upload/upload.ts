@@ -1,13 +1,12 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseReport, type SimulationReport } from '@boardgame-studio/runtime-batch';
-import { Problem } from '@boardgame-studio/studio-project';
+import { Problem, sendReport, type Platform } from '@boardgame-studio/studio-project';
 import { ReportStore } from '../simulate/reports.js';
-import { uploadReport, type Platform } from './platform.js';
 
 /** Sends a report, and says where to read it. Throws a `Problem`. */
 export async function upload(platform: Platform, report: SimulationReport): Promise<string> {
-  const { page, created } = await uploadReport(platform, report);
+  const { page, created } = await sendReport(platform, report);
   return `${created ? 'Uploaded' : 'The platform has this result already'}: ${page}`;
 }
 

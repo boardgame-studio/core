@@ -46,6 +46,7 @@ import { readAnalytics } from './read-analytics.js';
 import { sandboxCheck } from './sandbox-check.js';
 import { checkGame, type LoadedGame } from '@boardgame-studio/studio-protocol';
 import { importModule, loadBundle, playBundle, toProblem } from './load-bundle.js';
+import { OWN_SETTINGS } from '../vite-base.js';
 
 export interface BuildOptions {
   /** Where the bundle goes. The default is the folder of its version, such as `.bgs/0.3.0/build`. */
@@ -283,8 +284,7 @@ function prepareFolder(out: string): void {
 function configure(project: Project, outDir: string, config: InlineConfig): InlineConfig {
   return {
     ...config,
-    configFile: false,
-    envDir: false,
+    ...OWN_SETTINGS,
     root: project.folder,
     publicDir: false,
     mode: 'production',

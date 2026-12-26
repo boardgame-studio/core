@@ -281,14 +281,17 @@ export const KEY_NAMES = ['platform', 'anthropic'] as const;
 export type KeyName = (typeof KEY_NAMES)[number];
 
 /**
- * Where a key comes from: an environment variable of the server, the file of the Studio, or neither.
+ * Where a key comes from: an environment variable, the encrypted store of the Studio app, the file of
+ * the Studio as plain text, or none of them.
  * Without a key of a model provider, the server can still use a sign-in of the provider's own tools.
  */
-export type KeyStatus = 'environment' | 'file' | 'none';
+export type KeyStatus = 'environment' | 'app' | 'file' | 'none';
 
 export interface SettingsInfo {
   readonly settings: LocalSettings;
   readonly keys: Readonly<Record<KeyName, KeyStatus>>;
+  /** The keys in the file, for `bgs` in a terminal, that are not the ones in use here. */
+  readonly otherKeys?: readonly KeyName[];
   /** The address of the platform that uploads go to, or `null` when the chosen one is not possible. */
   readonly platform: string | null;
 }

@@ -207,7 +207,7 @@ The page can also store your key for Anthropic. It goes to `.boardgame-studio/.e
 With an upload key, `bgs` sends builds and results of simulations to the platform.
 
 1. Make an upload key on the settings page of the platform, and choose what it may do: upload builds, results, or both. No key can release a build or read anything.
-2. Paste it in the settings of the Studio, or run `bgs login --upload-key`. It goes to `~/.boardgame-studio/.env`.
+2. Paste it in the settings of the Studio, or run `bgs login --upload-key`. It goes to `~/.boardgame-studio/.env`. The Studio app keeps its own keys encrypted instead, so `bgs` in a terminal does not find those.
 
 ```sh
 bgs build --upload

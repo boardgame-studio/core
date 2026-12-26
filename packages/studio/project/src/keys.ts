@@ -8,7 +8,8 @@ export const UPLOAD_KEY = 'BGS_UPLOAD_KEY';
 const PLATFORM_URL = 'BGS_PLATFORM_URL';
 const DEFAULT_PLATFORM = 'https://cardboardgames.dev';
 
-const VARIABLES: Readonly<Record<KeyName, string>> = {
+/** The variable of each key, in the environment and in the file. */
+export const KEY_VARIABLES: Readonly<Record<KeyName, string>> = {
   platform: UPLOAD_KEY,
   anthropic: ANTHROPIC_KEY,
 };
@@ -29,8 +30,8 @@ export function getPlatformAddress(settings: SettingsStore): string {
   return url.origin;
 }
 
-/** Stores a key as the developer has pasted it. Throws a `Problem`, which never contains the key. */
-export function storeKey(settings: SettingsStore, name: KeyName, given: string): void {
+/** The key in what the developer has pasted. Throws a `Problem`, which never contains the key. */
+export function readKey(name: KeyName, given: string): string {
   let key = given.trim();
   if (name === 'platform') {
     // The platform offers the whole line of the file to copy.
@@ -41,16 +42,24 @@ export function storeKey(settings: SettingsStore, name: KeyName, given: string):
       );
     }
   }
-  settings.setKey(VARIABLES[name], key);
+  if (key === '' || /[\s"\\]/.test(key)) {
+    throw new Problem('A key is one word, without spaces or quotes.');
+  }
+  return key;
+}
+
+/** Stores a key as the developer has pasted it. Throws a `Problem`, which never contains the key. */
+export function storeKey(settings: SettingsStore, name: KeyName, given: string): void {
+  settings.setKey(KEY_VARIABLES[name], readKey(name, given));
 }
 
 export function removeKey(settings: SettingsStore, name: KeyName): void {
-  settings.removeKey(VARIABLES[name]);
+  settings.removeKey(KEY_VARIABLES[name]);
 }
 
 /** What a page may know: the settings, and where each key comes from. It never contains a key. */
 export function describeSettings(settings: SettingsStore): SettingsInfo {
-  const statusOf = (name: KeyName) => settings.getKey(VARIABLES[name])?.source ?? 'none';
+  const statusOf = (name: KeyName) => settings.getKey(KEY_VARIABLES[name])?.source ?? 'none';
   return {
     settings: settings.read(),
     keys: { platform: statusOf('platform'), anthropic: statusOf('anthropic') },

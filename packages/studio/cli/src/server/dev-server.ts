@@ -12,6 +12,7 @@ import { createGamePlugin, PAGES } from './game-plugin.js';
 import { OpenProject, type Project } from '@boardgame-studio/studio-project';
 import { StudioApi } from './api.js';
 import { createProjectSource } from './game-source.js';
+import { OWN_SETTINGS } from '../vite-base.js';
 
 export interface DevServer {
   answer(request: IncomingMessage, response: ServerResponse): void;
@@ -36,8 +37,7 @@ export async function startDevServer(
   // It never listens. Vite finds the websockets here.
   const sockets = createHttpServer();
   const server: ViteDevServer = await createServer({
-    // The game has no Vite config of its own, also when another tool left one in its folder.
-    configFile: false,
+    ...OWN_SETTINGS,
     root: folder,
     // Not in `node_modules`: the games of a repository would share it, and a sandbox protects it.
     cacheDir: path.join(folder, '.bgs/cache'),

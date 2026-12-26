@@ -17,6 +17,7 @@ import {
   START_CODE,
 } from './game-plugin.js';
 import { createBundleSource } from './game-source.js';
+import { OWN_SETTINGS } from '../vite-base.js';
 
 /**
  * Starts the server of a game bundle, as the server of a game folder does for the Studio. It serves
@@ -29,7 +30,7 @@ export async function startBundleServer(
   const api = new StudioApi(createBundleSource(bundle));
   const sockets = createHttpServer();
   const server: ViteDevServer = await createServer({
-    configFile: false,
+    ...OWN_SETTINGS,
     root: bundle.folder,
     appType: 'custom',
     clearScreen: false,

@@ -1,9 +1,13 @@
-import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { ANALYTICS_FILE } from '@boardgame-studio/runtime-batch';
-import { listBuilds, listBundleFiles, Problem, readBundle } from '@boardgame-studio/studio-project';
+import {
+  listBuilds,
+  packBuild,
+  Problem,
+  readBundle,
+  sendBuild,
+  type Platform,
+} from '@boardgame-studio/studio-project';
 import type { BuildResult } from '../build/build-game.js';
-import { sendBuild, type Platform } from './platform.js';
 
 /** Finds the build of a version in a game folder. Throws a `Problem`. */
 export function findBuild(game: string, version: string): Pick<BuildResult, 'folder' | 'manifest'> {
@@ -26,14 +30,7 @@ export async function uploadBuild(
   { folder, manifest }: Pick<BuildResult, 'folder' | 'manifest'>,
   game: string,
 ): Promise<string> {
-  const files = listBundleFiles(folder).concat('manifest.json');
-  const analytics = path.join(game, ANALYTICS_FILE);
-  const { page, build, created } = await sendBuild(platform, {
-    files: Object.fromEntries(
-      files.map((file) => [file, readFileSync(path.join(folder, file)).toString('base64')]),
-    ),
-    analytics: existsSync(analytics) ? readFileSync(analytics, 'utf8') : null,
-  });
+  const { page, build, created } = await sendBuild(platform, await packBuild(game, folder));
   if (!created) return `The platform has this build already, as ${build.version}: ${page}`;
   return [
     `Uploaded ${manifest.name} ${build.version}: ${page}`,
