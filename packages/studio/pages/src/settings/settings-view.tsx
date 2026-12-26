@@ -355,7 +355,7 @@ function KeySign({ status }: { status: KeyStatus }) {
   const Icon = isPlain ? TriangleAlert : CircleCheck;
   return (
     <p className={isPlain ? 'key-sign plain' : 'key-sign'}>
-      <Icon aria-hidden size={20} />
+      <Icon aria-hidden size={28} />
       {status === 'app'
         ? 'Key stored and encrypted'
         : isPlain
