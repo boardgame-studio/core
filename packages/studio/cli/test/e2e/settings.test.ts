@@ -47,7 +47,8 @@ describe('the settings page', () => {
     const key = anthropic.getByLabel('API key');
     await key.fill('sk-ant-test-e2e');
     await anthropic.getByRole('button', { name: 'Store key' }).click();
-    await page.getByRole('status').getByText('The key is stored.').waitFor();
+    // It stands in the form with the button.
+    await anthropic.getByRole('status').getByText('The key is stored.').waitFor();
     await anthropic.getByText(/A key is stored in/).waitFor();
     expect(await key.inputValue()).toBe('');
     expect(await page.content()).not.toContain('sk-ant-test-e2e');

@@ -16,6 +16,13 @@ export interface SettingsApi {
   moveKey?(name: KeyName): Promise<void>;
 }
 
+/** What happened, in the form where the developer did it. */
+interface Message {
+  readonly form: KeyName | 'settings';
+  readonly text: string;
+  readonly isProblem: boolean;
+}
+
 /** The settings of the developer, for all games. */
 export function SettingsView({
   api,
@@ -33,7 +40,7 @@ export function SettingsView({
 }) {
   const [info, setInfo] = useState<SettingsInfo | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [message, setMessage] = useState<Message | null>(null);
   const [isBusy, setIsBusy] = useState(false);
 
   useEffect(() => {
@@ -43,32 +50,42 @@ export function SettingsView({
   }, [api]);
 
   /** Says whether it worked. */
-  const run = async (action: () => Promise<SettingsInfo | null>, done: string) => {
+  const run = async (
+    form: Message['form'],
+    action: () => Promise<SettingsInfo | null>,
+    done: string,
+  ) => {
     setIsBusy(true);
     try {
       setInfo((await action()) ?? (await api.read()));
       setError(null);
-      setNotice(done);
+      setMessage({ form, text: done, isProblem: false });
       return true;
     } catch (reason) {
-      setError(describeError(reason));
-      setNotice(null);
+      setMessage({ form, text: describeError(reason), isProblem: true });
+      // It may have changed a part.
+      await api.read().then(setInfo, () => null);
       return false;
     } finally {
       setIsBusy(false);
     }
   };
+  const showMessage = (form: Message['form']) =>
+    message?.form === form && <MessageLine message={message} />;
   const keyForm = (name: KeyName) => ({
     status: info?.keys[name] ?? 'none',
     hasOther: info?.otherKeys?.includes(name) ?? false,
     isBusy,
-    save: (key: string) => run(() => api.setKey(name, key).then(() => null), 'The key is stored.'),
-    remove: () => run(() => api.removeKey(name).then(() => null), 'The key is removed.'),
+    message: showMessage(name),
+    save: (key: string) =>
+      run(name, () => api.setKey(name, key).then(() => null), 'The key is stored.'),
+    remove: () => run(name, () => api.removeKey(name).then(() => null), 'The key is removed.'),
     move: api.moveKey
       ? () =>
           run(
+            name,
             () => api.moveKey?.(name).then(() => null) ?? Promise.resolve(null),
-            'The key is encrypted now.',
+            'The stored key is encrypted now.',
           )
       : null,
   });
@@ -82,7 +99,6 @@ export function SettingsView({
           {error}
         </pre>
       )}
-      {notice !== null && <p role="status">{notice}</p>}
       {info === null && error === null && <p role="status">Reading the settings…</p>}
       {info && (
         <>
@@ -119,7 +135,8 @@ export function SettingsView({
             settings={info.settings}
             inApp={inApp}
             isBusy={isBusy}
-            save={(change) => run(() => api.change(change), 'The settings are saved.')}
+            message={showMessage('settings')}
+            save={(change) => run('settings', () => api.change(change), 'The settings are saved.')}
           />
           <KeyForm
             title="Anthropic"
@@ -147,11 +164,14 @@ function SettingsForm({
   settings,
   inApp,
   isBusy,
+  message,
   save,
 }: {
   settings: LocalSettings;
   inApp: boolean;
   isBusy: boolean;
+  /** What happened to this form. */
+  message: ReactNode;
   save: (change: Partial<LocalSettings>) => Promise<boolean>;
 }) {
   const [port, setPort] = useState(String(settings.port));
@@ -218,6 +238,7 @@ function SettingsForm({
           Save settings
         </button>
       </div>
+      {message}
     </form>
   );
 }
@@ -238,6 +259,7 @@ function KeyForm({
   status,
   hasOther,
   isBusy,
+  message,
   save,
   remove,
   move,
@@ -251,6 +273,8 @@ function KeyForm({
   /** There is also one in the file, for a terminal. */
   hasOther: boolean;
   isBusy: boolean;
+  /** What happened to this form. */
+  message: ReactNode;
   save: (key: string) => Promise<boolean>;
   remove: () => Promise<boolean>;
   /** `null` when there is no better place for it. */
@@ -278,9 +302,16 @@ function KeyForm({
         </p>
       )}
       {status === 'file' && move !== null && (
-        <p>
-          The app can encrypt it. Then <code>bgs</code> in a terminal no longer finds it there.
-        </p>
+        <>
+          <p>
+            The app can encrypt it. Then <code>bgs</code> in a terminal no longer finds it there.
+          </p>
+          <div className="actions">
+            <button type="button" disabled={isBusy} onClick={() => void move()}>
+              Encrypt the stored key
+            </button>
+          </div>
+        </>
       )}
       <label>
         {label}
@@ -302,17 +333,23 @@ function KeyForm({
         <button type="submit" disabled={isBusy}>
           Store key
         </button>
-        {status === 'file' && move !== null && (
-          <button type="button" disabled={isBusy} onClick={() => void move()}>
-            Encrypt it
-          </button>
-        )}
         {(status === 'file' || status === 'app') && (
           <button type="button" disabled={isBusy} onClick={() => void remove()}>
             Remove key
           </button>
         )}
       </div>
+      {message}
     </form>
+  );
+}
+
+function MessageLine({ message }: { message: Message }) {
+  return message.isProblem ? (
+    <pre role="alert" className="problem">
+      {message.text}
+    </pre>
+  ) : (
+    <p role="status">{message.text}</p>
   );
 }
