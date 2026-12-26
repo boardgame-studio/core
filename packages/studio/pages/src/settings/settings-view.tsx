@@ -12,6 +12,8 @@ export interface SettingsApi {
   change(change: Partial<LocalSettings>): Promise<SettingsInfo>;
   setKey(name: KeyName, key: string): Promise<void>;
   removeKey(name: KeyName): Promise<void>;
+  /** Moves a key from the file into the encrypted store of the app. Only the app has one. */
+  moveKey?(name: KeyName): Promise<void>;
 }
 
 /** The settings of the developer, for all games. */
@@ -58,9 +60,17 @@ export function SettingsView({
   };
   const keyForm = (name: KeyName) => ({
     status: info?.keys[name] ?? 'none',
+    hasOther: info?.otherKeys?.includes(name) ?? false,
     isBusy,
     save: (key: string) => run(() => api.setKey(name, key).then(() => null), 'The key is stored.'),
     remove: () => run(() => api.removeKey(name).then(() => null), 'The key is removed.'),
+    move: api.moveKey
+      ? () =>
+          run(
+            () => api.moveKey?.(name).then(() => null) ?? Promise.resolve(null),
+            'The key is encrypted now.',
+          )
+      : null,
   });
   const keysPage = info?.platform == null ? null : `${info.platform}/settings`;
 
@@ -215,7 +225,9 @@ function SettingsForm({
 function describeStatus(status: KeyStatus, variable: string): string {
   if (status === 'none') return 'No key is stored.';
   if (status === 'file')
-    return 'A key is stored in ~/.boardgame-studio/.env, which only you can read.';
+    return 'A key is stored in ~/.boardgame-studio/.env, as plain text that only you can read.';
+  if (status === 'app')
+    return 'A key is stored. The app keeps it encrypted, with the keychain of this computer.';
   return `The key comes from ${variable} of the terminal that started the Studio. It wins over a stored key.`;
 }
 
@@ -224,9 +236,11 @@ function KeyForm({
   label,
   variable,
   status,
+  hasOther,
   isBusy,
   save,
   remove,
+  move,
   children,
 }: {
   title: string;
@@ -234,9 +248,13 @@ function KeyForm({
   /** The variable of the environment that can give the key too. */
   variable: string;
   status: KeyStatus;
+  /** There is also one in the file, for a terminal. */
+  hasOther: boolean;
   isBusy: boolean;
   save: (key: string) => Promise<boolean>;
   remove: () => Promise<boolean>;
+  /** `null` when there is no better place for it. */
+  move: (() => Promise<boolean>) | null;
   /** What the key is for. */
   children: ReactNode;
 }) {
@@ -253,6 +271,17 @@ function KeyForm({
       <h2 id={id}>{title}</h2>
       {children}
       <p>{describeStatus(status, variable)}</p>
+      {hasOther && (
+        <p>
+          The command <code>bgs</code> in a terminal has a key of its own, as plain text in{' '}
+          <code>~/.boardgame-studio/.env</code>.
+        </p>
+      )}
+      {status === 'file' && move !== null && (
+        <p>
+          The app can encrypt it. Then <code>bgs</code> in a terminal no longer finds it there.
+        </p>
+      )}
       <label>
         {label}
         <input
@@ -273,7 +302,12 @@ function KeyForm({
         <button type="submit" disabled={isBusy}>
           Store key
         </button>
-        {status === 'file' && (
+        {status === 'file' && move !== null && (
+          <button type="button" disabled={isBusy} onClick={() => void move()}>
+            Encrypt it
+          </button>
+        )}
+        {(status === 'file' || status === 'app') && (
           <button type="button" disabled={isBusy} onClick={() => void remove()}>
             Remove key
           </button>

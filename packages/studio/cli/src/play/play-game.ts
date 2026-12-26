@@ -14,6 +14,7 @@ import { checkGame, checkRenderer } from '@boardgame-studio/studio-protocol';
 import { startLocalMatch } from '@boardgame-studio/runtime-local';
 import { Problem, readProject } from '@boardgame-studio/studio-project';
 import { createStreamTerminal } from './terminal.js';
+import { OWN_SETTINGS } from '../vite-base.js';
 
 export interface PlayOptions {
   /** The name of the client in `game.json`. The default is the first one of kind `terminal`. */
@@ -56,7 +57,7 @@ export async function playGame(folder: string, options: PlayOptions = {}): Promi
     (
       await runnerImport<Record<string, unknown>>(path.join(project.folder, file), {
         root: project.folder,
-        configFile: false,
+        ...OWN_SETTINGS,
         logLevel: 'error',
       })
     ).module;

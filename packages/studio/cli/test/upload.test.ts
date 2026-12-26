@@ -5,14 +5,17 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { text } from 'node:stream/consumers';
 import { parseReport, type SimulationReport } from '@boardgame-studio/runtime-batch';
-import { SettingsStore } from '@boardgame-studio/studio-project';
+import {
+  findPlatform,
+  getPlatformAddress,
+  sendReport,
+  SettingsStore,
+} from '@boardgame-studio/studio-project';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { run } from '../src/run.js';
 import { ReportStore } from '../src/simulate/reports.js';
 import { simulateGame } from '../src/simulate/simulate-game.js';
 import { keepUploadKey } from '../src/upload/login.js';
-import { getPlatformAddress } from '@boardgame-studio/studio-project';
-import { findPlatform, uploadReport } from '../src/upload/platform.js';
 import { findReport } from '../src/upload/upload.js';
 import { copyGame, createFolder } from '../../project/test/game-folder.js';
 
@@ -88,7 +91,7 @@ describe('the platform for uploads', () => {
 
   it('gets the report as it is, and says why it refuses one', async () => {
     const platform = { url: address(), key: KEY };
-    expect(await uploadReport(platform, report)).toEqual({
+    expect(await sendReport(platform, report)).toEqual({
       page: `${address()}${PAGE}`,
       created: true,
     });
@@ -98,17 +101,17 @@ describe('the platform for uploads', () => {
     expect(parseReport(JSON.parse(asked[0]?.body ?? ''))).toEqual(report);
 
     answer = { status: 404, body: { error: 'You have no game "tic-tac-toe" here.' } };
-    expect(await messageOf(uploadReport(platform, report))).toContain(
+    expect(await messageOf(sendReport(platform, report))).toContain(
       `${address()} says: You have no game`,
     );
     answer = { status: 200, body: '<html></html>' };
-    expect(await messageOf(uploadReport(platform, report))).toContain('not from the platform');
+    expect(await messageOf(sendReport(platform, report))).toContain('not from the platform');
     // Nobody can send the key on to another address.
     answer = { status: 307, body: '', headers: { location: '/elsewhere' } };
-    expect(await messageOf(uploadReport(platform, report))).toContain('(307)');
+    expect(await messageOf(sendReport(platform, report))).toContain('(307)');
     expect(asked.map(({ url }) => url)).not.toContain('/elsewhere');
     const nowhere = { url: 'http://127.0.0.1:1', key: KEY };
-    expect(await messageOf(uploadReport(nowhere, report))).toMatch(/cannot be reached\.$/);
+    expect(await messageOf(sendReport(nowhere, report))).toMatch(/cannot be reached\.$/);
   });
 });
 

@@ -128,6 +128,20 @@ export default defineMetrics([{ id: 'goal', name: 'Goal', description: 'The goal
     expect(second.manifest).toEqual(first.manifest);
   });
 
+  it('runs no configuration of PostCSS, in the folder or above it', TIMEOUT, async () => {
+    const parent = createFolder();
+    const folder = path.join(parent, 'game');
+    copyGame('tic-tac-toe', folder);
+    for (const place of [parent, folder]) {
+      writeFileSync(
+        path.join(place, 'postcss.config.mjs'),
+        `import { writeFileSync } from 'node:fs'; writeFileSync(${JSON.stringify(path.join(place, 'ran'))}, ''); export default {};`,
+      );
+      await buildGame(folder);
+      expect(existsSync(path.join(place, 'ran'))).toBe(false);
+    }
+  });
+
   it('builds a game that is all in the standard places', TIMEOUT, async () => {
     const folder = createFolder();
     copyGame('three-fronts', folder);
