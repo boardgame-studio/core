@@ -1,3 +1,4 @@
+import { Socket } from 'node:net';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import {
@@ -19,7 +20,7 @@ import { createGame } from './create/create-game.js';
 import { playGame } from './play/play-game.js';
 import { buildGame } from './build/build-game.js';
 import { changeOf, chooseVersion, findBreak, terminalQuestion } from './build/choose-version.js';
-import { writeSimulationProgress } from '@boardgame-studio/studio-protocol';
+import { SERVE_CHANNEL, writeSimulationProgress } from '@boardgame-studio/studio-protocol';
 import { describeProgress, describeReport, simulateGame } from './simulate/simulate-game.js';
 import { keepUploadKey } from './upload/login.js';
 import { findPlatform } from './upload/platform.js';
@@ -31,8 +32,8 @@ const HELP = `Usage:
   bgs dev [folder]     Open one game in the Studio, and add it to the list. The default is the
                        current folder. The folder can also contain several games, or be a
                        bundle of bgs build
-  bgs serve [folder]   Run one game for the Studio app, without the list of your games. It stops
-                       when its standard input ends. The default is the current folder
+  bgs serve [folder]   Only for the Studio app, which starts it. Run one game without the list of
+                       your games, and without a port of its own
   bgs create <folder>  Create a folder with a small game to start from
   bgs build [folder]   Build the bundle of a game: its rules, bots, clients and assets, with the
                        hash of every file. Then play a match with it. It asks for the version of
@@ -50,7 +51,7 @@ const HELP = `Usage:
 
 Options for studio, dev and serve:
   --port <number>  The port of the local server. The default comes from the settings of the
-                   Studio, or is 4700. For serve, it is any free port
+                   Studio, or is 4700. For serve, it is the one of the app
   --no-open        Do not open the browser
 
 Options for create:
@@ -120,8 +121,10 @@ export async function run(args: readonly string[]): Promise<void> {
   } else if (command === 'dev' && rest.length === 0) {
     await open(folder ?? '.', options);
   } else if (command === 'serve' && rest.length === 0) {
+    if (options.port === null) throw new Problem('Give the port of the Studio app with --port.');
     await serveGame(readGame(folder ?? '.'), {
-      port: options.port ?? 0,
+      port: options.port,
+      channel: openChannel(),
       settings: new SettingsStore(),
       input: process.stdin,
       print: (line) => {
@@ -150,6 +153,15 @@ export async function run(args: readonly string[]): Promise<void> {
     console.log(createGame(folder, { name: values.name, git: values.git, client: values.client }));
   } else {
     throw new Problem(`Unknown command: bgs ${positionals.join(' ')}\n\n${HELP}`);
+  }
+}
+
+/** The pipe that the Studio app gives to `bgs serve`. */
+function openChannel(): Socket {
+  try {
+    return new Socket({ fd: SERVE_CHANNEL, readable: true, writable: true });
+  } catch {
+    throw new Problem('bgs serve is only for the Studio app. Run: bgs dev');
   }
 }
 

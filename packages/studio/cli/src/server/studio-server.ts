@@ -2,6 +2,7 @@ import { statSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import path from 'node:path';
+import type { Duplex } from 'node:stream';
 import { BUNDLE_MANIFEST } from '@boardgame-studio/sdk';
 import {
   addFolderSchema,
@@ -35,7 +36,7 @@ import {
 import { askModel, type CreateClient } from './ai.js';
 import { startDevServer, type DevServer } from './dev-server.js';
 import { startBundleServer } from './bundle-server.js';
-import { forwardRequest, forwardUpgrade } from './forward.js';
+import { acceptConnections } from './channel.js';
 import { answerRequest, HttpError, isApiRequest, notFound, readJson, sendJson } from './http.js';
 import { serveStudio } from './studio-pages.js';
 
@@ -55,18 +56,21 @@ type Target = { readonly kind: 'studio' } | { readonly kind: 'game'; readonly id
 /**
  * Starts the one Studio for all games of a developer, on one port. Only this computer can reach it.
  *
- * Each game has its own server, and the Studio forwards to it: the page of the game at
+ * Each game has its own server, which gets its requests from the Studio: the page of the game at
  * `<id>.localhost`, and its API below `/api/games/<id>/`.
  */
 export async function startStudioServer(
   library: Pick<Library, 'folders' | 'add' | 'remove'>,
   {
     port,
+    channel,
     settings,
     createClient,
   }: {
-    /** The next free port is used when this one is busy. */
+    /** The next free port is used when this one is busy, but not with a channel. */
     readonly port: number;
+    /** Brings the connections from another program, which holds the port. */
+    readonly channel?: Duplex;
     readonly settings: SettingsStore;
     /** Makes the client of Anthropic. Tests give a fake one. */
     readonly createClient?: CreateClient;
@@ -154,8 +158,8 @@ export async function startStudioServer(
       const url = new URL(request.url ?? '/', 'http://localhost');
       const prefix = `${API_PATH}games/${name}/`;
       if (!url.pathname.startsWith(prefix)) throw notFound();
-      const path = `${API_PATH}${url.pathname.slice(prefix.length)}${url.search}`;
-      await forwardRequest(request, response, server.port, path);
+      request.url = `${API_PATH}${url.pathname.slice(prefix.length)}${url.search}`;
+      server.answer(request, response);
     } else if (rest.length > 0) {
       throw notFound();
     } else if (route === 'GET library' && name === undefined) {
@@ -224,7 +228,7 @@ export async function startStudioServer(
         .end(error instanceof Error ? error.message : String(error));
       return;
     }
-    await forwardRequest(request, response, server.port);
+    server.answer(request, response);
   };
 
   const answer = async (request: IncomingMessage, response: ServerResponse): Promise<void> => {
@@ -261,13 +265,14 @@ export async function startStudioServer(
       return;
     }
     startGame(folder).then(
-      ({ port: gamePort }) => {
-        forwardUpgrade(request, socket, head, gamePort);
+      (game) => {
+        game.connect(request, socket, head);
       },
       () => socket.destroy(),
     );
   });
-  const usedPort = await listen(server, port);
+  const usedPort = channel ? port : await listen(server, port);
+  const connections = channel ? acceptConnections(server, channel) : null;
   const url = `http://localhost:${usedPort}${GAMES_PAGE}`;
   return {
     url,
@@ -275,6 +280,7 @@ export async function startStudioServer(
     close: async () => {
       server.close();
       server.closeAllConnections();
+      connections?.close();
       await Promise.allSettled([...servers.values()].map(async (game) => (await game).close()));
     },
   };
