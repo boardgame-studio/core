@@ -44,7 +44,9 @@ export function NumbersTable({
                 {values.length === count ? (
                   values.map((value, seat) => <td key={seat}>{show(value)}</td>)
                 ) : (
-                  <td colSpan={count}>{show(values[0] ?? null)}</td>
+                  <td colSpan={count}>
+                    {show(values[0] ?? null)} <span className="hint">whole match</span>
+                  </td>
                 )}
               </tr>
             ))}

@@ -326,6 +326,8 @@ textarea {
 .page {
   grid-row: stage-start / -1;
   grid-column: stage-start / -1;
+  /* Keeps hidden labels inside. Else they make the window longer, and the top bar scrolls away. */
+  position: relative;
   overflow: auto;
 }
 
@@ -1321,6 +1323,10 @@ tr.active {
 .saves .numbers :is(td, thead th) {
   min-width: 90px;
   font-variant-numeric: tabular-nums;
+}
+
+.saves .numbers td[colspan] {
+  text-align: center;
 }
 
 .saves .when {
