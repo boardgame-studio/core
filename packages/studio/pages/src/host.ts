@@ -11,6 +11,13 @@ export interface HostRecording {
   readonly onEnd: (isPlaying: boolean) => void;
 }
 
+/** The matches of simulations, as a second view of the page Replays. */
+export interface HostSimulations {
+  readonly isShown: boolean;
+  readonly onShow: (isShown: boolean) => void;
+  readonly content: ReactNode;
+}
+
 /** What the program around the pages does for them. */
 export interface StudioHost {
   /** Leads to the list of games. */
@@ -26,6 +33,8 @@ export interface StudioHost {
   readonly page?: ReactNode;
   /** A match to watch now, such as one of a simulation. Without it, the replay ends. */
   readonly recording?: HostRecording | undefined;
+  /** Without it, the page Replays has only the matches that people played. */
+  readonly simulations?: HostSimulations;
   /** Opens a website from a guide of the game. Without it, a link opens another tab. */
   readonly openWebsite?: (url: string) => void;
   /**
