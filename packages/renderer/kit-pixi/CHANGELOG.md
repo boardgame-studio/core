@@ -1,5 +1,12 @@
 # @boardgame-studio/renderer-kit-pixi
 
+## 0.1.0-next.30
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @boardgame-studio/renderer-protocol@0.1.0-next.30
+
 ## 0.1.0-next.29
 
 ### Patch Changes

@@ -1,5 +1,16 @@
 # @boardgame-studio/studio-pages
 
+## 0.1.0-next.30
+
+### Patch Changes
+
+- [#180](https://github.com/boardgame-studio/core/pull/180) [`ec5f924`](https://github.com/boardgame-studio/core/commit/ec5f924258936e46b180dce660611ea2ec8baaff) Thanks [@maleksandar](https://github.com/maleksandar)! - A long page beside the menu no longer makes the window scroll, so the top bar stays. In the numbers of a match, a value of the whole match says so.
+- Updated dependencies []:
+  - @boardgame-studio/core-engine@0.1.0-next.30
+  - @boardgame-studio/runtime-batch@0.1.0-next.30
+  - @boardgame-studio/sdk@0.1.0-next.30
+  - @boardgame-studio/studio-protocol@0.1.0-next.30
+
 ## 0.1.0-next.29
 
 ### Minor Changes
