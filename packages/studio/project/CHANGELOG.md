@@ -1,5 +1,21 @@
 # @boardgame-studio/studio-project
 
+## 0.1.0-next.27
+
+### Patch Changes
+
+- [#160](https://github.com/boardgame-studio/core/pull/160) [`00fc389`](https://github.com/boardgame-studio/core/commit/00fc3891b24d3cc51e2b6451e1dc3ca0ed953318) Thanks [@maleksandar](https://github.com/maleksandar)! - `studio-pages` is the page around a running game: matches, replays, saves and the tools beside it. The Studio app and `bgs dev` both show it, so a change reaches both. They have the look of the platform's site now, which is dark. The program around the page can add a menu with pages of its own, and a match goes on behind them.
+
+  The form for a new match looks like the page Playtest of the site: play with bots, or against yourself in every seat. **Build** chooses what you play: your files as they are now, or one of your builds.
+
+  Everything that the tools make for a game is in a folder for its version now, such as `.bgs/0.3.0`: the `build`, your `saves`, your `playtests` and the results of `simulations`. The Studio keeps each playtest as it goes on, and **Continue a match** on the page Playtest leads back into it. **Replays** has all matches, finished or not, of all builds or of one. A new build replaces the last one of the same version. Older files in `.bgs/bundle`, `.bgs/saves` and `.bgs/reports` stay, but the tools do not read them anymore.
+
+  The tools beside a match have a border to drag. Past a point, or after a double click, they collapse, which leaves a narrow bar with undo, pause, restart and leave. You can paste the key for uploads in the settings.
+
+- Updated dependencies [[`2c824c6`](https://github.com/boardgame-studio/core/commit/2c824c6207df1fe50ecdfa594bbc7a30b55fabeb), [`00fc389`](https://github.com/boardgame-studio/core/commit/00fc3891b24d3cc51e2b6451e1dc3ca0ed953318), [`2021e1d`](https://github.com/boardgame-studio/core/commit/2021e1db8551698aba22ff4044eac7fec7f4bb9f)]:
+  - @boardgame-studio/studio-protocol@0.1.0-next.27
+  - @boardgame-studio/sdk@0.1.0-next.27
+
 ## 0.1.0-next.26
 
 ### Patch Changes

@@ -1,5 +1,13 @@
 # @boardgame-studio/runtime-sandbox
 
+## 0.1.0-next.27
+
+### Patch Changes
+
+- Updated dependencies [[`00fc389`](https://github.com/boardgame-studio/core/commit/00fc3891b24d3cc51e2b6451e1dc3ca0ed953318), [`cd22b5e`](https://github.com/boardgame-studio/core/commit/cd22b5e7ab5b1128f15f7e8e03559af79071709b), [`2021e1d`](https://github.com/boardgame-studio/core/commit/2021e1db8551698aba22ff4044eac7fec7f4bb9f)]:
+  - @boardgame-studio/sdk@0.1.0-next.27
+  - @boardgame-studio/core-engine@0.1.0-next.27
+
 ## 0.1.0-next.26
 
 ### Patch Changes
