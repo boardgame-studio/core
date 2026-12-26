@@ -1,5 +1,17 @@
 # @boardgame-studio/studio-project
 
+## 0.1.0-next.34
+
+### Minor Changes
+
+- [#194](https://github.com/boardgame-studio/core/pull/194) [`fb61c35`](https://github.com/boardgame-studio/core/commit/fb61c3512513dbe317f62555970d91a59292a13c) Thanks [@maleksandar](https://github.com/maleksandar)! - Uploads are in `studio-project`, so the Studio app can send a build or a result without running code of the game. Every file of a build must fit the hash in its manifest, and no link is followed. The settings know keys that the app keeps encrypted. Builds and the local server run no configuration of PostCSS, and give the game no `.env` files.
+
+### Patch Changes
+
+- Updated dependencies [[`fb61c35`](https://github.com/boardgame-studio/core/commit/fb61c3512513dbe317f62555970d91a59292a13c)]:
+  - @boardgame-studio/studio-protocol@0.1.0-next.34
+  - @boardgame-studio/sdk@0.1.0-next.34
+
 ## 0.1.0-next.33
 
 ### Patch Changes
