@@ -20,8 +20,11 @@ export interface SimulationOptions {
   readonly loadTimeout?: number;
   /** Cancels the run. The matches that are over stay in the result. */
   readonly signal?: AbortSignal;
-  /** Called after each match, with the number of matches that are over. */
-  readonly onProgress?: (done: number, record: MatchRecord) => void;
+  /**
+   * Called before the first match, and after each one with its record. `threads` says how many
+   * matches are over in each worker thread. A thread that was replaced goes on in its place.
+   */
+  readonly onProgress?: (threads: readonly number[], record: MatchRecord | null) => void;
 }
 
 export interface SimulationRun {
@@ -74,13 +77,16 @@ export async function runSimulation(
   // Stops the other workers when one finds that no match can run.
   const failed = new AbortController();
   const stop = AbortSignal.any([failed.signal, ...(signal ? [signal] : [])]);
-  const add = (record: MatchRecord) => {
-    if (stop.aborted || records.has(record.index)) return;
-    records.set(record.index, record);
-    onProgress?.(records.size, record);
-  };
+  const threads = Array.from({ length: Math.min(workers, matches) }, () => 0);
+  if (!stop.aborted) onProgress?.([...threads], null);
 
-  const keepWorking = async () => {
+  const keepWorking = async (thread: number) => {
+    const add = (record: MatchRecord) => {
+      if (stop.aborted || records.has(record.index)) return;
+      records.set(record.index, record);
+      threads[thread] = (threads[thread] ?? 0) + 1;
+      onProgress?.([...threads], record);
+    };
     while (!stop.aborted && Atomics.load(next, 0) < matches) {
       const end = await runWorker(
         { files, experiment, next },
@@ -98,8 +104,8 @@ export async function runSimulation(
     }
   };
   await Promise.all(
-    Array.from({ length: Math.min(workers, matches) }, () =>
-      keepWorking().catch((error: unknown) => {
+    threads.map((_done, thread) =>
+      keepWorking(thread).catch((error: unknown) => {
         failed.abort();
         throw error;
       }),

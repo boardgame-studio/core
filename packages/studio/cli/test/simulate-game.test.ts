@@ -1,8 +1,9 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { readSimulationProgress } from '@boardgame-studio/studio-protocol';
 import { run } from '../src/run.js';
-import { describeReport, simulateGame } from '../src/simulate/simulate-game.js';
+import { describeProgress, describeReport, simulateGame } from '../src/simulate/simulate-game.js';
 import { copyGame, createFolder } from '../../project/test/game-folder.js';
 
 const TIMEOUT = { timeout: 60_000 };
@@ -24,6 +25,7 @@ describe('bgs simulate', () => {
       matches: 40,
       seed: 'cli',
       name: 'first',
+      workers: 2,
       progress,
     });
     expect(report).toMatchObject({
@@ -31,7 +33,11 @@ describe('bgs simulate', () => {
       experiment: { seed: 'cli', matches: 40, bots: ['Random', 'Random'], rotateSeats: true },
       summary: { matches: 40, endings: { failed: 0 } },
     });
-    expect(progress).toHaveBeenLastCalledWith('40 of 40 matches, 100%');
+    const all = { matches: 40, failed: 0 };
+    expect(progress).toHaveBeenNthCalledWith(1, { ...all, done: 0, left: null, threads: [0, 0] });
+    expect(progress).toHaveBeenLastCalledWith(
+      expect.objectContaining({ ...all, done: 40, left: 0 }),
+    );
     expect(files.data).toBe(path.join(folder, '.bgs/0.0.0/simulations/first.json'));
     expect(readFileSync(files.page, 'utf8')).toContain('Wins by seat');
     expect(describeReport(report)).toMatch(
@@ -44,10 +50,19 @@ describe('bgs simulate', () => {
     expect(again.report.matches).toEqual(report.matches);
   });
 
+  it('describes its progress in a terminal', () => {
+    const progress = { done: 40, matches: 1000, failed: 0, left: 20_000, threads: [20, 20] };
+    expect(describeProgress(progress)).toBe('40 of 1,000 matches, 4.0%, about 20 seconds left');
+    expect(describeProgress({ ...progress, failed: 2, left: null })).toBe(
+      '40 of 1,000 matches, 4.0%, 2 failed',
+    );
+  });
+
   it('writes its progress as lines for another program', TIMEOUT, async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
     await run(['simulate', folder, '--matches', '4', '--workers', '1', '--progress']);
-    expect(log.mock.calls.flat()).toContain('Progress: 4 of 4 matches, 100%');
+    const lines = log.mock.calls.flat().map((line) => readSimulationProgress(String(line)));
+    expect(lines).toContainEqual({ done: 4, matches: 4, failed: 0, left: 0, threads: [4] });
   });
 
   it('shows what analytics.json says', TIMEOUT, async () => {
@@ -86,8 +101,8 @@ describe('bgs simulate', () => {
       matches: 100_000,
       name: 'stopped',
       signal: stop.signal,
-      progress: () => {
-        stop.abort();
+      progress: ({ done }) => {
+        if (done > 0) stop.abort();
       },
     });
     expect(report.cancelled).toBe(true);

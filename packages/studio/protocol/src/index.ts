@@ -51,6 +51,11 @@ export {
   type OptionForm,
 } from './option-form.js';
 export {
+  readSimulationProgress,
+  writeSimulationProgress,
+  type SimulationProgress,
+} from './progress.js';
+export {
   matchSettingsSchema,
   matchFileSchema,
   readMessageFromGame,

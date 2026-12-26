@@ -8,6 +8,7 @@ const files = { rules: file('marks-rules.ts'), bots: file('marks-bots.ts'), metr
 const experiment: Experiment = { seed: 'night', matches: 60, bots: ['Random', 'Random'] };
 const run = (changes: Partial<Experiment> = {}, options: SimulationOptions = {}) =>
   runSimulation(files, { ...experiment, ...changes }, { workers: 3, ...options });
+const sum = (counts: readonly number[]) => counts.reduce((all, count) => all + count, 0);
 const codesOf = (records: readonly MatchRecord[]) =>
   new Set(records.map(({ failure }) => failure?.code ?? null));
 
@@ -22,10 +23,30 @@ describe('a simulation in workers', { timeout: 30_000 }, () => {
 
   it('reports the progress of each match', async () => {
     const done: number[] = [];
-    const seen = new Set<number>();
-    await run({}, { onProgress: (count, { index }) => (done.push(count), seen.add(index)) });
-    expect(done).toEqual(Array.from({ length: 60 }, (_item, index) => index + 1));
-    expect(seen.size).toBe(60);
+    const seen = new Set<number | null>();
+    const states: (readonly number[])[] = [];
+    await run(
+      {},
+      {
+        onProgress: (threads, record) => {
+          states.push(threads);
+          done.push(sum(threads));
+          seen.add(record?.index ?? null);
+        },
+      },
+    );
+    expect(states[0]).toEqual([0, 0, 0]);
+    expect(done).toEqual(Array.from({ length: 61 }, (_item, index) => index));
+    expect(seen.size).toBe(61);
+  });
+
+  it('has no more threads than matches, and counts for a thread that was replaced', async () => {
+    let last: readonly number[] = [];
+    const onProgress = (threads: readonly number[]) => (last = threads);
+    await run({ matches: 2 }, { onProgress });
+    expect(last).toHaveLength(2);
+    await run({ matches: 12, bots: ['first', 'exits'] }, { workers: 1, onProgress });
+    expect(last).toEqual([12]);
   });
 
   it('stops a match in an endless loop, records it, and plays the others', async () => {
@@ -66,8 +87,8 @@ describe('a simulation in workers', { timeout: 30_000 }, () => {
       { matches: 100_000 },
       {
         signal: controller.signal,
-        onProgress: (done) => {
-          if (done === 50) controller.abort();
+        onProgress: (threads) => {
+          if (sum(threads) === 50) controller.abort();
         },
       },
     );

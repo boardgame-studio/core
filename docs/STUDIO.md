@@ -187,7 +187,7 @@ To work on the Studio with the reference games, clone [boardgame-studio/games](h
 - It prints one line of JSON when the game is ready. `readServedGame` of `@boardgame-studio/studio-protocol` reads it, and says when the app and the game do not fit together.
 - It stops when its standard input ends. So it also ends when the app crashes, and a script must keep the input open.
 
-For its other pages, the app runs `bgs build`, `bgs upload`, and `bgs simulate --progress`, which prints a line such as `Progress: 40 of 1000 matches, 4%` while it plays.
+For its other pages, the app runs `bgs build`, `bgs upload`, and `bgs simulate --progress`, which prints lines of JSON while it plays: how many matches are over in all and in each thread. `readSimulationProgress` of `@boardgame-studio/studio-protocol` reads them.
 
 ## Settings and keys
 
