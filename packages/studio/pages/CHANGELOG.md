@@ -1,5 +1,16 @@
 # @boardgame-studio/studio-pages
 
+## 0.1.0-next.35
+
+### Patch Changes
+
+- [#197](https://github.com/boardgame-studio/core/pull/197) [`ae32260`](https://github.com/boardgame-studio/core/commit/ae32260ca617ffdc01560c6c59f5ff8a2e6e473c) Thanks [@maleksandar](https://github.com/maleksandar)! - The settings show at a glance whether a key is stored. They say in each form what happened there, and the button that encrypts a key stands beside the text about the stored key.
+- Updated dependencies []:
+  - @boardgame-studio/core-engine@0.1.0-next.35
+  - @boardgame-studio/runtime-batch@0.1.0-next.35
+  - @boardgame-studio/sdk@0.1.0-next.35
+  - @boardgame-studio/studio-protocol@0.1.0-next.35
+
 ## 0.1.0-next.34
 
 ### Minor Changes
