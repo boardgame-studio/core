@@ -33,6 +33,8 @@ export interface SimulateOptions {
   readonly workers?: number | undefined;
   /** Stops a match after this time, in seconds. */
   readonly timeout?: number | undefined;
+  /** Also writes the report as an HTML page. */
+  readonly page?: boolean | undefined;
   /** The name of the report. The default is the time. */
   readonly name?: string | undefined;
   /** Runs the experiment of this report again. */
@@ -46,8 +48,8 @@ export interface SimulateOptions {
 export interface SimulateResult {
   readonly report: SimulationReport;
   readonly name: string;
-  /** The report as JSON, and as a page to look at. */
-  readonly files: { readonly data: string; readonly page: string };
+  /** The report as JSON, and as a page when the options ask for it. */
+  readonly files: { readonly data: string; readonly page: string | null };
 }
 
 const DEFAULT_MATCHES = 1000;
@@ -150,7 +152,11 @@ export async function simulateGame(
   );
   const { version: played = NO_VERSION } = manifest;
   await store.write(played, name, report);
-  const page = await store.writePage(played, name, renderReportPage(report, settings));
+  // A page from before must not stay beside a new report with the same name.
+  if (!options.page) await store.deletePage(played, name);
+  const page = options.page
+    ? await store.writePage(played, name, renderReportPage(report, settings))
+    : null;
   if (earlier) log(compare(earlier, report));
   return { report, name, files: { data: store.fileOf(played, name), page } };
 }

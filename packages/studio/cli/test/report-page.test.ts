@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -82,6 +83,11 @@ describe('the page of a report', () => {
     const page = renderReportPage(await create());
     expect(page).not.toMatch(/https?:|<link|<img|@import|url\(/);
     expect(page.match(/<script/g)).toHaveLength(1);
+    const script = /<script>([^]*)<\/script>/.exec(page)?.[1] ?? '';
+    const hash = createHash('sha256').update(script).digest('base64');
+    expect(page).toContain(
+      `default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-${hash}'`,
+    );
   });
 
   it.each([

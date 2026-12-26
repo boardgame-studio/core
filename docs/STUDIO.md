@@ -97,12 +97,12 @@ The default export is a renderer from `defineRenderer`. [CLIENTS.md](CLIENTS.md)
 
 What the tools make for a game is in `.bgs` in its folder, sorted by the `version` in `game.json`. A game without a version uses `0.0.0`. Git ignores `.bgs`.
 
-| Folder                   | What is in it                                        |
-| ------------------------ | ---------------------------------------------------- |
-| `.bgs/0.3.0/build`       | The last build of the version                        |
-| `.bgs/0.3.0/playtests`   | Each playtest, as it was left or as it ended         |
-| `.bgs/0.3.0/saves`       | The matches that you saved under a name              |
-| `.bgs/0.3.0/simulations` | The reports of `bgs simulate`, as data and as a page |
+| Folder                   | What is in it                                                            |
+| ------------------------ | ------------------------------------------------------------------------ |
+| `.bgs/0.3.0/build`       | The last build of the version                                            |
+| `.bgs/0.3.0/playtests`   | Each playtest, as it was left or as it ended                             |
+| `.bgs/0.3.0/saves`       | The matches that you saved under a name                                  |
+| `.bgs/0.3.0/simulations` | The reports of `bgs simulate`, and their pages when it ran with `--page` |
 
 The lists of the Studio show the files of all versions. Delete the folder of a version when you no longer need it.
 

@@ -26,6 +26,7 @@ describe('bgs simulate', () => {
       seed: 'cli',
       name: 'first',
       workers: 2,
+      page: true,
       progress,
     });
     expect(report).toMatchObject({
@@ -39,7 +40,8 @@ describe('bgs simulate', () => {
       expect.objectContaining({ ...all, done: 40, left: 0 }),
     );
     expect(files.data).toBe(path.join(folder, '.bgs/0.0.0/simulations/first.json'));
-    expect(readFileSync(files.page, 'utf8')).toContain('Wins by seat');
+    expect(files.page).toBe(path.join(folder, '.bgs/0.0.0/simulations/first.html'));
+    expect(readFileSync(String(files.page), 'utf8')).toContain('Wins by seat');
     expect(describeReport(report)).toMatch(
       /^40 matches in \d+ seconds?\nWins by seat, with the range of the real rate:\n {2}Seat 1 +\d+%/,
     );
@@ -47,6 +49,7 @@ describe('bgs simulate', () => {
     const lines: string[] = [];
     const again = await simulateGame(folder, { again: 'first', log: (line) => lines.push(line) });
     expect(lines.at(-1)).toBe('Every match went as before.');
+    expect(again.files.page).toBeNull();
     expect(again.report.matches).toEqual(report.matches);
   });
 
@@ -71,8 +74,8 @@ describe('bgs simulate', () => {
       writeFileSync(file, JSON.stringify({ version: 1, ...json }));
     };
     write({ sections: [{ title: 'My section', show: ['turns'] }], others: false });
-    const { files } = await simulateGame(folder, { matches: 5, name: 'chosen' });
-    const page = readFileSync(files.page, 'utf8');
+    const { files } = await simulateGame(folder, { matches: 5, name: 'chosen', page: true });
+    const page = readFileSync(String(files.page), 'utf8');
     expect(page).toContain('My section');
     expect(page).not.toContain('Wins by seat');
     write({ hide: ['gold'] });

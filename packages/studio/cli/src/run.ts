@@ -40,8 +40,8 @@ const HELP = `Usage:
   bgs play [folder]    Play a game in the terminal against the computer, with its client of kind
                        "terminal". The default is the current folder
   bgs simulate [folder]
-                       Build a game, let its bots play many matches, and write a report with
-                       charts. The default is the current folder
+                       Build a game, let its bots play many matches, and write a report. The
+                       default is the current folder
   bgs upload [report]  Send a report of bgs simulate to the Simulation Lab of the platform. Give the
                        name of a report in the current folder, or a .json file. The default is
                        the newest. With --build, send the build of that version instead
@@ -84,6 +84,7 @@ Options for simulate:
   --again <name>   Run the experiment of this report again, and say whether it went the same
   --workers <number>  How many matches at the same time. The default is one for each processor core
   --timeout <seconds>  Stop a match after this time. The default is 300
+  --page           Also write the report as an HTML page, to open it in a browser
   --progress       Write how far each thread is as lines of JSON, for a program that reads them
   --upload         Send the report to the Simulation Lab of the platform when the run ends
   It ends with the code 1 when a match failed
@@ -226,6 +227,7 @@ async function simulate(folder: string, values: ReturnType<typeof parse>['values
       again: values.again,
       workers: parseCount('workers', values.workers),
       timeout: parseCount('timeout', values.timeout),
+      page: values.page,
       signal: stop.signal,
       log: (line) => {
         clear();
@@ -242,7 +244,8 @@ async function simulate(folder: string, values: ReturnType<typeof parse>['values
     process.off('SIGINT', cancel);
   }
   const { report, name, files } = result;
-  console.log(`\n${describeReport(report)}\n\nReport: ${files.page}\nData:   ${files.data}`);
+  console.log(`\n${describeReport(report)}\n\nReport: ${files.data}`);
+  if (files.page !== null) console.log(`Page:   ${files.page}`);
   if (report.summary.endings.failed > 0) process.exitCode = 1;
   if (platform === null) return;
   if (report.matches.length === 0) {
@@ -348,6 +351,7 @@ function parse(args: readonly string[]) {
         major: { type: 'boolean', default: false },
         keep: { type: 'boolean', default: false },
         upload: { type: 'boolean', default: false },
+        page: { type: 'boolean', default: false },
         progress: { type: 'boolean', default: false },
         build: { type: 'string' },
         'upload-key': { type: 'boolean', default: false },
