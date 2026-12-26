@@ -42,12 +42,15 @@ describe('the settings page', () => {
     await uploads.getByRole('button', { name: 'Store key' }).click();
     await uploads.getByText(/A key is stored in/).waitFor();
     expect(readFileSync(path.join(home, '.env'), 'utf8')).toContain('=bgs_upload_e2e\n');
+    await uploads.getByText('Key stored, not encrypted').waitFor();
+    await uploads.getByRole('button', { name: 'Replace key' }).waitFor();
 
     const anthropic = page.getByRole('form', { name: 'Anthropic' });
     const key = anthropic.getByLabel('API key');
     await key.fill('sk-ant-test-e2e');
     await anthropic.getByRole('button', { name: 'Store key' }).click();
-    await page.getByRole('status').getByText('The key is stored.').waitFor();
+    // It stands in the form with the button.
+    await anthropic.getByRole('status').getByText('The key is stored.').waitFor();
     await anthropic.getByText(/A key is stored in/).waitFor();
     expect(await key.inputValue()).toBe('');
     expect(await page.content()).not.toContain('sk-ant-test-e2e');

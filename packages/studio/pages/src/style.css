@@ -232,6 +232,32 @@ button.primary {
   gap: 10px;
 }
 
+.settings-page .key-sign {
+  --tone: var(--ok);
+
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 14px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tone) 55%, transparent);
+  border-radius: 10px;
+}
+
+.settings-page .key-sign.plain {
+  --tone: var(--play);
+}
+
+/* A filled sign, with the mark in the color of the card. */
+.settings-page .key-sign svg {
+  flex: none;
+  color: var(--surface);
+  fill: var(--tone);
+}
+
 .settings-page .actions {
   display: flex;
   flex-wrap: wrap;

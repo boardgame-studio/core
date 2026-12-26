@@ -283,6 +283,8 @@ describe('saves and undo', () => {
     // It is still the same playtest. Leaving it ends it for good.
     await page.getByRole('button', { name: 'Leave match' }).click();
     await page.getByRole('button', { name: 'Start the playtest' }).waitFor();
-    expect(readdirSync(path.join(folder, '.bgs/0.0.0/playtests'))).toHaveLength(1);
+    // The last write can still be going on, in a file that ends with .tmp.
+    const kept = readdirSync(path.join(folder, '.bgs/0.0.0/playtests'));
+    expect(kept.filter((name) => name.endsWith('.json'))).toHaveLength(1);
   });
 });
