@@ -1,5 +1,14 @@
 # @boardgame-studio/core-testkit
 
+## 0.1.0-next.32
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @boardgame-studio/core-engine@0.1.0-next.32
+  - @boardgame-studio/runtime-headless@0.1.0-next.32
+  - @boardgame-studio/sdk@0.1.0-next.32
+
 ## 0.1.0-next.31
 
 ### Patch Changes

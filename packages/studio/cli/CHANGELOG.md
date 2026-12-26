@@ -1,5 +1,23 @@
 # @boardgame-studio/studio-cli
 
+## 0.1.0-next.32
+
+### Minor Changes
+
+- [#187](https://github.com/boardgame-studio/core/pull/187) [`0910100`](https://github.com/boardgame-studio/core/commit/091010096220916fbf77886a7be4c815c6a926cd) Thanks [@maleksandar](https://github.com/maleksandar)! - `bgs simulate` writes the HTML page of a report only with `--page`. The page has a security policy now, so only its own script can run.
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @boardgame-studio/core-engine@0.1.0-next.32
+  - @boardgame-studio/renderer-protocol@0.1.0-next.32
+  - @boardgame-studio/runtime-batch@0.1.0-next.32
+  - @boardgame-studio/runtime-headless@0.1.0-next.32
+  - @boardgame-studio/runtime-local@0.1.0-next.32
+  - @boardgame-studio/sdk@0.1.0-next.32
+  - @boardgame-studio/studio-project@0.1.0-next.32
+  - @boardgame-studio/studio-protocol@0.1.0-next.32
+
 ## 0.1.0-next.31
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # @boardgame-studio/plugin-playing-cards
 
+## 0.1.0-next.32
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @boardgame-studio/renderer-kit-dom@0.1.0-next.32
+
 ## 0.1.0-next.31
 
 ### Patch Changes

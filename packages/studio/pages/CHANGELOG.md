@@ -1,5 +1,19 @@
 # @boardgame-studio/studio-pages
 
+## 0.1.0-next.32
+
+### Minor Changes
+
+- [#188](https://github.com/boardgame-studio/core/pull/188) [`ea5297b`](https://github.com/boardgame-studio/core/commit/ea5297bd5c263f92ea3ffb8312c871f461b69c08) Thanks [@maleksandar](https://github.com/maleksandar)! - The page Replays can have a second view for the matches of simulations, which the program around the pages fills. A match that this program opens can be a part of the page Replays.
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @boardgame-studio/core-engine@0.1.0-next.32
+  - @boardgame-studio/runtime-batch@0.1.0-next.32
+  - @boardgame-studio/sdk@0.1.0-next.32
+  - @boardgame-studio/studio-protocol@0.1.0-next.32
+
 ## 0.1.0-next.31
 
 ### Patch Changes
