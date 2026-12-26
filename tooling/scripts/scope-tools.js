@@ -11,6 +11,5 @@ const style = readFileSync(path.join(folder, 'src/style.css'), 'utf8')
 mkdirSync(path.join(folder, 'dist'), { recursive: true });
 writeFileSync(
   path.join(folder, 'dist/tools.css'),
-  // The list of a dropdown is outside, at the end of the page.
-  `@scope (.studio-tools, .select-list) {\n${style}}\n\n/* The game must not take the pointer while it moves over it. */\nbody:has(.edge.dragging) iframe {\n  pointer-events: none;\n}\n`,
+  `@scope (.studio-tools) {\n${style}}\n\n/* The game must not take the pointer while it moves over it. */\nbody:has(.edge.dragging) iframe {\n  pointer-events: none;\n}\n`,
 );

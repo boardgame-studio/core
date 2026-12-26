@@ -32,7 +32,7 @@ export default defineConfig({
         optimizeDeps: {
           entries: folders
             .filter((folder) => folder.startsWith('packages/'))
-            .map((folder) => `${folder}/src/**/*.ts`),
+            .map((folder) => `${folder}/src/**/*.{ts,tsx}`),
         },
         test: {
           name: 'browser',
