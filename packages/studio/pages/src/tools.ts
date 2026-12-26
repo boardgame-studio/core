@@ -1,0 +1,9 @@
+/**
+ * The tools beside a match, for a page that shows a game itself, such as one of the platform. Their
+ * style is `tools.css`, for what is inside an element with the class `studio-tools`.
+ */
+export { SPEEDS, type Playback } from './game/playback.js';
+export { DEFAULT_SCREEN, getScale, SCREENS, type Size } from './game/screens.js';
+export { MatchTools, type ToolControls } from './match-tools.js';
+export { reportOf } from './report-of.js';
+export { readMatchFile, createMatchFile, type MatchFile } from './saves/match-file.js';

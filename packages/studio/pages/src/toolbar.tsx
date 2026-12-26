@@ -1,15 +1,26 @@
 import { LogOut, Pause, Play, RotateCcw, Undo2 } from 'lucide-react';
 import type { GameInfo, MatchReport, MatchSettings } from '@boardgame-studio/studio-protocol';
-import type { GameConnection } from './game/game-connection.js';
 import { SCREENS } from './game/screens.js';
 import { getPlayerName } from './panels/players.js';
 import { RendererSelect } from './setup/renderer-select.js';
 import { Select } from './select.js';
 import { ToolButton } from './tool-button.js';
 
+/** What the designer can do with a match. A host leaves out what a match does not allow. */
+export interface MatchControls {
+  readonly undo?: () => void;
+  readonly setPaused?: (isPaused: boolean) => void;
+  readonly restart?: () => void;
+  /** Leaves the match, or closes the replay. */
+  readonly leave: () => void;
+  /** Keeps the picture of one player. With `null`, it follows the turns. */
+  readonly setViewer?: (viewer: string | null) => void;
+  readonly setRenderer: (renderer: string | null) => void;
+}
+
 /** Controls the match and its picture. */
 export function Toolbar({
-  connection,
+  controls,
   game,
   renderer,
   settings,
@@ -17,11 +28,10 @@ export function Toolbar({
   viewer,
   screen,
   onScreen,
-  onRestart,
   isCollapsed,
 }: {
-  connection: GameConnection;
-  game: GameInfo | null;
+  controls: MatchControls;
+  game: Pick<GameInfo, 'renderers'> | null;
   /** The chosen renderer, or `null` for the default. */
   renderer: string | null;
   settings: MatchSettings;
@@ -30,59 +40,57 @@ export function Toolbar({
   viewer: string | null;
   screen: string;
   onScreen: (screen: string) => void;
-  onRestart: () => void;
   /** Shows only the basic commands, as icons. */
   isCollapsed: boolean;
 }) {
   const isReplay = match?.replay != null;
   const isPaused = match?.isPaused ?? false;
+  const { setPaused, setViewer } = controls;
   return (
     <div className="toolbar" role="toolbar" aria-label="Match">
-      {!isReplay && (
-        <>
-          <ToolButton
-            icon={Undo2}
-            name="Undo"
-            tone="step"
-            isCollapsed={isCollapsed}
-            disabled={!match || match.undoableSteps === 0}
-            onClick={() => {
-              connection.undo();
-            }}
-          />
-          <ToolButton
-            icon={isPaused ? Play : Pause}
-            name="Pause"
-            tone={isPaused ? 'go' : 'hold'}
-            isCollapsed={isCollapsed}
-            aria-pressed={isPaused}
-            disabled={!match}
-            hint="Stops the computer players and the time limits"
-            onClick={() => {
-              connection.setPaused(!isPaused);
-            }}
-          />
-          <ToolButton
-            icon={RotateCcw}
-            name="Restart"
-            tone="again"
-            isCollapsed={isCollapsed}
-            onClick={onRestart}
-          />
-        </>
+      {!isReplay && controls.undo && (
+        <ToolButton
+          icon={Undo2}
+          name="Undo"
+          tone="step"
+          isCollapsed={isCollapsed}
+          disabled={!match || match.undoableSteps === 0}
+          onClick={controls.undo}
+        />
+      )}
+      {!isReplay && setPaused && (
+        <ToolButton
+          icon={isPaused ? Play : Pause}
+          name="Pause"
+          tone={isPaused ? 'go' : 'hold'}
+          isCollapsed={isCollapsed}
+          aria-pressed={isPaused}
+          disabled={match?.result !== null}
+          hint="Stops the computer players and the time limits"
+          onClick={() => {
+            setPaused(!isPaused);
+          }}
+        />
+      )}
+      {!isReplay && controls.restart && (
+        <ToolButton
+          icon={RotateCcw}
+          name="Restart"
+          tone="again"
+          isCollapsed={isCollapsed}
+          onClick={controls.restart}
+        />
       )}
       <ToolButton
         icon={LogOut}
         name={isReplay ? 'Close replay' : 'Leave match'}
         tone="leave"
         isCollapsed={isCollapsed}
-        onClick={() => {
-          connection.leave();
-        }}
+        onClick={controls.leave}
       />
       {!isCollapsed && (
         <>
-          {match && (
+          {setViewer && match && (
             <label>
               Show as{' '}
               <Select
@@ -96,20 +104,12 @@ export function Toolbar({
                   })),
                 ]}
                 onChange={(next) => {
-                  connection.setViewer(next === '' ? null : next);
+                  setViewer(next === '' ? null : next);
                 }}
               />
             </label>
           )}
-          {game && (
-            <RendererSelect
-              game={game}
-              value={renderer}
-              onChange={(next) => {
-                connection.setRenderer(next);
-              }}
-            />
-          )}
+          {game && <RendererSelect game={game} value={renderer} onChange={controls.setRenderer} />}
           <label>
             Screen{' '}
             <Select

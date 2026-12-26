@@ -1,5 +1,6 @@
 export type { CommandError } from './apply-command.js';
 export { findDifference, type Difference } from './compare.js';
+export { SightFinder, type EventSight } from './event-sights.js';
 export { getEntryEvents, getValidRevisions } from './history.js';
 export type { CommandEntry, HistoryEntry, TimeoutEntry, UndoEntry } from './history.js';
 export {
@@ -10,6 +11,7 @@ export {
   type MatchReport,
   type MatchReportOptions,
 } from './match-report.js';
+export { MoveLog, type MoveLogEntry } from './move-log.js';
 export { MatchTimer, type Clock } from './match-timer.js';
 export {
   eventsOf,

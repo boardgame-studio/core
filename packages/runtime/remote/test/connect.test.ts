@@ -128,6 +128,33 @@ describe('a hosted match', () => {
     expect(statuses.map(({ state }) => state)).toEqual(['connecting', 'open']);
   });
 
+  it('connects again for another seat, with a new ticket', async () => {
+    const { match, sockets, latest } = setup();
+    await settle();
+    const before = latest();
+    before.open();
+    before.push(update(3));
+    match.session.send({ type: 'MOVE' });
+    // Two at once open only one more socket.
+    match.reconnect();
+    match.reconnect();
+    await settle();
+    expect(sockets).toHaveLength(2);
+    expect(before.closedWith?.code).toBe(1000);
+    const after = latest();
+    expect(after.protocols).toContain('ticket.t3');
+    after.open();
+    // What the seat before has sent does not go out again.
+    after.push(update(3, { playerId: 'ben' }));
+    expect(after.sent).toEqual([]);
+    expect(match.session.update?.playerId).toBe('ben');
+    expect(match.status).toEqual({ state: 'open' });
+    match.close();
+    match.reconnect();
+    await settle();
+    expect(sockets).toHaveLength(2);
+  });
+
   it('sends commands with the IDs of the session, and answers them', async () => {
     const { match, latest } = setup();
     await settle();

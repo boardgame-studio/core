@@ -1,8 +1,16 @@
-import type { GameCommand, GameEvent } from '@boardgame-studio/sdk';
-import { findDifference, type HistoryEntry } from '@boardgame-studio/core-engine';
-import type { EventSight } from '@boardgame-studio/studio-protocol';
-import type { AnyGame } from './game-modules.js';
+import type { GameCommand, GameDefinition, GameEvent, PlayerId } from '@boardgame-studio/sdk';
+import { findDifference } from './compare.js';
+import type { HistoryEntry } from './history.js';
 
+/** Who can see an event. */
+export interface EventSight {
+  /** The players who see the whole event. */
+  readonly all: PlayerId[];
+  /** The players who see a changed event, such as one without the value of a card. */
+  readonly partly: PlayerId[];
+}
+
+type AnyGame = GameDefinition<unknown, GameCommand, GameEvent, unknown, unknown, GameEvent>;
 type Entry = HistoryEntry<GameCommand, GameEvent>;
 
 /** Finds out who can see each event. It remembers the answers, because the history only grows. */

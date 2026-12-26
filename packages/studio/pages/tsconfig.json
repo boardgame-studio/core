@@ -10,6 +10,7 @@
   "references": [
     { "path": "../../sdk" },
     { "path": "../../core/engine" },
+    { "path": "../../runtime/batch" },
     { "path": "../protocol" }
   ]
 }

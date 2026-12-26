@@ -1,4 +1,3 @@
-import { Tabs } from 'radix-ui';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { SavedMatch } from '@boardgame-studio/core-engine';
 import { nameOfTime, NO_VERSION, type MatchSettings } from '@boardgame-studio/studio-protocol';
@@ -12,24 +11,16 @@ import { GuideButtons, GuideDrawer } from './guides/guide-drawer.js';
 import { BuildSelect, useBuildChoice } from './builds.js';
 import { BackLink, Header } from './header.js';
 import { GameInfoContext, useHost } from './host.js';
+import { MatchTools } from './match-tools.js';
 import { Messages } from './messages.js';
-import { CommandPanel } from './panels/command-panel.js';
 import { EndScreen } from './panels/end-screen.js';
-import { LogPanel } from './panels/log-panel.js';
-import { MatchPanel } from './panels/match-panel.js';
-import { ReplayBar } from './panels/replay-bar.js';
 import { Seats } from './panels/seats.js';
-import { StatePanel } from './panels/state-panel.js';
 import { LessonCard } from './panels/lesson-card.js';
-import { TimelinePanel } from './panels/timeline-panel.js';
-import { ViewPanel } from './panels/view-panel.js';
 import { useKeptPlaytest } from './saves/keep-playtest.js';
 import { readMatchFile } from './saves/match-file.js';
 import { Replays } from './saves/replays.js';
 import { SavePanel } from './saves/save-panel.js';
 import { Playtest } from './setup/playtest.js';
-import { SidePanel } from './side-panel.js';
-import { Toolbar } from './toolbar.js';
 
 /** The game is in the middle, and the tools are at the side. */
 export function App({ connection }: { connection: GameConnection }) {
@@ -55,14 +46,6 @@ export function App({ connection }: { connection: GameConnection }) {
   const [closedEnd, setClosedEnd] = useState<object | null>(null);
   /** The guide of the game that is open, by its place in `game.json`. */
   const [guide, setGuide] = useState<number | null>(null);
-  /**
-   * The tab that the developer chose, for a running match or for a replay. Without a choice, a
-   * replay starts with its timeline.
-   */
-  const [tab, setTab] = useState<{ readonly replay: boolean; readonly name: string } | null>(null);
-  // A new match starts with its first tab again.
-  if (!settings && tab) setTab(null);
-  const shownTab = tab?.replay === Boolean(replay) ? tab.name : replay ? 'timeline' : 'match';
   const name = project?.manifest.name;
   useEffect(() => {
     if (name !== undefined) document.title = `${name} - Boardgame Studio`;
@@ -119,16 +102,12 @@ export function App({ connection }: { connection: GameConnection }) {
   // A match that runs goes on behind the replays, until one of them opens.
   const covering = page ?? (section === 'replays' && !replay ? replays : undefined);
   const hasCover = isCovered || (section === 'replays' && !replay);
-  const showRevision = (revision: number) => {
-    connection.showRevision(revision);
-  };
   /** Shows a move in a replay. A running match first becomes a replay. */
   const openMove = (revision: number) => {
     if (replay || !settings || !match) {
-      showRevision(revision);
+      connection.showRevision(revision);
       return;
     }
-    setTab({ replay: true, name: 'log' });
     connection.watch(settings, match.saved, revision);
   };
 
@@ -229,106 +208,51 @@ export function App({ connection }: { connection: GameConnection }) {
         )}
       </main>
       {settings && (
-        <SidePanel name="tools" side="right" label="the tools" className="side" isInert={hasCover}>
-          {(isCollapsed) => (
-            <aside aria-label="Tools">
-              <Toolbar
-                connection={connection}
-                game={game}
-                renderer={renderer}
+        <MatchTools
+          {...{ settings, match, game, renderer, viewer, screen, playback }}
+          isInert={hasCover}
+          onScreen={setScreen}
+          controls={{
+            undo: () => {
+              connection.undo();
+            },
+            setPaused: (isPaused) => {
+              connection.setPaused(isPaused);
+            },
+            restart: () => {
+              if (settings.tutorial) connection.start(settings);
+              else play(settings);
+            },
+            leave: () => {
+              connection.leave();
+            },
+            setViewer: (next) => {
+              connection.setViewer(next);
+            },
+            setRenderer: (next) => {
+              connection.setRenderer(next);
+            },
+            openMove,
+            setPlaying: (isPlaying) => {
+              connection.setPlaying(isPlaying);
+            },
+            setSpeed: (speed) => {
+              connection.setSpeed(speed);
+            },
+            submit: (player, command) => connection.submit(player, command),
+          }}
+          saves={
+            match && (
+              <SavePanel
+                gameVersion={gameVersion}
                 settings={settings}
                 match={match}
-                viewer={viewer}
-                screen={screen}
-                onScreen={setScreen}
-                isCollapsed={isCollapsed}
-                onRestart={() => {
-                  if (settings.tutorial) connection.start(settings);
-                  else play(settings);
-                }}
+                onLoad={load}
+                onWatch={watch}
               />
-              {match && replay && (
-                <ReplayBar
-                  isCollapsed={isCollapsed}
-                  match={match}
-                  replay={replay}
-                  playback={playback}
-                  onShow={showRevision}
-                  onPlay={(isPlaying) => {
-                    connection.setPlaying(isPlaying);
-                  }}
-                  onSpeed={(speed) => {
-                    connection.setSpeed(speed);
-                  }}
-                />
-              )}
-              {!isCollapsed && (
-                <>
-                  <Tabs.Root
-                    value={shownTab}
-                    onValueChange={(name) => {
-                      setTab({ replay: Boolean(replay), name });
-                    }}
-                    className="tabs"
-                  >
-                    <Tabs.List aria-label="Tools" className="tab-list">
-                      <Tabs.Trigger value="log">Log</Tabs.Trigger>
-                      <Tabs.Trigger value="match">Match</Tabs.Trigger>
-                      {!replay && <Tabs.Trigger value="commands">Commands</Tabs.Trigger>}
-                      <Tabs.Trigger value="timeline">Timeline</Tabs.Trigger>
-                      <Tabs.Trigger value="state">State</Tabs.Trigger>
-                      <Tabs.Trigger value="view">Player view</Tabs.Trigger>
-                      <Tabs.Trigger value="saves">Saves</Tabs.Trigger>
-                    </Tabs.List>
-                    <Tabs.Content value="log">
-                      {match && <LogPanel settings={settings} match={match} onOpen={openMove} />}
-                    </Tabs.Content>
-                    <Tabs.Content value="match">
-                      {match && (
-                        <MatchPanel bots={game?.bots ?? []} settings={settings} match={match} />
-                      )}
-                    </Tabs.Content>
-                    <Tabs.Content value="commands">
-                      {match && (
-                        <CommandPanel
-                          settings={settings}
-                          match={match}
-                          onSend={(player, command) => connection.submit(player, command)}
-                        />
-                      )}
-                    </Tabs.Content>
-                    <Tabs.Content value="timeline">
-                      {match && (
-                        <TimelinePanel
-                          settings={settings}
-                          match={match}
-                          onShow={replay && showRevision}
-                        />
-                      )}
-                    </Tabs.Content>
-                    <Tabs.Content value="state">
-                      {match && <StatePanel match={match} />}
-                    </Tabs.Content>
-                    <Tabs.Content value="view">
-                      {match && <ViewPanel settings={settings} match={match} />}
-                    </Tabs.Content>
-                    <Tabs.Content value="saves">
-                      {match && (
-                        <SavePanel
-                          gameVersion={gameVersion}
-                          settings={settings}
-                          match={match}
-                          onLoad={load}
-                          onWatch={watch}
-                        />
-                      )}
-                    </Tabs.Content>
-                  </Tabs.Root>
-                </>
-              )}
-            </aside>
-          )}
-        </SidePanel>
+            )
+          }
+        />
       )}
     </div>
   );

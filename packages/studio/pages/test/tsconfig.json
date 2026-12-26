@@ -8,9 +8,23 @@
   "include": ["."],
   "exclude": [".tsbuild"],
   "references": [
-    { "path": ".." },
-    { "path": "../../../sdk" },
-    { "path": "../../../core/engine" },
-    { "path": "../../protocol" }
+    {
+      "path": ".."
+    },
+    {
+      "path": "../../../sdk"
+    },
+    {
+      "path": "../../../core/engine"
+    },
+    {
+      "path": "../../protocol"
+    },
+    {
+      "path": "../../../runtime/batch"
+    },
+    {
+      "path": "../../../core/test-games"
+    }
   ]
 }

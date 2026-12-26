@@ -53,17 +53,43 @@ describe('recording a whole match in a sandbox', () => {
     if (!checked.ok) throw new Error(checked.failure.message);
     const { recording } = checked;
     const played = await play(3);
-    expect(recording).toMatchObject({ seed: 'lab#3', differsAt: null, warnings: [] });
+    expect(recording).toMatchObject({ first: 0, difference: null, warnings: [], actions: {} });
     expect(recording.steps).toHaveLength(played.revision + 1);
-    expect(recording.steps[0]?.entry).toBeNull();
+    expect(recording.saved).toEqual(JSON.parse(JSON.stringify(played.save())));
     expect(recording.steps.at(-1)).toMatchObject({ state: played.state, result: played.result });
-    expect(recording.steps.map(({ entry }) => entry).slice(1)).toEqual(played.save().history);
+    // Everyone sees every mark, in the words of the game or in the default ones.
+    expect(recording.sights).toHaveLength(played.revision);
+    expect(recording.sights[0]).toEqual([{ all: ['p1', 'p2'], partly: [] }]);
+    expect(recording.log.p2?.[0]).toEqual({
+      revision: 1,
+      player: 'p1',
+      lines: [expect.any(String)],
+    });
     const last = recording.steps.at(-1);
     expect(last?.seen.p2).toEqual({
       view: played.getPlayerUpdate('p2').view,
       // Everyone sees every mark.
       events: [expect.objectContaining({ type: 'MARK_PLACED' })],
     });
+  });
+
+  it('gives only the end of a match that goes on, and what each player can do', async () => {
+    const match = { experiment: { ...experiment, maxCommands: 3 }, index: 0 };
+    const words = {
+      default: marks,
+      describeEvent: (_event: unknown, { names }: { names: { p1: string } }) => names.p1,
+    };
+    const asked = { ...request(match), names: { p1: 'Ana' }, last: 2 };
+    const outcome = await recordInSandbox({ ...modules, rules: words }, asked);
+    const checked = outcome.ok && checkRecording(asked, outcome.recording, DEFAULT_LIMITS);
+    if (!checked || !checked.ok) throw new Error('It could not be recorded.');
+    const { recording } = checked;
+    expect(recording).toMatchObject({ first: 2, steps: { length: 2 }, sights: { length: 3 } });
+    expect(recording.saved.history).toHaveLength(3);
+    expect(recording.log.p1?.[2]?.lines).toEqual(['Ana']);
+    const { activePlayers } = recording.steps[1] ?? {};
+    const [active = ''] = activePlayers ?? [];
+    expect(recording.actions[active]).toHaveLength(6);
   });
 
   it('has what a spectator saw, when the game can have one', async () => {
@@ -116,7 +142,7 @@ describe('recording a whole match in a sandbox', () => {
     ];
     const recording = await record({ experiment, index: 0, moves });
     expect(recording.steps).toHaveLength(2);
-    expect(recording.differsAt).toBe(2);
+    expect(recording.difference).toMatchObject({ revision: 2, actual: 'refused' });
   });
 
   it('ends where a bot broke, and at the given number of commands', async () => {
@@ -131,7 +157,9 @@ describe('recording a whole match in a sandbox', () => {
       history: { events: unknown[] }[];
     };
     saved.history[1]?.events.push({ type: 'other' });
-    expect(await record({ savedMatch: saved as never })).toMatchObject({ differsAt: 2 });
+    expect(await record({ savedMatch: saved as never })).toMatchObject({
+      difference: { revision: 2 },
+    });
   });
 
   it('fails for a request that does not fit', async () => {
@@ -156,15 +184,17 @@ describe('recording a whole match in a sandbox', () => {
       return outcome.ok ? 'fine' : outcome.failure.message;
     };
     expect(check({})).toBe('fine');
-    expect(check({ players: ['p1', 'p3'] })).toContain('other players');
-    expect(check({ steps: good.steps.slice(1) })).toContain('Revision 0 is missing');
+    expect(check({ saved: { ...good.saved, players: ['p1', 'p3'] } })).toContain('other players');
+    expect(check({ steps: good.steps.slice(1) })).toContain('other revisions');
+    expect(check({ first: 1, steps: good.steps.slice(1) })).toContain('from revision 1');
+    expect(check({ log: {} })).toContain('the log of each player');
     expect(check({ steps: [] })).toContain('does not fit the contract');
     const [start, ...rest] = good.steps;
     const blind = { ...start, seen: { p1: start?.seen.p1 } } as never;
     expect(check({ steps: [blind, ...rest] })).toContain('the view of each player');
     const { p1, p2 } = start?.seen ?? {};
     const unwatched = { ...start, seen: { p1, p2 } } as never;
-    expect(check({ steps: [unwatched, ...rest] })).toContain('Revision 1 does not have');
+    expect(check({ steps: [unwatched, ...rest] })).toContain('Revision 0 does not have');
     expect(check({}, { ...DEFAULT_LIMITS, outputBytes: 100 })).toContain('bytes, above 100');
   });
 });

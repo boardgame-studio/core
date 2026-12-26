@@ -19,7 +19,12 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./style.css": "./src/style.css"
+    "./tools": {
+      "types": "./dist/tools.d.ts",
+      "default": "./dist/tools.js"
+    },
+    "./style.css": "./src/style.css",
+    "./tools.css": "./dist/tools.css"
   },
   "files": [
     "dist",
@@ -28,6 +33,7 @@
   ],
   "dependencies": {
     "@boardgame-studio/core-engine": "workspace:*",
+    "@boardgame-studio/runtime-batch": "workspace:*",
     "@boardgame-studio/sdk": "workspace:*",
     "@boardgame-studio/studio-protocol": "workspace:*",
     "@fontsource-variable/inter": "5.3.2",
@@ -41,6 +47,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@boardgame-studio/core-test-games": "workspace:*",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "react": "19.3.1",

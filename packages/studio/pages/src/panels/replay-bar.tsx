@@ -1,5 +1,5 @@
 import type { MatchReport } from '@boardgame-studio/studio-protocol';
-import { Pause, Play, SkipBack, SkipForward } from 'lucide-react';
+import { ChevronFirst, ChevronLast, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import { useId } from 'react';
 import { SPEEDS, type Playback } from '../game/playback.js';
 import { Select } from '../select.js';
@@ -30,6 +30,16 @@ export function ReplayBar({
     <section className="replay-bar" aria-label="Replay">
       <div className="replay-buttons">
         <ToolButton
+          icon={ChevronFirst}
+          name="To the start"
+          tone="step"
+          isCollapsed
+          disabled={revision === 0}
+          onClick={() => {
+            onShow(0);
+          }}
+        />
+        <ToolButton
           icon={SkipBack}
           name="Back"
           tone="step"
@@ -57,6 +67,16 @@ export function ReplayBar({
           disabled={revision === lastRevision}
           onClick={() => {
             onShow(revision + 1);
+          }}
+        />
+        <ToolButton
+          icon={ChevronLast}
+          name="To the end"
+          tone="step"
+          isCollapsed
+          disabled={revision === lastRevision}
+          onClick={() => {
+            onShow(lastRevision);
           }}
         />
         {isCollapsed ? (
