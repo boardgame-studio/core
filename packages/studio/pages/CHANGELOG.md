@@ -1,5 +1,16 @@
 # @boardgame-studio/studio-pages
 
+## 0.1.0-next.31
+
+### Patch Changes
+
+- [#183](https://github.com/boardgame-studio/core/pull/183) [`02e75ce`](https://github.com/boardgame-studio/core/commit/02e75ceb23f03ab5adb12e21dc823e3f42135423) Thanks [@maleksandar](https://github.com/maleksandar)! - A match that is started while the page of the game still loads begins when the page is ready. Before, nothing happened.
+- Updated dependencies []:
+  - @boardgame-studio/core-engine@0.1.0-next.31
+  - @boardgame-studio/runtime-batch@0.1.0-next.31
+  - @boardgame-studio/sdk@0.1.0-next.31
+  - @boardgame-studio/studio-protocol@0.1.0-next.31
+
 ## 0.1.0-next.30
 
 ### Patch Changes
