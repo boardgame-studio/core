@@ -18,6 +18,8 @@ import type { Seat } from './messages.js';
  * | `DELETE saves/<v>/<name>`| Deletes it                                      |
  * | `GET playtests`          | `MatchInfo[]`, the same for the playtests       |
  * | `playtests/<v>/<name>`   | `GET`, `PUT` and `DELETE` as for `saves`        |
+ * | `GET simulations`        | `SimulationInfo[]`, the newest first            |
+ * | `simulations/<v>/<name>` | `GET` a `SimulationResult`, or `DELETE` it      |
  * | `GET jobs`               | `Job[]`                                         |
  * | `POST jobs`              | Starts a `JobRequest`, and answers with a `Job` |
  * | `DELETE jobs/<id>`       | Cancels the job                                 |
@@ -182,6 +184,23 @@ export interface MatchInfo extends SaveInfo {
   readonly seats: readonly Seat[];
   /** The names of the winners, or `null` while the match is not over. */
   readonly winners: readonly string[] | null;
+}
+
+/** What a list says about the report of `bgs simulate`. */
+export interface SimulationInfo extends SaveInfo {
+  /** The names of the bots, one for each seat. */
+  readonly bots: readonly string[];
+  /** How many matches are over, of how many. A run that was stopped has fewer. */
+  readonly matches: number;
+  readonly planned: number;
+  readonly failed: number;
+}
+
+export interface SimulationResult {
+  /** The report, as `parseReport` of `@boardgame-studio/runtime-batch` reads it. */
+  readonly report: unknown;
+  /** The JSON of `analytics.json`, which chooses the charts, or `null` without that file. */
+  readonly analytics: unknown;
 }
 
 /** A time as a name that a file can have, such as `2026-12-23 17-05-09`. */

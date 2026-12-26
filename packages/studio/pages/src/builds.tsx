@@ -1,5 +1,5 @@
 import type { BuildInfo } from '@boardgame-studio/studio-protocol';
-import { createContext, use, useEffect, useId, useState } from 'react';
+import { createContext, use, useCallback, useEffect, useId, useState } from 'react';
 import { listBuilds } from './api/client.js';
 import { Select } from './select.js';
 
@@ -10,6 +10,8 @@ export interface BuildChoice {
   /** The version of the chosen build, or `null` for the files as they are now. */
   readonly chosen: string | null;
   readonly choose: (build: string | null) => void;
+  /** Reads the list again, such as after a build. */
+  readonly refresh: () => Promise<void>;
 }
 
 export const BuildChoiceContext = createContext<BuildChoice | null>(null);
@@ -21,28 +23,22 @@ export function useBuildChoice(): BuildChoice {
 }
 
 /** Lists the builds of a game, and again when the developer returns from a terminal. */
-export function useBuilds(game: string): readonly BuildInfo[] {
+export function useBuilds(game: string): Pick<BuildChoice, 'builds' | 'refresh'> {
   const [builds, setBuilds] = useState<readonly BuildInfo[]>([]);
+  const refresh = useCallback(
+    // The page of the game shows every problem with the server.
+    () => listBuilds(game).then(setBuilds, () => undefined),
+    [game],
+  );
   useEffect(() => {
-    let isActive = true;
-    const load = () => {
-      listBuilds(game).then(
-        (list) => {
-          if (isActive) setBuilds(list);
-        },
-        // A game with an older core does not know its builds. The page of the game shows every other
-        // problem with the server.
-        () => undefined,
-      );
-    };
+    const load = () => void refresh();
     load();
     window.addEventListener('focus', load);
     return () => {
-      isActive = false;
       window.removeEventListener('focus', load);
     };
-  }, [game]);
-  return builds;
+  }, [refresh]);
+  return { builds, refresh };
 }
 
 const LATEST = '';

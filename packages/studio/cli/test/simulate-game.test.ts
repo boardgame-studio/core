@@ -44,6 +44,12 @@ describe('bgs simulate', () => {
     expect(again.report.matches).toEqual(report.matches);
   });
 
+  it('writes its progress as lines for another program', TIMEOUT, async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    await run(['simulate', folder, '--matches', '4', '--workers', '1', '--progress']);
+    expect(log.mock.calls.flat()).toContain('Progress: 4 of 4 matches, 100%');
+  });
+
   it('shows what analytics.json says', TIMEOUT, async () => {
     const file = path.join(folder, 'analytics.json');
     const write = (json: object) => {

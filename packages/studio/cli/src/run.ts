@@ -22,7 +22,7 @@ import { changeOf, chooseVersion, findBreak, terminalQuestion } from './build/ch
 import { describeReport, simulateGame } from './simulate/simulate-game.js';
 import { keepUploadKey } from './upload/login.js';
 import { findPlatform } from './upload/platform.js';
-import { uploadBuild } from './upload/upload-build.js';
+import { findBuild, uploadBuild } from './upload/upload-build.js';
 import { findReport, upload } from './upload/upload.js';
 
 const HELP = `Usage:
@@ -43,7 +43,7 @@ const HELP = `Usage:
                        charts. The default is the current folder
   bgs upload [report]  Send a report of bgs simulate to the Simulation Lab of the platform. Give the
                        name of a report in the current folder, or a .json file. The default is
-                       the newest
+                       the newest. With --build, send the build of that version instead
   bgs login --upload-key
                        Keep the key for uploads on this computer. It asks for the key
 
@@ -83,8 +83,12 @@ Options for simulate:
   --again <name>   Run the experiment of this report again, and say whether it went the same
   --workers <number>  How many matches at the same time. The default is one for each processor core
   --timeout <seconds>  Stop a match after this time. The default is 300
+  --progress       Write how far the run is as lines, for a program that reads them
   --upload         Send the report to the Simulation Lab of the platform when the run ends
   It ends with the code 1 when a match failed
+
+Options for upload:
+  --build <version>  Send the build of this version, such as 0.3.0, as bgs build made it
 
 Other options:
   --version        Show the version
@@ -130,6 +134,11 @@ export async function run(args: readonly string[]): Promise<void> {
     await simulate(folder ?? '.', values);
   } else if (command === 'upload' && rest.length === 0) {
     const platform = findPlatform(new SettingsStore());
+    if (values.build !== undefined) {
+      if (folder !== undefined) throw new Problem('--build goes without the name of a report.');
+      console.log(await uploadBuild(platform, findBuild('.', values.build), '.'));
+      return;
+    }
     const { name, report } = await findReport('.', folder);
     console.log(`Sending the report "${name}" of ${report.game.name}.`);
     console.log(await upload(platform, report));
@@ -223,7 +232,8 @@ async function simulate(folder: string, values: ReturnType<typeof parse>['values
       },
       // A log file does not need a line for each step.
       progress: (text) => {
-        if (live) process.stdout.write(`\r\u001b[K${text}`);
+        if (values.progress) console.log(`Progress: ${text}`);
+        else if (live) process.stdout.write(`\r\u001b[K${text}`);
       },
     });
   } finally {
@@ -337,6 +347,8 @@ function parse(args: readonly string[]) {
         major: { type: 'boolean', default: false },
         keep: { type: 'boolean', default: false },
         upload: { type: 'boolean', default: false },
+        progress: { type: 'boolean', default: false },
+        build: { type: 'string' },
         'upload-key': { type: 'boolean', default: false },
         version: { type: 'boolean', default: false },
         help: { type: 'boolean', default: false },

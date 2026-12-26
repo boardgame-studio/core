@@ -15,6 +15,7 @@ import {
 import { StudioApi } from '../src/server/api.js';
 import { createProjectSource } from '../src/server/game-source.js';
 import type { JobType } from '../src/server/jobs.js';
+import { simulateGame } from '../src/simulate/simulate-game.js';
 import { copyGame, createFolder } from '../../project/test/game-folder.js';
 
 async function start({
@@ -261,6 +262,27 @@ describe('playtests', () => {
     ]);
     expect((await request('GET', 'saves')).body).toEqual([]);
   });
+});
+
+describe('simulations', () => {
+  it('are listed, read with the charts of the game, and deleted', async () => {
+    const { folder, request } = await start({ name: 'tic-tac-toe' });
+    expect(await request('GET', 'simulations')).toEqual({ status: 200, body: [] });
+    await simulateGame(folder, { matches: 3, workers: 1, name: 'first' });
+    writeFileSync(path.join(folder, '.bgs/0.0.0/simulations/broken.json'), '{}');
+    writeFileSync(path.join(folder, 'analytics.json'), '{"version":1,"hide":["turns"]}');
+    expect((await request('GET', 'simulations')).body).toMatchObject([
+      { version: '0.0.0', name: 'first', bots: ['Random', 'Random'], matches: 3, failed: 0 },
+    ]);
+    expect(await request('GET', 'simulations/0.0.0/first')).toMatchObject({
+      status: 200,
+      body: { report: { summary: { matches: 3 } }, analytics: { hide: ['turns'] } },
+    });
+    expect((await request('GET', 'simulations/0.0.0/missing')).status).toBe(404);
+    expect((await request('GET', 'simulations/..%2f/first')).status).toBeGreaterThan(399);
+    expect((await request('DELETE', 'simulations/0.0.0/first')).status).toBe(204);
+    expect(existsSync(path.join(folder, '.bgs/0.0.0/simulations/first.html'))).toBe(false);
+  }, 60_000);
 });
 
 describe('jobs', () => {

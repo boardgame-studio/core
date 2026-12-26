@@ -111,19 +111,17 @@ export function SettingsView({
             isBusy={isBusy}
             save={(change) => run(() => api.change(change), 'The settings are saved.')}
           />
-          {!inApp && (
-            <KeyForm
-              title="Anthropic"
-              label="API key"
-              variable="ANTHROPIC_API_KEY"
-              {...keyForm('anthropic')}
-            >
-              <p>
-                For the AI features of the Studio. Without a key, sign in with{' '}
-                <code>ant auth login</code> in a terminal.
-              </p>
-            </KeyForm>
-          )}
+          <KeyForm
+            title="Anthropic"
+            label="API key"
+            variable="ANTHROPIC_API_KEY"
+            {...keyForm('anthropic')}
+          >
+            <p>
+              For the AI features of the Studio. Anthropic bills their use to your account there.
+              Without a key, sign in with <code>ant auth login</code> in a terminal.
+            </p>
+          </KeyForm>
         </>
       )}
       {children}
@@ -153,7 +151,8 @@ function SettingsForm({
     event.preventDefault();
     void save({
       botTimeLimit: Math.round(Number(seconds) * 1000),
-      ...(!inApp && { port: Number(port), aiModel: aiModel.trim() }),
+      aiModel: aiModel.trim(),
+      ...(!inApp && { port: Number(port) }),
     });
   };
   return (
@@ -194,18 +193,16 @@ function SettingsForm({
         />
       </label>
       <p className="hint">A computer player that takes longer plays a random move.</p>
-      {!inApp && (
-        <label>
-          AI model
-          <input
-            required
-            value={aiModel}
-            onChange={({ target }) => {
-              setAiModel(target.value);
-            }}
-          />
-        </label>
-      )}
+      <label>
+        AI model
+        <input
+          required
+          value={aiModel}
+          onChange={({ target }) => {
+            setAiModel(target.value);
+          }}
+        />
+      </label>
       <div className="actions">
         <button type="submit" disabled={isBusy}>
           Save settings

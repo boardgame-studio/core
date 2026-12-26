@@ -26,7 +26,12 @@ export class ReportStore {
       throw new Problem(saveNameSchema.safeParse(name).error?.issues[0]?.message ?? name);
     }
     const found = (await this.list()).find((report) => report.name === name);
-    const json = found ? await this.#files.read(found.version, name) : null;
+    return found ? this.readOf(found.version, name) : null;
+  }
+
+  /** The report of one version. Returns `null` when there is none. */
+  async readOf(version: string, name: string): Promise<SimulationReport | null> {
+    const json = await this.#files.read(version, name);
     if (json === null) return null;
     try {
       return parseReport(JSON.parse(json));
