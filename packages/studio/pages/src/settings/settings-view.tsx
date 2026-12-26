@@ -4,6 +4,7 @@ import type {
   LocalSettings,
   SettingsInfo,
 } from '@boardgame-studio/studio-protocol';
+import { CircleCheck, TriangleAlert } from 'lucide-react';
 import { useEffect, useId, useState, type ReactNode, type SubmitEvent } from 'react';
 
 /** Reads and changes the settings on this computer. A key goes there, and never comes back. */
@@ -284,16 +285,18 @@ function KeyForm({
 }) {
   const id = useId();
   const [key, setKey] = useState('');
+  const isStored = status === 'file' || status === 'app';
   const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    void save(key).then((isStored) => {
-      if (isStored) setKey('');
+    void save(key).then((worked) => {
+      if (worked) setKey('');
     });
   };
   return (
     <form className="card" aria-labelledby={id} onSubmit={submit}>
       <h2 id={id}>{title}</h2>
       {children}
+      <KeySign status={status} />
       <p>{describeStatus(status, variable)}</p>
       {hasOther && (
         <p>
@@ -314,9 +317,10 @@ function KeyForm({
         </>
       )}
       <label>
-        {label}
+        {isStored ? `Another ${label.replace(/^U/, 'u')}` : label}
         <input
           type="password"
+          placeholder={isStored ? '•••••••• (stored, not shown)' : 'Paste the key here'}
           autoComplete="off"
           spellCheck={false}
           required
@@ -331,9 +335,9 @@ function KeyForm({
       </p>
       <div className="actions">
         <button type="submit" disabled={isBusy}>
-          Store key
+          {isStored ? 'Replace key' : 'Store key'}
         </button>
-        {(status === 'file' || status === 'app') && (
+        {isStored && (
           <button type="button" disabled={isBusy} onClick={() => void remove()}>
             Remove key
           </button>
@@ -341,6 +345,23 @@ function KeyForm({
       </div>
       {message}
     </form>
+  );
+}
+
+/** Shows at a glance whether there is a key. */
+function KeySign({ status }: { status: KeyStatus }) {
+  if (status === 'none') return null;
+  const isPlain = status === 'file';
+  const Icon = isPlain ? TriangleAlert : CircleCheck;
+  return (
+    <p className={isPlain ? 'key-sign plain' : 'key-sign'}>
+      <Icon aria-hidden size={20} />
+      {status === 'app'
+        ? 'Key stored and encrypted'
+        : isPlain
+          ? 'Key stored, not encrypted'
+          : 'Key found'}
+    </p>
   );
 }
 
