@@ -282,6 +282,8 @@ The Studio shows mistakes in the code, broken assets, and problems with `game.js
 
 ## Replays
 
+In the Studio app, the page **Replays** has two views: the matches that people played, and those of each simulation.
+
 A saved match can be watched again. Open it with **Replay**, or open a downloaded file. You can play, stop, go step by step, jump to a revision, change the speed, and watch as any player.
 
 When the rules have changed since the recording, the replay shows the first place where they give another match.

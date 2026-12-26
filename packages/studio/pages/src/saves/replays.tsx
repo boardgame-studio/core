@@ -3,6 +3,7 @@ import { useId, useState } from 'react';
 import { MatchList } from './match-list.js';
 import { OpenFile } from './open-file.js';
 import { useMatches } from './use-matches.js';
+import { useHost, type HostSimulations } from '../host.js';
 import { Select } from '../select.js';
 
 const ALL = '';
@@ -24,6 +25,7 @@ export function Replays({
   onWatch: (file: unknown) => void;
 }) {
   const id = useId();
+  const { simulations } = useHost();
   const { matches, error, open, remove, measure } = useMatches(version);
   const [chosen, setChosen] = useState(() => sessionStorage.getItem(FILTER) ?? ALL);
   const versions = [...new Set(matches?.map((match) => match.version))].sort((a, b) =>
@@ -34,51 +36,86 @@ export function Replays({
   const shown = matches?.filter((match) => build === ALL || match.version === build) ?? [];
   const problem = error ?? refusal;
   return (
-    <section className="replays saves" aria-label="Replays">
+    <section className="replays" aria-label="Replays">
       <div className="intro">
         <h2>Replays</h2>
-        <p>Watch a playtest or a saved match again, move by move.</p>
+        <p>
+          {simulations
+            ? 'Watch a playtest, a saved match or a match of a simulation again, move by move.'
+            : 'Watch a playtest or a saved match again, move by move.'}
+        </p>
       </div>
+      {simulations && <Views simulations={simulations} />}
       {problem !== null && (
         <p role="alert" className="problem">
           {problem}
         </p>
       )}
-      <div className="card">
-        {matches?.length === 0 && (
-          <p className="hint">None yet. Each playtest is here as soon as somebody has moved.</p>
-        )}
-        {versions.length > 0 && (
-          <div className="field">
-            <label htmlFor={id}>Filter by build</label>
-            <Select
-              id={id}
-              value={build}
-              options={[
-                { value: ALL, label: 'All builds' },
-                ...versions.map((version) => ({ value: version, label: version })),
-              ]}
-              onChange={(next) => {
-                sessionStorage.setItem(FILTER, next);
-                setChosen(next);
+      {simulations?.isShown ? (
+        simulations.content
+      ) : (
+        <>
+          <div className="card saves">
+            {matches?.length === 0 && (
+              <p className="hint">None yet. Each playtest is here as soon as somebody has moved.</p>
+            )}
+            {versions.length > 0 && (
+              <div className="field">
+                <label htmlFor={id}>Filter by build</label>
+                <Select
+                  id={id}
+                  value={build}
+                  options={[
+                    { value: ALL, label: 'All builds' },
+                    ...versions.map((version) => ({ value: version, label: version })),
+                  ]}
+                  onChange={(next) => {
+                    sessionStorage.setItem(FILTER, next);
+                    setChosen(next);
+                  }}
+                />
+              </div>
+            )}
+            <MatchList
+              matches={shown}
+              bots={bots}
+              action="Watch"
+              onOpen={(match) => {
+                open(match, onWatch);
               }}
+              onDelete={remove}
+              measure={measure}
             />
           </div>
-        )}
-        <MatchList
-          matches={shown}
-          bots={bots}
-          action="Watch"
-          onOpen={(match) => {
-            open(match, onWatch);
-          }}
-          onDelete={remove}
-          measure={measure}
-        />
-      </div>
-      <div className="card">
-        <OpenFile onOpen={onWatch} />
-      </div>
+          <div className="card">
+            <OpenFile onOpen={onWatch} />
+          </div>
+        </>
+      )}
     </section>
+  );
+}
+
+/** Chooses between the matches of people and those of simulations. */
+function Views({ simulations: { isShown, onShow } }: { simulations: HostSimulations }) {
+  const views = [
+    { title: 'Playtests', simulated: false },
+    { title: 'Simulations', simulated: true },
+  ];
+  return (
+    <div className="views" role="group" aria-label="Which matches">
+      {views.map(({ title, simulated }) => (
+        <button
+          key={title}
+          type="button"
+          aria-pressed={isShown === simulated}
+          onClick={() => {
+            onShow(simulated);
+          }}
+        >
+          {title}
+        </button>
+      ))}
+    </div>
   );
 }

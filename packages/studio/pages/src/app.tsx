@@ -100,8 +100,10 @@ export function App({ connection }: { connection: GameConnection }) {
     />
   );
   // A match that runs goes on behind the replays, until one of them opens.
-  const covering = page ?? (section === 'replays' && !replay ? replays : undefined);
-  const hasCover = isCovered || (section === 'replays' && !replay);
+  const isOpening = recording !== undefined && refusal === null && failure === null;
+  const listsReplays = section === 'replays' && !replay && !isOpening;
+  const covering = page ?? (listsReplays ? replays : undefined);
+  const hasCover = isCovered || listsReplays;
   /** Shows a move in a replay. A running match first becomes a replay. */
   const openMove = (revision: number) => {
     if (replay || !settings || !match) {
@@ -176,7 +178,7 @@ export function App({ connection }: { connection: GameConnection }) {
                 <p role="status">Back to the playtest…</p>
               </div>
             )}
-            {recording && !refusal && !failure && (
+            {isOpening && (
               <div className="notice">
                 <p role="status">Opening the match…</p>
               </div>
