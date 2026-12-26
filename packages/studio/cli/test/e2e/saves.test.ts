@@ -235,4 +235,29 @@ describe('saves and undo', () => {
     await replays.getByRole('button', { name: /^Really delete/ }).click();
     await replays.getByText(/^None yet/).waitFor();
   });
+
+  it('go on after a replay, from the same move', async () => {
+    const folder = createFolder();
+    copyGame('tic-tac-toe', folder);
+    const studio = await open(await startStudio(folder));
+    const { page, game } = studio;
+    await page.getByText('Against yourself').click();
+    await startMatch(studio);
+    await game.locator('[data-cell="4"]').press('Enter');
+    await page.getByText('Move 2: Player 2').waitFor();
+    await page.getByRole('tab', { name: 'Log' }).click();
+    await page.getByRole('button', { name: 'Show move 1' }).click();
+    await page.getByRole('region', { name: 'Replay', exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Close replay' }).click();
+
+    await page.getByRole('button', { name: 'Leave match' }).waitFor();
+    await page.getByRole('tab', { name: 'Match' }).click();
+    await page.getByText('Move 2: Player 2').waitFor();
+    await game.locator('[data-cell="0"]').press('Enter');
+    await page.getByText('Move 3: Player 1').waitFor();
+    // It is still the same playtest. Leaving it ends it for good.
+    await page.getByRole('button', { name: 'Leave match' }).click();
+    await page.getByRole('button', { name: 'Start the playtest' }).waitFor();
+    expect(readdirSync(path.join(folder, '.bgs/0.0.0/playtests'))).toHaveLength(1);
+  });
 });
