@@ -1,5 +1,37 @@
 # @boardgame-studio/studio-cli
 
+## 0.1.0-next.27
+
+### Patch Changes
+
+- [#167](https://github.com/boardgame-studio/core/pull/167) [`2c824c6`](https://github.com/boardgame-studio/core/commit/2c824c6207df1fe50ecdfa594bbc7a30b55fabeb) Thanks [@maleksandar](https://github.com/maleksandar)! - `findKeyMatches` of `runtime-batch` finds the quickest, the longest, the closest and the clearest match of a simulation. The local server plays a match of a result again, and `studio-pages` opens it as a replay for the program around it (`recording`).
+
+  `pairViews` puts the charts of two results beside each other, on the same scale and with the same colors. `drawChart` takes the width of the place for a chart.
+
+  The controls of a playtest and of a replay have colors by what they do, and the collapsed sidebar of a replay has all of them.
+
+- [#160](https://github.com/boardgame-studio/core/pull/160) [`00fc389`](https://github.com/boardgame-studio/core/commit/00fc3891b24d3cc51e2b6451e1dc3ca0ed953318) Thanks [@maleksandar](https://github.com/maleksandar)! - `studio-pages` is the page around a running game: matches, replays, saves and the tools beside it. The Studio app and `bgs dev` both show it, so a change reaches both. They have the look of the platform's site now, which is dark. The program around the page can add a menu with pages of its own, and a match goes on behind them.
+
+  The form for a new match looks like the page Playtest of the site: play with bots, or against yourself in every seat. **Build** chooses what you play: your files as they are now, or one of your builds.
+
+  Everything that the tools make for a game is in a folder for its version now, such as `.bgs/0.3.0`: the `build`, your `saves`, your `playtests` and the results of `simulations`. The Studio keeps each playtest as it goes on, and **Continue a match** on the page Playtest leads back into it. **Replays** has all matches, finished or not, of all builds or of one. A new build replaces the last one of the same version. Older files in `.bgs/bundle`, `.bgs/saves` and `.bgs/reports` stay, but the tools do not read them anymore.
+
+  The tools beside a match have a border to drag. Past a point, or after a double click, they collapse, which leaves a narrow bar with undo, pause, restart and leave. You can paste the key for uploads in the settings.
+
+- [#163](https://github.com/boardgame-studio/core/pull/163) [`2021e1d`](https://github.com/boardgame-studio/core/commit/2021e1db8551698aba22ff4044eac7fec7f4bb9f) Thanks [@maleksandar](https://github.com/maleksandar)! - The bar above a playtest shows the players, as on the platform's site: whose turn it is, who waits, and who is a bot or won.
+
+  `bgs upload --build 0.3.0` sends a build that you have already. `bgs simulate --progress` says on lines of JSON how many matches are over, in all and in each thread, for a program that runs it. `studio-pages` gives the program around it the game with its bots, the builds, the results of simulations and the parts of its menu.
+
+- Updated dependencies [[`2c824c6`](https://github.com/boardgame-studio/core/commit/2c824c6207df1fe50ecdfa594bbc7a30b55fabeb), [`00fc389`](https://github.com/boardgame-studio/core/commit/00fc3891b24d3cc51e2b6451e1dc3ca0ed953318), [`cd22b5e`](https://github.com/boardgame-studio/core/commit/cd22b5e7ab5b1128f15f7e8e03559af79071709b), [`2021e1d`](https://github.com/boardgame-studio/core/commit/2021e1db8551698aba22ff4044eac7fec7f4bb9f)]:
+  - @boardgame-studio/runtime-batch@0.1.0-next.27
+  - @boardgame-studio/studio-protocol@0.1.0-next.27
+  - @boardgame-studio/sdk@0.1.0-next.27
+  - @boardgame-studio/studio-project@0.1.0-next.27
+  - @boardgame-studio/core-engine@0.1.0-next.27
+  - @boardgame-studio/renderer-protocol@0.1.0-next.27
+  - @boardgame-studio/runtime-headless@0.1.0-next.27
+  - @boardgame-studio/runtime-local@0.1.0-next.27
+
 ## 0.1.0-next.26
 
 ### Patch Changes

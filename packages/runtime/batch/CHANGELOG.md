@@ -1,5 +1,29 @@
 # @boardgame-studio/runtime-batch
 
+## 0.1.0-next.27
+
+### Patch Changes
+
+- [#167](https://github.com/boardgame-studio/core/pull/167) [`2c824c6`](https://github.com/boardgame-studio/core/commit/2c824c6207df1fe50ecdfa594bbc7a30b55fabeb) Thanks [@maleksandar](https://github.com/maleksandar)! - `findKeyMatches` of `runtime-batch` finds the quickest, the longest, the closest and the clearest match of a simulation. The local server plays a match of a result again, and `studio-pages` opens it as a replay for the program around it (`recording`).
+
+  `pairViews` puts the charts of two results beside each other, on the same scale and with the same colors. `drawChart` takes the width of the place for a chart.
+
+  The controls of a playtest and of a replay have colors by what they do, and the collapsed sidebar of a replay has all of them.
+
+- [#171](https://github.com/boardgame-studio/core/pull/171) [`cd22b5e`](https://github.com/boardgame-studio/core/commit/cd22b5e7ab5b1128f15f7e8e03559af79071709b) Thanks [@maleksandar](https://github.com/maleksandar)! - `studio-pages/tools` has the tools beside a match as one component (`MatchTools`), with a style for a page that has a look of its own (`tools.css`), and the end screen (`EndScreen`). `reportOf` makes what they show from a recording.
+
+  `recordInSandbox` also gives the saved match, who saw each event and the log in the words of the game. With `last` it gives the end of a match that goes on, and what each player can do. `MoveLog` and `SightFinder` are in `core-engine` now.
+
+  `connectMatch` can `reconnect` for another seat. A replay has buttons to the start and to the end.
+
+  The filter on the page Replays stays after a replay.
+
+- Updated dependencies [[`00fc389`](https://github.com/boardgame-studio/core/commit/00fc3891b24d3cc51e2b6451e1dc3ca0ed953318), [`cd22b5e`](https://github.com/boardgame-studio/core/commit/cd22b5e7ab5b1128f15f7e8e03559af79071709b), [`2021e1d`](https://github.com/boardgame-studio/core/commit/2021e1db8551698aba22ff4044eac7fec7f4bb9f)]:
+  - @boardgame-studio/sdk@0.1.0-next.27
+  - @boardgame-studio/core-engine@0.1.0-next.27
+  - @boardgame-studio/runtime-headless@0.1.0-next.27
+  - @boardgame-studio/runtime-sandbox@0.1.0-next.27
+
 ## 0.1.0-next.26
 
 ### Patch Changes
