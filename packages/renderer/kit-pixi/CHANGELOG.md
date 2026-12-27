@@ -1,5 +1,13 @@
 # @boardgame-studio/renderer-kit-pixi
 
+## 0.1.0-next.37
+
+### Patch Changes
+
+- [#212](https://github.com/boardgame-studio/core/pull/212) [`0e4241d`](https://github.com/boardgame-studio/core/commit/0e4241d7b00cf50eb1bada3c8c7a4f37d43676c6) Thanks [@maleksandar](https://github.com/maleksandar)! - The access layer can be updated again while it removes the focused button. Before, a renderer that painted on `focusout` could stop with a `NotFoundError`.
+- Updated dependencies []:
+  - @boardgame-studio/renderer-protocol@0.1.0-next.37
+
 ## 0.1.0-next.36
 
 ### Patch Changes
