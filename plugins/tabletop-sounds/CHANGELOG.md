@@ -1,0 +1,7 @@
+# @boardgame-studio/plugin-tabletop-sounds
+
+## 0.1.0-next.36
+
+### Minor Changes
+
+- [#206](https://github.com/boardgame-studio/core/pull/206) [`57c0ba2`](https://github.com/boardgame-studio/core/commit/57c0ba2428d7da57cb895125e0e7ebbacf417d71) Thanks [@maleksandar](https://github.com/maleksandar)! - Ready sounds for cards, dice, chips and pieces, by Kenney (CC0). `plugin-sound` skips the silence at the beginning of a recording.

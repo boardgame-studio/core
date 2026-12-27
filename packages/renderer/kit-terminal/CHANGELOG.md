@@ -1,5 +1,12 @@
 # @boardgame-studio/renderer-kit-terminal
 
+## 0.1.0-next.36
+
+### Patch Changes
+
+- Updated dependencies [[`0ade1bd`](https://github.com/boardgame-studio/core/commit/0ade1bd8b9b640ecc0eab1f32c8acb45db317d00)]:
+  - @boardgame-studio/renderer-protocol@0.1.0-next.36
+
 ## 0.1.0-next.35
 
 ### Patch Changes

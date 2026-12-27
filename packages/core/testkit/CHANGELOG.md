@@ -1,5 +1,14 @@
 # @boardgame-studio/core-testkit
 
+## 0.1.0-next.36
+
+### Patch Changes
+
+- Updated dependencies [[`d204abf`](https://github.com/boardgame-studio/core/commit/d204abf3151e984fd6d936d8fe424854d66eacc9)]:
+  - @boardgame-studio/sdk@0.1.0-next.36
+  - @boardgame-studio/core-engine@0.1.0-next.36
+  - @boardgame-studio/runtime-headless@0.1.0-next.36
+
 ## 0.1.0-next.35
 
 ### Patch Changes
