@@ -21,6 +21,7 @@ import { readMatchFile } from './saves/match-file.js';
 import { Replays } from './saves/replays.js';
 import { SavePanel } from './saves/save-panel.js';
 import { Playtest } from './setup/playtest.js';
+import { SoundButton } from './sound/sound-button.js';
 
 /** The game is in the middle, and the tools are at the side. */
 export function App({ connection }: { connection: GameConnection }) {
@@ -128,6 +129,7 @@ export function App({ connection }: { connection: GameConnection }) {
         {!hasCover && (
           <GuideButtons guides={project.manifest.guides} open={guide} onOpen={setGuide} />
         )}
+        {!hasCover && settings && match?.usesSound && <SoundButton />}
       </Header>
       {menu}
       <Messages

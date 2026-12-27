@@ -58,6 +58,7 @@ export function copyGame(
     ['renderer-kit-pixi', 'renderer/kit-pixi'],
     ['renderer-kit-terminal', 'renderer/kit-terminal'],
     ['plugin-playing-cards', '../plugins/playing-cards'],
+    ['plugin-sound', '../plugins/sound'],
     ['plugin-board-graph', '../plugins/board-graph'],
     ['plugin-ismcts', '../plugins/ismcts'],
   ];

@@ -1694,6 +1694,69 @@ tr.active {
   white-space: nowrap;
 }
 
+.sound {
+  position: relative;
+  display: flex;
+}
+
+.speaker,
+.volumes {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  padding: 0;
+}
+
+.speaker {
+  width: 40px;
+  color: var(--play);
+  border-radius: 8px 0 0 8px;
+}
+
+.speaker.off {
+  color: var(--quiet);
+}
+
+.volumes {
+  width: 28px;
+  margin-left: -1px;
+  color: var(--quiet);
+  border-radius: 0 8px 8px 0;
+}
+
+.sound-menu {
+  z-index: 50;
+  display: grid;
+  gap: 12px;
+  width: 220px;
+  padding: 14px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 40%);
+}
+
+.sound-menu p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.volume {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px;
+}
+
+.volume output {
+  color: var(--quiet);
+}
+
+.volume input {
+  grid-column: 1 / -1;
+  width: 100%;
+}
+
 /* Next to the table on a wide screen. On a narrow one, it covers the table. */
 .guide-drawer {
   position: absolute;

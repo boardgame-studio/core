@@ -1,5 +1,6 @@
 import type { GameInfo } from '@boardgame-studio/studio-protocol';
 import { createContext, use, type ReactNode } from 'react';
+import type { SoundStore } from './sound/volumes.js';
 
 /** A match that the program around the pages opens as a replay. Another object opens it again. */
 export interface HostRecording {
@@ -20,6 +21,8 @@ export interface HostSimulations {
 
 /** What the program around the pages does for them. */
 export interface StudioHost {
+  /** Where the volumes are, when the storage of the page is not the same for all games. */
+  readonly sound?: SoundStore;
   /** Leads to the list of games. */
   readonly gamesLink: ReactNode;
   /** The menu with the pages of a game, at its side. */

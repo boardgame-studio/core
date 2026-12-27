@@ -25,9 +25,52 @@ export function readSound(): SoundChoice {
   return known.choice;
 }
 
+/** Changes it for all games. */
 export function changeSound(change: Partial<SoundChoice>): void {
   localStorage.setItem(KEY, JSON.stringify({ ...readSound(), ...change }));
   for (const listener of [...listeners]) listener();
+}
+
+/** Keeps the choice outside of this page, for a program whose pages do not share their storage. */
+export interface SoundStore {
+  /** What another page can have changed, or `null` when nothing was chosen yet. */
+  readonly read: () => Promise<unknown>;
+  readonly write: (choice: SoundChoice) => Promise<void>;
+}
+
+/** Follows a store, also when the page comes back to the front. Returns a function that ends it. */
+export function followStore(store: SoundStore): () => void {
+  let isEnded = false;
+  /** The last choice that both sides have. */
+  let shared: SoundChoice | null = null;
+  const load = async () => {
+    const before = readSound();
+    const found = await store.read().catch(() => null);
+    // The player was faster than the answer.
+    if (isEnded || found === null || readSound() !== before) return;
+    shared = parse(JSON.stringify(found));
+    changeSound(shared);
+  };
+  const save = () => {
+    const choice = readSound();
+    if (JSON.stringify(choice) === JSON.stringify(shared)) return;
+    shared = choice;
+    // Without the store, this page still follows the choice.
+    store.write(choice).catch(() => undefined);
+  };
+  const loadAgain = () => {
+    if (!document.hidden) void load();
+  };
+  const stop = onSoundChange(save);
+  window.addEventListener('focus', loadAgain);
+  document.addEventListener('visibilitychange', loadAgain);
+  void load();
+  return () => {
+    isEnded = true;
+    stop();
+    window.removeEventListener('focus', loadAgain);
+    document.removeEventListener('visibilitychange', loadAgain);
+  };
 }
 
 /** What a game gets: the volumes as they are now, and zero for what is off. */
@@ -37,7 +80,7 @@ export function readVolumes(): { readonly effects: number; readonly music: numbe
 }
 
 /** Also hears a change in another window. Returns a function that removes the listener. */
-export function onVolumesChange(listener: () => void): () => void {
+export function onSoundChange(listener: () => void): () => void {
   const onStorage = ({ key }: StorageEvent) => {
     if (key === KEY || key === null) listener();
   };
