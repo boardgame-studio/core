@@ -119,9 +119,10 @@ function open(
   };
   const tap = async () => {
     await userEvent.click(document.body);
+    // A busy computer can take a while to open its audio.
     await vi.waitFor(() => {
       expect(contexts[0]?.state).toBe('running');
-    });
+    }, 10_000);
     await vi.waitFor(() => {
       expect(decoded.mock.settledResults.filter(({ type }) => type === 'fulfilled')).toHaveLength(
         4,

@@ -18,42 +18,44 @@ export function SoundButton() {
   const name = isOn ? 'Turn the sound off' : 'Turn the sound on';
   return (
     // `tools.css` has a style only for what is inside `studio-tools`, so the menu is in here too.
-    <div ref={setPlace} className="studio-tools sound">
-      <button
-        type="button"
-        className={isOn ? 'speaker' : 'speaker off'}
-        aria-label={name}
-        title={name}
-        onClick={() => {
-          changeSound({ isOn: !isOn });
-        }}
-      >
-        <Icon aria-hidden size={20} />
-      </button>
-      <Popover.Root>
-        <Popover.Trigger className="volumes" aria-label="Volume" title="Volume">
-          <ChevronDown aria-hidden size={16} />
-        </Popover.Trigger>
-        <Popover.Portal container={place}>
-          <Popover.Content className="sound-menu" align="end" sideOffset={6} aria-label="Volume">
-            <Volume
-              label="Effects"
-              value={isOn ? effects : 0}
-              onChange={(next) => {
-                setVolume('effects', next);
-              }}
-            />
-            <Volume
-              label="Music"
-              value={isOn ? music : 0}
-              onChange={(next) => {
-                setVolume('music', next);
-              }}
-            />
-            <p>For all games.</p>
-          </Popover.Content>
-        </Popover.Portal>
-      </Popover.Root>
+    <div className="studio-tools">
+      <div ref={setPlace} className="sound">
+        <button
+          type="button"
+          className={isOn ? 'speaker' : 'speaker off'}
+          aria-label={name}
+          title={name}
+          onClick={() => {
+            changeSound({ isOn: !isOn });
+          }}
+        >
+          <Icon aria-hidden size={20} />
+        </button>
+        <Popover.Root>
+          <Popover.Trigger className="volumes" aria-label="Volume" title="Volume">
+            <ChevronDown aria-hidden size={16} />
+          </Popover.Trigger>
+          <Popover.Portal container={place}>
+            <Popover.Content className="sound-menu" align="end" sideOffset={6} aria-label="Volume">
+              <Volume
+                label="Effects"
+                value={isOn ? effects : 0}
+                onChange={(next) => {
+                  setVolume('effects', next);
+                }}
+              />
+              <Volume
+                label="Music"
+                value={isOn ? music : 0}
+                onChange={(next) => {
+                  setVolume('music', next);
+                }}
+              />
+              <p>For all games.</p>
+            </Popover.Content>
+          </Popover.Portal>
+        </Popover.Root>
+      </div>
     </div>
   );
 }

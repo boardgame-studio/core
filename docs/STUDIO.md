@@ -239,7 +239,7 @@ Choose how you want to play, and start:
 - **Build** says what you play. **Latest** is your files as they are now, and follows when you save. Below it are your builds, the newest first. All of them share the playtests and saved matches of the game.
 - **More settings** has the names, the colors and the seed, and a bot for your own seat. The same seed and settings always give the same start.
 
-The bar above the match shows the players in the order of their seats, and marks who is at turn. A game with sound also has a speaker button there. One click turns all sound off or on, and the menu beside it has a volume for effects and one for music. The Studio remembers them for all games. A browser plays sound only after you have clicked once.
+The bar above the match shows the players in the order of their seats, and marks who is at turn. It is always one row: when not all of them fit, it shows only the current player, and a click on them lists the others. A game with sound also has a speaker button there. One click turns all sound off or on, and the menu beside it has a volume for effects and one for music. On a phone there is only the button. The Studio remembers them for all games. A browser plays sound only after you have clicked once.
 
 | Control  | What it does                                                         |
 | -------- | -------------------------------------------------------------------- |
