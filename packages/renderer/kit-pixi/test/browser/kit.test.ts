@@ -275,4 +275,27 @@ describe('createAccessLayer, when a thing changes', () => {
     expect(layer.element.children[1]?.tagName).toBe('BUTTON');
     expect(layer.element.children).toHaveLength(3);
   });
+
+  it('can be updated again while the focused button leaves', () => {
+    const element = mount();
+    const layer = createAccessLayer({ label: 'Board', onActivate: () => undefined });
+    element.append(layer.element);
+    onTestFinished(layer.stop);
+    const bounds = { x: 0, y: 0, width: 40, height: 40 };
+    let ids = ['a', 'b', 'c'];
+    const paint = () => {
+      layer.update(ids.map((id) => ({ id, label: id, bounds, isUsable: true })));
+    };
+    // As in a game that marks the focused thing: a button that leaves takes its focus along.
+    layer.element.addEventListener('focusout', paint);
+    paint();
+    const [button] = layer.element.children;
+    if (!(button instanceof HTMLElement)) throw new Error('No button');
+    button.focus();
+    ids = ['b', 'd'];
+    paint();
+    const labels = [...layer.element.children].map((child) => child.getAttribute('aria-label'));
+    expect(labels).toEqual(['b', 'd']);
+    expect(document.activeElement).toBe(layer.element);
+  });
 });
