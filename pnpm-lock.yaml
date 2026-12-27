@@ -417,6 +417,12 @@ importers:
         specifier: 8.23.0
         version: 8.23.0
 
+  plugins/sound:
+    devDependencies:
+      '@boardgame-studio/renderer-protocol':
+        specifier: workspace:*
+        version: link:../../packages/renderer/protocol
+
 packages:
 
   '@anthropic-ai/sdk@1.23.0':

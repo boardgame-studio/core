@@ -25,6 +25,7 @@
     { "path": "plugins/playcanvas" },
     { "path": "plugins/playing-cards" },
     { "path": "plugins/playing-cards/tsconfig.dom.json" },
-    { "path": "plugins/playing-cards/tsconfig.pixi.json" }
+    { "path": "plugins/playing-cards/tsconfig.pixi.json" },
+    { "path": "plugins/sound" }
   ]
 }

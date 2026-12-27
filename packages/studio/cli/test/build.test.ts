@@ -120,6 +120,22 @@ export default defineMetrics([{ id: 'goal', name: 'Goal', description: 'The goal
     expect([...loaded.bots.keys()].length).toBeGreaterThan(0);
   });
 
+  it('names an asset that is too large for a phone', TIMEOUT, async () => {
+    const folder = createFolder();
+    copyGame('gem-rivals', folder);
+    const file = path.join(folder, 'game.json');
+    const json = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
+    writeFileSync(file, JSON.stringify({ ...json, assets: 'assets' }));
+    mkdirSync(path.join(folder, 'assets'), { recursive: true });
+    writeFileSync(path.join(folder, 'assets/song.wav'), Buffer.alloc(6_000_000));
+    writeFileSync(path.join(folder, 'assets/card.ogg'), Buffer.alloc(1000));
+    const lines: string[] = [];
+    await buildGame(folder, { log: (line) => lines.push(line) });
+    expect(lines.filter((line) => line.includes('MB'))).toEqual([
+      'Note: assets/song.wav has 6.0 MB, and every player loads it. Save the sound as .mp3 or .ogg to make it about ten times smaller.',
+    ]);
+  });
+
   it('gives the same bytes for the same sources', TIMEOUT, async () => {
     const folder = createFolder();
     copyGame('tic-tac-toe', folder);

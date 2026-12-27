@@ -1,0 +1,8 @@
+{
+  "manifestVersion": 1,
+  "id": "sound",
+  "name": "Sound",
+  "description": "Plays the sound effects and the music of a game.",
+  "platform": "^0.1.0-next.35",
+  "levels": ["audio"]
+}
