@@ -34,7 +34,15 @@ export function GameFrame({
     : undefined;
   return (
     <div ref={container} className={screen ? 'game-space device' : 'game-space'}>
-      <iframe key={url} ref={attach} src={url} title={name} style={style} />
+      <iframe
+        key={url}
+        ref={attach}
+        src={url}
+        title={name}
+        style={style}
+        // A click on this page allows the game to play sound, as if it was in the frame.
+        allow="autoplay"
+      />
     </div>
   );
 }

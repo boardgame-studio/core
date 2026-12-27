@@ -5,6 +5,7 @@ import {
   type LoadedGame,
   type ToGame,
 } from '@boardgame-studio/studio-protocol';
+import { createSoundControl, NO_SOUND } from '@boardgame-studio/renderer-protocol';
 import { getBots } from './bots.js';
 import { startWorker } from './worker-bots.js';
 import { loadRenderer, type GameModules } from './game-modules.js';
@@ -64,6 +65,7 @@ export async function openGamePage(options: GamePageOptions): Promise<void> {
     await old?.close();
   };
 
+  const soundControl = createSoundControl();
   /** Opening and closing take time, so each message waits for the one before. */
   let work = Promise.resolve();
   link.onMessage((message) => {
@@ -94,6 +96,9 @@ export async function openGamePage(options: GamePageOptions): Promise<void> {
         });
         return;
       }
+      case 'sound':
+        soundControl.set(message.sound);
+        return;
       case 'undo':
         table?.undo();
         return;
@@ -125,6 +130,7 @@ export async function openGamePage(options: GamePageOptions): Promise<void> {
       describeEvent,
       bots,
       assets: modules.assets,
+      soundControl,
       onChange: (match) => {
         link.send({ type: 'match', match });
       },
@@ -155,6 +161,7 @@ export async function openGamePage(options: GamePageOptions): Promise<void> {
         throw error;
       }
       await leave();
+      soundControl.set(message.sound ?? NO_SOUND);
       link.send({ type: 'started' });
       // The Studio forgets the notices of the match before, but these are about the game.
       for (const notice of loaded.notices) link.send({ type: 'notice', message: notice });

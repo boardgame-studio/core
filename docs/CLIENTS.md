@@ -54,8 +54,9 @@ A client in the **browser** gets a `BrowserHost`:
 
 - `element` is where it draws. It fills the element, and follows its size.
 - `label` is the name of the game, for screen readers.
-- `assets` has the address of each image of the game, by its ID.
+- `assets` has the address of each image and sound of the game, by its ID.
 - `getAnimationSpeed()` is 1 normally, and more in a fast replay.
+- `sound` has what the player wants to hear: `volumes.effects` and `volumes.music`, from 0 (off) to 1, and `onChange(listener)`. The page around the game has the controls, so a client needs none. They appear when a client listens.
 - `reportNotice(message)` tells the developer something, such as an image that is missing. `reportError(error)` reports a bug, and stops the match.
 
 A client in a **terminal** gets a `TerminalHost`: `write(text)` writes text, `readLine()` waits for the next line that the player types, and `columns` is the width of the terminal. It has the same `reportNotice` and `reportError`.

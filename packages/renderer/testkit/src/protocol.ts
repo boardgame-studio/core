@@ -1,10 +1,12 @@
 import {
   createSession,
+  createSoundControl,
   type BrowserHost,
   type GameRenderer,
   type Refusal,
   type RendererUpdate,
   type RunningRenderer,
+  type SoundVolumes,
   type TerminalHost,
 } from '@boardgame-studio/renderer-protocol';
 
@@ -19,6 +21,8 @@ export interface HarnessOptions {
   readonly label?: string;
   /** How fast animations run. A test can make them almost instant. */
   readonly animationSpeed?: number;
+  /** How loud the player wants effects and music. The default is silent. */
+  readonly sound?: SoundVolumes;
   /** How long `update` waits for `shown`, in milliseconds. */
   readonly shownTimeout?: number;
 }
@@ -162,6 +166,7 @@ export async function startRenderer<View, Command, Event>(
     assets = {},
     label = 'Game',
     animationSpeed = 1,
+    sound,
     shownTimeout = 5000,
   }: HarnessOptions = {},
 ): Promise<RendererHarness<View, Command, Event>> {
@@ -173,6 +178,7 @@ export async function startRenderer<View, Command, Event>(
       label,
       assets,
       getAnimationSpeed: () => animationSpeed,
+      sound: createSoundControl(sound).sound,
       ...reports,
     }),
     shownTimeout,

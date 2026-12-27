@@ -9,7 +9,7 @@ import {
   type GameEvent,
   type PieceColor,
 } from '@boardgame-studio/sdk';
-import type { BrowserHost } from '@boardgame-studio/renderer-protocol';
+import type { BrowserHost, SoundControl } from '@boardgame-studio/renderer-protocol';
 import { startLocalMatch } from '@boardgame-studio/runtime-local';
 import {
   createSession,
@@ -43,6 +43,7 @@ export interface MatchTableOptions {
   readonly describeEvent: DescribeEvent | null;
   readonly bots: ReadonlyMap<string, BotEntry>;
   readonly assets: Readonly<Record<string, string>>;
+  readonly soundControl: SoundControl;
   readonly onChange: (report: MatchReport) => void;
   /** Receives what the developer should know, such as a broken asset. */
   readonly onNotice: (message: string) => void;
@@ -123,6 +124,7 @@ export async function openMatchTable(
     renderer,
     describeEvent,
     assets,
+    soundControl,
     onChange,
     onNotice,
     onError,
@@ -165,6 +167,7 @@ export async function openMatchTable(
       label,
       assets,
       getAnimationSpeed: () => 1,
+      sound: soundControl.sound,
       reportNotice: onNotice,
     },
   );
@@ -183,6 +186,7 @@ export async function openMatchTable(
       lesson: describeLesson(game, renderer, session.state, runtime.viewer),
       undoableSteps: session.undoableSteps,
       isPaused: runtime.isPaused,
+      usesSound: soundControl.isUsed,
       replay: null,
     });
   };

@@ -45,6 +45,7 @@ export async function openReplayTable(
     renderer,
     describeEvent,
     assets,
+    soundControl,
     onChange,
     onNotice,
     onError,
@@ -98,6 +99,7 @@ export async function openReplayTable(
       lesson: describeLesson(game, renderer, step.state, viewer),
       undoableSteps: 0,
       isPaused: false,
+      usesSound: soundControl.isUsed,
       replay: { warnings: [...warnings], difference, lastRevision },
     } satisfies MatchReport);
   };
@@ -159,6 +161,7 @@ export async function openReplayTable(
       label,
       assets,
       getAnimationSpeed: () => speed,
+      sound: soundControl.sound,
       reportNotice: onNotice,
       reportError: fail,
     },

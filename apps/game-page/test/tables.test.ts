@@ -2,6 +2,7 @@ import game from '@boardgame-studio/core-test-games/marks';
 import { createSession } from '@boardgame-studio/core-engine';
 import { PlatformError, randomBot, reject, SPECTATOR_ID } from '@boardgame-studio/sdk';
 import {
+  createSoundControl,
   RENDERER_PROTOCOL_VERSION,
   type RendererUpdate,
 } from '@boardgame-studio/renderer-protocol';
@@ -71,6 +72,7 @@ function prepare(gameOfTable: AnyGame = anyGame) {
     describeEvent: null,
     bots: new Map([['Random', { id: 'Random', name: 'Random', bot: randomBot }]]),
     assets: {},
+    soundControl: createSoundControl(),
     onChange: (report) => reports.push(report),
     onNotice: () => undefined,
     onError: (error) => errors.push(error),
