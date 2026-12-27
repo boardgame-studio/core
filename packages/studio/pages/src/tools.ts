@@ -7,4 +7,6 @@ export { DEFAULT_SCREEN, getScale, SCREENS, type Size } from './game/screens.js'
 export { MatchTools, type ToolControls } from './match-tools.js';
 export { EndScreen } from './panels/end-screen.js';
 export { reportOf } from './report-of.js';
+export { SoundButton } from './sound/sound-button.js';
+export { onSoundChange, readVolumes } from './sound/volumes.js';
 export { readMatchFile, createMatchFile, type MatchFile } from './saves/match-file.js';

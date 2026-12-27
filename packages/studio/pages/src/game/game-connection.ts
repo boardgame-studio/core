@@ -13,7 +13,7 @@ import {
 
 import type { SaveKey } from '../api/client.js';
 import { Player, type Playback } from './playback.js';
-import { readVolumes, onVolumesChange } from '../sound/volumes.js';
+import { onSoundChange, readVolumes } from '../sound/volumes.js';
 
 export interface GameState {
   /** The address of the page that runs the game. */
@@ -164,7 +164,7 @@ export class GameConnection {
     const timer = setInterval(() => {
       this.#ping();
     }, PING_INTERVAL);
-    const stopListening = onVolumesChange(() => {
+    const stopListening = onSoundChange(() => {
       this.#sendVolumes();
     });
     return () => {

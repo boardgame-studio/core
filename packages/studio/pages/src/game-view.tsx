@@ -5,6 +5,7 @@ import { App } from './app.js';
 import { BuildChoiceContext, useBuilds, type BuildChoice } from './builds.js';
 import { GameConnection, type Shelf } from './game/game-connection.js';
 import { StudioHostContext, type StudioHost } from './host.js';
+import { followStore } from './sound/volumes.js';
 
 /** One game in the Studio. `id` is the one in its addresses, and does not change. */
 export function GameView({ id, host }: { id: string; host: StudioHost }) {
@@ -14,6 +15,8 @@ export function GameView({ id, host }: { id: string; host: StudioHost }) {
     (): BuildChoice => ({ builds, chosen, choose, refresh }),
     [builds, chosen, refresh],
   );
+  const { sound } = host;
+  useEffect(() => (sound ? followStore(sound) : undefined), [sound]);
   const [shelf] = useState<Shelf>(() => ({ waiting: null }));
   // A new build of the same version is another game to load.
   const builtAt = builds.find(({ version }) => version === chosen)?.builtAt;
