@@ -59,6 +59,12 @@ const viewerSchema = z.string().nullable();
  */
 const rendererSchema = z.string().min(1).max(100).nullable();
 
+/** How loud the player wants effects and music, from 0 to 1. */
+const soundSchema = z.object({
+  effects: z.number().min(0).max(1),
+  music: z.number().min(0).max(1),
+});
+
 export const toGameSchema = z.discriminatedUnion('type', [
   /** Starts a match, and ends the one before. The answer is `started` or `refused`. */
   z.object({
@@ -80,6 +86,8 @@ export const toGameSchema = z.discriminatedUnion('type', [
     /** How long a computer player may think about one move, from the settings of the developer. */
     botTimeLimit: z.int().min(100).max(600_000).optional(),
     renderer: rendererSchema,
+    /** Without it, the game is silent. */
+    sound: soundSchema.optional(),
   }),
   /** Opens a recorded match to watch it. The answer is `started` or `refused`. */
   z.object({
@@ -89,9 +97,12 @@ export const toGameSchema = z.discriminatedUnion('type', [
     revision: z.int().min(0),
     viewer: viewerSchema,
     renderer: rendererSchema,
+    sound: soundSchema.optional(),
   }),
   /** Shows a revision of the recorded match. The answer is `shown`, after the animation. */
   z.object({ type: z.literal('show'), revision: z.int().min(0), speed: z.number().positive() }),
+  /** Changes the volumes. Only for a match that uses sound, as an older game does not know it. */
+  z.object({ type: z.literal('sound'), sound: soundSchema }),
   z.object({ type: z.literal('leave') }),
   z.object({ type: z.literal('view'), viewer: viewerSchema }),
   /** Takes back the last command or timeout. */
@@ -197,6 +208,8 @@ const matchReportSchema = positionSchema.extend({
     .nullable(),
   undoableSteps: z.int(),
   isPaused: z.boolean(),
+  /** Whether the renderer can play sounds. */
+  usesSound: z.boolean().default(false),
   /** Only for a recorded match. */
   replay: z
     .object({

@@ -21,7 +21,7 @@ describe('the contract with the Studio app', () => {
     // ones no longer works, and then write the new hash here.
     expect({ version: CONTRACT_VERSION, messages: messages.slice(0, 16) }).toEqual({
       version: 5,
-      messages: '834f06b9b390f8a1',
+      messages: 'e1b6f4bc4d3076ea',
     });
   });
 

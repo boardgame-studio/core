@@ -1,4 +1,11 @@
 export type { BrowserHost } from './browser-host.js';
+export {
+  createSoundControl,
+  NO_SOUND,
+  type SoundControl,
+  type SoundHost,
+  type SoundVolumes,
+} from './sound.js';
 export type { TerminalHost } from './terminal-host.js';
 export {
   hostMessageSchema,

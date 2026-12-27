@@ -47,6 +47,7 @@ export function reportOf(
     lesson: null,
     undoableSteps: !isReplay && saved.allowUndo ? getValidRevisions(saved.history).length - 1 : 0,
     isPaused,
+    usesSound: false,
     replay: isReplay
       ? { warnings: [...warnings], difference, lastRevision: first + steps.length - 1 }
       : null,

@@ -13,6 +13,7 @@ import {
 
 import type { SaveKey } from '../api/client.js';
 import { Player, type Playback } from './playback.js';
+import { readVolumes, onVolumesChange } from '../sound/volumes.js';
 
 export interface GameState {
   /** The address of the page that runs the game. */
@@ -163,7 +164,11 @@ export class GameConnection {
     const timer = setInterval(() => {
       this.#ping();
     }, PING_INTERVAL);
+    const stopListening = onVolumesChange(() => {
+      this.#sendVolumes();
+    });
     return () => {
+      stopListening();
       clearInterval(timer);
       window.removeEventListener('message', receive);
       this.#frame = null;
@@ -190,6 +195,7 @@ export class GameConnection {
       viewer: null,
       isPaused: from !== null,
       renderer: this.#state.renderer,
+      sound: readVolumes(),
       ...this.#limits(),
     });
   }
@@ -226,6 +232,7 @@ export class GameConnection {
       viewer,
       isPaused: match?.isPaused ?? false,
       renderer: this.#state.renderer,
+      sound: readVolumes(),
       ...this.#limits(),
     });
   }
@@ -260,6 +267,7 @@ export class GameConnection {
       viewer,
       isPaused,
       renderer: this.#state.renderer,
+      sound: readVolumes(),
       ...this.#limits(),
     });
   }
@@ -279,6 +287,7 @@ export class GameConnection {
       revision,
       viewer,
       renderer: this.#state.renderer,
+      sound: readVolumes(),
     });
   }
 
@@ -381,7 +390,12 @@ export class GameConnection {
         return;
       case 'match':
         // It can be a late message of a match that the developer has left already.
-        if (settings) this.#change({ match: message.match });
+        if (settings) {
+          const usedSound = this.#state.match?.usesSound ?? false;
+          this.#change({ match: message.match });
+          // The designer can have changed them while the match opened.
+          if (!usedSound) this.#sendVolumes();
+        }
         return;
       case 'refused':
         this.#next = null;
@@ -410,6 +424,11 @@ export class GameConnection {
         return;
       case 'pong':
     }
+  }
+
+  /** Only a match that uses sound hears them: an older game does not know the message. */
+  #sendVolumes(): void {
+    if (this.#state.match?.usesSound) this.#send({ type: 'sound', sound: readVolumes() });
   }
 
   /** Asks for a match. The page gets it again when it has loaded, if it could not hear it. */
