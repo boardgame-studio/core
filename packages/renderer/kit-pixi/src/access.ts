@@ -66,52 +66,72 @@ export function createAccessLayer({ label, onActivate }: AccessLayerOptions): Ac
     return item;
   };
 
+  const show = (items: readonly AccessItem[]) => {
+    const focused =
+      document.activeElement instanceof HTMLElement && element.contains(document.activeElement)
+        ? document.activeElement.dataset.id
+        : undefined;
+    const seen = new Set(items.map(({ id }) => id));
+    // The things that are gone leave first, so that the others need not move.
+    for (const [id, node] of elements) {
+      if (seen.has(id)) continue;
+      node.remove();
+      elements.delete(id);
+    }
+    let position = element.firstChild;
+    for (const item of items) {
+      const isUsable = item.isUsable ?? false;
+      let node = elements.get(item.id);
+      if (node && (node.tagName === 'BUTTON') !== isUsable) {
+        // The next place must stay in the layer, so it moves on before the old element leaves.
+        if (node === position) position = position.nextSibling;
+        node.remove();
+        node = undefined;
+      }
+      node ??= create(isUsable);
+      elements.set(item.id, node);
+      node.dataset.id = item.id;
+      node.setAttribute('aria-label', item.label);
+      if (isUsable) {
+        if (item.isPressed === undefined) node.removeAttribute('aria-pressed');
+        else node.setAttribute('aria-pressed', String(item.isPressed));
+        node.setAttribute('aria-disabled', String(item.isDisabled ?? false));
+      }
+      const { x, y, width, height } = item.bounds;
+      node.style.left = `${String(x)}px`;
+      node.style.top = `${String(y)}px`;
+      node.style.width = `${String(width)}px`;
+      node.style.height = `${String(height)}px`;
+      // Moving an element takes its focus away, so elements in the right place stay.
+      if (node === position) position = position.nextSibling;
+      else element.insertBefore(node, position);
+    }
+    // A focused thing that is gone leaves the focus on the group, not on the page.
+    if (focused !== undefined && !seen.has(focused)) {
+      element.tabIndex = -1;
+      element.focus({ preventScroll: true });
+    }
+  };
+
+  /** The newest things to show, while an update still goes on. */
+  let next: readonly AccessItem[] | null = null;
+  let isUpdating = false;
+
   return {
     element,
     update(items) {
-      const focused =
-        document.activeElement instanceof HTMLElement && element.contains(document.activeElement)
-          ? document.activeElement.dataset.id
-          : undefined;
-      const seen = new Set(items.map(({ id }) => id));
-      // The things that are gone leave first, so that the others need not move.
-      for (const [id, node] of elements) {
-        if (seen.has(id)) continue;
-        node.remove();
-        elements.delete(id);
-      }
-      let position = element.firstChild;
-      for (const item of items) {
-        const isUsable = item.isUsable ?? false;
-        let node = elements.get(item.id);
-        if (node && (node.tagName === 'BUTTON') !== isUsable) {
-          // The next place must stay in the layer, so it moves on before the old element leaves.
-          if (node === position) position = position.nextSibling;
-          node.remove();
-          node = undefined;
+      next = items;
+      // A focused button that leaves sends `focusout`, and a renderer may paint again then.
+      if (isUpdating) return;
+      isUpdating = true;
+      try {
+        while (next) {
+          const now = next;
+          next = null;
+          show(now);
         }
-        node ??= create(isUsable);
-        elements.set(item.id, node);
-        node.dataset.id = item.id;
-        node.setAttribute('aria-label', item.label);
-        if (isUsable) {
-          if (item.isPressed === undefined) node.removeAttribute('aria-pressed');
-          else node.setAttribute('aria-pressed', String(item.isPressed));
-          node.setAttribute('aria-disabled', String(item.isDisabled ?? false));
-        }
-        const { x, y, width, height } = item.bounds;
-        node.style.left = `${String(x)}px`;
-        node.style.top = `${String(y)}px`;
-        node.style.width = `${String(width)}px`;
-        node.style.height = `${String(height)}px`;
-        // Moving an element takes its focus away, so elements in the right place stay.
-        if (node === position) position = position.nextSibling;
-        else element.insertBefore(node, position);
-      }
-      // A focused thing that is gone leaves the focus on the group, not on the page.
-      if (focused !== undefined && !seen.has(focused)) {
-        element.tabIndex = -1;
-        element.focus({ preventScroll: true });
+      } finally {
+        isUpdating = false;
       }
     },
     stop() {
