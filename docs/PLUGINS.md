@@ -243,11 +243,25 @@ const sound = createSound(host, {
 sound.follow(session);
 ```
 
+- Silence at the beginning of a recording is skipped.
 - Several files take turns, and each repeat has a slightly different pitch, so that a sound does not tire.
 - An effect that `isImportant` makes the music quieter while it plays.
 - `sound.play('CARD_PLAYED')` plays an effect at another time, such as when the card lands. Leave its name out of the events of the game then, or it plays twice.
 - `sound.setMusic('music/end')` fades to another track, and `sound.setMusic(null)` to silence.
 - Call `sound.stop()` when the renderer stops.
+
+`@boardgame-studio/plugin-tabletop-sounds` has ready sounds by [Kenney](https://kenney.nl), free for any project. List it in `plugins` of `game.json` too, and use its sounds in the same table, beside your own:
+
+```js
+import { cards, moments } from '@boardgame-studio/plugin-tabletop-sounds/audio';
+
+createSound(host, {
+  effects: { CARD_PLAYED: cards.place, TRICK_TAKEN: 'sounds/my-sweep' },
+  moments,
+});
+```
+
+It has `cards` (`place`, `slide`, `shove`, `fan`, `shuffle`), `dice` (`throwOne`, `throwMany`, `shake`, `grab`), `chips` (`lay`, `stack`, `collide`, `handle`), `pieces` (`place`) and `moments` (`turn`, `won`, `lost`).
 
 The page around the game has the button and the volumes, so a client needs no controls. The plugin is silent until the player has tapped once, because browsers do not allow sound before, and also on a hidden page, after an undo or a jump in a replay, and for the effects of a replay that is faster than 2×. Many people play without sound, so a sound must never be the only sign of something. It follows the events that the player may see, so it cannot tell a secret.
 

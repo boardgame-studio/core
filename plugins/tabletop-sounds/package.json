@@ -1,0 +1,38 @@
+{
+  "name": "@boardgame-studio/plugin-tabletop-sounds",
+  "version": "0.1.0-next.35",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/boardgame-studio/core.git",
+    "directory": "plugins/tabletop-sounds"
+  },
+  "homepage": "https://github.com/boardgame-studio/core/blob/main/docs/PLUGINS.md",
+  "bugs": "https://github.com/boardgame-studio/core/issues",
+  "description": "A plugin with ready sounds for cards, dice, chips and pieces",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./plugin.json": "./plugin.json",
+    "./audio": {
+      "types": "./dist/audio/index.d.ts",
+      "default": "./dist/audio/index.js"
+    }
+  },
+  "files": [
+    "CREDITS.md",
+    "assets",
+    "dist",
+    "!dist/.tsbuildinfo",
+    "plugin.json"
+  ],
+  "devDependencies": {
+    "@boardgame-studio/plugin-sound": "workspace:*"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
