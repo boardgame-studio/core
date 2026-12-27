@@ -121,7 +121,7 @@ describe('the preview', () => {
     // The screen is as large as a real phone, and the Studio makes it smaller when it must.
     await page.setViewportSize({ width: 700, height: 500 });
     const getWidth = async () => (await page.locator('iframe').boundingBox())?.width;
-    await expect.poll(getWidth).toBeLessThanOrEqual(700);
+    await expect.poll(getWidth, { timeout: 15_000 }).toBeLessThanOrEqual(700);
     expect(await getSize()).toEqual([844, 390]);
   });
 

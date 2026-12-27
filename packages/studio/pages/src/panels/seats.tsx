@@ -1,5 +1,6 @@
 import { assignColors, type PieceColor } from '@boardgame-studio/sdk';
 import type { GameInfo, MatchReport, MatchSettings } from '@boardgame-studio/studio-protocol';
+import { PlayerBar } from './player-bar.js';
 
 /** Who plays, in the bar at the top: whose turn it is, and who waits. */
 export function Seats({
@@ -14,48 +15,28 @@ export function Seats({
   const { activePlayers, result, saved, replay } = match;
   const people = settings.seats.filter(({ bot }) => bot === null).length;
   const colors = readColors(game, settings, match);
-  return (
-    <ul aria-label="Players" className="seats">
-      {settings.seats.map(({ name, bot }, index) => {
-        const id = saved.players[index] ?? '';
-        const isActive = result === null && activePlayers.includes(id);
-        const color = colors[id];
-        const isPerson = bot === null && !replay;
-        const note = isActive
-          ? isPerson
-            ? 'Your turn'
-            : 'Playing'
-          : result?.winners.includes(id)
-            ? 'Winner'
-            : bot !== null
-              ? 'Bot'
-              : isPerson && people === 1
-                ? 'You'
-                : result === null
-                  ? 'Waiting'
-                  : 'Played';
-        return (
-          <li key={index} aria-current={isActive ? 'step' : undefined}>
-            <span aria-hidden className="avatar">
-              {name.charAt(0).toUpperCase()}
-            </span>
-            <span className="who">
-              <strong>
-                {color && (
-                  <>
-                    <span aria-hidden className="color-dot" style={{ background: color.value }} />
-                    <span className="only-read">{color.name}, </span>
-                  </>
-                )}
-                {name}
-              </strong>
-              <span>{note}</span>
-            </span>
-          </li>
-        );
-      })}
-    </ul>
-  );
+  const players = settings.seats.map(({ name, bot }, index) => {
+    const id = saved.players[index] ?? '';
+    const isActive = result === null && activePlayers.includes(id);
+    const isWinner = result?.winners.includes(id) ?? false;
+    const isPerson = bot === null && !replay;
+    const isYou = isPerson && people === 1;
+    const note = isActive
+      ? isPerson
+        ? 'Your turn'
+        : 'Playing'
+      : isWinner
+        ? 'Winner'
+        : bot !== null
+          ? 'Bot'
+          : isYou
+            ? 'You'
+            : result === null
+              ? 'Waiting'
+              : 'Played';
+    return { id: id || String(index), name, note, color: colors[id], isActive, isWinner, isYou };
+  });
+  return <PlayerBar players={players} />;
 }
 
 /** The colors as the game page gives them, also to the seats that chose none. */

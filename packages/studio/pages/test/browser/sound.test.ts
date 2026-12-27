@@ -17,6 +17,8 @@ afterEach(() => {
 });
 
 async function show() {
+  // A phone has no menu for the volume.
+  await page.viewport(1000, 700);
   // Vitest leaves out imported styles.
   const style = document.createElement('style');
   style.textContent = await commands.readFile('packages/studio/pages/dist/tools.css');
@@ -43,7 +45,14 @@ it('is on at first, and one click turns all sound off and on again', async () =>
 
 it('has a menu with both volumes, also on a page with only the style of the tools', async () => {
   await show();
-  await page.getByRole('button', { name: 'Volume' }).click();
+  await expect.element(page.getByRole('button', { name: 'Volume' })).toBeVisible();
+  const menu = page.getByRole('button', { name: 'Volume' });
+  const speaker = page.getByRole('button', { name: 'Turn the sound off' });
+  // Side by side.
+  expect(menu.element().getBoundingClientRect().top).toBe(
+    speaker.element().getBoundingClientRect().top,
+  );
+  await menu.click();
   const music = page.getByRole('slider', { name: 'Music' });
   await expect.element(music).toHaveValue('40');
   expect(getComputedStyle(page.getByRole('dialog').element()).display).toBe('grid');

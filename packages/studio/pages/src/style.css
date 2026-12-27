@@ -373,8 +373,9 @@ textarea {
   display: flex;
   gap: 16px;
   align-items: center;
-  min-height: 60px;
-  padding: 8px 16px;
+  /* Always one row, whatever is in it. */
+  height: 60px;
+  padding: 0 16px;
   border-bottom: 1px solid var(--line);
 }
 
@@ -404,8 +405,34 @@ textarea {
 }
 
 .header h1 {
+  min-width: 0;
+  overflow: hidden;
   font-size: 17px;
+  text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.header > :is(.back, .badge) {
+  flex: none;
+}
+
+@media (max-width: 800px) {
+  .header {
+    gap: 10px;
+  }
+
+  /* The arrow is enough, and its name is still there to be read out. */
+  .header .back > :is(a, button) {
+    width: 32px;
+    padding: 0 0 0 32px;
+    overflow: hidden;
+  }
+}
+
+@media (max-width: 600px) {
+  .header > .badge {
+    display: none;
+  }
 }
 
 a {
@@ -523,26 +550,24 @@ a {
 
 .seats {
   display: flex;
-  flex: 1;
-  flex-wrap: wrap;
   gap: 8px;
-  min-width: 0;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.seats > li {
+.player {
   display: flex;
+  flex: none;
   gap: 10px;
   align-items: center;
-  min-height: 44px;
-  padding: 4px 12px 4px 6px;
+  height: 44px;
+  padding: 3px 12px 3px 6px;
   border: 1px solid var(--line);
   border-radius: 8px;
 }
 
-.seats .avatar {
+.player .avatar {
   display: grid;
   flex: none;
   place-items: center;
@@ -553,13 +578,16 @@ a {
   border-radius: 6px;
 }
 
-.seats .who {
+.player .who {
   display: grid;
+  min-width: 0;
+  font-weight: 400;
   line-height: 1.25;
+  text-align: left;
   color: var(--quiet);
 }
 
-.seats strong {
+.player strong {
   display: flex;
   gap: 6px;
   align-items: center;
@@ -567,7 +595,7 @@ a {
   color: var(--text);
 }
 
-.seats .color-dot {
+.player .color-dot {
   flex: none;
   width: 12px;
   height: 12px;
@@ -575,24 +603,102 @@ a {
   border-radius: 50%;
 }
 
-.seats > [aria-current] {
+.player.active {
   border-color: var(--play);
 }
 
-.seats > [aria-current] .avatar {
+.player.active .avatar {
   color: var(--on-play);
   background: var(--play);
 }
 
-.seats > [aria-current] .who {
+.player:is(.active, .winner) .note {
   color: var(--play);
 }
 
-/* The players need the room more than the versions, which the settings of the match do not change. */
-.header:has(.seats) {
-  flex-wrap: wrap;
+.player.gone {
+  opacity: 0.6;
 }
 
+/* Only the current player is there when not all fit. The row stays, so that its width is known. */
+.row {
+  position: relative;
+  container: players / inline-size;
+}
+
+.row > .seats {
+  overflow: hidden;
+}
+
+.folded > .seats {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+.player.current {
+  max-width: 100%;
+  background: none;
+}
+
+.current .who {
+  overflow: hidden;
+}
+
+.current :is(.name, .note) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player .more {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  align-items: center;
+  font-weight: 600;
+  color: var(--quiet);
+}
+
+/* With less room, the number of the others goes first, then the name of the current player. */
+@container players (max-width: 190px) {
+  .player.current {
+    gap: 6px;
+    padding-right: 6px;
+  }
+
+  .current .more > [aria-hidden]:first-child {
+    display: none;
+  }
+}
+
+@container players (max-width: 110px) {
+  .current .who {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+}
+
+.other-players {
+  z-index: 50;
+  min-width: var(--radix-popover-trigger-width);
+  max-width: var(--radix-popover-content-available-width);
+  max-height: var(--radix-popover-content-available-height);
+  padding: 8px;
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 40%);
+}
+
+.other-players > .seats {
+  flex-direction: column;
+}
+
+/* The players need the room more than the versions, which the settings of the match do not change. */
 .header:has(.seats) dl {
   display: none;
 }
@@ -1691,7 +1797,14 @@ tr.active {
 .guide-buttons {
   display: flex;
   gap: 6px;
+  min-width: 0;
   white-space: nowrap;
+}
+
+.guide-buttons > button {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .sound {
@@ -1722,6 +1835,17 @@ tr.active {
   margin-left: -1px;
   color: var(--quiet);
   border-radius: 0 8px 8px 0;
+}
+
+/* A phone has buttons of its own for the volume, and a bar with little room. */
+@media (max-width: 480px) {
+  .volumes {
+    display: none;
+  }
+
+  .speaker {
+    border-radius: 8px;
+  }
 }
 
 .sound-menu {
