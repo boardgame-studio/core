@@ -1,5 +1,5 @@
 import type { BrowserHost, RendererSession } from '@boardgame-studio/renderer-protocol';
-import { chooseFile, toEffect, toGain, type EffectInput } from './effects.js';
+import { chooseFile, findStart, toEffect, toGain, type EffectInput } from './effects.js';
 import { Music } from './music.js';
 
 /**
@@ -57,7 +57,7 @@ interface Engine {
   readonly duck: GainNode;
   readonly player: Music;
   /** The files of the effects, by their asset IDs. */
-  readonly buffers: Map<string, AudioBuffer>;
+  readonly buffers: Map<string, { readonly buffer: AudioBuffer; readonly start: number }>;
 }
 
 /**
@@ -126,7 +126,9 @@ export function createSound<Name extends string>(
       const response = await fetch(url);
       if (!response.ok) throw new Error(String(response.status));
       const bytes = await response.arrayBuffer();
-      if (context.state !== 'closed') buffers.set(id, await context.decodeAudioData(bytes));
+      if (context.state === 'closed') return;
+      const buffer = await context.decodeAudioData(bytes);
+      buffers.set(id, { buffer, start: findStart(buffer.getChannelData(0), buffer.sampleRate) });
     } catch {
       report(id);
     }
@@ -159,8 +161,9 @@ export function createSound<Name extends string>(
     const last = played.get(key);
     if (last && at - last.at < REPEAT) return;
     const file = chooseFile(effect.files, last?.file);
-    const buffer = file === undefined ? undefined : buffers.get(file);
-    if (file === undefined || !buffer) return;
+    const loaded = file === undefined ? undefined : buffers.get(file);
+    if (file === undefined || !loaded) return;
+    const { buffer, start: offset } = loaded;
     played.set(key, { at, file });
     const source = context.createBufferSource();
     source.buffer = buffer;
@@ -171,8 +174,8 @@ export function createSound<Name extends string>(
     source.addEventListener('ended', () => {
       gain.disconnect();
     });
-    source.start(at);
-    if (effect.isImportant) lower(duck, at, buffer.duration);
+    source.start(at, offset);
+    if (effect.isImportant) lower(duck, at, buffer.duration - offset);
   };
 
   const follow = (session: Pick<RendererSession, 'onMessage'>) => {

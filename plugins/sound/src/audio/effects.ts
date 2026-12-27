@@ -36,5 +36,17 @@ export function chooseFile(
   return others[Math.floor(random() * others.length)];
 }
 
+/**
+ * Where a sound begins, in seconds. A recording often has some silence first, and then a card would
+ * be heard after it has landed.
+ */
+export function findStart(samples: Float32Array, rate: number): number {
+  let peak = 0;
+  for (const sample of samples) peak = Math.max(peak, Math.abs(sample));
+  const first = samples.findIndex((sample) => Math.abs(sample) > peak * 0.05);
+  // A little before it, so that the beginning is not cut.
+  return Math.max(first / rate - 0.01, 0);
+}
+
 /** People hear loudness in steps of a ratio, so the middle of a slider must be far below half. */
 export const toGain = (volume: number): number => volume * volume;

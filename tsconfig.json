@@ -54,6 +54,8 @@
     { "path": "plugins/playing-cards/tsconfig.pixi.json" },
     { "path": "plugins/playing-cards/test" },
     { "path": "plugins/sound" },
-    { "path": "plugins/sound/test" }
+    { "path": "plugins/sound/test" },
+    { "path": "plugins/tabletop-sounds" },
+    { "path": "plugins/tabletop-sounds/test" }
   ]
 }

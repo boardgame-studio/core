@@ -423,6 +423,12 @@ importers:
         specifier: workspace:*
         version: link:../../packages/renderer/protocol
 
+  plugins/tabletop-sounds:
+    devDependencies:
+      '@boardgame-studio/plugin-sound':
+        specifier: workspace:*
+        version: link:../sound
+
 packages:
 
   '@anthropic-ai/sdk@1.23.0':
