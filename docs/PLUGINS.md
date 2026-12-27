@@ -58,12 +58,12 @@ my-cards/
 }
 ```
 
-| Field      | Meaning                                                                                                |
-| ---------- | ------------------------------------------------------------------------------------------------------ |
-| `id`       | Lowercase words with hyphens. Two plugins of one game cannot have the same ID                          |
-| `platform` | The versions of the platform that the plugin supports                                                  |
-| `levels`   | The levels of the plugin. Each one is a subpath export of the package with the same name               |
-| `assets`   | The folder with images. `assets/back.svg` has the ID `my-cards:back`. Leave it out when there are none |
+| Field      | Meaning                                                                                                           |
+| ---------- | ----------------------------------------------------------------------------------------------------------------- |
+| `id`       | Lowercase words with hyphens. Two plugins of one game cannot have the same ID                                     |
+| `platform` | The versions of the platform that the plugin supports                                                             |
+| `levels`   | The levels of the plugin. Each one is a subpath export of the package with the same name                          |
+| `assets`   | The folder with images and sounds. `assets/back.svg` has the ID `my-cards:back`. Leave it out when there are none |
 
 A plugin is split into levels, so that the core of a game never loads a picture:
 
@@ -73,6 +73,7 @@ A plugin is split into levels, so that the core of a game never loads a picture:
 | `dom`        | Parts for clients in HTML                            | `core`, `renderer-kit-dom` |
 | `pixi`       | Parts for clients written with Pixi                  | `core`, `pixi.js`          |
 | `playcanvas` | Parts for clients in 3D with PlayCanvas              | `core`, `playcanvas`       |
+| `audio`      | Sound, for a client of any technology                | `core`                     |
 
 The core of a game may import only `core`. A client may also import the level of its own technology. Each package of a game declares what it imports, so pnpm keeps the core of a game away from the libraries for pictures. The boundaries of this repository also check the levels of our own plugins. `bgs dev` checks that `package.json` exports each level.
 
@@ -221,6 +222,34 @@ createCamera({ stage, pose: { x: 0, y: 0, z: 0, turn: 0, tilt: 45, distance: 8 }
 ```
 
 Call `stop()` of the camera and the stage when the renderer stops. What costs the most is the number of pixels, not the number of triangles: `occlusion` alone doubles the time of a picture on a laptop with a sharp screen, so it is off, and shade is better painted into the colors of a mesh.
+
+### Sound
+
+`@boardgame-studio/plugin-sound` plays the sounds of a game, in a client of any technology. It has no sounds of its own: put your files in the folder of the assets, and name them by their IDs. Use `.mp3` or `.ogg`, as a `.wav` is about ten times larger.
+
+```js
+import { createSound } from '@boardgame-studio/plugin-sound/audio';
+
+const sound = createSound(host, {
+  // The `type` of an event of the game, and the sound for it.
+  effects: {
+    CARD_PLAYED: ['sounds/card-1', 'sounds/card-2'],
+    TRICK_TAKEN: { files: 'sounds/sweep', volume: 0.6 },
+  },
+  // What happens to the player who looks.
+  moments: { turn: 'sounds/turn', won: { files: 'sounds/won', isImportant: true } },
+  music: 'music/table',
+});
+sound.follow(session);
+```
+
+- Several files take turns, and each repeat has a slightly different pitch, so that a sound does not tire.
+- An effect that `isImportant` makes the music quieter while it plays.
+- `sound.play('CARD_PLAYED')` plays an effect at another time, such as when the card lands. Leave its name out of the events of the game then, or it plays twice.
+- `sound.setMusic('music/end')` fades to another track, and `sound.setMusic(null)` to silence.
+- Call `sound.stop()` when the renderer stops.
+
+The page around the game has the button and the volumes, so a client needs no controls. The plugin is silent until the player has tapped once, because browsers do not allow sound before, and also on a hidden page, after an undo or a jump in a replay, and for the effects of a replay that is faster than 2×. Many people play without sound, so a sound must never be the only sign of something. It follows the events that the player may see, so it cannot tell a secret.
 
 ### ISMCTS
 

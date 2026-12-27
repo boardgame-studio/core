@@ -3,9 +3,9 @@ import { projectPath, versionRange } from './manifest.js';
 
 /**
  * The levels that the platform knows. `core` holds the mechanics and the bots, and the others hold
- * the parts for one technology of pictures. A plugin can also name a level of its own.
+ * the parts for one technology of pictures, or for sound. A plugin can also name a level of its own.
  */
-export const PLUGIN_LEVELS = ['core', 'dom', 'pixi', 'playcanvas'] as const;
+export const PLUGIN_LEVELS = ['core', 'dom', 'pixi', 'playcanvas', 'audio'] as const;
 
 const levelName = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 

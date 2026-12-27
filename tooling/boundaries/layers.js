@@ -99,4 +99,5 @@ export const pluginLevels = {
     levels: ['core'],
   },
   playcanvas: { platform: ['renderer-protocol'], npm: ['playcanvas'], levels: ['core'] },
+  audio: { platform: ['renderer-protocol'], npm: [], levels: ['core'] },
 };

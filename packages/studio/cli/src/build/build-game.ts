@@ -6,6 +6,7 @@ import {
   readFileSync,
   renameSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from 'node:fs';
 import path from 'node:path';
@@ -156,6 +157,7 @@ async function buildInto(
     clients.push({ name: renderer.name, kind: renderer.kind, entry: `clients/${name}/index.js` });
   }
   const assets = copyAssets(project, out, source);
+  for (const note of findLargeAssets(project)) log(`Note: ${note}`);
   const guides = project.manifest.guides.map(({ title, file }) => {
     const target = `assets/guides/${file}`;
     copyInto(path.join(project.folder, file), path.join(out, target));
@@ -235,6 +237,24 @@ async function buildInto(
       compareWith: nextVersionFacts(before, version === undefined ? undefined : { version, facts }),
     },
   };
+}
+
+/** A player waits for a file of more megabytes than this on a phone. */
+const LARGE_ASSET = 5;
+
+/** Music without compression is the usual reason. */
+function findLargeAssets(project: Project): string[] {
+  return Object.values(listAssets(project)).flatMap(({ plugin, path: file }) => {
+    const size = statSync(path.join(plugin?.folder ?? project.folder, file)).size / 1_000_000;
+    if (size <= LARGE_ASSET) return [];
+    const isRaw = ['.wav', '.aif', '.aiff', '.flac'].includes(path.extname(file).toLowerCase());
+    const advice = isRaw
+      ? ' Save the sound as .mp3 or .ogg to make it about ten times smaller.'
+      : '';
+    return [
+      `${plugin ? `${plugin.packageName}/${file}` : file} has ${size.toFixed(1)} MB, and every player loads it.${advice}`,
+    ];
+  });
 }
 
 /** What the build found, so that a part in a wrong place does not go unnoticed. */
