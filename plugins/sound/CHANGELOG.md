@@ -1,0 +1,14 @@
+# @boardgame-studio/plugin-sound
+
+## 0.1.0-next.36
+
+### Minor Changes
+
+- [#204](https://github.com/boardgame-studio/core/pull/204) [`d204abf`](https://github.com/boardgame-studio/core/commit/d204abf3151e984fd6d936d8fe424854d66eacc9) Thanks [@maleksandar](https://github.com/maleksandar)! - A plugin that plays the sound effects and the music of a game in every kind of client. A plugin can have the level `audio`. `bgs build` names assets of more than 5 MB.
+
+- [#206](https://github.com/boardgame-studio/core/pull/206) [`57c0ba2`](https://github.com/boardgame-studio/core/commit/57c0ba2428d7da57cb895125e0e7ebbacf417d71) Thanks [@maleksandar](https://github.com/maleksandar)! - Ready sounds for cards, dice, chips and pieces, by Kenney (CC0). `plugin-sound` skips the silence at the beginning of a recording.
+
+### Patch Changes
+
+- Updated dependencies [[`0ade1bd`](https://github.com/boardgame-studio/core/commit/0ade1bd8b9b640ecc0eab1f32c8acb45db317d00)]:
+  - @boardgame-studio/renderer-protocol@0.1.0-next.36

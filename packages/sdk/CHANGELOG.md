@@ -1,5 +1,11 @@
 # @boardgame-studio/sdk
 
+## 0.1.0-next.36
+
+### Minor Changes
+
+- [#204](https://github.com/boardgame-studio/core/pull/204) [`d204abf`](https://github.com/boardgame-studio/core/commit/d204abf3151e984fd6d936d8fe424854d66eacc9) Thanks [@maleksandar](https://github.com/maleksandar)! - A plugin that plays the sound effects and the music of a game in every kind of client. A plugin can have the level `audio`. `bgs build` names assets of more than 5 MB.
+
 ## 0.1.0-next.35
 
 No changes in this release.

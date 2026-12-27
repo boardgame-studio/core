@@ -1,5 +1,23 @@
 # @boardgame-studio/studio-pages
 
+## 0.1.0-next.36
+
+### Minor Changes
+
+- [#208](https://github.com/boardgame-studio/core/pull/208) [`9e39305`](https://github.com/boardgame-studio/core/commit/9e393056046711bbb942ac18c085c170b01c79d7) Thanks [@maleksandar](https://github.com/maleksandar)! - The bar above a match is always one row. When not all players fit, it shows only the current player, with a dropdown that lists the others. `studio-pages/tools` exports it as `PlayerBar`. The speaker button has its style on such a page too.
+
+- [#203](https://github.com/boardgame-studio/core/pull/203) [`0ade1bd`](https://github.com/boardgame-studio/core/commit/0ade1bd8b9b640ecc0eab1f32c8acb45db317d00) Thanks [@maleksandar](https://github.com/maleksandar)! - The host of a client in a browser has `sound`: the volumes that the player wants for effects and music, and their changes. The Studio sends them with each match, and lets the frame of a game play sound.
+
+- [#205](https://github.com/boardgame-studio/core/pull/205) [`fbd672e`](https://github.com/boardgame-studio/core/commit/fbd672ef3bbf707cf0e0cbd770596a0a6ab50bff) Thanks [@maleksandar](https://github.com/maleksandar)! - A game that uses sound has a speaker button in the bar of its match. One click turns all sound off or on, and the menu beside it has the volumes of effects and music, for all games.
+
+### Patch Changes
+
+- Updated dependencies [[`d204abf`](https://github.com/boardgame-studio/core/commit/d204abf3151e984fd6d936d8fe424854d66eacc9), [`0ade1bd`](https://github.com/boardgame-studio/core/commit/0ade1bd8b9b640ecc0eab1f32c8acb45db317d00)]:
+  - @boardgame-studio/sdk@0.1.0-next.36
+  - @boardgame-studio/studio-protocol@0.1.0-next.36
+  - @boardgame-studio/core-engine@0.1.0-next.36
+  - @boardgame-studio/runtime-batch@0.1.0-next.36
+
 ## 0.1.0-next.35
 
 ### Patch Changes
