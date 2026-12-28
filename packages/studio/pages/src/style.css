@@ -1922,9 +1922,11 @@ mark {
   padding: 0 16px;
 }
 
+/* It takes the height of its row. By itself, it would be higher the fewer moves a match has. */
 .plot > svg {
-  display: block;
-  width: 100%;
+  position: absolute;
+  inset: 0 16px;
+  width: calc(100% - 32px);
   height: 100%;
   overflow: visible;
 }
@@ -1946,10 +1948,8 @@ mark {
   opacity: 0.25;
 }
 
-.plot > svg.lines {
-  position: absolute;
+.graph .plot > svg {
   inset: 8px 16px;
-  width: calc(100% - 32px);
   height: calc(100% - 16px);
 }
 

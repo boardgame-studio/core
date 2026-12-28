@@ -142,6 +142,9 @@ export default defineMetrics<{ board: (string | null)[] }, unknown>([
     await page.getByRole('button', { name: 'Open the timeline' }).click();
     const cells = bar.getByRole('img', { name: /^Cells, from 0 to 2\. At the end: .* 2, .* 1$/ });
     await cells.waitFor();
+    // Also in a match with a few moves, the row of a player is not higher than its name needs.
+    const row = bar.getByRole('img', { name: 'Player 1: 2 moves', exact: true });
+    expect((await row.boundingBox())?.height).toBeLessThan(40);
     await bar.getByText('Ahead').waitFor();
     // The game asks for this one as a timeline, and the designer for the others.
     expect(await bar.getByText(/Nothing to count/).count()).toBe(0);
