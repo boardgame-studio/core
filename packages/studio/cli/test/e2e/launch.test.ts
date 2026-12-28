@@ -25,6 +25,8 @@ describe('the start of a match', () => {
     expect(await about.innerText()).toMatch(/Ana\s+Person[^]*Seed\s+same[^]*target\s+20/);
     await page.keyboard.press('Escape');
     await about.waitFor({ state: 'detached' });
+    // The button gets the focus back in a timer, which must not take it from the game.
+    await page.evaluate(() => new Promise((resolve) => setTimeout(resolve)));
 
     /** The cards of the first player, who is always on the screen at the start. */
     const hand = game.getByRole('group', { name: 'Your hand' }).getByRole('button');

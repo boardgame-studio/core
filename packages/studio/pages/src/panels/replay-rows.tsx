@@ -24,14 +24,12 @@ import {
   type AnalysisState,
 } from './analysis.js';
 import { GraphChoice, useGraphChoice } from './graph-choice.js';
+import { colorOf, PlayerName } from './player-name.js';
 import { getPlayerName } from './players.js';
 import { Readable } from './readable.js';
 import { isSearching, type Search } from './search.js';
 import type { TimelineEntry } from './timeline.js';
 
-/** As many as the theme has. A color never comes twice, so more players share the quiet one. */
-const COLORS = 8;
-const colorOf = (seat: number) => (seat < COLORS ? `var(--seat-${seat + 1})` : 'var(--quiet)');
 /** In a zoomed match, at least so many moves stay in view. */
 const FEWEST = 10;
 const HEIGHT = 56;
@@ -56,6 +54,9 @@ export function ReplayRows({
   analysis,
   analytics,
   warnings,
+  buttons,
+  name: place,
+  slider,
   onAnalyze,
   onShow,
 }: {
@@ -69,6 +70,12 @@ export function ReplayRows({
   analytics: unknown;
   /** What to know about this replay. */
   warnings: readonly string[];
+  /** The controls of the replay, for the bar. */
+  buttons: ReactNode;
+  /** The name of the slider, with the revision. */
+  name: ReactNode;
+  /** It stands over the rows, with its knob over the line of the move on the screen. */
+  slider: ReactNode;
   /** Measures the match. Without it, there are only the moves. */
   onAnalyze?: () => void;
   onShow: (revision: number) => void;
@@ -128,36 +135,39 @@ export function ReplayRows({
 
   return (
     <>
-      <div className="rows-tools">
-        {sections.length > 0 && (
-          <GraphChoice sections={sections} chosen={chosen} onChange={setChoice} />
-        )}
-        {onAnalyze && !result && problem === null && (
-          <p role="status" className="hint">
-            Measuring the match…
-          </p>
-        )}
-        <p className="hint notes">{warnings.join(' ')}</p>
-        <span className="zoom">
-          <ToolButton
-            icon={ZoomOut}
-            name="Show more of the match"
-            isCollapsed
-            disabled={zoom === 1}
-            onClick={() => {
-              setZoom(zoom / 2);
-            }}
-          />
-          <ToolButton
-            icon={ZoomIn}
-            name="Zoom in"
-            isCollapsed
-            disabled={last / (zoom * 2) < FEWEST}
-            onClick={() => {
-              setZoom(zoom * 2);
-            }}
-          />
-        </span>
+      <div className="replay-bar">
+        {buttons}
+        <div className="rows-tools">
+          {sections.length > 0 && (
+            <GraphChoice sections={sections} chosen={chosen} onChange={setChoice} />
+          )}
+          {onAnalyze && !result && problem === null && (
+            <p role="status" className="hint">
+              Measuring the match…
+            </p>
+          )}
+          <p className="hint notes">{warnings.join(' ')}</p>
+          <span className="zoom">
+            <ToolButton
+              icon={ZoomOut}
+              name="Show more of the match"
+              isCollapsed
+              disabled={zoom === 1}
+              onClick={() => {
+                setZoom(zoom / 2);
+              }}
+            />
+            <ToolButton
+              icon={ZoomIn}
+              name="Zoom in"
+              isCollapsed
+              disabled={last / (zoom * 2) < FEWEST}
+              onClick={() => {
+                setZoom(zoom * 2);
+              }}
+            />
+          </span>
+        </div>
       </div>
       {problem !== null && onAnalyze && (
         <div role="alert" className="problem">
@@ -209,6 +219,10 @@ export function ReplayRows({
             {hover && <i className="hovered" style={{ left: share(hover.revision) }} />}
             <i className="now" style={{ left: share(revision) }} />
           </div>
+          <div className="lane slider-lane">
+            <div className="row-label">{place}</div>
+            <div className="plot">{slider}</div>
+          </div>
           {lanes.map(({ id, name, color }) => (
             <Row key={id ?? ''} label={<Swatch color={color} name={name} />}>
               <Moves
@@ -257,7 +271,9 @@ export function ReplayRows({
             hovered && (
               <p>
                 {hovered.player !== null && (
-                  <strong>{names[saved.players.indexOf(hovered.player)]} </strong>
+                  <>
+                    <PlayerName id={hovered.player} />{' '}
+                  </>
                 )}
                 {hovered.command === null ? (
                   hovered.title
@@ -274,9 +290,9 @@ export function ReplayRows({
   );
 }
 
-/** Whether the pointer is over a name, which stays in place over a zoomed line of time. */
+/** Whether the pointer is over a name, which stays in place over a zoomed time, or over the slider. */
 const isLabel = ({ target }: PointerEvent) =>
-  target instanceof Element && target.closest('.row-label') !== null;
+  target instanceof Element && target.closest('.row-label, .slider-lane') !== null;
 
 function Row({
   label,

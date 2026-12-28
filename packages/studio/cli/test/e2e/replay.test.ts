@@ -66,7 +66,12 @@ describe('the Replay Viewer', () => {
     const edge = page.getByRole('separator', { name: 'Edge of the drawer' });
     expect(await bar.getByRole('img').count()).toBe(0);
     await edge.press('Enter');
-    await bar.getByRole('img', { name: 'Player 1: 3 moves', exact: true }).waitFor();
+    const moves = bar.getByRole('img', { name: 'Player 1: 3 moves', exact: true });
+    await moves.waitFor();
+    // The middle of the knob, which is 16 pixels wide, is on the same line of time as the moves.
+    const [track, time] = [await slider.boundingBox(), await moves.boundingBox()];
+    expect((track?.x ?? 0) + 8).toBeCloseTo(time?.x ?? 0, 0);
+    expect((track?.width ?? 0) - 16).toBeCloseTo(time?.width ?? 0, 0);
     await page.getByRole('searchbox', { name: 'Search the moves' }).fill('"cell":8');
     await bar.getByRole('img', { name: /^Player 1: 3 moves, \d found$/ }).waitFor();
     await page.getByRole('button', { name: 'Clear' }).click();

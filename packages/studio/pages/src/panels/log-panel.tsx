@@ -1,5 +1,6 @@
 import type { MatchReport, MatchSettings } from '@boardgame-studio/studio-protocol';
 import { useLayoutEffect, useRef } from 'react';
+import { PlayerName, usePlayers } from './player-name.js';
 import { getPlayerName } from './players.js';
 import { Marked } from './readable.js';
 import { isSearching, type Search } from './search.js';
@@ -25,6 +26,7 @@ export function LogPanel({
   /** Shows the match at a revision, in a replay. */
   onOpen: (revision: number) => void;
 }) {
+  const getPlayer = usePlayers();
   const list = useRef<HTMLOListElement>(null);
   useCurrentInView(list, match.replay ? match.revision : null);
   /** Whether the list showed its end before the last change. */
@@ -54,7 +56,11 @@ export function LogPanel({
         }}
       >
         {log.map(({ revision, player, lines }) => (
-          <li key={revision} aria-current={revision === match.revision ? 'step' : undefined}>
+          <li
+            key={revision}
+            style={{ borderLeftColor: getPlayer(player)?.color }}
+            aria-current={revision === match.revision ? 'step' : undefined}
+          >
             <button
               type="button"
               aria-label={`Show move ${revision}`}
@@ -64,7 +70,7 @@ export function LogPanel({
             >
               <span className="revision">{revision}</span>
               <span>
-                {player !== null && <b>{getPlayerName(settings, match, player)}</b>}
+                {player !== null && <PlayerName id={player} />}
                 {player === null && <b>Time is over</b>}
                 {lines.length === 0 ? (
                   <span className="quiet"> made a move that {viewer} cannot see</span>

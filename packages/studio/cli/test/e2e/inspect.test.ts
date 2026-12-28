@@ -136,6 +136,14 @@ describe('the inspectors', () => {
 
     // The fields of an event are words, and a filter leaves only the moves that fit.
     expect(await timeline.innerText()).not.toContain('{"');
+    // A player has a name and a color in place of the ID.
+    expect(await started.innerText()).not.toMatch(/\bp1\b/);
+    const colorOf = (name: string) =>
+      timeline
+        .getByText(name, { exact: true })
+        .first()
+        .evaluate((element) => getComputedStyle(element).color);
+    expect(await colorOf('Player 1')).not.toBe(await colorOf('Player 2'));
     await choose(page.getByLabel('Player', { exact: true }), 'Player 2');
     await page.getByText('1 of 4 moves').waitFor();
     expect(await timeline.locator('> li').count()).toBe(1);

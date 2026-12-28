@@ -280,7 +280,7 @@ The Studio shows mistakes in the code, broken assets, and problems with `game.js
 | Player view | Exactly what the game tells one player                                                                               |
 | Saves       | Matches under a name. They are files in `.bgs/<version>/saves`                                                       |
 
-**Log** and **Timeline** have the same search: a text, a player, and a type of command or event. In a replay, two arrows go from hit to hit, and the drawer below the game marks them.
+In **Log** and **Timeline**, each player has a color, the same one as in the graphs of a replay. **Log** and **Timeline** have the same search: a text, a player, and a type of command or event. In a replay, two arrows go from hit to hit, and the drawer below the game marks them.
 
 The button **About this match** has the players, the seed and the options.
 
