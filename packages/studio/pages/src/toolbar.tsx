@@ -52,7 +52,6 @@ export function Toolbar({
         <ToolButton
           icon={Undo2}
           name="Undo"
-          tone="step"
           isCollapsed={isCollapsed}
           disabled={!match || match.undoableSteps === 0}
           onClick={controls.undo}
@@ -62,7 +61,6 @@ export function Toolbar({
         <ToolButton
           icon={isPaused ? Play : Pause}
           name="Pause"
-          tone={isPaused ? 'go' : 'hold'}
           isCollapsed={isCollapsed}
           aria-pressed={isPaused}
           disabled={match?.result !== null}
@@ -76,7 +74,6 @@ export function Toolbar({
         <ToolButton
           icon={RotateCcw}
           name="Restart"
-          tone="again"
           isCollapsed={isCollapsed}
           onClick={controls.restart}
         />
@@ -84,7 +81,7 @@ export function Toolbar({
       <ToolButton
         icon={LogOut}
         name={isReplay ? 'Close replay' : 'Leave match'}
-        tone="leave"
+        {...(!isReplay && { look: 'danger' as const })}
         isCollapsed={isCollapsed}
         onClick={controls.leave}
       />

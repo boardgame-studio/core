@@ -25,6 +25,8 @@ export interface StudioHost {
   readonly sound?: SoundStore;
   /** Leads to the list of games. */
   readonly gamesLink: ReactNode;
+  /** The bar above the pages of a game. A match on the screen has a bar of its own instead. */
+  readonly bar?: ReactNode;
   /** The menu with the pages of a game, at its side. */
   readonly menu?: ReactNode;
   /**

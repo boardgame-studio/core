@@ -1,23 +1,23 @@
 import type { LucideIcon } from 'lucide-react';
 
 /**
- * What a control does, as a color. `go` starts, `hold` stops for now, `step` goes one move back or
- * on, `again` starts over, and `leave` ends. The icon and the name say the same without the color.
+ * `main` is the one control that stands out, and `danger` ends something. The tools have no other
+ * color, because the game beside them has the attention.
  */
-export type Tone = 'go' | 'hold' | 'step' | 'again' | 'leave';
+export type ToolLook = 'main' | 'danger';
 
 /** A button with an icon and its name. Only the icon shows when the tools are collapsed. */
 export function ToolButton({
   icon: Icon,
   name,
-  tone,
+  look,
   hint,
   isCollapsed,
   ...rest
 }: {
   icon: LucideIcon;
   name: string;
-  tone: Tone;
+  look?: ToolLook;
   /** What it does, when the name does not say it. */
   hint?: string;
   isCollapsed: boolean;
@@ -28,8 +28,7 @@ export function ToolButton({
   return (
     <button
       type="button"
-      className={isCollapsed ? 'tool icon-only' : 'tool'}
-      data-tone={tone}
+      className={['tool', isCollapsed && 'icon-only', look].filter(Boolean).join(' ')}
       aria-label={name}
       title={hint === undefined ? name : `${name}: ${hint}`}
       {...rest}

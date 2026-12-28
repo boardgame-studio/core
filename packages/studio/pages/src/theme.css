@@ -1,0 +1,86 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/schibsted-grotesk';
+@import '@fontsource-variable/jetbrains-mono';
+
+/*
+ * The look of the match tools, the Studio and the website. Colors are written only here.
+ *
+ * A color is a purpose, and never speaks alone: an icon or a word is always with it. Near a game,
+ * only the game has color. A page has one button that is filled, for its main action.
+ *
+ * `--play` fills something, with `--on-fill` on it. `--play-ink` is for an icon or a text.
+ */
+:root {
+  color-scheme: dark;
+  --page: #131416;
+  --surface: #1c1e21;
+  --raised: #282b2f;
+  --line: #3a3e44;
+  /* The border of an input, which must be seen without its background. */
+  --edge: #7c8186;
+  --ink: #f1f1ee;
+  --quiet: #b0b3b5;
+  --on-fill: #14130f;
+
+  /* Code and builds. */
+  --make: #648ee6;
+  --make-ink: #7d9ff0;
+  /* Playing and playtests. */
+  --play: #60dba1;
+  --play-ink: #60dba1;
+  /* Simulations and tests. */
+  --test: #e78c44;
+  --test-ink: #e78c44;
+  /* Results, and key moments of a match. */
+  --learn: #fceb74;
+  --learn-ink: #fceb74;
+  --ai: #cdadfd;
+  --ai-ink: #cdadfd;
+  /* Upload and release. */
+  --share: #c35e8f;
+  --share-ink: #dc7ba9;
+  /* Deleting, leaving, and what failed. */
+  --bad: #ff7a6b;
+  --bad-ink: #ff7a6b;
+
+  --shadow: 0 8px 24px rgb(0 0 0 / 40%);
+  --display: 'Schibsted Grotesk Variable', system-ui, sans-serif;
+  --sans: 'Inter Variable', system-ui, sans-serif;
+  --mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+}
+
+/*
+ * A light goes around something that runs. `--tone` is its purpose. It stands still for people who
+ * want less motion.
+ */
+@property --running-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes running {
+  to {
+    --running-angle: 360deg;
+  }
+}
+
+.running {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    conic-gradient(
+        from var(--running-angle),
+        var(--line) 55%,
+        var(--tone, var(--ink)) 85%,
+        var(--line)
+      )
+      border-box;
+  animation: running 2.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .running {
+    animation: none;
+  }
+}
