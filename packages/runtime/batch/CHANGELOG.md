@@ -1,5 +1,23 @@
 # @boardgame-studio/runtime-batch
 
+## 0.1.0-next.39
+
+### Minor Changes
+
+- [#219](https://github.com/boardgame-studio/core/pull/219) [`8c4eb9b`](https://github.com/boardgame-studio/core/commit/8c4eb9b2286065957ef1ff120a8c29aeb2f14441) Thanks [@maleksandar](https://github.com/maleksandar)! - The tab Analysis of a replay shows the numbers of the match at each move: turns, moves and choices, and all metrics of the game, with lines through the match.
+
+  - `analyzeSteps` of the engine measures a replay at each revision. `analyzeInSandbox` and `checkAnalysis` of `runtime-batch` do it in a sandbox.
+  - `MatchTools` takes `analysis`, `analytics` and the control `analyze`. Without the control, there is no tab.
+  - The tools beside a match start as icons. `startsOpen` opens them at once, and `shown` says which match is on the screen.
+
+### Patch Changes
+
+- Updated dependencies [[`8c4eb9b`](https://github.com/boardgame-studio/core/commit/8c4eb9b2286065957ef1ff120a8c29aeb2f14441)]:
+  - @boardgame-studio/core-engine@0.1.0-next.39
+  - @boardgame-studio/runtime-headless@0.1.0-next.39
+  - @boardgame-studio/runtime-sandbox@0.1.0-next.39
+  - @boardgame-studio/sdk@0.1.0-next.39
+
 ## 0.1.0-next.38
 
 ### Patch Changes
