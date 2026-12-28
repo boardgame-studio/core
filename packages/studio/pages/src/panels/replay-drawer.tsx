@@ -3,11 +3,11 @@ import { useId } from 'react';
 import type { Playback } from '../game/playback.js';
 import { SidePanel } from '../side-panel.js';
 import type { AnalysisState } from './analysis.js';
-import type { EventColors } from './event-colors.js';
 import { Difference, ReplayButtons, ReplayPlace, ReplaySlider } from './replay-controls.js';
 import { ReplayRows } from './replay-rows.js';
 import type { Search } from './search.js';
 import type { TimelineEntry } from './timeline.js';
+import type { MoveColors } from './type-colors.js';
 import { VersionNote } from './version-note.js';
 
 /**
@@ -35,7 +35,7 @@ export function ReplayDrawer({
   /** The moves that the search finds. */
   hits: ReadonlySet<number>;
   search: Search;
-  colors: EventColors;
+  colors: MoveColors;
   playback: Playback;
   /** `null` until someone asks. */
   analysis: AnalysisState | null;

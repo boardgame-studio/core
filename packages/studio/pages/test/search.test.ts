@@ -34,13 +34,15 @@ describe('the search in a match', () => {
     expect(find({ text: 'nothing' })).toEqual([]);
   });
 
-  it('fits all of the text, the player and the type', () => {
+  it('fits all of the text, the player and one of the types', () => {
     expect(find({})).toEqual([1, 2, 3]);
     expect(find({ player: 'b' })).toEqual([2]);
-    expect(find({ type: 'ENDED' })).toEqual([3]);
-    expect(find({ type: 'PLAYED', text: 'medic' })).toEqual([2]);
-    expect(find({ type: 'PLAYED', text: 'medic', player: 'a' })).toEqual([]);
-    expect(find({ type: 'PLAYED', text: 'best card' })).toEqual([]);
+    expect(find({ types: ['ENDED'] })).toEqual([3]);
+    expect(find({ types: ['PLAYED'], text: 'medic' })).toEqual([2]);
+    expect(find({ types: ['ENDED', 'PLAY'] })).toEqual([1, 2, 3]);
+    expect(find({ types: ['ENDED', 'PLAY'], text: 'medic' })).toEqual([2]);
+    expect(find({ types: ['PLAYED'], text: 'medic', player: 'a' })).toEqual([]);
+    expect(find({ types: ['PLAYED'], text: 'best card' })).toEqual([]);
   });
 
   it('lists the types once', () => {
@@ -48,7 +50,7 @@ describe('the search in a match', () => {
   });
 
   it('has a place in the address of a page, beside what else is there', () => {
-    const search = { text: 'a & b', player: 'b', type: 'PLAY' };
+    const search = { text: 'a & b', player: 'b', types: ['PLAY', 'ENDED'] };
     const query = writeSearch('?from=replays', search);
     expect(new URLSearchParams(query).get('from')).toBe('replays');
     expect(parseSearch(query)).toEqual(search);
@@ -56,7 +58,7 @@ describe('the search in a match', () => {
     expect(writeSearch('?find=x', NO_SEARCH)).toBe('');
     // An address can have what the match does not.
     expect(fitSearch(search, ['a', 'b'], entries)).toBe(search);
-    expect(fitSearch({ text: 'x', player: 'z', type: 'NO' }, ['a'], entries)).toEqual({
+    expect(fitSearch({ text: 'x', player: 'z', types: ['NO'] }, ['a'], entries)).toEqual({
       ...NO_SEARCH,
       text: 'x',
     });

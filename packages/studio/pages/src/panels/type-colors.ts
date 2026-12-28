@@ -1,5 +1,6 @@
-import type { MatchReport } from '@boardgame-studio/studio-protocol';
 import { useMemo, useState, type CSSProperties } from 'react';
+import { typeOf } from './search.js';
+import type { TimelineEntry } from './timeline.js';
 
 /** The suggested colors, by their names in the theme. They differ from those of the first players. */
 export const SUGGESTED = [
@@ -11,8 +12,11 @@ export const SUGGESTED = [
   { color: 'pick-6', name: 'White' },
 ] as const;
 
-/** The colors that the designer gave to moves, by revision: a suggested one, or six hex digits. */
-export type EventColors = ReadonlyMap<number, string>;
+/** The colors of types of commands and events: a suggested one, or six hex digits. */
+export type TypeColors = ReadonlyMap<string, string>;
+
+/** The colors of each move that has some, by revision: of its command, and of what followed. */
+export type MoveColors = ReadonlyMap<number, readonly string[]>;
 
 const HEX = /^#[\da-f]{6}$/;
 const isColor = (value: unknown): value is string =>
@@ -20,21 +24,24 @@ const isColor = (value: unknown): value is string =>
 
 export const cssOf = (color: string): string => (HEX.test(color) ? color : `var(--${color})`);
 
-/** The colors of the bar beside a move in a list. */
-export const styleOf = (player: string | undefined, color: string | undefined): CSSProperties =>
-  ({
+/** The colors of the bar beside a move in a list: those of its types, and below them the player's. */
+export function styleOf(player: string | undefined, colors: readonly string[] = []): CSSProperties {
+  const part = 75 / colors.length;
+  const stops = colors.map((color, at) => `${cssOf(color)} ${at * part}% ${(at + 1) * part}%`);
+  return {
     '--mover': player,
-    ...(color !== undefined && { '--event': cssOf(color) }),
-  }) as CSSProperties;
+    ...(stops.length > 0 && { '--types': stops.join(', ') }),
+  } as CSSProperties;
+}
 
-/** Reads what the browser kept. What is not a color of a move is left out. */
-export function parseColors(text: string | null): EventColors {
+/** Reads what the browser kept. What is not a color of a type is left out. */
+export function parseColors(text: string | null): TypeColors {
   try {
     const kept: unknown = JSON.parse(text ?? '{}');
-    if (typeof kept !== 'object' || kept === null) return new Map();
+    if (typeof kept !== 'object' || kept === null || Array.isArray(kept)) return new Map();
     return new Map(
-      Object.entries(kept).flatMap(([key, color]) =>
-        /^\d+$/.test(key) && isColor(color) ? [[Number(key), color] as const] : [],
+      Object.entries(kept).flatMap(([type, color]) =>
+        isColor(color) ? [[type, color] as const] : [],
       ),
     );
   } catch {
@@ -42,55 +49,46 @@ export function parseColors(text: string | null): EventColors {
   }
 }
 
-/** The colors after `revisions` got one, or lost theirs with `null`. */
-export function withColor(
-  colors: EventColors,
-  revisions: Iterable<number>,
-  color: string | null,
-): EventColors {
+/** The colors after a type got one, or lost it with `null`. */
+export function withColor(colors: TypeColors, type: string, color: string | null): TypeColors {
   const next = new Map(colors);
-  for (const revision of revisions) {
-    if (color === null) next.delete(revision);
-    else next.set(revision, color);
-  }
+  if (color === null) next.delete(type);
+  else next.set(type, color);
   return next;
 }
 
-/** The colors of the moves of a match. Only this browser keeps them, in its local storage. */
-export function useEventColors(
-  match: MatchReport | null,
-): [EventColors, (revisions: Iterable<number>, color: string | null) => void] {
-  // The seed is what a match has of its own.
-  const key = match && `bgs:event-colors:${match.saved.game.id}:${match.saved.seed}`;
-  const [kept, setKept] = useState<{ key: string | null; colors: EventColors }>();
+/** Which colors each move has. A color that two of its types share counts once. */
+export function colorMoves(entries: readonly TimelineEntry[], colors: TypeColors): MoveColors {
+  if (colors.size === 0) return new Map();
+  return new Map(
+    entries.flatMap(({ revision, command, events }) => {
+      const own = [command, ...events.map(({ value }) => value)].flatMap(
+        (value) => colors.get(typeOf(value) ?? '') ?? [],
+      );
+      return own.length === 0 ? [] : [[revision, [...new Set(own)]] as const];
+    }),
+  );
+}
+
+/** The colors for all matches of a game. Only this browser keeps them, in its local storage. */
+export function useTypeColors(
+  game: string | null,
+): [TypeColors, (type: string, color: string | null) => void] {
+  const key = game && `bgs:type-colors:${game}`;
+  const [kept, setKept] = useState<{ key: string | null; colors: TypeColors }>();
   const stored = useMemo(() => parseColors(key && localStorage.getItem(key)), [key]);
   const colors = kept?.key === key ? kept.colors : stored;
   return [
     colors,
-    (revisions, color) => {
+    (type, color) => {
       if (key === null) return;
-      const next = withColor(colors, revisions, color);
+      const next = withColor(colors, type, color);
       setKept({ key, colors: next });
       if (next.size === 0) localStorage.removeItem(key);
       else localStorage.setItem(key, JSON.stringify(Object.fromEntries(next)));
     },
   ];
 }
-
-/** The moves that are selected. Another match starts without any. */
-export function useSelection(
-  match: object,
-): [ReadonlySet<number>, (revisions: ReadonlySet<number>) => void] {
-  const [kept, setKept] = useState<{ match: object; revisions: ReadonlySet<number> }>();
-  return [
-    kept?.match === match ? kept.revisions : NOTHING,
-    (revisions) => {
-      setKept({ match, revisions });
-    },
-  ];
-}
-
-const NOTHING: ReadonlySet<number> = new Set();
 
 /** A place on the color wheel: the hue in degrees, and how far it is from the white middle, 0 to 1. */
 export interface WheelPlace {

@@ -7,44 +7,54 @@ export interface Search {
   readonly text: string;
   /** The ID of a player, or nothing for all. */
   readonly player: string;
-  /** The type of a command or an event, or nothing for all. */
-  readonly type: string;
+  /** Types of commands and events, of which a move needs one. None is the same as all. */
+  readonly types: readonly string[];
 }
 
-export const NO_SEARCH: Search = { text: '', player: '', type: '' };
+export const NO_SEARCH: Search = { text: '', player: '', types: [] };
 
-export const isSearching = ({ text, player, type }: Search): boolean =>
-  text.trim() !== '' || player !== '' || type !== '';
+export const isSearching = ({ text, player, types }: Search): boolean =>
+  text.trim() !== '' || player !== '' || types.length > 0;
 
 /** The names in the address of a page. */
-const NAMES = { text: 'find', player: 'player', type: 'type' } as const;
+const NAMES = { text: 'find', player: 'player', types: 'type' } as const;
 
 /** Reads a search from the query of an address. */
 export function parseSearch(query: string): Search {
   const params = new URLSearchParams(query);
-  const read = (key: keyof Search) => params.get(NAMES[key]) ?? '';
-  return { text: read('text'), player: read('player'), type: read('type') };
+  return {
+    text: params.get(NAMES.text) ?? '',
+    player: params.get(NAMES.player) ?? '',
+    types: params.getAll(NAMES.types),
+  };
 }
 
 /** The query with a search in it. What else it has stays. */
 export function writeSearch(query: string, search: Search): string {
   const params = new URLSearchParams(query);
-  for (const key of ['text', 'player', 'type'] as const) {
+  for (const key of ['text', 'player'] as const) {
     if (search[key].trim() === '') params.delete(NAMES[key]);
     else params.set(NAMES[key], search[key]);
   }
+  params.delete(NAMES.types);
+  for (const type of search.types) params.append(NAMES.types, type);
   return params.size === 0 ? '' : `?${params.toString()}`;
 }
 
-/** Leaves out a player or a type that the match does not have, as an address can have any. */
+/** Leaves out a player and types that the match does not have, as an address can have any. */
 export function fitSearch(
   search: Search,
   players: readonly string[],
   entries: readonly TimelineEntry[],
 ): Search {
   const player = players.includes(search.player) ? search.player : '';
-  const type = search.type !== '' && typesOf(entries).includes(search.type) ? search.type : '';
-  return player === search.player && type === search.type ? search : { ...search, player, type };
+  const types =
+    search.types.length === 0
+      ? search.types
+      : typesOf(entries).filter((type) => search.types.includes(type));
+  return player === search.player && types.length === search.types.length
+    ? search
+    : { ...search, player, types };
 }
 
 /**
@@ -77,6 +87,11 @@ export function typeOf(value: unknown): string | null {
   return typeof value.type === 'string' ? value.type : null;
 }
 
+/** Whether a command or an event has one of the types. Without types, every one fits. */
+export function hasType(value: unknown, types: readonly string[]): boolean {
+  return types.length === 0 || types.includes(typeOf(value) ?? '');
+}
+
 /** All types of commands and events of a match, in the order of the alphabet. */
 export function typesOf(entries: readonly TimelineEntry[]): string[] {
   const types = entries.flatMap(({ command, events }) =>
@@ -87,24 +102,25 @@ export function typesOf(entries: readonly TimelineEntry[]): string[] {
 
 /**
  * The revisions that fit all of the search. The text can be in the command, in an event, or in the words
- * of the log. With a type, only the commands and events of that type count for the text.
+ * of the log. With types, only the commands and events of these types count for the text.
  */
 export function findRevisions(
   entries: readonly TimelineEntry[],
   log: MatchReport['log'],
-  { text, player, type }: Search,
+  { text, player, types }: Search,
 ): ReadonlySet<number> {
   const wanted = text.trim().toLowerCase();
   const words = new Map(log.map(({ revision, lines }) => [revision, lines.join('\n')]));
   const fits = ({ revision, player: mover, title, command, events }: TimelineEntry): boolean => {
     if (player !== '' && mover !== player) return false;
     const values = [command, ...events.map(({ value }) => value)].filter(
-      (value) => value !== null && (type === '' || typeOf(value) === type),
+      (value) => value !== null && hasType(value, types),
     );
-    if (type !== '' && values.length === 0) return false;
+    if (types.length > 0 && values.length === 0) return false;
     if (wanted === '') return true;
     const texts = values.map((value) => JSON.stringify(value));
-    if (type === '') texts.push(words.get(revision) ?? '', ...(command === null ? [title] : []));
+    if (types.length === 0)
+      texts.push(words.get(revision) ?? '', ...(command === null ? [title] : []));
     return texts.some((one) => one.toLowerCase().includes(wanted));
   };
   return new Set(entries.filter(fits).map(({ revision }) => revision));

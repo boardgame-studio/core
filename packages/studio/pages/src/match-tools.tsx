@@ -9,17 +9,16 @@ import { useMemo, useState, type ReactNode } from 'react';
 import type { Playback } from './game/playback.js';
 import { MatchStatus } from './panels/about-match.js';
 import type { AnalysisState } from './panels/analysis.js';
-import { ColorChoice } from './panels/color-choice.js';
 import { CommandPanel } from './panels/command-panel.js';
-import { useEventColors, useSelection } from './panels/event-colors.js';
 import { LogPanel } from './panels/log-panel.js';
 import { NamedPlayers, type PieceColors } from './panels/player-name.js';
 import { ReplayDrawer } from './panels/replay-drawer.js';
 import { SearchBar } from './panels/search-bar.js';
-import { findRevisions, fitSearch, isSearching, useSearch } from './panels/search.js';
+import { findRevisions, fitSearch, useSearch } from './panels/search.js';
 import { StatePanel } from './panels/state-panel.js';
 import { TimelinePanel } from './panels/timeline-panel.js';
 import { createTimeline } from './panels/timeline.js';
+import { colorMoves, useTypeColors } from './panels/type-colors.js';
 import { ViewPanel } from './panels/view-panel.js';
 import { ShownMatchContext, SidePanel } from './side-panel.js';
 import { Toolbar, type MatchControls } from './toolbar.js';
@@ -106,18 +105,18 @@ export function MatchTools({
   const search = useMemo(() => fitSearch(asked, players ?? [], entries), [asked, players, entries]);
   const log = match?.log;
   const hits = useMemo(() => findRevisions(entries, log ?? [], search), [entries, log, search]);
-  const [colors, setColor] = useEventColors(match);
-  const [selected, setSelected] = useSelection(place);
-  const renderSearch = (more?: ReactNode) =>
+  const [typeColors, setColor] = useTypeColors(match?.saved.game.id ?? null);
+  const colors = useMemo(() => colorMoves(entries, typeColors), [entries, typeColors]);
+  const renderSearch = () =>
     match &&
     entries.length > 0 && (
       <SearchBar
         {...{ settings, match, entries, hits, search }}
+        colors={typeColors}
         onSearch={setSearch}
+        onColor={setColor}
         onShow={replay && openMove}
-      >
-        {more}
-      </SearchBar>
+      />
     );
   return (
     <ShownMatchContext value={place}>
@@ -182,23 +181,9 @@ export function MatchTools({
                         </Tabs.Content>
                       )}
                       <Tabs.Content value="timeline">
-                        {renderSearch(
-                          replay && (
-                            <ColorChoice
-                              {...{ selected, colors }}
-                              shown={entries.flatMap(({ revision }) =>
-                                !isSearching(search) || hits.has(revision) ? [revision] : [],
-                              )}
-                              onSelect={setSelected}
-                              onColor={(color) => {
-                                setColor(selected, color);
-                              }}
-                            />
-                          ),
-                        )}
+                        {renderSearch()}
                         <TimelinePanel
-                          {...{ settings, match, entries, hits, search, colors, selected }}
-                          onSelect={setSelected}
+                          {...{ settings, match, entries, hits, search, colors, typeColors }}
                           onShow={replay && openMove}
                         />
                       </Tabs.Content>

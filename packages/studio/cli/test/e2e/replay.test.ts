@@ -136,7 +136,7 @@ export default defineMetrics<{ board: (string | null)[] }, unknown>([
       await page.getByRole('status').getByText(command).waitFor();
     }
     await page.getByRole('tab', { name: 'Log' }).click();
-    await page.getByRole('tabpanel').getByRole('button').first().click();
+    await page.getByRole('button', { name: 'Show move 1' }).click();
     const bar = page.getByRole('region', { name: 'Replay' });
     await bar.getByRole('slider').fill('3');
     await page.getByRole('button', { name: 'Open the timeline' }).click();
@@ -163,29 +163,31 @@ export default defineMetrics<{ board: (string | null)[] }, unknown>([
     await moves.nth(1).click({ position: { x: 200, y: 45 } });
     await bar.getByText('Revision 2 of 3').waitFor();
     await moves.nth(2).getByRole('button', { name: 'Copy move 3 as JSON' }).click();
-    // Selected moves get a color, which the browser keeps.
-    await moves.nth(0).getByRole('checkbox').check();
-    await moves
-      .nth(2)
-      .getByRole('checkbox')
-      .click({ modifiers: ['Shift'] });
-    await page.getByText('3 selected').waitFor();
-    await page.getByRole('button', { name: 'Cyan' }).click();
+    // A type gets a color, and so do all moves that have it. The browser keeps it.
+    await page.getByRole('button', { name: 'Types: all' }).click();
+    const types = page.getByRole('dialog', { name: 'Types' });
+    await types.getByRole('button', { name: 'Color of PLACE_MARK' }).click();
+    await types.getByRole('button', { name: 'Cyan' }).click();
     await bar
       .getByRole('img', { name: 'Player 1: 2 moves, 2 with a color', exact: true })
       .waitFor();
-    await moves.nth(1).getByRole('checkbox').uncheck();
-    await page.getByRole('button', { name: 'Color wheel' }).click();
+    await types.getByRole('button', { name: 'Color wheel' }).click();
     await page.getByRole('slider', { name: 'Color', exact: true }).press('ArrowRight');
     await page.keyboard.press('Escape');
-    await bar.getByText('Revision 2 of 3').waitFor();
-    const kept = await page.evaluate(() => {
-      const key = Object.keys(localStorage).find((one) => one.startsWith('bgs:event-colors:'));
-      return key === undefined ? null : localStorage.getItem(key);
-    });
-    expect(JSON.parse(kept ?? 'null')).toEqual({ 1: '#ff5ef2', 2: 'pick-2', 3: '#ff5ef2' });
-    await page.getByRole('button', { name: 'Remove the color' }).click();
+    const kept = await page.evaluate(() => localStorage.getItem('bgs:type-colors:tic-tac-toe'));
+    expect(JSON.parse(kept ?? 'null')).toEqual({ PLACE_MARK: '#ff5ef2' });
+    await types.getByRole('button', { name: 'Remove the color' }).click();
     await bar.getByRole('img', { name: 'Player 1: 2 moves', exact: true }).waitFor();
+    // The search can have several types.
+    const boxes = types.getByRole('checkbox');
+    await boxes.nth(1).check();
+    await boxes.nth(2).check();
+    await page.getByText('3 of 3 moves').waitFor();
+    await boxes.first().check();
+    expect(await boxes.nth(1).isChecked()).toBe(false);
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Types: all' }).waitFor();
+    await bar.getByText('Revision 2 of 3').waitFor();
 
     // A click on a player in the bar shows the game as they see it.
     const second = page.getByRole('list', { name: 'Players' }).getByRole('button').nth(1);

@@ -2051,19 +2051,19 @@ ul.values {
   border-left: 1px solid var(--line);
 }
 
-/* The color of the player, and over it the one that the designer gave to the move. */
+/* The color of the player, and over it those that the designer gave to the types of the move. */
 :is(.timeline, .move-log) > li::before {
   position: absolute;
   inset: 0 auto 0 -3px;
   width: 3px;
   content: '';
   background: linear-gradient(
-    var(--event, var(--mover, transparent)) 75%,
+    var(--types, var(--mover, transparent) 0 75%),
     var(--mover, transparent) 75%
   );
 }
 
-:is(.timeline, .move-log) > li[style*='--event']::before {
+:is(.timeline, .move-log) > li[style*='--types']::before {
   width: 6px;
 }
 
@@ -2075,54 +2075,106 @@ ul.values {
   background: var(--page);
 }
 
-.select-move {
-  display: grid;
-  flex: none;
-  place-items: center;
-  align-self: start;
-  width: 28px;
-  height: 28px;
-  cursor: pointer;
+.type-choice {
+  z-index: 50;
+  width: max(300px, var(--radix-popover-trigger-width));
+  max-width: var(--radix-popover-content-available-width);
+  max-height: var(--radix-popover-content-available-height);
+  padding: 6px;
+  overflow: auto;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 8px;
 }
 
-.color-choice {
+.type-choice ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.type-choice .type {
   display: flex;
-  flex: 1 1 100%;
   gap: 8px;
   align-items: center;
-  min-height: 36px;
-  /* The box is over those of the moves. */
-  padding-left: 18px;
+  padding-right: 8px;
 }
 
-.color-choice .colors {
+.type-choice label {
   display: flex;
   flex: 1;
-  flex-wrap: wrap;
-  gap: 6px;
-  justify-content: end;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 8px;
+  cursor: pointer;
+  border-radius: 6px;
 }
 
-.color-choice .dot {
+.type-choice label:hover {
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+}
+
+.type-choice .name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.type-choice .count {
+  color: var(--quiet);
+  font-variant-numeric: tabular-nums;
+}
+
+.palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  padding: 4px 8px 10px 34px;
+}
+
+.palette > .tool {
+  width: 28px;
+  min-height: 28px;
+  padding: 0;
+}
+
+.type-choice .dot {
+  flex: none;
   width: 24px;
   min-height: 24px;
   padding: 0;
-  border: 2px solid var(--surface);
+  border: 2px solid var(--raised);
   border-radius: 50%;
   outline: 1px solid var(--edge);
 }
 
-.color-choice .dot[aria-pressed='true'] {
+.type-choice .dot.none {
+  background: none;
+  outline-style: dashed;
+}
+
+.type-choice .dot:is([aria-pressed='true'], [aria-expanded='true']) {
   outline: 2px solid var(--ink);
 }
 
-.color-choice .dot:focus-visible {
+.type-choice .dot:focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
 
+.type-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 5px;
+  border-radius: 3px;
+}
+
 .wheel,
-.color-choice .dot.wheel {
+.type-choice .dot.wheel {
   background: var(--wheel);
 }
 
