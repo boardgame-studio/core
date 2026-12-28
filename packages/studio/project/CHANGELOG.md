@@ -1,5 +1,13 @@
 # @boardgame-studio/studio-project
 
+## 0.1.0-next.43
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @boardgame-studio/sdk@0.1.0-next.43
+  - @boardgame-studio/studio-protocol@0.1.0-next.43
+
 ## 0.1.0-next.42
 
 ### Patch Changes
