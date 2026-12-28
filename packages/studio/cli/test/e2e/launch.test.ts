@@ -20,8 +20,11 @@ describe('the start of a match', () => {
     await startMatch(studio);
     await game.getByText(/^Choose 3 more cards/).waitFor({ state: 'attached' });
     const tools = page.getByRole('complementary', { name: 'Tools' });
-    await tools.getByRole('row', { name: 'Ana Person' }).waitFor();
-    await tools.getByRole('row', { name: 'target 20' }).waitFor();
+    await tools.getByRole('button', { name: 'About this match' }).click();
+    const about = page.getByRole('dialog');
+    expect(await about.innerText()).toMatch(/Ana\s+Person[^]*Seed\s+same[^]*target\s+20/);
+    await page.keyboard.press('Escape');
+    await about.waitFor({ state: 'detached' });
 
     /** The cards of the first player, who is always on the screen at the start. */
     const hand = game.getByRole('group', { name: 'Your hand' }).getByRole('button');

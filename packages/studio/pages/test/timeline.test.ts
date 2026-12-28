@@ -32,7 +32,7 @@ describe('the timeline', () => {
     expect(createTimeline(match)).toMatchObject([
       { revision: 3, player: null, title: 'Undo, back to revision 1', isUndone: false },
       { revision: 2, player: null, title: 'Time is over: round', isUndone: true },
-      { revision: 1, player: 'a', title: '{"type":"DEAL"}', isUndone: false },
+      { revision: 1, player: 'a', command: { type: 'DEAL' }, isUndone: false },
     ]);
   });
 

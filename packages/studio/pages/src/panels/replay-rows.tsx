@@ -1,0 +1,435 @@
+import type { AnalysisRow } from '@boardgame-studio/core-engine';
+import type { MatchReport, MatchSettings } from '@boardgame-studio/studio-protocol';
+import { Crown, ZoomIn, ZoomOut } from 'lucide-react';
+import {
+  memo,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent,
+  type ReactNode,
+} from 'react';
+import { ToolButton } from '../tool-button.js';
+import {
+  arrangeRows,
+  changesOf,
+  defaultGraphs,
+  leadersAt,
+  pathOf,
+  rangeOf,
+  showValue,
+  type AnalysisState,
+} from './analysis.js';
+import { GraphChoice, useGraphChoice } from './graph-choice.js';
+import { getPlayerName } from './players.js';
+import { Readable } from './readable.js';
+import { isSearching, type Search } from './search.js';
+import type { TimelineEntry } from './timeline.js';
+
+/** As many as the theme has. A color never comes twice, so more players share the quiet one. */
+const COLORS = 8;
+const colorOf = (seat: number) => (seat < COLORS ? `var(--seat-${seat + 1})` : 'var(--quiet)');
+/** In a zoomed match, at least so many moves stay in view. */
+const FEWEST = 10;
+const HEIGHT = 56;
+
+/** What the pointer is over. */
+interface Hover {
+  readonly revision: number;
+  /** The metric below the pointer, or `null` over the moves. */
+  readonly metric: string | null;
+  readonly x: number;
+  readonly y: number;
+}
+
+/** The moves of each player, and a graph for each chosen metric, over the same line of time. */
+export function ReplayRows({
+  settings,
+  match,
+  last,
+  entries,
+  hits,
+  search,
+  analysis,
+  analytics,
+  warnings,
+  onAnalyze,
+  onShow,
+}: {
+  settings: MatchSettings;
+  match: MatchReport;
+  last: number;
+  entries: readonly TimelineEntry[];
+  hits: ReadonlySet<number>;
+  search: Search;
+  analysis: AnalysisState | null;
+  analytics: unknown;
+  /** What to know about this replay. */
+  warnings: readonly string[];
+  /** Measures the match. Without it, there are only the moves. */
+  onAnalyze?: () => void;
+  onShow: (revision: number) => void;
+}) {
+  const { saved, revision } = match;
+  const isNew = analysis === null;
+  useEffect(() => {
+    if (isNew) onAnalyze?.();
+  }, [isNew, onAnalyze]);
+  const result = analysis?.result ?? null;
+  const problem = analysis?.problem ?? null;
+  const sections = useMemo(
+    () => (result ? arrangeRows(result.rows, analytics) : []),
+    [result, analytics],
+  );
+  const [choice, setChoice] = useGraphChoice(saved.game.id);
+  const chosen = choice ?? defaultGraphs(sections);
+  const graphs = sections.flatMap(({ rows }) => rows).filter(({ id }) => chosen.includes(id));
+
+  const [zoom, setZoom] = useState(1);
+  const [hover, setHover] = useState<Hover | null>(null);
+  const area = useRef<HTMLDivElement>(null);
+  const time = useRef<HTMLDivElement>(null);
+  const isDragging = useRef(false);
+  const names = saved.players.map((id) => getPlayerName(settings, match, id));
+
+  // A replay that plays must not leave the part that a zoomed drawer shows.
+  useLayoutEffect(() => {
+    const [box, line] = [area.current, time.current];
+    if (!box || !line || zoom === 1) return;
+    const labels = line.offsetLeft;
+    const at = labels + (revision / Math.max(1, last)) * line.clientWidth;
+    const [from, to] = [box.scrollLeft + labels, box.scrollLeft + box.clientWidth];
+    if (at < from + 16 || at > to - 16) {
+      box.scrollLeft = at - labels - (box.clientWidth - labels) / 2;
+    }
+  }, [revision, zoom, last]);
+
+  const placeOf = ({ clientX }: PointerEvent): number | null => {
+    const box = time.current?.getBoundingClientRect();
+    if (!box || box.width === 0 || clientX < box.left - 8) return null;
+    const part = (clientX - box.left) / box.width;
+    return Math.round(Math.min(1, Math.max(0, part)) * last);
+  };
+  const leave = () => {
+    setHover(null);
+  };
+  const share = (at: number) => `${(at / Math.max(1, last)) * 100}%`;
+  const hovered = hover && entries.find((entry) => entry.revision === hover.revision);
+  const hoveredRow = hover && graphs.find(({ id }) => id === hover.metric);
+  const lanes = [
+    ...saved.players.map((id, seat) => ({ id, name: names[seat] ?? id, color: colorOf(seat) })),
+    ...(entries.some(({ player }) => player === null)
+      ? [{ id: null, name: 'Nobody', color: 'var(--quiet)' }]
+      : []),
+  ];
+
+  return (
+    <>
+      <div className="rows-tools">
+        {sections.length > 0 && (
+          <GraphChoice sections={sections} chosen={chosen} onChange={setChoice} />
+        )}
+        {onAnalyze && !result && problem === null && (
+          <p role="status" className="hint">
+            Measuring the match…
+          </p>
+        )}
+        <p className="hint notes">{warnings.join(' ')}</p>
+        <span className="zoom">
+          <ToolButton
+            icon={ZoomOut}
+            name="Show more of the match"
+            isCollapsed
+            disabled={zoom === 1}
+            onClick={() => {
+              setZoom(zoom / 2);
+            }}
+          />
+          <ToolButton
+            icon={ZoomIn}
+            name="Zoom in"
+            isCollapsed
+            disabled={last / (zoom * 2) < FEWEST}
+            onClick={() => {
+              setZoom(zoom * 2);
+            }}
+          />
+        </span>
+      </div>
+      {problem !== null && onAnalyze && (
+        <div role="alert" className="problem">
+          <p>The match could not be measured: {problem}</p>
+          <button type="button" onClick={onAnalyze}>
+            Try again
+          </button>
+        </div>
+      )}
+      {result && result.problem !== null && (
+        <p role="alert" className="problem">
+          The metrics of the game could not be loaded: {result.problem}
+        </p>
+      )}
+      <div ref={area} className="rows">
+        {/* The replay has a slider for the keyboard. */}
+        <div
+          className="rows-inside"
+          style={{ '--zoom': zoom } as CSSProperties}
+          onPointerDown={(event) => {
+            const at = placeOf(event);
+            if (event.button !== 0 || at === null || isLabel(event)) return;
+            event.currentTarget.setPointerCapture(event.pointerId);
+            isDragging.current = true;
+            onShow(at);
+          }}
+          onPointerMove={(event) => {
+            const at = placeOf(event);
+            if (at === null || (!isDragging.current && isLabel(event))) {
+              leave();
+              return;
+            }
+            if (isDragging.current && at !== revision) onShow(at);
+            const { target, clientX: x, clientY: y } = event;
+            const row = target instanceof Element ? target.closest('[data-metric]') : null;
+            const metric = row?.getAttribute('data-metric') ?? null;
+            setHover({ revision: at, metric, x, y });
+          }}
+          onPointerUp={() => {
+            isDragging.current = false;
+          }}
+          onPointerCancel={() => {
+            isDragging.current = false;
+            leave();
+          }}
+          onPointerLeave={leave}
+        >
+          <div className="time" ref={time} aria-hidden>
+            {hover && <i className="hovered" style={{ left: share(hover.revision) }} />}
+            <i className="now" style={{ left: share(revision) }} />
+          </div>
+          {lanes.map(({ id, name, color }) => (
+            <Row key={id ?? ''} label={<Swatch color={color} name={name} />}>
+              <Moves
+                {...{ entries, name, color, last }}
+                player={id}
+                hits={isSearching(search) ? hits : null}
+              />
+            </Row>
+          ))}
+          {graphs.map((row) => (
+            <Row
+              key={row.id}
+              metric={row.id}
+              label={
+                <>
+                  <b title={row.description}>{row.name}</b>
+                  {row.problem === null && <Values row={row} names={names} revision={revision} />}
+                </>
+              }
+            >
+              {row.problem === null ? (
+                <Graph row={row} names={names} last={last} />
+              ) : (
+                <p className="problem">{row.problem}</p>
+              )}
+            </Row>
+          ))}
+        </div>
+      </div>
+      {hover && (
+        <div
+          className="rows-tip"
+          role="presentation"
+          style={{
+            // It stays in the window: near the right, it is left of the pointer.
+            ...(hover.x > window.innerWidth / 2
+              ? { right: window.innerWidth - hover.x + 14 }
+              : { left: hover.x + 14 }),
+            bottom: window.innerHeight - hover.y + 10,
+          }}
+        >
+          <b>{hover.revision === 0 ? 'The start' : `Revision ${hover.revision}`}</b>
+          {hoveredRow ? (
+            <Values row={hoveredRow} names={names} revision={hover.revision} />
+          ) : (
+            hovered && (
+              <p>
+                {hovered.player !== null && (
+                  <strong>{names[saved.players.indexOf(hovered.player)]} </strong>
+                )}
+                {hovered.command === null ? (
+                  hovered.title
+                ) : (
+                  <Readable value={hovered.command} wanted="" />
+                )}
+                {hovered.isUndone && ' (undone)'}
+              </p>
+            )
+          )}
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Whether the pointer is over a name, which stays in place over a zoomed line of time. */
+const isLabel = ({ target }: PointerEvent) =>
+  target instanceof Element && target.closest('.row-label') !== null;
+
+function Row({
+  label,
+  metric,
+  children,
+}: {
+  label: ReactNode;
+  metric?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className={metric === undefined ? 'lane' : 'lane graph'} data-metric={metric}>
+      <div className="row-label">{label}</div>
+      <div className="plot">{children}</div>
+    </div>
+  );
+}
+
+function Swatch({ color, name }: { color: string; name: string }) {
+  return (
+    <span className="swatch">
+      <i style={{ background: color }} aria-hidden />
+      {name}
+    </span>
+  );
+}
+
+/** The value of each player at a move. It is the legend of the graph too. */
+function Values({
+  row,
+  names,
+  revision,
+}: {
+  row: AnalysisRow;
+  names: readonly string[];
+  revision: number;
+}) {
+  const values = row.values[Math.min(revision, row.values.length - 1)] ?? [];
+  if (!row.perPlayer) return <span className="values">{showValue(values[0])}</span>;
+  const leaders = leadersAt(row, revision);
+  return (
+    <ul className="values">
+      {names.map((name, seat) => (
+        <li key={seat}>
+          <Swatch color={colorOf(seat)} name={name} />
+          <b>{showValue(values[seat])}</b>
+          {leaders.includes(seat) && (
+            <span title="Ahead">
+              <Crown aria-hidden size={12} />
+              <span className="only-read">Ahead</span>
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** A mark for each move of a player. With a search, the others step back. */
+const Moves = memo(function Moves({
+  entries,
+  player,
+  name,
+  color,
+  last,
+  hits,
+}: {
+  entries: readonly TimelineEntry[];
+  player: string | null;
+  name: string;
+  color: string;
+  last: number;
+  hits: ReadonlySet<number> | null;
+}) {
+  const own = entries.filter((entry) => entry.player === player);
+  const isPlain = ({ revision, isUndone }: TimelineEntry) =>
+    !isUndone && (hits === null || hits.has(revision));
+  const draw = (list: readonly TimelineEntry[]) =>
+    list.map(({ revision }) => `M${revision} 0.15V0.85`).join('');
+  const found = hits && own.filter(({ revision }) => hits.has(revision)).length;
+  return (
+    <svg
+      role="img"
+      aria-label={`${name}: ${own.length} moves${found === null ? '' : `, ${found} found`}`}
+      viewBox={`0 0 ${Math.max(1, last)} 1`}
+      preserveAspectRatio="none"
+      style={{ '--mark': color, '--count': last } as CSSProperties}
+    >
+      <path className="faint" d={draw(own.filter((entry) => !isPlain(entry)))} />
+      <path d={draw(own.filter(isPlain))} />
+    </svg>
+  );
+});
+
+const Graph = memo(function Graph({
+  row,
+  names,
+  last,
+}: {
+  row: AnalysisRow;
+  names: readonly string[];
+  last: number;
+}) {
+  const range = row.kind === 'number' ? rangeOf(row) : null;
+  const seats = row.perPlayer ? names.map((_, seat) => seat) : [0];
+  const colorFor = (seat: number) => (row.perPlayer ? colorOf(seat) : 'var(--ink)');
+  const width = Math.max(1, last);
+  if (!range) {
+    // A value that is no number has a mark where it changes.
+    return (
+      <svg
+        role="img"
+        aria-label={`${row.name}: when it changes`}
+        viewBox={`0 0 ${width} ${seats.length}`}
+        preserveAspectRatio="none"
+        style={{ '--count': last } as CSSProperties}
+      >
+        {seats.map((seat) => (
+          <path
+            key={seat}
+            style={{ '--mark': colorFor(seat) } as CSSProperties}
+            d={changesOf(row, seat)
+              .map((revision) => `M${revision} ${seat + 0.15}V${seat + 0.85}`)
+              .join('')}
+          />
+        ))}
+      </svg>
+    );
+  }
+  const end = row.values.at(-1) ?? [];
+  const ends = seats.map(
+    (seat) => `${row.perPlayer ? `${names[seat] ?? ''} ` : ''}${showValue(end[seat])}`,
+  );
+  return (
+    <>
+      <span className="scale">{showValue(range.high)}</span>
+      {range.high !== range.low && <span className="scale low">{showValue(range.low)}</span>}
+      <svg
+        className="lines"
+        role="img"
+        aria-label={`${row.name}, from ${showValue(range.low)} to ${showValue(range.high)}. At the end: ${ends.join(', ')}`}
+        viewBox={`0 0 ${width} 1`}
+        preserveAspectRatio="none"
+        height={HEIGHT}
+      >
+        {seats.map((seat) => (
+          <path
+            key={seat}
+            style={{ '--mark': colorFor(seat) } as CSSProperties}
+            d={pathOf(row, seat)}
+          />
+        ))}
+      </svg>
+    </>
+  );
+});

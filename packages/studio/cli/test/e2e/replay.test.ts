@@ -52,19 +52,23 @@ describe('the Replay Viewer', () => {
     await bar.getByRole('slider').fill('4');
     await bar.getByText('Revision 4 of 5').waitFor();
 
-    // Collapsed, the replay keeps its controls.
-    const edge = page.getByRole('separator', { name: 'Edge of the tools' });
-    await edge.dblclick();
-    await bar.getByRole('slider').waitFor({ state: 'detached' });
+    // The controls are below the game, whatever the tools do.
+    await page.getByRole('button', { name: 'Fold the tools' }).click();
     await bar.getByRole('button', { name: 'Back' }).click();
-    await bar.getByTitle('Revision 3 of 5').waitFor();
-    await bar.getByRole('button', { name: 'Speed: 4×' }).click();
-    await bar.getByRole('button', { name: 'Speed: 0.5×' }).waitFor();
-    await bar.getByRole('button', { name: 'Play' }).click();
-    await bar.getByRole('button', { name: 'Stop' }).click();
+    await bar.getByText('Revision 3 of 5').waitFor();
     expect(await page.getByRole('button', { name: 'Close replay' }).isVisible()).toBe(true);
+    await openTools(page);
+
+    // The drawer opens at its edge too, and marks what the search finds.
+    const edge = page.getByRole('separator', { name: 'Edge of the drawer' });
+    expect(await bar.getByRole('img').count()).toBe(0);
+    await edge.press('Enter');
+    await bar.getByRole('img', { name: 'Player 1: 3 moves', exact: true }).waitFor();
+    await page.getByRole('searchbox', { name: 'Search the moves' }).fill('"cell":8');
+    await bar.getByRole('img', { name: /^Player 1: 3 moves, \d found$/ }).waitFor();
+    await page.getByRole('button', { name: 'Clear' }).click();
     await edge.dblclick();
-    await bar.getByRole('slider').waitFor();
+    await bar.getByRole('img').first().waitFor({ state: 'detached' });
     await page.getByRole('tab', { name: 'State' }).click();
     await page.getByText('changed, was null').waitFor();
 
@@ -116,7 +120,7 @@ export default defineMetrics<{ board: (string | null)[] }, unknown>([
     await choose(page.getByLabel('Who plays as player 2'), 'You');
     await startMatch(studio);
     // Only a replay has them.
-    expect(await page.getByRole('tab', { name: 'Analysis' }).count()).toBe(0);
+    expect(await page.getByRole('region', { name: 'Replay' }).count()).toBe(0);
     await page.getByRole('tab', { name: 'Commands' }).click();
     for (const cell of [4, 0, 8]) {
       const command = `{"type":"PLACE_MARK","cell":${cell}}`;
@@ -125,28 +129,26 @@ export default defineMetrics<{ board: (string | null)[] }, unknown>([
     }
     await page.getByRole('tab', { name: 'Log' }).click();
     await page.getByRole('tabpanel').getByRole('button').first().click();
-    // The tools stay open in the same match.
-    await page.getByRole('region', { name: 'Replay' }).getByRole('slider').fill('3');
-    await page.getByRole('tab', { name: 'Analysis' }).click();
-    const board = page.getByRole('region', { name: 'The board' });
-    const cells = board.getByRole('row', { name: /^Cells/ });
-    await cells.getByText('2+1Ahead').waitFor();
-    const every = page.getByRole('region', { name: 'Every game' });
-    expect(await every.getByRole('row').allInnerTexts()).toHaveLength(3);
-    await page
-      .getByRole('row', { name: /^Broken/ })
-      .getByText(/Nothing to count/)
-      .waitFor();
-    await board
-      .getByRole('img', { name: /^Cells, .*: from 0 to 2$/ })
-      .click({ position: { x: 1, y: 5 } });
-    await page.getByText('Revision 0 of 3').waitFor();
-    expect(await cells.getByText('Ahead').count()).toBe(0);
-    // They can be only icons again.
-    await page.getByRole('button', { name: 'Fold the tools' }).click();
-    await page.getByRole('tab', { name: 'Analysis' }).waitFor({ state: 'detached' });
-    await openTools(page);
-    await board.waitFor();
+    const bar = page.getByRole('region', { name: 'Replay' });
+    await bar.getByRole('slider').fill('3');
+    await bar.getByRole('button', { name: 'Open the timeline' }).click();
+    const cells = bar.getByRole('img', { name: /^Cells, from 0 to 2\. At the end: .* 2, .* 1$/ });
+    await cells.waitFor();
+    await bar.getByText('Ahead').waitFor();
+    // The game asks for this one as a timeline, and the designer for the others.
+    expect(await bar.getByText(/Nothing to count/).count()).toBe(0);
+    await bar.getByRole('button', { name: 'Graphs' }).click();
+    const choice = page.getByRole('dialog', { name: 'Graphs' });
+    expect(await choice.getByRole('checkbox').count()).toBe(4);
+    await choice.getByRole('checkbox', { name: 'Broken' }).check();
+    await page.keyboard.press('Escape');
+    await bar.getByText(/Nothing to count/).waitFor();
+    // A click opens the move at that time.
+    await cells.click({ position: { x: 1, y: 5 }, force: true });
+    await bar.getByText('Revision 0 of 3').waitFor();
+    expect(await bar.getByText('Ahead').count()).toBe(0);
+    await bar.getByRole('button', { name: 'Fold the timeline' }).click();
+    await cells.waitFor({ state: 'detached' });
   });
 
   it('shows the point of view of each player', async () => {
