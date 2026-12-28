@@ -33,6 +33,9 @@ describe('the Replay Viewer', () => {
     const bar = page.getByRole('region', { name: 'Replay' });
     await openTools(page);
     await bar.getByText('Revision 0 of 5').waitFor();
+    // The knob starts at the edge of its track.
+    const slider = bar.getByRole('slider');
+    expect(await slider.evaluate((input) => getComputedStyle(input).padding)).toBe('0px');
     await bar.getByRole('button', { name: 'Next' }).click();
     await bar.getByText('Revision 1 of 5').waitFor();
     await bar.getByRole('button', { name: 'Back' }).click();

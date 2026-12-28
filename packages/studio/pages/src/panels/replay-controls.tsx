@@ -69,7 +69,8 @@ export function ReplayControls({
           }}
         />
         <label htmlFor={id}>
-          Revision {revision} of {last}
+          {/* As wide for each revision, so that the slider keeps its size. */}
+          Revision {String(revision).padStart(String(last).length, '\u2007')} of {last}
         </label>
       </div>
     </>
