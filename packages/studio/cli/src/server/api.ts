@@ -22,7 +22,7 @@ import {
 import { JobRunner, type JobType } from './jobs.js';
 import { listMatches } from './matches.js';
 import { SaveStore } from './saves.js';
-import { listSimulations, readSimulation } from './simulations.js';
+import { listSimulations, readAnalyticsFile, readSimulation } from './simulations.js';
 import { measureMatch } from '../simulate/measure-match.js';
 import { playAgain } from '../simulate/play-again.js';
 import { ReportStore } from '../simulate/reports.js';
@@ -119,6 +119,9 @@ export class StudioApi {
           return;
         case 'GET assets':
           sendJson(response, 200, await this.#getAssets());
+          return;
+        case 'GET analytics':
+          sendJson(response, 200, await readAnalyticsFile(this.#project.folder));
           return;
         case 'GET builds':
           sendJson(response, 200, this.#project.listBuilds());

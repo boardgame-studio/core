@@ -56,6 +56,13 @@ export {
   type RecordOutcome,
   type RecordRequest,
 } from './record.js';
+export {
+  ANALYZE_CONTRACT_VERSION,
+  analyzeInSandbox,
+  checkAnalysis,
+  type AnalyzeOutcome,
+  type AnalyzeRequest,
+} from './analyze.js';
 export { pairViews, type PairedCard, type PairedSection } from './pair-views.js';
 export { findKeyMatches, type KeyMatch, type KeyMatchReason } from './key-matches.js';
 export { shareRange, type Distribution } from './statistics.js';

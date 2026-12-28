@@ -25,6 +25,8 @@ export interface GameModules {
   readonly renderers: readonly RendererModule[];
   readonly bots: Readonly<Record<string, unknown>> | null;
   readonly tutorial?: Readonly<Record<string, unknown>> | null;
+  /** Loads what the reports of the game track. Only the analysis of a replay needs it. */
+  readonly metrics?: (() => Promise<Readonly<Record<string, unknown>>>) | null;
   /** The address of a module that serves the bots in a worker, when the game has bots. */
   readonly botWorker?: string | null;
   /** The address of each asset by its ID. */

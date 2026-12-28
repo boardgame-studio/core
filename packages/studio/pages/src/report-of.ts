@@ -49,7 +49,12 @@ export function reportOf(
     isPaused,
     usesSound: false,
     replay: isReplay
-      ? { warnings: [...warnings], difference, lastRevision: first + steps.length - 1 }
+      ? {
+          warnings: [...warnings],
+          difference,
+          lastRevision: first + steps.length - 1,
+          canAnalyze: false,
+        }
       : null,
   };
 }

@@ -37,20 +37,23 @@ import { replayBatchMatch, type MatchMove } from './run-batch.js';
 /** The version of this contract. A sandbox refuses a request of another version. */
 export const RECORD_CONTRACT_VERSION = 2;
 
+/** The match that a sandbox plays again. */
+export const recordedMatchSchema = z.union([
+  /** A match of an experiment, which is played again. See `replayBatchMatch` for `maxCommands`. */
+  z.strictObject({
+    experiment: experimentSchema,
+    index: z.int().min(0),
+    /** The moves that a host kept (`moveBytes`). With them, no bot runs. */
+    moves: movesSchema.optional(),
+  }),
+  /** A match that a host kept. */
+  z.strictObject({ savedMatch: savedMatchSchema }),
+]);
+
 const recordRequestSchema = z.strictObject({
   contractVersion: z.literal(RECORD_CONTRACT_VERSION),
   kind: z.literal('record'),
-  match: z.union([
-    /** A match of an experiment, which is played again. See `replayBatchMatch` for `maxCommands`. */
-    z.strictObject({
-      experiment: experimentSchema,
-      index: z.int().min(0),
-      /** The moves that a host kept (`moveBytes`). With them, no bot runs. */
-      moves: movesSchema.optional(),
-    }),
-    /** A match that a host kept. */
-    z.strictObject({ savedMatch: savedMatchSchema }),
-  ]),
+  match: recordedMatchSchema,
   /** The names of the players, for the log. The default is their IDs. */
   names: z.record(z.string(), z.string().max(100)).optional(),
   /**
@@ -114,22 +117,7 @@ export async function recordInSandbox(
     }
     const { match, names = {}, last } = parsed.data;
     const game = gameOf(modules);
-    let saved: unknown;
-    /** The revision of a kept move that the rules refuse now. */
-    let refusedAt: number | null = null;
-    if ('savedMatch' in match) saved = match.savedMatch;
-    else if (match.moves !== undefined) {
-      const rebuilt = playMoves(game, toExperiment(match.experiment), match.index, match.moves);
-      ({ saved, refusedAt } = rebuilt);
-    } else {
-      const bots = findBots(modules.bots ?? { default: [] });
-      const session = await replayBatchMatch(
-        { game, bots },
-        toExperiment(match.experiment),
-        match.index,
-      );
-      saved = session.save();
-    }
+    const { saved, refusedAt } = await saveOf(modules, match);
     const { steps, warnings, difference } = replayMatch(game, saved);
     const kept = saved as SavedMatch;
     const { players } = kept;
@@ -167,6 +155,30 @@ export async function recordInSandbox(
     return { ok: false, failure: failureOf(error) };
   }
 }
+
+/** The match as it was saved, or as it was played in an experiment. It runs game code. */
+export async function saveOf(
+  modules: BundleModules,
+  match: z.infer<typeof recordedMatchSchema>,
+): Promise<{
+  readonly saved: unknown;
+  /** The revision of a kept move that the rules refuse now. */
+  readonly refusedAt: number | null;
+}> {
+  if ('savedMatch' in match) return { saved: match.savedMatch, refusedAt: null };
+  const game = gameOf(modules);
+  const experiment = toExperiment(match.experiment);
+  if (match.moves !== undefined) return playMoves(game, experiment, match.index, match.moves);
+  const bots = findBots(modules.bots ?? { default: [] });
+  const session = await replayBatchMatch({ game, bots }, experiment, match.index);
+  return { saved: session.save(), refusedAt: null };
+}
+
+/** The players of a match, without its game. */
+export const matchPlayers = (match: z.infer<typeof recordedMatchSchema>): readonly string[] =>
+  'savedMatch' in match
+    ? match.savedMatch.players
+    : planMatch(toExperiment(match.experiment), match.index).seats.map(({ playerId }) => playerId);
 
 function listActions(game: ReturnType<typeof gameOf>, saved: SavedMatch): Recording['actions'] {
   const session = restoreSession(game, saved);
@@ -255,12 +267,7 @@ export function checkRecording(
     return invalid(`The recording does not fit the contract: ${z.prettifyError(parsed.error)}`);
   }
   const { data } = parsed;
-  const players =
-    'savedMatch' in match
-      ? match.savedMatch.players
-      : planMatch(toExperiment(match.experiment), match.index).seats.map(
-          ({ playerId }) => playerId,
-        );
+  const players = matchPlayers(match);
   const same = (ids: readonly string[]) =>
     ids.length === players.length && players.every((id) => ids.includes(id));
   const { saved, first, steps, sights, log } = data;

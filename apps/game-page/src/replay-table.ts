@@ -1,6 +1,7 @@
-import type { GameCommand, GameEvent } from '@boardgame-studio/sdk';
+import type { GameCommand, GameEvent, GameMetric } from '@boardgame-studio/sdk';
 import { createSession } from '@boardgame-studio/renderer-protocol';
 import {
+  analyzeSteps,
   getEntryEvents,
   getPlayerUpdate,
   getViewers,
@@ -8,6 +9,7 @@ import {
   replayMatch,
   SightFinder,
   viewOf,
+  type MatchAnalysis,
   type Replay,
 } from '@boardgame-studio/core-engine';
 import type { MatchPosition, MatchReport, ToGame } from '@boardgame-studio/studio-protocol';
@@ -25,8 +27,13 @@ export interface ReplayTable {
   /** Shows a revision. It ends after the animation. */
   show(revision: number, speed: number): Promise<void>;
   setViewer(viewer: string | null): void;
+  /** Measures the match at each revision, in pieces. `null` when the replay closes meanwhile. */
+  analyze(metrics: readonly GameMetric[]): Promise<MatchAnalysis | null>;
   close(): Promise<void>;
 }
+
+/** The analysis lets the page do something else after so many milliseconds. */
+const PIECE = 30;
 
 /** Throws a `PlatformError` when the saved match does not fit the game. */
 export function prepareReplay(
@@ -100,7 +107,13 @@ export async function openReplayTable(
       undoableSteps: 0,
       isPaused: false,
       usesSound: soundControl.isUsed,
-      replay: { warnings: [...warnings], difference, lastRevision },
+      replay: {
+        warnings: [...warnings],
+        difference,
+        lastRevision,
+        // A tutorial keeps its own state around the one of the game, which the metrics do not know.
+        canAnalyze: settings.tutorial !== true,
+      },
     } satisfies MatchReport);
   };
 
@@ -182,6 +195,18 @@ export async function openReplayTable(
         await shown;
       }),
     setViewer,
+    async analyze(metrics) {
+      const work = analyzeSteps(game, players, steps, metrics);
+      let start = performance.now();
+      while (!isClosed()) {
+        const next = work.next();
+        if (next.done === true) return next.value;
+        if (performance.now() - start < PIECE) continue;
+        await new Promise((resolve) => setTimeout(resolve));
+        start = performance.now();
+      }
+      return null;
+    },
     async close() {
       isOpen = false;
       finishShowing?.();

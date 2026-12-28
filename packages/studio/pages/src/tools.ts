@@ -5,6 +5,7 @@
 export { SPEEDS, type Playback } from './game/playback.js';
 export { DEFAULT_SCREEN, getScale, SCREENS, type Size } from './game/screens.js';
 export { MatchTools, type ToolControls } from './match-tools.js';
+export type { AnalysisState } from './panels/analysis-panel.js';
 export { EndScreen } from './panels/end-screen.js';
 export { PlayerBar, type BarPlayer } from './panels/player-bar.js';
 export { reportOf } from './report-of.js';

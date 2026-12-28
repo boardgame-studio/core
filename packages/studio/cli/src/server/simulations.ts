@@ -38,14 +38,17 @@ export async function readSimulation(
 ): Promise<SimulationResult | null> {
   const report = await store.readOf(version, name);
   if (report === null) return null;
+  return { report, analytics: await readAnalyticsFile(gameFolder) };
+}
+
+/** The JSON of `analytics.json`, or `null`. The build explains a damaged file, so here it is as none. */
+export async function readAnalyticsFile(gameFolder: string): Promise<unknown> {
   const text = await readFile(path.join(gameFolder, ANALYTICS_FILE), 'utf8').catch(() => 'null');
-  let analytics: unknown = null;
   try {
-    analytics = JSON.parse(text);
+    return JSON.parse(text) as unknown;
   } catch {
-    // The build explains a damaged file. The result still shows, with every chart.
+    return null;
   }
-  return { report, analytics };
 }
 
 const read = (

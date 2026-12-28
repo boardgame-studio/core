@@ -13,6 +13,7 @@ import {
   startStudio,
   useBrowser,
   type StudioPage,
+  openTools,
 } from './studio.js';
 
 const open = useBrowser();
@@ -85,6 +86,7 @@ describe('the renderers of a game', () => {
     // The saved match, watched with both renderers.
     await page.getByRole('tab', { name: 'Saves' }).click();
     await page.getByRole('button', { name: 'Replay Battle' }).click();
+    await openTools(page);
     await page.getByText(/^Revision 0 of/).waitFor();
     await game.getByText(/^Text view of .* at 0$/).waitFor({ state: 'attached' });
     await expect

@@ -100,12 +100,18 @@ async function choose(select, name) {
   await select.page().evaluate(() => new Promise((resolve) => globalThis.setTimeout(resolve)));
 }
 
+/** The tools start as icons in each match and replay. */
+async function openTools(page) {
+  await page.getByRole('button', { name: 'Open the tools' }).click();
+}
+
 async function startForTwo({ page }) {
   await choose(page.getByLabel('Who plays as player 2'), 'You');
   await page.getByLabel('target').fill('10');
   // The form lies over the frame of the game. Chrome gives a click to the frame as long as it has not
   // painted the form, but a key always reaches the button.
   await page.getByRole('button', { name: 'Start the playtest' }).press('Enter');
+  await openTools(page);
   await page.getByText('Move 1: Player 1').waitFor();
 }
 
@@ -180,12 +186,14 @@ async function saveAndLoad({ page }) {
   await page.getByText('Saved "Two rolls" at revision 2.').waitFor();
   await page.getByRole('button', { name: 'Leave match' }).click();
   await page.getByRole('button', { name: 'Continue Two rolls' }).press('Enter');
+  await openTools(page);
   await page.getByText('Move 3:').waitFor();
 }
 
 async function watchReplay({ page }) {
   await page.getByRole('tab', { name: 'Saves' }).click();
   await page.getByRole('button', { name: 'Replay Two rolls' }).click();
+  await openTools(page);
   await page.getByText('Revision 0 of 2').waitFor();
   await page.getByRole('button', { name: 'Play', exact: true }).click();
   await page.getByText('Revision 2 of 2').waitFor();

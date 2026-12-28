@@ -11,6 +11,7 @@ import type { Seat } from './messages.js';
  * | `GET assets`             | `AssetInfo[]`                                   |
  * | `GET assets/<id>`        | The file of an image asset                      |
  * | `GET guides/<index>`     | `GuideText` of a guide in `game.json`           |
+ * | `GET analytics`          | The JSON of `analytics.json`, or `null`         |
  * | `GET builds`             | `BuildInfo[]`, the newest first                 |
  * | `GET saves`              | `MatchInfo[]` of all versions, the newest first |
  * | `GET saves/<v>/<name>`   | The saved JSON of a version of the game         |

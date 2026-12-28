@@ -1,4 +1,5 @@
 import { LogOut, Pause, Play, RotateCcw, Undo2 } from 'lucide-react';
+import type { ReactNode } from 'react';
 import type { GameInfo, MatchReport, MatchSettings } from '@boardgame-studio/studio-protocol';
 import { SCREENS } from './game/screens.js';
 import { getPlayerName } from './panels/players.js';
@@ -29,6 +30,7 @@ export function Toolbar({
   screen,
   onScreen,
   isCollapsed,
+  children,
 }: {
   controls: MatchControls;
   game: Pick<GameInfo, 'renderers'> | null;
@@ -42,12 +44,15 @@ export function Toolbar({
   onScreen: (screen: string) => void;
   /** Shows only the basic commands, as icons. */
   isCollapsed: boolean;
+  /** Comes before the commands. */
+  children?: ReactNode;
 }) {
   const isReplay = match?.replay != null;
   const isPaused = match?.isPaused ?? false;
   const { setPaused, setViewer } = controls;
   return (
     <div className="toolbar" role="toolbar" aria-label="Match">
+      {children}
       {!isReplay && controls.undo && (
         <ToolButton
           icon={Undo2}

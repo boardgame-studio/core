@@ -11,6 +11,14 @@ export {
   type MatchReport,
   type MatchReportOptions,
 } from './match-report.js';
+export {
+  ANALYSIS_ROWS,
+  analyzeSteps,
+  matchAnalysisSchema,
+  runAnalysis,
+  type AnalysisRow,
+  type MatchAnalysis,
+} from './match-analysis.js';
 export { MoveLog, type MoveLogEntry } from './move-log.js';
 export { MatchTimer, type Clock } from './match-timer.js';
 export {

@@ -13,6 +13,7 @@ import {
   startMatch,
   startStudio,
   useBrowser,
+  openTools,
 } from './studio.js';
 
 const open = useBrowser();
@@ -54,6 +55,7 @@ describe('saves and undo', () => {
     // The save is there also after a restart of the Studio, and knows the names.
     await page.reload();
     await page.getByRole('button', { name: 'Continue Center taken' }).press('Enter');
+    await openTools(page);
     await page.getByText('Move 2: Player 2').waitFor();
     await page.getByRole('rowheader', { name: 'Ana' }).waitFor();
     await game.getByText('Your turn. You play O.').waitFor({ state: 'attached' });
@@ -154,7 +156,7 @@ describe('saves and undo', () => {
     await edge.dblclick();
     await page.getByRole('tab').first().waitFor({ state: 'detached' });
     const buttons = page.getByRole('toolbar', { name: 'Match' }).getByRole('button');
-    const names = ['Undo', 'Pause', 'Restart', 'Leave match'];
+    const names = ['Open the tools', 'Undo', 'Pause', 'Restart', 'Leave match'];
     for (const [index, name] of names.entries()) {
       expect(await buttons.nth(index).getAttribute('aria-label')).toBe(name);
     }
@@ -165,9 +167,10 @@ describe('saves and undo', () => {
     await page.getByRole('button', { name: 'Undo' }).click();
     await game.getByText('Your turn. You play X.').waitFor({ state: 'attached' });
 
-    // The next match has it as the designer left it.
+    // Each match starts with the icons.
     await page.reload();
-    await startMatch(studio);
+    await page.getByRole('button', { name: 'Start the playtest' }).press('Enter');
+    await buttons.first().waitFor();
     expect(await page.getByRole('tab').count()).toBe(0);
     await edge.press('Enter');
     await page.getByRole('tab', { name: 'Match' }).waitFor();

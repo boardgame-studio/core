@@ -1,8 +1,8 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { copyGame, createFolder } from '../../../project/test/game-folder.js';
-import { choose, edit, startMatch, startStudio, useBrowser } from './studio.js';
+import { choose, edit, openTools, startMatch, startStudio, useBrowser } from './studio.js';
 
 const open = useBrowser();
 
@@ -31,6 +31,7 @@ describe('the Replay Viewer', () => {
     await page.getByRole('button', { name: 'Leave match' }).click();
     await page.getByLabel('Open a file as a replay').setInputFiles(file);
     const bar = page.getByRole('region', { name: 'Replay' });
+    await openTools(page);
     await bar.getByText('Revision 0 of 5').waitFor();
     await bar.getByRole('button', { name: 'Next' }).click();
     await bar.getByText('Revision 1 of 5').waitFor();
@@ -82,6 +83,72 @@ describe('the Replay Viewer', () => {
     await bar.getByText(/CELL_OCCUPIED/).waitFor();
   });
 
+  it('shows the numbers of the game at each move', async () => {
+    const folder = createFolder();
+    copyGame('tic-tac-toe', folder);
+    mkdirSync(path.join(folder, 'core/src/metrics'), { recursive: true });
+    writeFileSync(
+      path.join(folder, 'core/src/metrics/index.ts'),
+      `import { defineMetrics } from '@boardgame-studio/sdk';
+export default defineMetrics<{ board: (string | null)[] }, unknown>([
+  {
+    id: 'cells', name: 'Cells', description: 'The cells of a player.',
+    perPlayer: true, timeline: true, best: 'highest',
+    measure: ({ state }, id) => state.board.filter((owner) => owner === id).length,
+  },
+  {
+    id: 'broken', name: 'Broken', description: 'It never works.',
+    measure: () => { throw new Error('Nothing to count.'); },
+  },
+]);`,
+    );
+    edit(
+      path.join(folder, 'game.json'),
+      '"manifestVersion": 3,',
+      '"manifestVersion": 3, "metrics": "core/src/metrics/index.ts",',
+    );
+    writeFileSync(
+      path.join(folder, 'analytics.json'),
+      '{ "version": 1, "sections": [{ "title": "The board", "show": ["game.cells"] }], "hide": ["choices"] }',
+    );
+    const studio = await open(await startStudio(folder));
+    const { page } = studio;
+    await choose(page.getByLabel('Who plays as player 2'), 'You');
+    await startMatch(studio);
+    // Only a replay has them.
+    expect(await page.getByRole('tab', { name: 'Analysis' }).count()).toBe(0);
+    await page.getByRole('tab', { name: 'Commands' }).click();
+    for (const cell of [4, 0, 8]) {
+      const command = `{"type":"PLACE_MARK","cell":${cell}}`;
+      await page.getByRole('button', { name: `Send ${command}` }).click();
+      await page.getByRole('status').getByText(command).waitFor();
+    }
+    await page.getByRole('tab', { name: 'Log' }).click();
+    await page.getByRole('tabpanel').getByRole('button').first().click();
+    // The tools stay open in the same match.
+    await page.getByRole('region', { name: 'Replay' }).getByRole('slider').fill('3');
+    await page.getByRole('tab', { name: 'Analysis' }).click();
+    const board = page.getByRole('region', { name: 'The board' });
+    const cells = board.getByRole('row', { name: /^Cells/ });
+    await cells.getByText('2+1Ahead').waitFor();
+    const every = page.getByRole('region', { name: 'Every game' });
+    expect(await every.getByRole('row').allInnerTexts()).toHaveLength(3);
+    await page
+      .getByRole('row', { name: /^Broken/ })
+      .getByText(/Nothing to count/)
+      .waitFor();
+    await board
+      .getByRole('img', { name: /^Cells, .*: from 0 to 2$/ })
+      .click({ position: { x: 1, y: 5 } });
+    await page.getByText('Revision 0 of 3').waitFor();
+    expect(await cells.getByText('Ahead').count()).toBe(0);
+    // They can be only icons again.
+    await page.getByRole('button', { name: 'Fold the tools' }).click();
+    await page.getByRole('tab', { name: 'Analysis' }).waitFor({ state: 'detached' });
+    await openTools(page);
+    await board.waitFor();
+  });
+
   it('shows the point of view of each player', async () => {
     const folder = createFolder();
     copyGame('hearts', folder);
@@ -93,6 +160,7 @@ describe('the Replay Viewer', () => {
     await page.getByLabel('Name', { exact: true }).fill('Passing');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await page.getByRole('button', { name: 'Replay Passing' }).click();
+    await openTools(page);
     await page.getByText('Revision 0 of 3').waitFor();
     await choose(page.getByLabel('Show as'), 'Player 3');
     await game.getByText('Choose 3 more cards to pass to Player 4.').waitFor({ state: 'attached' });

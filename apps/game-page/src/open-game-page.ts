@@ -1,4 +1,11 @@
-import { describeBots, describeOptions, PlatformError, type BotInfo } from '@boardgame-studio/sdk';
+import {
+  describeBots,
+  describeOptions,
+  findMetrics,
+  PlatformError,
+  type BotInfo,
+  type GameMetric,
+} from '@boardgame-studio/sdk';
 import {
   checkGame,
   type GameInfo,
@@ -56,6 +63,7 @@ export async function openGamePage(options: GamePageOptions): Promise<void> {
     link.send({ type: 'failed', message, stack: null });
   });
   let start: (message: StartMessage | ReplayMessage) => Promise<void> = () => Promise.resolve();
+  let loadMetrics: () => Promise<readonly GameMetric[]> = () => Promise.resolve([]);
   let table: MatchTable | null = null;
   let replay: ReplayTable | null = null;
   const leave = async () => {
@@ -75,6 +83,25 @@ export async function openGamePage(options: GamePageOptions): Promise<void> {
     }
     work = work.then(() => handle(message)).catch(fail);
   });
+  const analyze = async (measured: ReplayTable) => {
+    const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
+    let metrics: readonly GameMetric[] = [];
+    let problem: string | null = null;
+    try {
+      metrics = await loadMetrics();
+    } catch (error) {
+      problem = messageOf(error);
+    }
+    try {
+      const analysis = await measured.analyze(metrics);
+      if (analysis === null) return;
+      link.send({ type: 'analysis', analysis: { ...analysis, problem }, problem: null });
+    } catch (error) {
+      if (replay === measured) {
+        link.send({ type: 'analysis', analysis: null, problem: messageOf(error) });
+      }
+    }
+  };
   const handle = async (message: Exclude<ToGame, { type: 'ping' }>) => {
     switch (message.type) {
       case 'start':
@@ -96,6 +123,10 @@ export async function openGamePage(options: GamePageOptions): Promise<void> {
         });
         return;
       }
+      case 'analyze':
+        // It takes a while, and the replay goes on meanwhile.
+        if (replay) void analyze(replay);
+        return;
       case 'sound':
         soundControl.set(message.sound);
         return;
@@ -119,7 +150,8 @@ export async function openGamePage(options: GamePageOptions): Promise<void> {
     const modules = await load();
     const loaded = checkGame(modules);
     const { game, describeEvent, tutorial } = loaded;
-    const { botWorker } = modules;
+    const { botWorker, metrics } = modules;
+    if (metrics) loadMetrics = async () => findMetrics(await metrics());
     const bots = getBots(loaded, botWorker ? () => startWorker(botWorker) : null);
     const baseOptions: Omit<MatchTableOptions, 'renderer'> = {
       stage,

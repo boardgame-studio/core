@@ -67,7 +67,7 @@ describe('the start of a match', () => {
     await page.locator('form').evaluate((form: HTMLFormElement) => {
       form.noValidate = true;
     });
-    await startMatch(studio);
+    await page.getByRole('button', { name: 'Start the playtest' }).press('Enter');
     await page
       .getByRole('alert')
       .getByText(/target/)

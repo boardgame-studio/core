@@ -1443,6 +1443,108 @@ tr.active {
   gap: 4px 12px;
 }
 
+.analysis {
+  display: grid;
+  gap: 22px;
+}
+
+.analysis h2 {
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+
+.analysis .wide {
+  overflow-x: auto;
+}
+
+/* The columns of all sections are in one line. */
+.analysis table {
+  table-layout: fixed;
+}
+
+.analysis thead td {
+  width: 34%;
+}
+
+.analysis :is(td, thead th) {
+  min-width: 84px;
+  font-variant-numeric: tabular-nums;
+}
+
+.analysis tbody th {
+  min-width: 110px;
+  color: var(--quiet);
+}
+
+.analysis .has-line > * {
+  border-bottom: 0;
+}
+
+.analysis .change {
+  margin-left: 6px;
+  font-size: 12px;
+  color: var(--quiet);
+}
+
+.analysis .ahead svg {
+  display: inline;
+  margin-left: 6px;
+  vertical-align: -2px;
+}
+
+.analysis .broken {
+  color: var(--bad-ink);
+  overflow-wrap: anywhere;
+}
+
+.analysis svg[role='img'] {
+  display: block;
+  width: 100%;
+  height: 28px;
+  overflow: visible;
+  cursor: pointer;
+}
+
+.analysis polyline {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.analysis .now {
+  stroke: var(--quiet);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.shapes {
+  display: grid;
+  gap: 8px;
+}
+
+.shapes > i {
+  height: 26px;
+  background: var(--raised);
+  border-radius: 6px;
+}
+
+.shapes > .title {
+  width: 40%;
+  height: 18px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .shapes > i {
+    animation: shapes 1.6s ease-in-out infinite;
+  }
+  @keyframes shapes {
+    50% {
+      opacity: 0.5;
+    }
+  }
+}
+
 .player-select {
   display: block;
   margin-bottom: 10px;
