@@ -1,5 +1,21 @@
 # @boardgame-studio/studio-pages
 
+## 0.1.0-next.41
+
+### Minor Changes
+
+- [#226](https://github.com/boardgame-studio/core/pull/226) [`ab1b935`](https://github.com/boardgame-studio/core/commit/ab1b935b0639bbe5998e54105beca38b86e45094) Thanks [@maleksandar](https://github.com/maleksandar)! - Log and Timeline show each player in their color of the graphs, and Timeline has the names of the players in place of their IDs. The events of a move step back behind it. A folded drawer has no warning sign for a match of an older engine, because nothing is wrong with it.
+
+- [#226](https://github.com/boardgame-studio/core/pull/226) [`ab1b935`](https://github.com/boardgame-studio/core/commit/ab1b935b0639bbe5998e54105beca38b86e45094) Thanks [@maleksandar](https://github.com/maleksandar)! - The knob of a slider reaches both ends of its track, and the slider of a replay keeps its width. In an open drawer, it stands over the moves and the graphs, on the same line of time.
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @boardgame-studio/core-engine@0.1.0-next.41
+  - @boardgame-studio/runtime-batch@0.1.0-next.41
+  - @boardgame-studio/sdk@0.1.0-next.41
+  - @boardgame-studio/studio-protocol@0.1.0-next.41
+
 ## 0.1.0-next.40
 
 ### Minor Changes
