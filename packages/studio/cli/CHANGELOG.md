@@ -1,5 +1,28 @@
 # @boardgame-studio/studio-cli
 
+## 0.1.0-next.38
+
+### Minor Changes
+
+- [#215](https://github.com/boardgame-studio/core/pull/215) [`d9fd2cf`](https://github.com/boardgame-studio/core/commit/d9fd2cf9f59d5786dd4db100ca6c8196bf90cee9) Thanks [@maleksandar](https://github.com/maleksandar)! - One calm look for the match tools, the Studio and the website. Near a game, only the game has color: a page has one filled button, and everything else is grey with the color of its purpose on the icon.
+
+  - `studio-pages/theme.css` has all colors and fonts, and `studio-pages/tailwind.css` gives them to a page with Tailwind. A page that uses `tools.css` needs one of the two as well.
+  - `studio-pages/ui/*` has the button, badge, card, dialog, field, menu, state, toaster and the card for something that runs.
+  - `ProjectMenu` is the menu of a game at the side. It folds to icons, makes room for a match by itself, and becomes a drawer on a phone.
+  - A host can give a `bar`, which is above the pages of a game when no match is on the screen. `TopBar` takes `links`.
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @boardgame-studio/core-engine@0.1.0-next.38
+  - @boardgame-studio/renderer-protocol@0.1.0-next.38
+  - @boardgame-studio/runtime-batch@0.1.0-next.38
+  - @boardgame-studio/runtime-headless@0.1.0-next.38
+  - @boardgame-studio/runtime-local@0.1.0-next.38
+  - @boardgame-studio/sdk@0.1.0-next.38
+  - @boardgame-studio/studio-project@0.1.0-next.38
+  - @boardgame-studio/studio-protocol@0.1.0-next.38
+
 ## 0.1.0-next.37
 
 ### Patch Changes
