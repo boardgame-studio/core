@@ -5,23 +5,23 @@ import type {
   MatchSettings,
 } from '@boardgame-studio/studio-protocol';
 import { Tabs } from 'radix-ui';
-import { PanelRightClose, PanelRightOpen } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
 import type { Playback } from './game/playback.js';
 import { MatchStatus } from './panels/about-match.js';
 import type { AnalysisState } from './panels/analysis.js';
+import { ColorChoice } from './panels/color-choice.js';
 import { CommandPanel } from './panels/command-panel.js';
+import { useEventColors, useSelection } from './panels/event-colors.js';
 import { LogPanel } from './panels/log-panel.js';
-import { NamedPlayers } from './panels/player-name.js';
+import { NamedPlayers, type PieceColors } from './panels/player-name.js';
 import { ReplayDrawer } from './panels/replay-drawer.js';
 import { SearchBar } from './panels/search-bar.js';
-import { findRevisions, useSearch } from './panels/search.js';
+import { findRevisions, fitSearch, isSearching, useSearch } from './panels/search.js';
 import { StatePanel } from './panels/state-panel.js';
 import { TimelinePanel } from './panels/timeline-panel.js';
 import { createTimeline } from './panels/timeline.js';
 import { ViewPanel } from './panels/view-panel.js';
 import { ShownMatchContext, SidePanel } from './side-panel.js';
-import { ToolButton } from './tool-button.js';
 import { Toolbar, type MatchControls } from './toolbar.js';
 
 /** What the designer can do beside the game: with a running match, or with a replay. */
@@ -54,6 +54,7 @@ export function MatchTools({
   controls,
   analysis = null,
   analytics = null,
+  colors: pieces,
   saves,
   shown,
   startsOpen = false,
@@ -76,9 +77,14 @@ export function MatchTools({
   analysis?: AnalysisState | null;
   /** The JSON of `analytics.json` of the game, for the order of its numbers. */
   analytics?: unknown;
+  /** The colors of the pieces, by player, in a game that has them. */
+  colors?: PieceColors | undefined;
   /** The tab with the saved matches. */
   saves?: ReactNode;
-  /** The match on the screen, as an object that stays the same. Without it, there is only one. */
+  /**
+   * The match on the screen, as an object that stays the same. Without it, the page is only for one
+   * match, and its address keeps the search.
+   */
   shown?: object;
   /** Whether they are open at once, such as after a click on a move in another page. */
   startsOpen?: boolean;
@@ -94,20 +100,28 @@ export function MatchTools({
   const { submit, openMove } = controls;
   const [only] = useState({});
   const place = shown ?? only;
-  const [search, setSearch] = useSearch(place);
+  const [asked, setSearch] = useSearch(place, shown === undefined);
   const entries = useMemo(() => (match ? createTimeline(match) : []), [match]);
+  const players = match?.saved.players;
+  const search = useMemo(() => fitSearch(asked, players ?? [], entries), [asked, players, entries]);
   const log = match?.log;
   const hits = useMemo(() => findRevisions(entries, log ?? [], search), [entries, log, search]);
-  const searchBar = match && entries.length > 0 && (
-    <SearchBar
-      {...{ settings, match, entries, hits, search }}
-      onSearch={setSearch}
-      onShow={replay && openMove}
-    />
-  );
+  const [colors, setColor] = useEventColors(match);
+  const [selected, setSelected] = useSelection(place);
+  const renderSearch = (more?: ReactNode) =>
+    match &&
+    entries.length > 0 && (
+      <SearchBar
+        {...{ settings, match, entries, hits, search }}
+        onSearch={setSearch}
+        onShow={replay && openMove}
+      >
+        {more}
+      </SearchBar>
+    );
   return (
     <ShownMatchContext value={place}>
-      <NamedPlayers settings={settings} match={match}>
+      <NamedPlayers settings={settings} match={match} pieces={pieces}>
         <SidePanel
           name="tools"
           side="right"
@@ -115,9 +129,10 @@ export function MatchTools({
           className="side"
           foldsForMatch
           startsOpen={startsOpen}
+          tongue={{ open: 'Open the tools', fold: 'Fold the tools' }}
           isInert={isInert}
         >
-          {(isCollapsed, toggle) => (
+          {(isCollapsed) => (
             <aside aria-label="Tools">
               <Toolbar
                 {...{
@@ -131,14 +146,7 @@ export function MatchTools({
                   onScreen,
                   isCollapsed,
                 }}
-              >
-                <ToolButton
-                  icon={isCollapsed ? PanelRightOpen : PanelRightClose}
-                  name={isCollapsed ? 'Open the tools' : 'Fold the tools'}
-                  isCollapsed
-                  onClick={toggle}
-                />
-              </Toolbar>
+              />
               {match && <MatchStatus settings={settings} match={match} />}
               {!isCollapsed && (
                 <Tabs.Root
@@ -159,9 +167,9 @@ export function MatchTools({
                   {match && (
                     <>
                       <Tabs.Content value="log">
-                        {searchBar}
+                        {renderSearch()}
                         <LogPanel
-                          {...{ settings, match, hits, search }}
+                          {...{ settings, match, hits, search, colors }}
                           onOpen={(revision) => {
                             if (!replay) setTab({ replay: true, name: 'log' });
                             openMove(revision);
@@ -174,9 +182,23 @@ export function MatchTools({
                         </Tabs.Content>
                       )}
                       <Tabs.Content value="timeline">
-                        {searchBar}
+                        {renderSearch(
+                          replay && (
+                            <ColorChoice
+                              {...{ selected, colors }}
+                              shown={entries.flatMap(({ revision }) =>
+                                !isSearching(search) || hits.has(revision) ? [revision] : [],
+                              )}
+                              onSelect={setSelected}
+                              onColor={(color) => {
+                                setColor(selected, color);
+                              }}
+                            />
+                          ),
+                        )}
                         <TimelinePanel
-                          {...{ settings, match, entries, hits, search }}
+                          {...{ settings, match, entries, hits, search, colors, selected }}
+                          onSelect={setSelected}
                           onShow={replay && openMove}
                         />
                       </Tabs.Content>
@@ -197,7 +219,7 @@ export function MatchTools({
         {match && replay && (
           <ReplayDrawer
             {...{ settings, match, replay, entries, hits, search, playback, analysis, analytics }}
-            {...{ isInert, controls }}
+            {...{ isInert, controls, colors }}
           />
         )}
       </NamedPlayers>

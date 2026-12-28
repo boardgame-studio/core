@@ -53,6 +53,18 @@
   --seat-7: #9887ef;
   --seat-8: #eb6263;
 
+  /* What a designer can give to moves in a replay. They differ from the first players. */
+  --pick-1: #ffe14d;
+  --pick-2: #59e0f0;
+  --pick-3: #c65cff;
+  --pick-4: #b4ee4b;
+  --pick-5: #ff4060;
+  --pick-6: #f1f1ee;
+  /* Every hue around, and white in the middle. `colorAt` calculates the same colors. */
+  --wheel:
+    radial-gradient(closest-side, #ffffff, rgb(255 255 255 / 0%)),
+    conic-gradient(#ff1919, #ffff19, #19ff19, #19ffff, #1919ff, #ff19ff, #ff1919);
+
   --shadow: 0 8px 24px rgb(0 0 0 / 40%);
   --display: 'Schibsted Grotesk Variable', system-ui, sans-serif;
   --sans: 'Inter Variable', system-ui, sans-serif;

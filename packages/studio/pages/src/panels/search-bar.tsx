@@ -1,5 +1,6 @@
 import type { MatchReport, MatchSettings } from '@boardgame-studio/studio-protocol';
 import { ChevronDown, ChevronUp } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { Select } from '../select.js';
 import { ToolButton } from '../tool-button.js';
 import { getPlayerName } from './players.js';
@@ -15,6 +16,7 @@ export function SearchBar({
   search,
   onSearch,
   onShow,
+  children,
 }: {
   settings: MatchSettings;
   match: MatchReport;
@@ -24,6 +26,8 @@ export function SearchBar({
   onSearch: (search: Search) => void;
   /** Goes to a move. Only a replay can do that. */
   onShow: ((revision: number) => void) | null;
+  /** What stays over the list too. */
+  children?: ReactNode;
 }) {
   const isOn = isSearching(search);
   const jump = (way: 'back' | 'on') => {
@@ -92,6 +96,7 @@ export function SearchBar({
           </button>
         </div>
       )}
+      {children}
     </div>
   );
 }

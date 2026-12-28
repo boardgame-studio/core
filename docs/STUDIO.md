@@ -282,6 +282,10 @@ The Studio shows mistakes in the code, broken assets, and problems with `game.js
 
 In **Log** and **Timeline**, each player has a color, the same one as in the graphs of a replay. **Log** and **Timeline** have the same search: a text, a player, and a type of command or event. In a replay, two arrows go from hit to hit, and the drawer below the game marks them.
 
+In the **Timeline** of a replay, you can give colors to moves. Select them with their boxes, a range with Shift, or everything that the search shows with the box on top. Then choose a suggested color, or any from the color wheel. In the drawer, most of the mark of such a move has your color, and its foot has that of the player. Only your browser keeps these colors, in its local storage.
+
+A click on a player in the bar at the top shows the match as that player sees it. In a playtest, a second click follows the turns again. A small tab in the middle of their edge opens and folds the tools and the drawer.
+
 The button **About this match** has the players, the seed and the options.
 
 ## Replays

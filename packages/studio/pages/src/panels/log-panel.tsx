@@ -1,10 +1,11 @@
 import type { MatchReport, MatchSettings } from '@boardgame-studio/studio-protocol';
-import { useLayoutEffect, useRef } from 'react';
+import { useRef } from 'react';
+import { styleOf, type EventColors } from './event-colors.js';
 import { PlayerName, usePlayers } from './player-name.js';
 import { getPlayerName } from './players.js';
 import { Marked } from './readable.js';
 import { isSearching, type Search } from './search.js';
-import { useCurrentInView } from './use-current-in-view.js';
+import { useCurrentInView, useEndInView } from './use-current-in-view.js';
 
 /**
  * Lists the moves in the words of the game, as the viewer may read them. The newest move is at the
@@ -16,6 +17,7 @@ export function LogPanel({
   match,
   hits,
   search,
+  colors,
   onOpen,
 }: {
   settings: MatchSettings;
@@ -23,42 +25,28 @@ export function LogPanel({
   /** The moves that the search finds. */
   hits: ReadonlySet<number>;
   search: Search;
+  colors: EventColors;
   /** Shows the match at a revision, in a replay. */
   onOpen: (revision: number) => void;
 }) {
   const getPlayer = usePlayers();
   const list = useRef<HTMLOListElement>(null);
   useCurrentInView(list, match.replay ? match.revision : null);
-  /** Whether the list showed its end before the last change. */
-  const follows = useRef(true);
-  const isRunning = match.replay === null;
   const log = isSearching(search)
     ? match.log.filter(({ revision }) => hits.has(revision))
     : match.log;
-  const last = log.at(-1)?.revision;
-
-  useLayoutEffect(() => {
-    const element = list.current;
-    if (element && isRunning && follows.current) element.scrollTop = element.scrollHeight;
-  }, [last, isRunning]);
+  useEndInView(list, match.replay ? null : log.at(-1)?.revision);
 
   if (match.log.length === 0) return <p className="hint">Nobody has moved yet.</p>;
   const viewer = getPlayerName(settings, match, match.viewer);
   return (
     <>
       <p className="hint">As {viewer} sees it. Click a move to see the match at that move.</p>
-      <ol
-        ref={list}
-        className="move-log"
-        aria-label="Log of moves"
-        onScroll={({ currentTarget: { scrollTop, scrollHeight, clientHeight } }) => {
-          follows.current = scrollHeight - scrollTop - clientHeight < 24;
-        }}
-      >
+      <ol ref={list} className="move-log" aria-label="Log of moves">
         {log.map(({ revision, player, lines }) => (
           <li
             key={revision}
-            style={{ borderLeftColor: getPlayer(player)?.color }}
+            style={styleOf(getPlayer(player)?.color, colors.get(revision))}
             aria-current={revision === match.revision ? 'step' : undefined}
           >
             <button
