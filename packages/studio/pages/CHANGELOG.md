@@ -1,5 +1,19 @@
 # @boardgame-studio/studio-pages
 
+## 0.1.0-next.40
+
+### Minor Changes
+
+- [#223](https://github.com/boardgame-studio/core/pull/223) [`fe7cdac`](https://github.com/boardgame-studio/core/commit/fe7cdaca23f8dac10cf50772d088d9a7065110b6) Thanks [@maleksandar](https://github.com/maleksandar)! - A replay has a drawer below the game, with its controls, the moves of each player and a graph for each metric on one line of time. It replaces the tab Analysis, and the button "About this match" replaces the tab Match. Log and Timeline have a search, and Timeline shows events with their fields. A page that shows a game itself gives `MatchTools` its places with the class `match-layout`, which is in `tools.css`.
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @boardgame-studio/core-engine@0.1.0-next.40
+  - @boardgame-studio/runtime-batch@0.1.0-next.40
+  - @boardgame-studio/sdk@0.1.0-next.40
+  - @boardgame-studio/studio-protocol@0.1.0-next.40
+
 ## 0.1.0-next.39
 
 ### Minor Changes
