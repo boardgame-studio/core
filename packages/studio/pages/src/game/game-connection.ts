@@ -12,6 +12,7 @@ import {
 } from '@boardgame-studio/studio-protocol';
 
 import type { SaveKey } from '../api/client.js';
+import type { AnalysisState } from '../panels/analysis-panel.js';
 import { Player, type Playback } from './playback.js';
 import { onSoundChange, readVolumes } from '../sound/volumes.js';
 
@@ -35,6 +36,8 @@ export interface GameState {
   readonly failure: { readonly message: string; readonly stack: string | null } | null;
   /** How a recorded match plays. */
   readonly playback: Playback;
+  /** The numbers of the replay, from when the designer asks for them, or `null`. */
+  readonly analysis: AnalysisState | null;
   /** The playtest from before a replay comes back. */
   readonly isReturning: boolean;
   /** Says that the page does not answer, for example because of an endless loop. */
@@ -61,7 +64,13 @@ export interface Shelf {
   waiting: Waiting | null;
 }
 
-const NO_MATCH = { match: null, refusal: null, notices: [], failure: null } as const;
+const NO_MATCH = {
+  match: null,
+  analysis: null,
+  refusal: null,
+  notices: [],
+  failure: null,
+} as const;
 
 /** In milliseconds. */
 const PING_INTERVAL = 2000;
@@ -296,6 +305,12 @@ export class GameConnection {
     this.#player.jump(revision);
   }
 
+  /** Measures the replay at each revision. It goes on meanwhile. */
+  readonly analyze = (): void => {
+    this.#change({ analysis: { result: null, problem: null } });
+    this.#send({ type: 'analyze' });
+  };
+
   setPlaying(isPlaying: boolean): void {
     const { match } = this.#state;
     if (isPlaying && match) this.#player.play(match.revision);
@@ -418,6 +433,12 @@ export class GameConnection {
       case 'answer':
         this.#waiting.get(message.id)?.(message.problem);
         this.#waiting.delete(message.id);
+        return;
+      case 'analysis':
+        // It can be late, after the designer has left the replay.
+        if (this.#state.analysis) {
+          this.#change({ analysis: { result: message.analysis, problem: message.problem } });
+        }
         return;
       case 'shown':
         this.#player.handleShown(message.revision, this.#state.match?.replay?.lastRevision ?? 0);

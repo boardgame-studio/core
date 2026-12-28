@@ -88,6 +88,9 @@ function createBundlePlugin(bundle: Bundle, api: StudioApi): Plugin {
         manifest.tutorial === undefined
           ? 'export const tutorial = null;'
           : `export * as tutorial from ${url(manifest.tutorial)};`,
+        manifest.metrics === undefined
+          ? 'export const metrics = null;'
+          : `export const metrics = () => import(${url(manifest.metrics)});`,
         `export const manifest = ${JSON.stringify(toGameManifest(bundle))};`,
         `export const assets = ${JSON.stringify(assets)};`,
       ].join('\n');

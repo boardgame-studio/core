@@ -73,6 +73,8 @@ export function createGameApi(id: string, played: string) {
   return {
     getProject: () => request('GET', `${base}project`) as Promise<ProjectInfo>,
     readGuide: (index: number) => request('GET', `${base}guides/${index}`) as Promise<GuideText>,
+    /** The JSON of `analytics.json` of the game, or `null`. */
+    readAnalytics: () => request('GET', `${own}analytics`),
     /** The address of the file of an image asset, for the images of the guides. */
     getAssetUrl: (asset: string) => `${getGameApi(played)}assets/${encodeURIComponent(asset)}`,
     saves: {

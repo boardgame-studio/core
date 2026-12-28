@@ -16,6 +16,7 @@ import { Messages } from './messages.js';
 import { EndScreen } from './panels/end-screen.js';
 import { Seats } from './panels/seats.js';
 import { LessonCard } from './panels/lesson-card.js';
+import { useAnalytics } from './api/use-analytics.js';
 import { useKeptPlaytest } from './saves/keep-playtest.js';
 import { readMatchFile } from './saves/match-file.js';
 import { Replays } from './saves/replays.js';
@@ -43,6 +44,7 @@ export function App({ connection }: { connection: GameConnection }) {
     if (connection.getState().match?.replay) connection.leave();
   }, [section, isCovered, connection]);
   useRecording(connection, recording);
+  const analytics = useAnalytics(state.analysis !== null);
   const [screen, setScreen] = useState(DEFAULT_SCREEN);
   /** The match whose end screen the developer has closed. */
   const [closedEnd, setClosedEnd] = useState<object | null>(null);
@@ -221,7 +223,9 @@ export function App({ connection }: { connection: GameConnection }) {
       </main>
       {settings && (
         <MatchTools
-          {...{ settings, match, game, renderer, viewer, screen, playback }}
+          {...{ settings, match, game, renderer, viewer, screen, playback, analytics }}
+          shown={settings}
+          analysis={state.analysis}
           isInert={hasCover}
           onScreen={setScreen}
           controls={{
@@ -251,6 +255,7 @@ export function App({ connection }: { connection: GameConnection }) {
             setSpeed: (speed) => {
               connection.setSpeed(speed);
             },
+            ...(replay?.canAnalyze && { analyze: connection.analyze }),
             submit: (player, command) => connection.submit(player, command),
           }}
           saves={

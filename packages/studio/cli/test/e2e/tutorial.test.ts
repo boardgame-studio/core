@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { copyGame, createFolder } from '../../../project/test/game-folder.js';
 import { createTaughtGame } from '../add-tutorial.js';
-import { main, startStudio, useBrowser, type StudioPage } from './studio.js';
+import { main, startStudio, useBrowser, type StudioPage, openTools } from './studio.js';
 
 const open = useBrowser();
 
@@ -23,6 +23,7 @@ describe('the tutorial of a game', () => {
     await game.locator('[data-cell="0"]').press('Enter');
     await lesson.getByText('Step 2 of 3').waitFor();
     // The bot played what the tutorial asked for.
+    await openTools(page);
     await page.getByText('Move 3: Player 1').waitFor();
     await game.locator('[data-cell="3"]').getByText('O').waitFor({ state: 'attached' });
     expect(await game.locator('[data-cell="8"]').getByText('X').count()).toBe(0);
@@ -39,6 +40,7 @@ describe('the tutorial of a game', () => {
     await page.getByRole('button', { name: 'Pause', pressed: true }).click();
     await game.locator('[data-cell="1"]').press('Enter');
     await lesson.getByText('Step 3 of 3').waitFor();
+    await openTools(page);
     await page.getByText('Move 5: Player 1').waitFor();
     await game.locator('[data-cell="2"]').press('Enter');
     const end = page.getByRole('dialog', { name: 'You can play now' });

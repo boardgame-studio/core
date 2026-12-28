@@ -250,7 +250,7 @@ The bar above the match shows the players in the order of their seats, and marks
 | Screen   | Shows the game as on a phone or a tablet, upright or sideways        |
 | Renderer | Shows the match with another renderer of the game, if it has several |
 
-Drag the border of the tools to change their size. Drag it past a point, or double-click it, and a narrow bar with undo, pause, restart and leave is left. The Studio remembers it.
+The tools beside a match start as a narrow bar of icons, so that the game has the room. The first icon opens them, and they stay open until the match closes. Drag their border to change their size, which the Studio remembers. Drag it past a point, or double-click it, and only the icons are left again.
 
 The Studio keeps each playtest as it goes on, from the first move, in `.bgs/<version>/playtests`. To keep one position under a name, use the tab **Saves** during the match. Below the form for a new playtest, **Continue a match** lists what has no end yet: playtests that you left, and saved positions. **Replays** lists all of them, also the finished ones and those of one build, to watch them again. A playtest waits while you watch a replay, and goes on when you close it.
 
@@ -286,5 +286,7 @@ The Studio shows mistakes in the code, broken assets, and problems with `game.js
 In the Studio app, the page **Replays** has two views: the matches that people played, and those of each simulation.
 
 A saved match can be watched again. Open it with **Replay**, or open a downloaded file. You can play, stop, go step by step, jump to a revision, change the speed, and watch as any player.
+
+The tab **Analysis** of a replay has the numbers of the match at the move on the screen: turns, moves and choices for every game, and all [metrics](GAME_SDK.md#metrics) of yours. Each one shows how it changed with the last move, and a crown marks who is ahead, if the metric has `best`. A metric with `timeline` also has a line through the match, and a click on it opens that move. The titles and the order of the sections come from [`analytics.json`](GAME_SDK.md#simulations-and-their-charts), which can also hide a number. The match is measured when you first open the tab.
 
 When the rules have changed since the recording, the replay shows the first place where they give another match.

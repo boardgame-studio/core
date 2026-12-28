@@ -1,5 +1,5 @@
 import { pieceColorSchema, z } from '@boardgame-studio/sdk';
-import type { SavedMatch } from '@boardgame-studio/core-engine';
+import { matchAnalysisSchema, type SavedMatch } from '@boardgame-studio/core-engine';
 import { CONTRACT_VERSION } from './contract.js';
 
 // The messages between the Studio and the page that runs the game. See docs/decisions/projects.md.
@@ -101,6 +101,11 @@ export const toGameSchema = z.discriminatedUnion('type', [
   }),
   /** Shows a revision of the recorded match. The answer is `shown`, after the animation. */
   z.object({ type: z.literal('show'), revision: z.int().min(0), speed: z.number().positive() }),
+  /**
+   * Measures the recorded match at each revision. Only when its report says `canAnalyze`, as an older
+   * game does not know it. The answer is `analysis`.
+   */
+  z.object({ type: z.literal('analyze') }),
   /** Changes the volumes. Only for a match that uses sound, as an older game does not know it. */
   z.object({ type: z.literal('sound'), sound: soundSchema }),
   z.object({ type: z.literal('leave') }),
@@ -226,6 +231,8 @@ const matchReportSchema = positionSchema.extend({
         .nullable(),
       /** It is lower than in the recording when a command does not work any more. */
       lastRevision: z.int(),
+      /** Whether the page answers `analyze`. */
+      canAnalyze: z.boolean().default(false),
     })
     .nullable(),
 });
@@ -243,6 +250,12 @@ export const fromGameSchema = z.discriminatedUnion('type', [
   /** Something that the developer should know. The match continues. */
   z.object({ type: z.literal('notice'), message: z.string() }),
   z.object({ type: z.literal('pong') }),
+  /** What `analyze` found, or why it could not. */
+  z.object({
+    type: z.literal('analysis'),
+    analysis: matchAnalysisSchema.nullable(),
+    problem: z.string().nullable(),
+  }),
   z.object({ type: z.literal('shown'), revision: z.int() }),
   z.object({
     type: z.literal('answer'),

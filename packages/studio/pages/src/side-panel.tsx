@@ -26,6 +26,12 @@ export interface KeptPanel {
 /** The match on the screen, another object for each one, or `null`. */
 export const ShownMatchContext = createContext<object | null>(null);
 
+/**
+ * Whether the panels of a match are folded, by their names. A playtest that waits during a replay finds
+ * them as they were when it comes back.
+ */
+const foldedPanels = new WeakMap<object, Map<string, boolean>>();
+
 /** In pixels. Dragging below `collapse` leaves only the icons. */
 interface Limits {
   readonly min: number;
@@ -57,6 +63,7 @@ export function SidePanel({
   className,
   isInert = false,
   foldsForMatch = false,
+  startsOpen = false,
   kept,
   children,
 }: {
@@ -73,6 +80,8 @@ export function SidePanel({
    * opens the panel during a match has it open until the end of that match.
    */
   foldsForMatch?: boolean;
+  /** With `foldsForMatch`: a match does not fold it at first. */
+  startsOpen?: boolean;
   kept?: KeptPanel;
   children: (isCollapsed: boolean, toggle: () => void) => ReactNode;
 }) {
@@ -80,11 +89,11 @@ export function SidePanel({
   const [chosen, setChosen] = useState(() => kept?.start ?? readChoice(key));
   const shownMatch = use(ShownMatchContext);
   const match = foldsForMatch ? shownMatch : null;
-  const [duringMatch, setDuringMatch] = useState<{ match: object; isCollapsed: boolean }>();
+  const [, setDuringMatch] = useState<object>();
   const choice: PanelChoice = match
     ? {
         ...chosen,
-        isCollapsed: duringMatch?.match === match ? duringMatch.isCollapsed : true,
+        isCollapsed: foldedPanels.get(match)?.get(name) ?? !startsOpen,
       }
     : chosen;
   const { isCollapsed, width, height } = choice;
@@ -103,7 +112,11 @@ export function SidePanel({
   const edge: Edge = side === 'left' ? 'right' : isNarrow && !isCollapsed ? 'top' : 'left';
 
   const choose = (next: PanelChoice) => {
-    if (match) setDuringMatch({ match, isCollapsed: next.isCollapsed });
+    if (match) {
+      const panels = foldedPanels.get(match) ?? new Map<string, boolean>();
+      foldedPanels.set(match, panels.set(name, next.isCollapsed));
+      setDuringMatch({});
+    }
     // What a match changes is only for that match.
     const lasting = match ? { ...next, isCollapsed: chosen.isCollapsed } : next;
     setChosen(lasting);

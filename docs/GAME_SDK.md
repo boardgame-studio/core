@@ -322,7 +322,7 @@ export default defineMetrics([
 - `measure` gets the full state, all events so far, and the players. It returns `null` when there is nothing to measure. It must not change anything.
 - `kind` is `number` unless you say otherwise. A `flag` is yes or no, and a `word` is one of `words`.
 - `perPlayer` measures each player, so that a report can compare seats and bots.
-- `timeline` also measures a number through the match, at 21 points from the start to the end.
+- `timeline` also measures a number through the match, at 21 points from the start to the end. The analysis of a replay measures every metric at each move, so `measure` must also work in the middle of a match.
 - `best` says which player is ahead: the one with the `highest` or the `lowest` number. With `timeline`, the report shows how often the leader wins.
 - Raise `version` when you change what a metric means, so that nobody compares two different things.
 

@@ -221,7 +221,7 @@ interface PathStep<State, Command, Event> extends ReplayStep<State, Command, Eve
 }
 
 /** The number of legal actions, or 0 when the game does not list them. */
-function countActions<
+export function countActions<
   State,
   Command extends GameCommand,
   Event extends GameEvent,

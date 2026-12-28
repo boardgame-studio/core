@@ -3,7 +3,16 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { copyGame, createFolder } from '../../../project/test/game-folder.js';
-import { choose, edit, main, readOptions, startMatch, startStudio, useBrowser } from './studio.js';
+import {
+  choose,
+  edit,
+  main,
+  readOptions,
+  startMatch,
+  startStudio,
+  useBrowser,
+  openTools,
+} from './studio.js';
 
 const open = useBrowser();
 
@@ -48,6 +57,7 @@ describe('the builds of a game in the Studio', () => {
     await choose(select, /^Latest/);
     await page.getByRole('heading', { name: 'New name' }).waitFor();
     await page.getByRole('button', { name: 'Continue Center' }).click();
+    await openTools(page);
     await page.getByText('Move 2: Player 2').waitFor();
   });
 });

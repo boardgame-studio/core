@@ -117,6 +117,12 @@ export async function startMatch({ page }: StudioPage): Promise<void> {
   // The form lies over the frame of the game. Chrome gives a click to the frame as long as it has not
   // painted the form, but a key always reaches the button.
   await page.getByRole('button', { name: 'Start the playtest' }).press('Enter');
+  await openTools(page);
+}
+
+/** The tools start as icons in each match, so a test opens them to use the rest. */
+export async function openTools(page: Page): Promise<void> {
+  await page.getByRole('button', { name: 'Open the tools' }).click();
 }
 
 export function edit(file: string, from: string, to: string): void {
