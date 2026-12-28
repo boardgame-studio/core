@@ -12,6 +12,7 @@ import { MatchStatus } from './panels/about-match.js';
 import type { AnalysisState } from './panels/analysis.js';
 import { CommandPanel } from './panels/command-panel.js';
 import { LogPanel } from './panels/log-panel.js';
+import { NamedPlayers } from './panels/player-name.js';
 import { ReplayDrawer } from './panels/replay-drawer.js';
 import { SearchBar } from './panels/search-bar.js';
 import { findRevisions, useSearch } from './panels/search.js';
@@ -106,98 +107,100 @@ export function MatchTools({
   );
   return (
     <ShownMatchContext value={place}>
-      <SidePanel
-        name="tools"
-        side="right"
-        label="the tools"
-        className="side"
-        foldsForMatch
-        startsOpen={startsOpen}
-        isInert={isInert}
-      >
-        {(isCollapsed, toggle) => (
-          <aside aria-label="Tools">
-            <Toolbar
-              {...{
-                controls,
-                game,
-                renderer,
-                settings,
-                match,
-                viewer,
-                screen,
-                onScreen,
-                isCollapsed,
-              }}
-            >
-              <ToolButton
-                icon={isCollapsed ? PanelRightOpen : PanelRightClose}
-                name={isCollapsed ? 'Open the tools' : 'Fold the tools'}
-                isCollapsed
-                onClick={toggle}
-              />
-            </Toolbar>
-            {match && <MatchStatus settings={settings} match={match} />}
-            {!isCollapsed && (
-              <Tabs.Root
-                value={shownTab}
-                onValueChange={(name) => {
-                  setTab({ replay: Boolean(replay), name });
+      <NamedPlayers settings={settings} match={match}>
+        <SidePanel
+          name="tools"
+          side="right"
+          label="the tools"
+          className="side"
+          foldsForMatch
+          startsOpen={startsOpen}
+          isInert={isInert}
+        >
+          {(isCollapsed, toggle) => (
+            <aside aria-label="Tools">
+              <Toolbar
+                {...{
+                  controls,
+                  game,
+                  renderer,
+                  settings,
+                  match,
+                  viewer,
+                  screen,
+                  onScreen,
+                  isCollapsed,
                 }}
-                className="tabs"
               >
-                <Tabs.List aria-label="Tools" className="tab-list">
-                  <Tabs.Trigger value="log">Log</Tabs.Trigger>
-                  {!replay && submit && <Tabs.Trigger value="commands">Commands</Tabs.Trigger>}
-                  <Tabs.Trigger value="timeline">Timeline</Tabs.Trigger>
-                  <Tabs.Trigger value="state">State</Tabs.Trigger>
-                  <Tabs.Trigger value="view">Player view</Tabs.Trigger>
-                  {saves !== undefined && <Tabs.Trigger value="saves">Saves</Tabs.Trigger>}
-                </Tabs.List>
-                {match && (
-                  <>
-                    <Tabs.Content value="log">
-                      {searchBar}
-                      <LogPanel
-                        {...{ settings, match, hits, search }}
-                        onOpen={(revision) => {
-                          if (!replay) setTab({ replay: true, name: 'log' });
-                          openMove(revision);
-                        }}
-                      />
-                    </Tabs.Content>
-                    {submit && (
-                      <Tabs.Content value="commands">
-                        <CommandPanel settings={settings} match={match} onSend={submit} />
+                <ToolButton
+                  icon={isCollapsed ? PanelRightOpen : PanelRightClose}
+                  name={isCollapsed ? 'Open the tools' : 'Fold the tools'}
+                  isCollapsed
+                  onClick={toggle}
+                />
+              </Toolbar>
+              {match && <MatchStatus settings={settings} match={match} />}
+              {!isCollapsed && (
+                <Tabs.Root
+                  value={shownTab}
+                  onValueChange={(name) => {
+                    setTab({ replay: Boolean(replay), name });
+                  }}
+                  className="tabs"
+                >
+                  <Tabs.List aria-label="Tools" className="tab-list">
+                    <Tabs.Trigger value="log">Log</Tabs.Trigger>
+                    {!replay && submit && <Tabs.Trigger value="commands">Commands</Tabs.Trigger>}
+                    <Tabs.Trigger value="timeline">Timeline</Tabs.Trigger>
+                    <Tabs.Trigger value="state">State</Tabs.Trigger>
+                    <Tabs.Trigger value="view">Player view</Tabs.Trigger>
+                    {saves !== undefined && <Tabs.Trigger value="saves">Saves</Tabs.Trigger>}
+                  </Tabs.List>
+                  {match && (
+                    <>
+                      <Tabs.Content value="log">
+                        {searchBar}
+                        <LogPanel
+                          {...{ settings, match, hits, search }}
+                          onOpen={(revision) => {
+                            if (!replay) setTab({ replay: true, name: 'log' });
+                            openMove(revision);
+                          }}
+                        />
                       </Tabs.Content>
-                    )}
-                    <Tabs.Content value="timeline">
-                      {searchBar}
-                      <TimelinePanel
-                        {...{ settings, match, entries, hits, search }}
-                        onShow={replay && openMove}
-                      />
-                    </Tabs.Content>
-                    <Tabs.Content value="state">
-                      <StatePanel match={match} />
-                    </Tabs.Content>
-                    <Tabs.Content value="view">
-                      <ViewPanel settings={settings} match={match} />
-                    </Tabs.Content>
-                    <Tabs.Content value="saves">{saves}</Tabs.Content>
-                  </>
-                )}
-              </Tabs.Root>
-            )}
-          </aside>
+                      {submit && (
+                        <Tabs.Content value="commands">
+                          <CommandPanel settings={settings} match={match} onSend={submit} />
+                        </Tabs.Content>
+                      )}
+                      <Tabs.Content value="timeline">
+                        {searchBar}
+                        <TimelinePanel
+                          {...{ settings, match, entries, hits, search }}
+                          onShow={replay && openMove}
+                        />
+                      </Tabs.Content>
+                      <Tabs.Content value="state">
+                        <StatePanel match={match} />
+                      </Tabs.Content>
+                      <Tabs.Content value="view">
+                        <ViewPanel settings={settings} match={match} />
+                      </Tabs.Content>
+                      <Tabs.Content value="saves">{saves}</Tabs.Content>
+                    </>
+                  )}
+                </Tabs.Root>
+              )}
+            </aside>
+          )}
+        </SidePanel>
+        {match && replay && (
+          <ReplayDrawer
+            {...{ settings, match, replay, entries, hits, search, playback, analysis, analytics }}
+            {...{ isInert, controls }}
+          />
         )}
-      </SidePanel>
-      {match && replay && (
-        <ReplayDrawer
-          {...{ settings, match, replay, entries, hits, search, playback, analysis, analytics }}
-          {...{ isInert, controls }}
-        />
-      )}
+      </NamedPlayers>
     </ShownMatchContext>
   );
 }

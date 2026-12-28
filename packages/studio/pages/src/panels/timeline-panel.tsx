@@ -1,6 +1,7 @@
 import type { MatchReport, MatchSettings } from '@boardgame-studio/studio-protocol';
 import { Check, Copy } from 'lucide-react';
 import { memo, useRef, useState } from 'react';
+import { PlayerName, usePlayers } from './player-name.js';
 import { getPlayerName } from './players.js';
 import { Marked, Readable } from './readable.js';
 import { isSearching, typeOf, type Search } from './search.js';
@@ -71,9 +72,14 @@ interface EntryProps {
 const Entry = memo(
   function Entry({ entry, names, search: { text, type }, words, isCurrent, onShow }: EntryProps) {
     const { revision, player, title, command, events, isUndone } = entry;
+    const mover = usePlayers()(player);
     const isOther = (value: unknown) => type !== '' && typeOf(value) !== type;
     return (
-      <li className={isUndone ? 'undone' : undefined} aria-current={isCurrent ? 'step' : undefined}>
+      <li
+        className={isUndone ? 'undone' : undefined}
+        style={{ borderLeftColor: mover?.color }}
+        aria-current={isCurrent ? 'step' : undefined}
+      >
         <div className="move">
           {onShow ? (
             <button
@@ -90,7 +96,7 @@ const Entry = memo(
             <span className="revision">{revision}</span>
           )}
           <div className={command !== null && isOther(command) ? 'other' : undefined}>
-            {player !== null && <strong>{names[player] ?? player}</strong>}{' '}
+            {player !== null && <PlayerName id={player} />}{' '}
             {command === null ? (
               <Marked text={title} wanted={text} />
             ) : (

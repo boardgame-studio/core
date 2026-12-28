@@ -1,10 +1,11 @@
 import type { MatchReport, MatchSettings } from '@boardgame-studio/studio-protocol';
-import { PanelBottomClose, PanelBottomOpen, TriangleAlert } from 'lucide-react';
+import { PanelBottomClose, PanelBottomOpen } from 'lucide-react';
+import { useId } from 'react';
 import type { Playback } from '../game/playback.js';
 import { SidePanel } from '../side-panel.js';
 import { ToolButton } from '../tool-button.js';
 import type { AnalysisState } from './analysis.js';
-import { Difference, ReplayControls } from './replay-controls.js';
+import { Difference, ReplayButtons, ReplayPlace, ReplaySlider } from './replay-controls.js';
 import { ReplayRows } from './replay-rows.js';
 import type { Search } from './search.js';
 import type { TimelineEntry } from './timeline.js';
@@ -46,6 +47,9 @@ export function ReplayDrawer({
   };
   isInert: boolean;
 }) {
+  const id = useId();
+  const { revision } = match;
+  const place = { id, revision, last: lastRevision };
   return (
     <SidePanel
       name="drawer"
@@ -55,50 +59,56 @@ export function ReplayDrawer({
       foldsForMatch
       isInert={isInert}
     >
-      {(isFolded, toggle) => (
-        <section aria-label="Replay">
-          {difference && (
-            <Difference
-              difference={difference}
-              last={lastRevision}
-              recorded={match.saved.revision}
-            />
-          )}
-          <div className="replay-bar">
+      {(isFolded, toggle) => {
+        const buttons = (
+          <>
             <ToolButton
               icon={isFolded ? PanelBottomOpen : PanelBottomClose}
               name={isFolded ? 'Open the timeline' : 'Fold the timeline'}
               isCollapsed
               onClick={toggle}
             />
-            <ReplayControls
-              revision={match.revision}
+            <ReplayButtons
+              revision={revision}
               last={lastRevision}
               playback={playback}
               onShow={openMove}
               onPlay={setPlaying}
               onSpeed={setSpeed}
             />
-            {isFolded && warnings.length > 0 && (
-              <ToolButton
-                icon={TriangleAlert}
-                name="About this replay"
-                hint={warnings.join(' ')}
-                isCollapsed
-                onClick={toggle}
+          </>
+        );
+        return (
+          <section aria-label="Replay">
+            {difference && (
+              <Difference
+                difference={difference}
+                last={lastRevision}
+                recorded={match.saved.revision}
               />
             )}
-          </div>
-          {!isFolded && (
-            <ReplayRows
-              {...{ settings, match, entries, hits, search, analysis, analytics, warnings }}
-              last={lastRevision}
-              onShow={openMove}
-              {...(analyze && { onAnalyze: analyze })}
-            />
-          )}
-        </section>
-      )}
+            {isFolded ? (
+              <div className="replay-bar">
+                {buttons}
+                <div className="replay-position">
+                  <ReplaySlider {...place} onShow={openMove} />
+                  <ReplayPlace {...place} />
+                </div>
+              </div>
+            ) : (
+              <ReplayRows
+                {...{ settings, match, entries, hits, search, analysis, analytics, warnings }}
+                last={lastRevision}
+                buttons={buttons}
+                name={<ReplayPlace {...place} />}
+                slider={<ReplaySlider {...place} onShow={openMove} />}
+                onShow={openMove}
+                {...(analyze && { onAnalyze: analyze })}
+              />
+            )}
+          </section>
+        );
+      }}
     </SidePanel>
   );
 }

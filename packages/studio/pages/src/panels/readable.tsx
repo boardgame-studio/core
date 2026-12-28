@@ -1,5 +1,7 @@
+import { Fragment } from 'react';
 import { isContainer } from '../inspect/tree.js';
 import { TreeBranch } from '../inspect/json-tree.js';
+import { PlayerName, usePlayers } from './player-name.js';
 import { typeOf } from './search.js';
 
 /** Marks each place with the text, in any case. */
@@ -20,10 +22,11 @@ export function Marked({ text, wanted }: { text: string; wanted: string }) {
 const LINE = 48;
 
 /**
- * A command or an event as its name and its fields. A larger value opens as a tree, and what is not an
+ * A command or an event as its name and its fields, with the names of the players for their IDs. A larger value opens as a tree, and what is not an
  * object stays JSON.
  */
 export function Readable({ value, wanted }: { value: unknown; wanted: string }) {
+  const getPlayer = usePlayers();
   if (!isContainer(value) || Array.isArray(value)) {
     return (
       <code>
@@ -43,6 +46,7 @@ export function Readable({ value, wanted }: { value: unknown; wanted: string }) 
         </b>
       )}
       {fields.map(([key, field]) => {
+        const ids = (Array.isArray(field) ? field : [field]) as unknown[];
         const short = shorten(field);
         return short === null ? (
           <TreeBranch key={key} name={key} value={field} text={wanted.trim()} />
@@ -51,7 +55,16 @@ export function Readable({ value, wanted }: { value: unknown; wanted: string }) 
             <i>
               <Marked text={key} wanted={wanted} />:
             </i>{' '}
-            <Marked text={short} wanted={wanted} />
+            {ids.length > 0 && ids.every((id) => getPlayer(id)) ? (
+              ids.map((id, index) => (
+                <Fragment key={index}>
+                  {index > 0 && ', '}
+                  <PlayerName id={String(id)} />
+                </Fragment>
+              ))
+            ) : (
+              <Marked text={short} wanted={wanted} />
+            )}
           </span>
         );
       })}
