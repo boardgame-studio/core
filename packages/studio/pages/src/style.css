@@ -1936,6 +1936,32 @@ mark {
   padding-block: 8px;
 }
 
+/* No graph takes the room of the others: what does not fit beside it scrolls. */
+.graph > :is(.row-label, .plot) {
+  max-height: 96px;
+}
+
+.graph > .row-label {
+  align-content: safe center;
+  overflow-y: auto;
+}
+
+/* The players are beside each other where they have the room. */
+.graph .values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+
+.graph .values .swatch {
+  overflow-wrap: anywhere;
+}
+
+.graph .plot > .problem {
+  max-height: 100%;
+  overflow-y: auto;
+}
+
 .plot path {
   fill: none;
   stroke: var(--mark, var(--ink));
