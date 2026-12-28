@@ -5,5 +5,6 @@ export { SettingsView, type SettingsApi } from './settings/settings-view.js';
 export { useGameInfo, type HostRecording, type HostSimulations, type StudioHost } from './host.js';
 export type { SoundChoice, SoundStore } from './sound/volumes.js';
 export { TopBar } from './top-bar.js';
+export { ProjectMenu, type MenuPage } from './project-menu.js';
 export { Select, type SelectOption } from './select.js';
-export { SidePanel } from './side-panel.js';
+export { SidePanel, type KeptPanel, type PanelChoice } from './side-panel.js';

@@ -32,7 +32,6 @@ export function ReplayBar({
         <ToolButton
           icon={ChevronFirst}
           name="To the start"
-          tone="step"
           isCollapsed
           disabled={revision === 0}
           onClick={() => {
@@ -42,7 +41,6 @@ export function ReplayBar({
         <ToolButton
           icon={SkipBack}
           name="Back"
-          tone="step"
           isCollapsed={isCollapsed}
           disabled={revision === 0}
           onClick={() => {
@@ -52,7 +50,7 @@ export function ReplayBar({
         <ToolButton
           icon={isPlaying ? Pause : Play}
           name={isPlaying ? 'Stop' : 'Play'}
-          tone={isPlaying ? 'hold' : 'go'}
+          look="main"
           isCollapsed={isCollapsed}
           disabled={revision === lastRevision && !isPlaying}
           onClick={() => {
@@ -62,7 +60,6 @@ export function ReplayBar({
         <ToolButton
           icon={SkipForward}
           name="Next"
-          tone="step"
           isCollapsed={isCollapsed}
           disabled={revision === lastRevision}
           onClick={() => {
@@ -72,7 +69,6 @@ export function ReplayBar({
         <ToolButton
           icon={ChevronLast}
           name="To the end"
-          tone="step"
           isCollapsed
           disabled={revision === lastRevision}
           onClick={() => {

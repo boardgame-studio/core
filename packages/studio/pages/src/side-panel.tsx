@@ -1,4 +1,6 @@
 import {
+  createContext,
+  use,
   useRef,
   useState,
   useSyncExternalStore,
@@ -9,11 +11,20 @@ import {
 } from 'react';
 
 /** What the designer chose for a panel. Without a size, the style decides. */
-interface Choice {
+export interface PanelChoice {
   readonly isCollapsed: boolean;
   readonly width?: number;
   readonly height?: number;
 }
+
+/** Another place for the choice than the browser's storage, which a server cannot read. */
+export interface KeptPanel {
+  readonly start: PanelChoice;
+  readonly save: (choice: PanelChoice) => void;
+}
+
+/** The match on the screen, another object for each one, or `null`. */
+export const ShownMatchContext = createContext<object | null>(null);
 
 /** In pixels. Dragging below `collapse` leaves only the icons. */
 interface Limits {
@@ -45,6 +56,8 @@ export function SidePanel({
   label,
   className,
   isInert = false,
+  foldsForMatch = false,
+  kept,
   children,
 }: {
   /** The name under which the choice is kept. */
@@ -55,10 +68,25 @@ export function SidePanel({
   label: string;
   className: string;
   isInert?: boolean;
-  children: (isCollapsed: boolean) => ReactNode;
+  /**
+   * A match needs the room, so the panel folds when one opens, and is as before when it closes. Who
+   * opens the panel during a match has it open until the end of that match.
+   */
+  foldsForMatch?: boolean;
+  kept?: KeptPanel;
+  children: (isCollapsed: boolean, toggle: () => void) => ReactNode;
 }) {
   const key = `bgs:side:${name}`;
-  const [choice, setChoice] = useState(() => readChoice(key));
+  const [chosen, setChosen] = useState(() => kept?.start ?? readChoice(key));
+  const shownMatch = use(ShownMatchContext);
+  const match = foldsForMatch ? shownMatch : null;
+  const [duringMatch, setDuringMatch] = useState<{ match: object; isCollapsed: boolean }>();
+  const choice: PanelChoice = match
+    ? {
+        ...chosen,
+        isCollapsed: duringMatch?.match === match ? duringMatch.isCollapsed : true,
+      }
+    : chosen;
   const { isCollapsed, width, height } = choice;
   const isNarrow = useSyncExternalStore(subscribeToWidth, isWindowNarrow, () => false);
   const panel = useRef<HTMLDivElement>(null);
@@ -69,14 +97,18 @@ export function SidePanel({
     x: number;
     y: number;
     moved: boolean;
-    before: Choice;
+    before: PanelChoice;
   } | null>(null);
   const [isDragging, setDragging] = useState(false);
   const edge: Edge = side === 'left' ? 'right' : isNarrow && !isCollapsed ? 'top' : 'left';
 
-  const choose = (next: Choice) => {
-    setChoice(next);
-    localStorage.setItem(key, JSON.stringify(next));
+  const choose = (next: PanelChoice) => {
+    if (match) setDuringMatch({ match, isCollapsed: next.isCollapsed });
+    // What a match changes is only for that match.
+    const lasting = match ? { ...next, isCollapsed: chosen.isCollapsed } : next;
+    setChosen(lasting);
+    if (kept) kept.save(lasting);
+    else localStorage.setItem(key, JSON.stringify(lasting));
   };
   /** Gives the panel a size, as the edge asks for it. */
   const resize = (edge: Edge, wanted: number) => {
@@ -143,7 +175,7 @@ export function SidePanel({
         } as CSSProperties
       }
     >
-      {children(isCollapsed)}
+      {children(isCollapsed, toggle)}
       <div
         role="separator"
         tabIndex={0}
@@ -189,7 +221,7 @@ function subscribeToWidth(listener: () => void): () => void {
   };
 }
 
-function readChoice(key: string): Choice {
+function readChoice(key: string): PanelChoice {
   try {
     const { isCollapsed, width, height } = JSON.parse(localStorage.getItem(key) ?? '{}') as Record<
       string,

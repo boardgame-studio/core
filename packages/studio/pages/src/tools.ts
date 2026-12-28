@@ -8,6 +8,8 @@ export { MatchTools, type ToolControls } from './match-tools.js';
 export { EndScreen } from './panels/end-screen.js';
 export { PlayerBar, type BarPlayer } from './panels/player-bar.js';
 export { reportOf } from './report-of.js';
+export { ProjectMenu, type MenuPage } from './project-menu.js';
+export type { KeptPanel, PanelChoice } from './side-panel.js';
 export { SoundButton } from './sound/sound-button.js';
 export { onSoundChange, readVolumes } from './sound/volumes.js';
 export { readMatchFile, createMatchFile, type MatchFile } from './saves/match-file.js';

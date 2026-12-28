@@ -21,11 +21,12 @@ import { readMatchFile } from './saves/match-file.js';
 import { Replays } from './saves/replays.js';
 import { SavePanel } from './saves/save-panel.js';
 import { Playtest } from './setup/playtest.js';
+import { ShownMatchContext } from './side-panel.js';
 import { SoundButton } from './sound/sound-button.js';
 
 /** The game is in the middle, and the tools are at the side. */
 export function App({ connection }: { connection: GameConnection }) {
-  const { menu, page, gamesLink, section, recording } = useHost();
+  const { bar, menu, page, gamesLink, section, recording } = useHost();
   const { chosen } = useBuildChoice();
   const { project, error } = useProject();
   const state = useSyncExternalStore(connection.subscribe, connection.getState);
@@ -55,9 +56,11 @@ export function App({ connection }: { connection: GameConnection }) {
   if (!project) {
     return (
       <div className="studio">
-        <header className="header">
-          <BackLink>{gamesLink}</BackLink>
-        </header>
+        {bar ?? (
+          <header className="header">
+            <BackLink>{gamesLink}</BackLink>
+          </header>
+        )}
         {menu}
         {isCovered && <main className="page">{page}</main>}
         <main className="stage" inert={isCovered}>
@@ -114,24 +117,29 @@ export function App({ connection }: { connection: GameConnection }) {
     connection.watch(settings, match.saved, revision);
   };
 
+  const header = (
+    <Header
+      project={project}
+      game={game}
+      isReplay={replay !== null}
+      seats={
+        settings && match && !hasCover ? (
+          <Seats game={game} settings={settings} match={match} />
+        ) : undefined
+      }
+    >
+      {!hasCover && (
+        <GuideButtons guides={project.manifest.guides} open={guide} onOpen={setGuide} />
+      )}
+      {!hasCover && settings && match?.usesSound && <SoundButton />}
+    </Header>
+  );
+  const isMatchShown = settings !== null && !hasCover;
+
   return (
     <div className="studio">
-      <Header
-        project={project}
-        game={game}
-        isReplay={replay !== null}
-        seats={
-          settings && match && !hasCover ? (
-            <Seats game={game} settings={settings} match={match} />
-          ) : undefined
-        }
-      >
-        {!hasCover && (
-          <GuideButtons guides={project.manifest.guides} open={guide} onOpen={setGuide} />
-        )}
-        {!hasCover && settings && match?.usesSound && <SoundButton />}
-      </Header>
-      {menu}
+      {isMatchShown ? header : (bar ?? header)}
+      <ShownMatchContext value={isMatchShown ? settings : null}>{menu}</ShownMatchContext>
       <Messages
         state={state}
         projectProblem={project.problem ?? error ?? keepProblem}

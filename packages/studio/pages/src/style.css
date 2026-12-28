@@ -1,35 +1,10 @@
-@import '@fontsource-variable/inter';
-@import '@fontsource-variable/schibsted-grotesk';
-@import '@fontsource-variable/jetbrains-mono';
+@import './theme.css';
 
-/*
- * The theme of the platform's site (apps/site/src/app/globals.css there), so that both look alike.
- * A color is a role: `play` is playing, `accent` is code and what is chosen, `lab` is
- * what helps to design, `ok` is success.
- */
+/* The theme gives the colors. Nothing here writes one. */
 :root {
-  color-scheme: dark;
-  --background: #0f1115;
-  --surface: #171a20;
-  --raised: #1f232b;
-  --line: #2c323d;
-  --text: #eceef2;
-  --quiet: #a4adbb;
-  --play: #ff9f52;
-  --on-play: #1f1004;
-  --accent: #7db2ff;
-  --lab: #bda4ff;
-  --ok: #5fd397;
-  --problem: #ff8f85;
-  --changed: rgb(255 159 82 / 22%);
-  --display: 'Schibsted Grotesk Variable', system-ui, sans-serif;
-  --mono: 'JetBrains Mono Variable', ui-monospace, monospace;
-  font:
-    14px/1.5 'Inter Variable',
-    system-ui,
-    sans-serif;
-  color: var(--text);
-  background: var(--background);
+  font: 14px/1.5 var(--sans);
+  color: var(--ink);
+  background: var(--page);
 }
 
 * {
@@ -64,7 +39,7 @@ textarea {
   font: inherit;
   color: inherit;
   background: var(--surface);
-  border: 1px solid rgb(164 173 187 / 60%);
+  border: 1px solid var(--edge);
   border-radius: 8px;
 }
 
@@ -78,7 +53,7 @@ textarea {
   font-weight: 400;
   text-align: left;
   background: var(--surface);
-  border-color: rgb(164 173 187 / 60%);
+  border-color: var(--edge);
 }
 
 .select > .chosen {
@@ -120,7 +95,7 @@ textarea {
 }
 
 .select-list [role='option'][data-highlighted] {
-  background: rgb(125 178 255 / 20%);
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
 }
 
 .select-list [role='option'][data-disabled] {
@@ -149,7 +124,7 @@ input[type='checkbox'],
 input[type='radio'],
 input[type='range'] {
   min-height: 0;
-  accent-color: var(--play);
+  accent-color: var(--ink);
 }
 
 button {
@@ -169,22 +144,27 @@ button:disabled {
 }
 
 button[aria-pressed='true'] {
-  color: var(--accent);
-  background: rgb(125 178 255 / 12%);
-  border-color: var(--accent);
+  color: var(--ink);
+  background: var(--line);
+  border-color: var(--ink);
 }
 
 button.primary {
   min-height: 44px;
   padding: 6px 18px;
   font-size: 15px;
-  color: var(--on-play);
+  color: var(--on-fill);
   background: var(--play);
-  border-color: var(--play);
+  border-color: transparent;
+}
+
+/* It takes something away. */
+button.danger {
+  color: var(--bad-ink);
 }
 
 :focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
 
@@ -202,9 +182,9 @@ button.primary {
   display: flex;
   gap: 10px;
   align-items: center;
-  min-height: 64px;
+  min-height: 60px;
   padding: 0 24px;
-  background: var(--background);
+  background: var(--page);
   border-bottom: 1px solid var(--line);
 }
 
@@ -233,7 +213,7 @@ button.primary {
 }
 
 .settings-page .key-sign {
-  --tone: var(--ok);
+  --tone: var(--play);
 
   display: flex;
   gap: 10px;
@@ -248,7 +228,7 @@ button.primary {
 }
 
 .settings-page .key-sign.plain {
-  --tone: var(--play);
+  --tone: var(--quiet);
 }
 
 /* A filled sign, with the mark in the color of the card. */
@@ -269,8 +249,43 @@ button.primary {
   gap: 4px;
 }
 
+.top-bar .end {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-left: auto;
+}
+
+.main-links {
+  display: flex;
+  align-self: stretch;
+  margin-left: 10px;
+}
+
+.main-links > :is(a, button) {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 13px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--quiet);
+  text-decoration: none;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+
+.main-links > :is(a, button):hover {
+  color: var(--ink);
+}
+
+.main-links > [aria-current] {
+  color: var(--ink);
+  box-shadow: inset 0 -3px 0 var(--ink);
+}
+
 .top-bar .brand {
-  flex: 1;
   font: 700 18px/1.25 var(--display);
 }
 
@@ -279,6 +294,11 @@ pre,
 textarea {
   font-family: var(--mono);
   font-size: 12px;
+}
+
+.studio > .top-bar {
+  grid-area: header;
+  position: static;
 }
 
 .studio {
@@ -297,19 +317,186 @@ textarea {
   width: var(--chosen-width, 236px);
   max-width: 40vw;
   min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
   border-right: 1px solid var(--line);
 }
 
 .menu > nav {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 2px;
-  height: 100%;
-  padding: 16px 12px;
+  min-height: 0;
+  padding: 4px 12px 12px;
   overflow: hidden auto;
 }
 
-.menu button {
+/* The game whose pages these are. It leads to the other ones. */
+.menu .project {
+  display: flex;
+  flex: none;
+  gap: 10px;
+  align-items: center;
+  min-height: 56px;
+  margin: 10px 12px 4px;
+  padding: 6px;
+  text-align: left;
+  background: none;
+  border: 0;
+}
+
+.menu .project:hover {
+  background: var(--raised);
+}
+
+.menu .project > strong {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font: 700 16px/1.25 var(--display);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu .project > svg {
+  color: var(--quiet);
+}
+
+.project-cover {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  font: 700 18px/1 var(--display);
+  background: var(--raised);
+  border-radius: 8px;
+}
+
+.project-cover > * {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.project-list {
+  z-index: 50;
+  min-width: 220px;
+  max-width: calc(100vw - 16px);
+  max-height: var(--radix-dropdown-menu-content-available-height);
+  padding: 4px;
+  overflow: auto;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+
+.project-list > [role='menuitem'] {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  outline: none;
+}
+
+.project-list > [data-highlighted] {
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+}
+
+/* Something goes on in a page. */
+.menu .note {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-left: auto;
+  background: var(--ink);
+  border-radius: 50%;
+}
+
+.menu.collapsed .item {
+  position: relative;
+}
+
+.menu.collapsed .note {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}
+
+.menu > .fold {
+  margin: 0 12px 12px;
+}
+
+/* On a phone, the menu covers the page. */
+.menu-bar,
+.menu-shade {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .menu.has-drawer {
+    display: none;
+  }
+
+  .menu-bar,
+  .menu-shade {
+    display: block;
+  }
+
+  .menu-bar > .item {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 16px;
+    font-size: 15px;
+    text-align: left;
+    background: var(--surface);
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+  }
+
+  .menu-shade {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: color-mix(in srgb, var(--page) 80%, transparent);
+  }
+
+  .menu.menu-drawer {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 50;
+    width: min(300px, 85vw);
+    max-width: none;
+  }
+
+  .menu-drawer > .close {
+    align-self: flex-end;
+    justify-content: center;
+    width: 44px;
+    margin: 8px 8px 0;
+    padding: 0;
+  }
+}
+
+.menu .item {
   display: flex;
   flex: none;
   gap: 10px;
@@ -320,17 +507,19 @@ textarea {
   font-weight: 500;
   color: var(--quiet);
   text-align: left;
+  text-decoration: none;
   white-space: nowrap;
   background: none;
   border: 0;
+  border-radius: 8px;
 }
 
-.menu button:hover {
-  color: var(--text);
+.menu .item:hover {
+  color: var(--ink);
 }
 
-.menu button[aria-current] {
-  color: var(--text);
+.menu .item[aria-current] {
+  color: var(--ink);
   background: var(--raised);
 }
 
@@ -344,7 +533,7 @@ textarea {
   margin-left: auto;
   font-size: 12px;
   font-weight: 600;
-  color: var(--lab);
+  color: var(--quiet);
 }
 
 .menu hr {
@@ -373,7 +562,7 @@ textarea {
   display: flex;
   gap: 16px;
   align-items: center;
-  /* Always one row, whatever is in it. */
+  /* Always one row, whatever is in it. As high as the bar of a page, so that nothing jumps. */
   height: 60px;
   padding: 0 16px;
   border-bottom: 1px solid var(--line);
@@ -401,7 +590,7 @@ textarea {
 }
 
 .header .back:hover {
-  color: var(--text);
+  color: var(--ink);
 }
 
 .header h1 {
@@ -436,7 +625,8 @@ textarea {
 }
 
 a {
-  color: var(--accent);
+  color: inherit;
+  text-underline-offset: 3px;
 }
 
 .games {
@@ -544,7 +734,7 @@ a {
   line-height: 20px;
   color: var(--quiet);
   white-space: nowrap;
-  background: rgb(164 173 187 / 12%);
+  background: var(--raised);
   border-radius: 6px;
 }
 
@@ -592,28 +782,28 @@ a {
   gap: 6px;
   align-items: center;
   font-weight: 600;
-  color: var(--text);
+  color: var(--ink);
 }
 
 .player .color-dot {
   flex: none;
   width: 12px;
   height: 12px;
-  border: 1px solid rgb(236 238 242 / 40%);
+  border: 1px solid var(--edge);
   border-radius: 50%;
 }
 
 .player.active {
-  border-color: var(--play);
+  border-color: var(--ink);
 }
 
 .player.active .avatar {
-  color: var(--on-play);
-  background: var(--play);
+  color: var(--page);
+  background: var(--ink);
 }
 
 .player:is(.active, .winner) .note {
-  color: var(--play);
+  color: var(--ink);
 }
 
 .player.gone {
@@ -691,7 +881,7 @@ a {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 8px;
-  box-shadow: 0 8px 24px rgb(0 0 0 / 40%);
+  box-shadow: var(--shadow);
 }
 
 .other-players > .seats {
@@ -720,7 +910,7 @@ dt {
 }
 
 .problem {
-  color: var(--problem);
+  color: var(--bad-ink);
 }
 
 .messages {
@@ -812,7 +1002,7 @@ dt {
   position: absolute;
   inset: 0;
   overflow: auto;
-  background: var(--background);
+  background: var(--page);
 }
 
 /* The page Playtest of the site, and the one with the replays. */
@@ -869,12 +1059,12 @@ dt {
 }
 
 .replays > .views > button:hover {
-  color: var(--text);
+  color: var(--ink);
 }
 
 .replays > .views > button[aria-pressed='true'] {
-  color: var(--on-play);
-  background: var(--play);
+  color: var(--ink);
+  background: var(--line);
 }
 
 :is(.playtest, .replays) h3 {
@@ -971,11 +1161,11 @@ dt {
 }
 
 .choices label:has(:checked) {
-  border-color: var(--play);
+  border-color: var(--ink);
 }
 
 .choices label:has(:focus-visible) {
-  outline: 2px solid var(--play);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 
@@ -992,7 +1182,7 @@ dt {
 }
 
 .choices svg {
-  color: var(--play);
+  color: var(--play-ink);
 }
 
 .choices strong {
@@ -1012,7 +1202,7 @@ dt {
 }
 
 .more summary:hover {
-  color: var(--text);
+  color: var(--ink);
 }
 
 .more .settings {
@@ -1143,29 +1333,10 @@ legend {
   align-items: center;
 }
 
-/* What a control does, as a color. The names are in tool-button.tsx. */
-.tool[data-tone] {
-  color: var(--tone);
-  background: color-mix(in srgb, var(--tone) 12%, var(--surface));
-  border-color: color-mix(in srgb, var(--tone) 38%, var(--surface));
-}
-.tool[data-tone]:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--tone) 22%, var(--surface));
-}
-.tool[data-tone='go'] {
-  --tone: var(--ok);
-}
-.tool[data-tone='hold'] {
-  --tone: var(--play);
-}
-.tool[data-tone='step'] {
-  --tone: var(--accent);
-}
-.tool[data-tone='again'] {
-  --tone: var(--lab);
-}
-.tool[data-tone='leave'] {
-  --tone: var(--problem);
+/* The one control of a replay that stands out. */
+.replay-buttons > .tool.main {
+  color: var(--page);
+  background: var(--ink);
 }
 
 .tool.icon-only {
@@ -1229,8 +1400,8 @@ legend {
 }
 
 .tab-list button[data-state='active'] {
-  color: var(--text);
-  border-bottom-color: var(--text);
+  color: var(--ink);
+  border-bottom-color: var(--ink);
 }
 
 .tabs [role='tabpanel'] {
@@ -1335,12 +1506,12 @@ tr.active {
 }
 
 .json-tree .hit {
-  outline: 1px solid var(--accent);
+  outline: 1px solid var(--ink);
   border-radius: 3px;
 }
 
 .json-tree :is(.changed, .added, .removed) > :is(button, .leaf) {
-  background: var(--changed);
+  background: color-mix(in srgb, var(--learn) 22%, transparent);
   border-radius: 4px;
 }
 
@@ -1407,7 +1578,7 @@ tr.active {
 }
 
 .timeline > li[aria-current] {
-  border-left-color: var(--accent);
+  border-left-color: var(--ink);
 }
 
 .timeline ul {
@@ -1427,7 +1598,7 @@ tr.active {
 .badge {
   padding: 1px 6px;
   font-size: 12px;
-  background: var(--changed);
+  background: var(--raised);
   border-radius: 8px;
 }
 
@@ -1507,14 +1678,13 @@ tr.active {
   padding: 1px 8px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--play);
-  background: rgb(255 159 82 / 12%);
+  color: var(--quiet);
+  background: var(--raised);
   border-radius: 6px;
 }
 
 .saves .state.over {
-  color: var(--ok);
-  background: rgb(95 211 151 / 12%);
+  color: var(--ink);
 }
 
 .replay-bar {
@@ -1576,7 +1746,20 @@ tr.active {
     padding: 8px 6px;
   }
 
-  .menu button {
+  .menu > .fold {
+    margin: 0 6px 8px;
+  }
+
+  .menu .project {
+    justify-content: center;
+    margin: 8px 6px 0;
+  }
+
+  .menu .project > .name {
+    display: none;
+  }
+
+  .menu .item {
     flex-direction: column;
     gap: 4px;
     justify-content: center;
@@ -1599,10 +1782,22 @@ tr.active {
 }
 
 .menu.collapsed > nav {
-  padding: 10px 8px;
+  padding: 4px 8px 10px;
 }
 
-.menu.collapsed button {
+.menu.collapsed > .fold {
+  margin: 0 8px 10px;
+}
+
+.menu.collapsed > .project {
+  justify-content: center;
+  width: 44px;
+  min-height: 44px;
+  margin: 10px 8px 4px;
+  padding: 2px;
+}
+
+.menu.collapsed .item {
   width: 44px;
   min-height: 44px;
   padding: 0;
@@ -1644,7 +1839,7 @@ tr.active {
   position: absolute;
   inset: 0 4px;
   content: '';
-  background: var(--accent);
+  background: var(--ink);
   border-radius: 2px;
   opacity: 0;
   transition: opacity 0.12s;
@@ -1698,7 +1893,7 @@ tr.active {
   display: grid;
   place-items: center;
   padding: 24px;
-  background: color-mix(in srgb, var(--background) 55%, transparent);
+  background: color-mix(in srgb, var(--page) 55%, transparent);
 }
 
 .end-screen .card {
@@ -1732,8 +1927,8 @@ tr.active {
   margin-left: 8px;
   padding: 1px 8px;
   font-size: 12px;
-  color: var(--play);
-  background: rgb(255 159 82 / 12%);
+  color: var(--ink);
+  background: var(--raised);
   border-radius: 6px;
 }
 
@@ -1758,7 +1953,7 @@ tr.active {
 }
 
 .move-log > li[aria-current] {
-  border-left-color: var(--accent);
+  border-left-color: var(--ink);
 }
 
 .move-log button {
@@ -1822,7 +2017,7 @@ tr.active {
 
 .speaker {
   width: 40px;
-  color: var(--play);
+  color: var(--ink);
   border-radius: 8px 0 0 8px;
 }
 
@@ -1857,7 +2052,7 @@ tr.active {
   background: var(--raised);
   border: 1px solid var(--line);
   border-radius: 8px;
-  box-shadow: 0 8px 24px rgb(0 0 0 / 40%);
+  box-shadow: var(--shadow);
 }
 
 .sound-menu p {
@@ -1891,7 +2086,7 @@ tr.active {
   width: min(440px, 100%);
   background: var(--surface);
   border-right: 1px solid var(--line);
-  box-shadow: 4px 0 16px rgb(0 0 0 / 40%);
+  box-shadow: var(--shadow);
 }
 
 .guide-head {
