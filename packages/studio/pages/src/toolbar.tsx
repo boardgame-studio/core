@@ -19,18 +19,7 @@ export interface MatchControls {
   readonly setRenderer: (renderer: string | null) => void;
 }
 
-/** Controls the match and its picture. */
-export function Toolbar({
-  controls,
-  game,
-  renderer,
-  settings,
-  match,
-  viewer,
-  screen,
-  onScreen,
-  isCollapsed,
-}: {
+interface Options {
   controls: MatchControls;
   game: Pick<GameInfo, 'bots' | 'renderers'> | null;
   /** The chosen renderer, or `null` for the default. */
@@ -41,13 +30,20 @@ export function Toolbar({
   viewer: string | null;
   screen: string;
   onScreen: (screen: string) => void;
+}
+
+/** Controls the match and its picture. */
+export function Toolbar({
+  isCollapsed,
+  ...options
+}: Options & {
   /** Shows only the basic commands, as icons. */
   isCollapsed: boolean;
-  /** Comes before the commands. */
 }) {
+  const { controls, match } = options;
   const isReplay = match?.replay != null;
   const isPaused = match?.isPaused ?? false;
-  const { setPaused, setViewer } = controls;
+  const { setPaused } = controls;
   return (
     <div className="toolbar" role="toolbar" aria-label="Match">
       {!isReplay && controls.undo && (
@@ -87,40 +83,55 @@ export function Toolbar({
         isCollapsed={isCollapsed}
         onClick={controls.leave}
       />
-      {!isCollapsed && (
-        <>
-          {match && <AboutMatch bots={game?.bots ?? []} settings={settings} match={match} />}
-          {setViewer && match && (
-            <label>
-              Show as{' '}
-              <Select
-                label="Show as"
-                value={viewer ?? (isReplay ? match.viewer : '')}
-                options={[
-                  ...(isReplay ? [] : [{ value: '', label: 'Person at turn' }]),
-                  ...Object.keys(match.views).map((id) => ({
-                    value: id,
-                    label: getPlayerName(settings, match, id),
-                  })),
-                ]}
-                onChange={(next) => {
-                  setViewer(next === '' ? null : next);
-                }}
-              />
-            </label>
-          )}
-          {game && <RendererSelect game={game} value={renderer} onChange={controls.setRenderer} />}
-          <label>
-            Screen{' '}
-            <Select
-              label="Screen"
-              value={screen}
-              options={Object.keys(SCREENS).map((name) => ({ value: name, label: name }))}
-              onChange={onScreen}
-            />
-          </label>
-        </>
-      )}
+      {!isCollapsed && <MatchOptions {...options} />}
     </div>
+  );
+}
+
+/** Chooses the picture of the match, and says what it was started with. */
+export function MatchOptions({
+  controls: { setViewer, setRenderer },
+  game,
+  renderer,
+  settings,
+  match,
+  viewer,
+  screen,
+  onScreen,
+}: Options) {
+  const isReplay = match?.replay != null;
+  return (
+    <>
+      {match && <AboutMatch bots={game?.bots ?? []} settings={settings} match={match} />}
+      {setViewer && match && (
+        <label>
+          Show as{' '}
+          <Select
+            label="Show as"
+            value={viewer ?? (isReplay ? match.viewer : '')}
+            options={[
+              ...(isReplay ? [] : [{ value: '', label: 'Person at turn' }]),
+              ...Object.keys(match.views).map((id) => ({
+                value: id,
+                label: getPlayerName(settings, match, id),
+              })),
+            ]}
+            onChange={(next) => {
+              setViewer(next === '' ? null : next);
+            }}
+          />
+        </label>
+      )}
+      {game && <RendererSelect game={game} value={renderer} onChange={setRenderer} />}
+      <label>
+        Screen{' '}
+        <Select
+          label="Screen"
+          value={screen}
+          options={Object.keys(SCREENS).map((name) => ({ value: name, label: name }))}
+          onChange={onScreen}
+        />
+      </label>
+    </>
   );
 }

@@ -1,10 +1,10 @@
 import type { MatchReport, MatchSettings } from '@boardgame-studio/studio-protocol';
 import { useRef } from 'react';
-import { styleOf, type EventColors } from './event-colors.js';
 import { PlayerName, usePlayers } from './player-name.js';
 import { getPlayerName } from './players.js';
 import { Marked } from './readable.js';
 import { isSearching, type Search } from './search.js';
+import { styleOf, type MoveColors } from './type-colors.js';
 import { useCurrentInView, useEndInView } from './use-current-in-view.js';
 
 /**
@@ -25,7 +25,7 @@ export function LogPanel({
   /** The moves that the search finds. */
   hits: ReadonlySet<number>;
   search: Search;
-  colors: EventColors;
+  colors: MoveColors;
   /** Shows the match at a revision, in a replay. */
   onOpen: (revision: number) => void;
 }) {

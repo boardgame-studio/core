@@ -9,20 +9,19 @@ import { useMemo, useState, type ReactNode } from 'react';
 import type { Playback } from './game/playback.js';
 import { MatchStatus } from './panels/about-match.js';
 import type { AnalysisState } from './panels/analysis.js';
-import { ColorChoice } from './panels/color-choice.js';
 import { CommandPanel } from './panels/command-panel.js';
-import { useEventColors, useSelection } from './panels/event-colors.js';
 import { LogPanel } from './panels/log-panel.js';
 import { NamedPlayers, type PieceColors } from './panels/player-name.js';
-import { ReplayDrawer } from './panels/replay-drawer.js';
+import { ReplayDrawer, ReplaySection } from './panels/replay-drawer.js';
 import { SearchBar } from './panels/search-bar.js';
-import { findRevisions, fitSearch, isSearching, useSearch } from './panels/search.js';
+import { findRevisions, fitSearch, useSearch } from './panels/search.js';
 import { StatePanel } from './panels/state-panel.js';
 import { TimelinePanel } from './panels/timeline-panel.js';
 import { createTimeline } from './panels/timeline.js';
+import { colorMoves, useTypeColors } from './panels/type-colors.js';
 import { ViewPanel } from './panels/view-panel.js';
-import { ShownMatchContext, SidePanel } from './side-panel.js';
-import { Toolbar, type MatchControls } from './toolbar.js';
+import { ShownMatchContext, SidePanel, useNarrow } from './side-panel.js';
+import { MatchOptions, Toolbar, type MatchControls } from './toolbar.js';
 
 /** What the designer can do beside the game: with a running match, or with a replay. */
 export interface ToolControls extends MatchControls {
@@ -40,7 +39,8 @@ export interface ToolControls extends MatchControls {
  * The tools around a game: beside it, its controls and tabs that show the whole match, and below it,
  * the drawer of a replay. The Studio and the pages of the platform show the same ones. They start
  * folded, so that the game has the room, and stay open for the rest of the match once the designer has
- * opened them. The page gives them their places: `side` and `drawer` in a grid (see `layout.css`).
+ * opened them. The page gives them their places: `side` and `drawer` in a grid (see `layout.css`). In a
+ * narrow window, all of them are tabs of one panel, the `dock`, in the place of the drawer.
  */
 export function MatchTools({
   settings,
@@ -93,10 +93,14 @@ export function MatchTools({
   const replay = match?.replay ?? null;
   /**
    * The tab that the designer chose, for a running match or for a replay. Without a choice, a replay
-   * starts with its timeline.
+   * starts with its timeline, or in a narrow window with the moves.
    */
   const [tab, setTab] = useState<{ readonly replay: boolean; readonly name: string } | null>(null);
-  const shownTab = tab?.replay === Boolean(replay) ? tab.name : replay ? 'timeline' : 'log';
+  const isNarrow = useNarrow();
+  const chosenTab = tab?.replay === Boolean(replay) ? tab.name : null;
+  // Beside a wide game, the moves and the options have their own places.
+  const hasTab = chosenTab !== null && (isNarrow || !['moves', 'options'].includes(chosenTab));
+  const shownTab = hasTab ? chosenTab : !replay ? 'log' : isNarrow ? 'moves' : 'timeline';
   const { submit, openMove } = controls;
   const [only] = useState({});
   const place = shown ?? only;
@@ -106,121 +110,140 @@ export function MatchTools({
   const search = useMemo(() => fitSearch(asked, players ?? [], entries), [asked, players, entries]);
   const log = match?.log;
   const hits = useMemo(() => findRevisions(entries, log ?? [], search), [entries, log, search]);
-  const [colors, setColor] = useEventColors(match);
-  const [selected, setSelected] = useSelection(place);
-  const renderSearch = (more?: ReactNode) =>
+  const [typeColors, setColor] = useTypeColors(match?.saved.game.id ?? null);
+  const colors = useMemo(() => colorMoves(entries, typeColors), [entries, typeColors]);
+  const renderSearch = () =>
     match &&
     entries.length > 0 && (
       <SearchBar
         {...{ settings, match, entries, hits, search }}
+        colors={typeColors}
         onSearch={setSearch}
+        onColor={setColor}
         onShow={replay && openMove}
-      >
-        {more}
-      </SearchBar>
+      />
     );
+  const options = { controls, game, renderer, settings, match, viewer, screen, onScreen };
+  const replayProps = match &&
+    replay && {
+      ...{ settings, match, replay, entries, hits, search, colors, playback, analysis, analytics },
+      controls,
+    };
+  const triggers = (
+    <>
+      <Tabs.Trigger value="log">Log</Tabs.Trigger>
+      {!replay && submit && <Tabs.Trigger value="commands">Commands</Tabs.Trigger>}
+      <Tabs.Trigger value="timeline">Timeline</Tabs.Trigger>
+      <Tabs.Trigger value="state">State</Tabs.Trigger>
+      <Tabs.Trigger value="view">Player view</Tabs.Trigger>
+      {saves !== undefined && <Tabs.Trigger value="saves">Saves</Tabs.Trigger>}
+    </>
+  );
+  const contents = match && (
+    <>
+      <Tabs.Content value="log">
+        {renderSearch()}
+        <LogPanel
+          {...{ settings, match, hits, search, colors }}
+          onOpen={(revision) => {
+            if (!replay) setTab({ replay: true, name: 'log' });
+            openMove(revision);
+          }}
+        />
+      </Tabs.Content>
+      {submit && (
+        <Tabs.Content value="commands">
+          <CommandPanel settings={settings} match={match} onSend={submit} />
+        </Tabs.Content>
+      )}
+      <Tabs.Content value="timeline">
+        {renderSearch()}
+        <TimelinePanel
+          {...{ settings, match, entries, hits, search, colors, typeColors }}
+          onShow={replay && openMove}
+        />
+      </Tabs.Content>
+      <Tabs.Content value="state">
+        <StatePanel match={match} />
+      </Tabs.Content>
+      <Tabs.Content value="view">
+        <ViewPanel settings={settings} match={match} />
+      </Tabs.Content>
+      <Tabs.Content value="saves">{saves}</Tabs.Content>
+    </>
+  );
+  const chooseTab = (name: string) => {
+    setTab({ replay: Boolean(replay), name });
+  };
+  const panel = {
+    name: 'tools',
+    label: 'the tools',
+    foldsForMatch: true,
+    startsOpen,
+    isInert,
+    tongue: { open: 'Open the tools', fold: 'Fold the tools' },
+  };
   return (
     <ShownMatchContext value={place}>
       <NamedPlayers settings={settings} match={match} pieces={pieces}>
-        <SidePanel
-          name="tools"
-          side="right"
-          label="the tools"
-          className="side"
-          foldsForMatch
-          startsOpen={startsOpen}
-          tongue={{ open: 'Open the tools', fold: 'Fold the tools' }}
-          isInert={isInert}
-        >
-          {(isCollapsed) => (
-            <aside aria-label="Tools">
-              <Toolbar
-                {...{
-                  controls,
-                  game,
-                  renderer,
-                  settings,
-                  match,
-                  viewer,
-                  screen,
-                  onScreen,
-                  isCollapsed,
-                }}
-              />
-              {match && <MatchStatus settings={settings} match={match} />}
-              {!isCollapsed && (
+        {isNarrow ? (
+          <SidePanel {...panel} side="bottom" className="dock">
+            {(isFolded, toggle) => (
+              <aside aria-label="Tools">
+                {match && <MatchStatus settings={settings} match={match} />}
                 <Tabs.Root
-                  value={shownTab}
+                  // Folded, no tab is open, and a click on one opens it.
+                  value={isFolded ? '' : shownTab}
                   onValueChange={(name) => {
-                    setTab({ replay: Boolean(replay), name });
+                    chooseTab(name);
+                    if (isFolded) toggle();
                   }}
+                  activationMode="manual"
                   className="tabs"
                 >
-                  <Tabs.List aria-label="Tools" className="tab-list">
-                    <Tabs.Trigger value="log">Log</Tabs.Trigger>
-                    {!replay && submit && <Tabs.Trigger value="commands">Commands</Tabs.Trigger>}
-                    <Tabs.Trigger value="timeline">Timeline</Tabs.Trigger>
-                    <Tabs.Trigger value="state">State</Tabs.Trigger>
-                    <Tabs.Trigger value="view">Player view</Tabs.Trigger>
-                    {saves !== undefined && <Tabs.Trigger value="saves">Saves</Tabs.Trigger>}
-                  </Tabs.List>
-                  {match && (
+                  <div className="dock-bar">
+                    <Tabs.List aria-label="Tools" className="tab-list">
+                      {replay && <Tabs.Trigger value="moves">Moves</Tabs.Trigger>}
+                      {triggers}
+                      <Tabs.Trigger value="options">Options</Tabs.Trigger>
+                    </Tabs.List>
+                    <Toolbar {...options} isCollapsed />
+                  </div>
+                  {replayProps && (
+                    <ReplaySection {...replayProps} isShort={isFolded || shownTab !== 'moves'} />
+                  )}
+                  {!isFolded && (
                     <>
-                      <Tabs.Content value="log">
-                        {renderSearch()}
-                        <LogPanel
-                          {...{ settings, match, hits, search, colors }}
-                          onOpen={(revision) => {
-                            if (!replay) setTab({ replay: true, name: 'log' });
-                            openMove(revision);
-                          }}
-                        />
+                      {contents}
+                      <Tabs.Content value="options" className="match-options">
+                        <MatchOptions {...options} />
                       </Tabs.Content>
-                      {submit && (
-                        <Tabs.Content value="commands">
-                          <CommandPanel settings={settings} match={match} onSend={submit} />
-                        </Tabs.Content>
-                      )}
-                      <Tabs.Content value="timeline">
-                        {renderSearch(
-                          replay && (
-                            <ColorChoice
-                              {...{ selected, colors }}
-                              shown={entries.flatMap(({ revision }) =>
-                                !isSearching(search) || hits.has(revision) ? [revision] : [],
-                              )}
-                              onSelect={setSelected}
-                              onColor={(color) => {
-                                setColor(selected, color);
-                              }}
-                            />
-                          ),
-                        )}
-                        <TimelinePanel
-                          {...{ settings, match, entries, hits, search, colors, selected }}
-                          onSelect={setSelected}
-                          onShow={replay && openMove}
-                        />
-                      </Tabs.Content>
-                      <Tabs.Content value="state">
-                        <StatePanel match={match} />
-                      </Tabs.Content>
-                      <Tabs.Content value="view">
-                        <ViewPanel settings={settings} match={match} />
-                      </Tabs.Content>
-                      <Tabs.Content value="saves">{saves}</Tabs.Content>
                     </>
                   )}
                 </Tabs.Root>
+              </aside>
+            )}
+          </SidePanel>
+        ) : (
+          <>
+            <SidePanel {...panel} side="right" className="side">
+              {(isCollapsed) => (
+                <aside aria-label="Tools">
+                  <Toolbar {...options} isCollapsed={isCollapsed} />
+                  {match && <MatchStatus settings={settings} match={match} />}
+                  {!isCollapsed && (
+                    <Tabs.Root value={shownTab} onValueChange={chooseTab} className="tabs">
+                      <Tabs.List aria-label="Tools" className="tab-list">
+                        {triggers}
+                      </Tabs.List>
+                      {contents}
+                    </Tabs.Root>
+                  )}
+                </aside>
               )}
-            </aside>
-          )}
-        </SidePanel>
-        {match && replay && (
-          <ReplayDrawer
-            {...{ settings, match, replay, entries, hits, search, playback, analysis, analytics }}
-            {...{ isInert, controls, colors }}
-          />
+            </SidePanel>
+            {replayProps && <ReplayDrawer {...replayProps} isInert={isInert} />}
+          </>
         )}
       </NamedPlayers>
     </ShownMatchContext>

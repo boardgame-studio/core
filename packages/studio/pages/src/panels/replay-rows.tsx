@@ -23,13 +23,13 @@ import {
   showValue,
   type AnalysisState,
 } from './analysis.js';
-import { cssOf, type EventColors } from './event-colors.js';
 import { GraphChoice, useGraphChoice } from './graph-choice.js';
 import { PlayerName, usePlayers } from './player-name.js';
 import { getPlayerName } from './players.js';
 import { Readable } from './readable.js';
 import { isSearching, type Search } from './search.js';
 import type { TimelineEntry } from './timeline.js';
+import { cssOf, type MoveColors } from './type-colors.js';
 
 /** In a zoomed match, at least so many moves stay in view. */
 const FEWEST = 10;
@@ -69,7 +69,7 @@ export function ReplayRows({
   entries: readonly TimelineEntry[];
   hits: ReadonlySet<number>;
   search: Search;
-  colors: EventColors;
+  colors: MoveColors;
   analysis: AnalysisState | null;
   analytics: unknown;
   /** The controls of the replay, for the bar. */
@@ -358,8 +358,8 @@ function Values({
 }
 
 /**
- * A mark for each move of a player. With a search, the others step back. Of a move with a color of its
- * own, the upper three quarters have that color.
+ * A mark for each move of a player. With a search, the others step back. Of a move whose types have
+ * colors, the upper three quarters have these.
  */
 const Moves = memo(function Moves({
   entries,
@@ -376,7 +376,7 @@ const Moves = memo(function Moves({
   color: string;
   last: number;
   hits: ReadonlySet<number> | null;
-  colors: EventColors;
+  colors: MoveColors;
 }) {
   const own = entries.filter((entry) => entry.player === player);
   const isPlain = ({ revision, isUndone }: TimelineEntry) =>
@@ -386,10 +386,18 @@ const Moves = memo(function Moves({
       .map(({ revision }) => `M${revision} ${colors.has(revision) ? SPLIT : TOP}V${BOTTOM}`)
       .join('');
   const colored = own.filter(({ revision }) => colors.has(revision));
-  const tops = Map.groupBy(
-    colored,
-    (entry) => `${isPlain(entry) ? '' : 'faint'} ${colors.get(entry.revision) ?? ''}`,
-  );
+  /** The lines of each color. The colors of one move are below each other. */
+  const tops = new Map<string, string>();
+  for (const entry of colored) {
+    const { revision } = entry;
+    const list = colors.get(revision) ?? [];
+    const height = (SPLIT - TOP) / list.length;
+    list.forEach((event, at) => {
+      const key = `${isPlain(entry) ? '' : 'faint'} ${event}`;
+      const from = TOP + at * height;
+      tops.set(key, `${tops.get(key) ?? ''}M${revision} ${from}V${from + height}`);
+    });
+  }
   const found = hits && own.filter(({ revision }) => hits.has(revision)).length;
   return (
     <svg
@@ -401,14 +409,14 @@ const Moves = memo(function Moves({
     >
       <path className="faint" d={draw(own.filter((entry) => !isPlain(entry)))} />
       <path d={draw(own.filter(isPlain))} />
-      {[...tops].map(([key, list]) => {
+      {[...tops].map(([key, lines]) => {
         const [className = '', event = ''] = key.split(' ');
         return (
           <path
             key={key}
             className={className}
             style={{ '--mark': cssOf(event) } as CSSProperties}
-            d={list.map(({ revision }) => `M${revision} ${TOP}V${SPLIT}`).join('')}
+            d={lines}
           />
         );
       })}

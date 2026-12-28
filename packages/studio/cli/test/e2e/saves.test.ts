@@ -207,10 +207,11 @@ describe('saves and undo', () => {
     await drag(400);
     expect((await tools.boundingBox())?.height).toBeCloseTo(400, -1);
     await drag(780);
-    await page.getByRole('tab').first().waitFor({ state: 'detached' });
-    // Then they are a narrow bar at the side of the game.
-    expect((await tools.boundingBox())?.width).toBeLessThan(70);
-    await edge.dblclick({ position: { x: 5, y: 60 } });
+    // Then only their tabs are left, over the whole width.
+    await page.getByRole('tabpanel').waitFor({ state: 'detached' });
+    expect((await tools.boundingBox())?.width).toBe(640);
+    expect((await tools.boundingBox())?.height).toBeLessThan(60);
+    await edge.dblclick({ position: { x: 5, y: 5 } });
     expect((await tools.boundingBox())?.height).toBeCloseTo(400, -1);
   });
 

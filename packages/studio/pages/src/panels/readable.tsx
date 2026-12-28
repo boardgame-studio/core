@@ -3,6 +3,7 @@ import { isContainer } from '../inspect/tree.js';
 import { TreeBranch } from '../inspect/json-tree.js';
 import { PlayerName, usePlayers } from './player-name.js';
 import { typeOf } from './search.js';
+import { cssOf } from './type-colors.js';
 
 /** Marks each place with the text, in any case. */
 export function Marked({ text, wanted }: { text: string; wanted: string }) {
@@ -25,7 +26,16 @@ const LINE = 48;
  * A command or an event as its name and its fields, with the names of the players for their IDs. A larger value opens as a tree, and what is not an
  * object stays JSON.
  */
-export function Readable({ value, wanted }: { value: unknown; wanted: string }) {
+export function Readable({
+  value,
+  wanted,
+  color,
+}: {
+  value: unknown;
+  wanted: string;
+  /** The color of its type. */
+  color?: string | undefined;
+}) {
   const getPlayer = usePlayers();
   if (!isContainer(value) || Array.isArray(value)) {
     return (
@@ -42,6 +52,9 @@ export function Readable({ value, wanted }: { value: unknown; wanted: string }) 
     <span className="readable">
       {type !== null && (
         <b>
+          {color !== undefined && (
+            <i className="type-dot" style={{ background: cssOf(color) }} aria-hidden />
+          )}
           <Marked text={type} wanted={wanted} />
         </b>
       )}
