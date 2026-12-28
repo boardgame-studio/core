@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { findRevisions, nextHit, NO_SEARCH, typesOf } from '../src/panels/search.js';
+import {
+  findRevisions,
+  fitSearch,
+  nextHit,
+  NO_SEARCH,
+  parseSearch,
+  typesOf,
+  writeSearch,
+} from '../src/panels/search.js';
 import type { TimelineEntry } from '../src/panels/timeline.js';
 
 const entry = (revision: number, player: string | null, command: unknown, ...events: unknown[]) =>
@@ -37,6 +45,21 @@ describe('the search in a match', () => {
 
   it('lists the types once', () => {
     expect(typesOf(entries)).toEqual(['ENDED', 'PLAY', 'PLAYED']);
+  });
+
+  it('has a place in the address of a page, beside what else is there', () => {
+    const search = { text: 'a & b', player: 'b', type: 'PLAY' };
+    const query = writeSearch('?from=replays', search);
+    expect(new URLSearchParams(query).get('from')).toBe('replays');
+    expect(parseSearch(query)).toEqual(search);
+    expect(writeSearch(query, NO_SEARCH)).toBe('?from=replays');
+    expect(writeSearch('?find=x', NO_SEARCH)).toBe('');
+    // An address can have what the match does not.
+    expect(fitSearch(search, ['a', 'b'], entries)).toBe(search);
+    expect(fitSearch({ text: 'x', player: 'z', type: 'NO' }, ['a'], entries)).toEqual({
+      ...NO_SEARCH,
+      text: 'x',
+    });
   });
 
   it('goes from hit to hit', () => {

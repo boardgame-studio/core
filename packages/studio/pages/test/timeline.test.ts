@@ -28,16 +28,16 @@ const match = {
 } as unknown as MatchReport;
 
 describe('the timeline', () => {
-  it('lists commands, timeouts, and undos from the newest', () => {
+  it('lists commands, timeouts, and undos from the first', () => {
     expect(createTimeline(match)).toMatchObject([
-      { revision: 3, player: null, title: 'Undo, back to revision 1', isUndone: false },
-      { revision: 2, player: null, title: 'Time is over: round', isUndone: true },
       { revision: 1, player: 'a', command: { type: 'DEAL' }, isUndone: false },
+      { revision: 2, player: null, title: 'Time is over: round', isUndone: true },
+      { revision: 3, player: null, title: 'Undo, back to revision 1', isUndone: false },
     ]);
   });
 
   it('says who can see an event', () => {
-    const [, timeout, command] = createTimeline(match);
+    const [command, timeout] = createTimeline(match);
     expect(command?.events).toMatchObject([
       { all: null, partly: [] },
       { all: ['a'], partly: ['b'] },

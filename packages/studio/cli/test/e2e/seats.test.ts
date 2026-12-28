@@ -30,8 +30,8 @@ it('shows in the top bar whose turn it is, and who waits', async () => {
     expect(await bar.evaluate((one) => one.scrollWidth <= one.clientWidth)).toBe(true);
   }
   await page.getByRole('button', { name: 'Player 2 Your turn and 1 other player' }).click();
-  const others = page.getByRole('list', { name: 'Other players' }).getByRole('listitem');
-  await others.filter({ hasText: 'Player 1' }).getByText('Waiting').waitFor();
-  expect(await others.count()).toBe(1);
+  const all = page.getByRole('list', { name: 'All players' }).getByRole('listitem');
+  await all.filter({ hasText: 'Player 1' }).getByText('Waiting').waitFor();
+  expect(await all.count()).toBe(2);
   expect(await seats.count()).toBe(0);
 });

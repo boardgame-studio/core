@@ -23,8 +23,9 @@ import {
   showValue,
   type AnalysisState,
 } from './analysis.js';
+import { cssOf, type EventColors } from './event-colors.js';
 import { GraphChoice, useGraphChoice } from './graph-choice.js';
-import { colorOf, PlayerName } from './player-name.js';
+import { PlayerName, usePlayers } from './player-name.js';
 import { getPlayerName } from './players.js';
 import { Readable } from './readable.js';
 import { isSearching, type Search } from './search.js';
@@ -33,6 +34,8 @@ import type { TimelineEntry } from './timeline.js';
 /** In a zoomed match, at least so many moves stay in view. */
 const FEWEST = 10;
 const HEIGHT = 56;
+/** From where to where a mark goes in its row, and where the color of the player starts below. */
+const [TOP, SPLIT, BOTTOM] = [0.15, 0.675, 0.85];
 
 /** What the pointer is over. */
 interface Hover {
@@ -51,9 +54,9 @@ export function ReplayRows({
   entries,
   hits,
   search,
+  colors,
   analysis,
   analytics,
-  warnings,
   buttons,
   name: place,
   slider,
@@ -66,10 +69,9 @@ export function ReplayRows({
   entries: readonly TimelineEntry[];
   hits: ReadonlySet<number>;
   search: Search;
+  colors: EventColors;
   analysis: AnalysisState | null;
   analytics: unknown;
-  /** What to know about this replay. */
-  warnings: readonly string[];
   /** The controls of the replay, for the bar. */
   buttons: ReactNode;
   /** The name of the slider, with the revision. */
@@ -101,6 +103,8 @@ export function ReplayRows({
   const time = useRef<HTMLDivElement>(null);
   const isDragging = useRef(false);
   const names = saved.players.map((id) => getPlayerName(settings, match, id));
+  const getPlayer = usePlayers();
+  const tones = saved.players.map((id) => getPlayer(id)?.color ?? 'var(--quiet)');
 
   // A replay that plays must not leave the part that a zoomed drawer shows.
   useLayoutEffect(() => {
@@ -127,7 +131,7 @@ export function ReplayRows({
   const hovered = hover && entries.find((entry) => entry.revision === hover.revision);
   const hoveredRow = hover && graphs.find(({ id }) => id === hover.metric);
   const lanes = [
-    ...saved.players.map((id, seat) => ({ id, name: names[seat] ?? id, color: colorOf(seat) })),
+    ...saved.players.map((id, seat) => ({ id, name: names[seat] ?? id, color: tones[seat] ?? '' })),
     ...(entries.some(({ player }) => player === null)
       ? [{ id: null, name: 'Nobody', color: 'var(--quiet)' }]
       : []),
@@ -146,7 +150,6 @@ export function ReplayRows({
               Measuring the match…
             </p>
           )}
-          <p className="hint notes">{warnings.join(' ')}</p>
           <span className="zoom">
             <ToolButton
               icon={ZoomOut}
@@ -226,7 +229,7 @@ export function ReplayRows({
           {lanes.map(({ id, name, color }) => (
             <Row key={id ?? ''} label={<Swatch color={color} name={name} />}>
               <Moves
-                {...{ entries, name, color, last }}
+                {...{ entries, name, color, last, colors }}
                 player={id}
                 hits={isSearching(search) ? hits : null}
               />
@@ -239,12 +242,12 @@ export function ReplayRows({
               label={
                 <>
                   <b title={row.description}>{row.name}</b>
-                  {row.problem === null && <Values row={row} names={names} revision={revision} />}
+                  {row.problem === null && <Values {...{ row, names, tones, revision }} />}
                 </>
               }
             >
               {row.problem === null ? (
-                <Graph row={row} names={names} last={last} />
+                <Graph {...{ row, names, tones, last }} />
               ) : (
                 <p className="problem">{row.problem}</p>
               )}
@@ -266,7 +269,7 @@ export function ReplayRows({
         >
           <b>{hover.revision === 0 ? 'The start' : `Revision ${hover.revision}`}</b>
           {hoveredRow ? (
-            <Values row={hoveredRow} names={names} revision={hover.revision} />
+            <Values {...{ names, tones }} row={hoveredRow} revision={hover.revision} />
           ) : (
             hovered && (
               <p>
@@ -324,10 +327,13 @@ function Swatch({ color, name }: { color: string; name: string }) {
 function Values({
   row,
   names,
+  tones,
   revision,
 }: {
   row: AnalysisRow;
   names: readonly string[];
+  /** The colors of the players. */
+  tones: readonly string[];
   revision: number;
 }) {
   const values = row.values[Math.min(revision, row.values.length - 1)] ?? [];
@@ -337,7 +343,7 @@ function Values({
     <ul className="values">
       {names.map((name, seat) => (
         <li key={seat}>
-          <Swatch color={colorOf(seat)} name={name} />
+          <Swatch color={tones[seat] ?? ''} name={name} />
           <b>{showValue(values[seat])}</b>
           {leaders.includes(seat) && (
             <span title="Ahead">
@@ -351,7 +357,10 @@ function Values({
   );
 }
 
-/** A mark for each move of a player. With a search, the others step back. */
+/**
+ * A mark for each move of a player. With a search, the others step back. Of a move with a color of its
+ * own, the upper three quarters have that color.
+ */
 const Moves = memo(function Moves({
   entries,
   player,
@@ -359,6 +368,7 @@ const Moves = memo(function Moves({
   color,
   last,
   hits,
+  colors,
 }: {
   entries: readonly TimelineEntry[];
   player: string | null;
@@ -366,23 +376,42 @@ const Moves = memo(function Moves({
   color: string;
   last: number;
   hits: ReadonlySet<number> | null;
+  colors: EventColors;
 }) {
   const own = entries.filter((entry) => entry.player === player);
   const isPlain = ({ revision, isUndone }: TimelineEntry) =>
     !isUndone && (hits === null || hits.has(revision));
   const draw = (list: readonly TimelineEntry[]) =>
-    list.map(({ revision }) => `M${revision} 0.15V0.85`).join('');
+    list
+      .map(({ revision }) => `M${revision} ${colors.has(revision) ? SPLIT : TOP}V${BOTTOM}`)
+      .join('');
+  const colored = own.filter(({ revision }) => colors.has(revision));
+  const tops = Map.groupBy(
+    colored,
+    (entry) => `${isPlain(entry) ? '' : 'faint'} ${colors.get(entry.revision) ?? ''}`,
+  );
   const found = hits && own.filter(({ revision }) => hits.has(revision)).length;
   return (
     <svg
       role="img"
-      aria-label={`${name}: ${own.length} moves${found === null ? '' : `, ${found} found`}`}
+      aria-label={`${name}: ${own.length} moves${found === null ? '' : `, ${found} found`}${colored.length === 0 ? '' : `, ${colored.length} with a color`}`}
       viewBox={`0 0 ${Math.max(1, last)} 1`}
       preserveAspectRatio="none"
       style={{ '--mark': color, '--count': last } as CSSProperties}
     >
       <path className="faint" d={draw(own.filter((entry) => !isPlain(entry)))} />
       <path d={draw(own.filter(isPlain))} />
+      {[...tops].map(([key, list]) => {
+        const [className = '', event = ''] = key.split(' ');
+        return (
+          <path
+            key={key}
+            className={className}
+            style={{ '--mark': cssOf(event) } as CSSProperties}
+            d={list.map(({ revision }) => `M${revision} ${TOP}V${SPLIT}`).join('')}
+          />
+        );
+      })}
     </svg>
   );
 });
@@ -390,15 +419,17 @@ const Moves = memo(function Moves({
 const Graph = memo(function Graph({
   row,
   names,
+  tones,
   last,
 }: {
   row: AnalysisRow;
   names: readonly string[];
+  tones: readonly string[];
   last: number;
 }) {
   const range = row.kind === 'number' ? rangeOf(row) : null;
   const seats = row.perPlayer ? names.map((_, seat) => seat) : [0];
-  const colorFor = (seat: number) => (row.perPlayer ? colorOf(seat) : 'var(--ink)');
+  const colorFor = (seat: number) => (row.perPlayer ? (tones[seat] ?? '') : 'var(--ink)');
   const width = Math.max(1, last);
   if (!range) {
     // A value that is no number has a mark where it changes.

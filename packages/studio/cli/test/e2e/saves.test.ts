@@ -150,14 +150,22 @@ describe('saves and undo', () => {
     const before = await widthOf();
     await drag(100);
     expect(await widthOf()).toBeCloseTo(before + 100, -1);
+    // The tab in the middle can be dragged too, which does not fold the tools.
+    const tab = await page.getByRole('button', { name: 'Fold the tools' }).boundingBox();
+    const middle = { x: (tab?.x ?? 0) + 5, y: (tab?.y ?? 0) + 20 };
+    await page.mouse.move(middle.x, middle.y);
+    await page.mouse.down();
+    await page.mouse.move(middle.x + 50, middle.y, { steps: 5 });
+    await page.mouse.up();
+    expect(await widthOf()).toBeCloseTo(before + 50, -1);
     await drag(-before);
     await page.getByRole('tab').first().waitFor({ state: 'detached' });
     await drag(before);
     await page.getByRole('tab', { name: 'Log' }).waitFor();
-    await edge.dblclick();
+    await edge.dblclick({ position: { x: 5, y: 60 } });
     await page.getByRole('tab').first().waitFor({ state: 'detached' });
     const buttons = page.getByRole('toolbar', { name: 'Match' }).getByRole('button');
-    const names = ['Open the tools', 'Undo', 'Pause', 'Restart', 'Leave match'];
+    const names = ['Undo', 'Pause', 'Restart', 'Leave match'];
     for (const [index, name] of names.entries()) {
       expect(await buttons.nth(index).getAttribute('aria-label')).toBe(name);
     }
@@ -202,7 +210,7 @@ describe('saves and undo', () => {
     await page.getByRole('tab').first().waitFor({ state: 'detached' });
     // Then they are a narrow bar at the side of the game.
     expect((await tools.boundingBox())?.width).toBeLessThan(70);
-    await edge.dblclick();
+    await edge.dblclick({ position: { x: 5, y: 60 } });
     expect((await tools.boundingBox())?.height).toBeCloseTo(400, -1);
   });
 

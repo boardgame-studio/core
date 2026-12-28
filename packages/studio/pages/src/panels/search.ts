@@ -16,13 +16,57 @@ export const NO_SEARCH: Search = { text: '', player: '', type: '' };
 export const isSearching = ({ text, player, type }: Search): boolean =>
   text.trim() !== '' || player !== '' || type !== '';
 
-/** The search in a match. Another match starts without one. `match` is an object that stays the same. */
-export function useSearch(match: object | null): [Search, (search: Search) => void] {
-  const [kept, setKept] = useState<{ match: object | null; search: Search }>();
+/** The names in the address of a page. */
+const NAMES = { text: 'find', player: 'player', type: 'type' } as const;
+
+/** Reads a search from the query of an address. */
+export function parseSearch(query: string): Search {
+  const params = new URLSearchParams(query);
+  const read = (key: keyof Search) => params.get(NAMES[key]) ?? '';
+  return { text: read('text'), player: read('player'), type: read('type') };
+}
+
+/** The query with a search in it. What else it has stays. */
+export function writeSearch(query: string, search: Search): string {
+  const params = new URLSearchParams(query);
+  for (const key of ['text', 'player', 'type'] as const) {
+    if (search[key].trim() === '') params.delete(NAMES[key]);
+    else params.set(NAMES[key], search[key]);
+  }
+  return params.size === 0 ? '' : `?${params.toString()}`;
+}
+
+/** Leaves out a player or a type that the match does not have, as an address can have any. */
+export function fitSearch(
+  search: Search,
+  players: readonly string[],
+  entries: readonly TimelineEntry[],
+): Search {
+  const player = players.includes(search.player) ? search.player : '';
+  const type = search.type !== '' && typesOf(entries).includes(search.type) ? search.type : '';
+  return player === search.player && type === search.type ? search : { ...search, player, type };
+}
+
+/**
+ * The search in a match. Another match starts without one. `match` is an object that stays the same.
+ * With `isInAddress`, the page is only for this match, and its address keeps the search.
+ */
+export function useSearch(
+  match: object | null,
+  isInAddress = false,
+): [Search, (search: Search) => void] {
+  const [kept, setKept] = useState(() => ({
+    match,
+    search:
+      isInAddress && typeof location !== 'undefined' ? parseSearch(location.search) : NO_SEARCH,
+  }));
   return [
-    kept?.match === match ? kept.search : NO_SEARCH,
+    kept.match === match ? kept.search : NO_SEARCH,
     (search) => {
       setKept({ match, search });
+      if (!isInAddress) return;
+      const { pathname, search: query, hash } = location;
+      history.replaceState(history.state, '', pathname + writeSearch(query, search) + hash);
     },
   ];
 }

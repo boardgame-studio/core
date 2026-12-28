@@ -1,20 +1,27 @@
 import type { MatchReport, MatchSettings } from '@boardgame-studio/studio-protocol';
 import { Check, Copy } from 'lucide-react';
-import { memo, useRef, useState } from 'react';
+import { memo, useRef, useState, type MouseEvent } from 'react';
+import { styleOf, type EventColors } from './event-colors.js';
 import { PlayerName, usePlayers } from './player-name.js';
 import { getPlayerName } from './players.js';
 import { Marked, Readable } from './readable.js';
 import { isSearching, typeOf, type Search } from './search.js';
 import type { TimelineEntry, TimelineEvent } from './timeline.js';
-import { useCurrentInView } from './use-current-in-view.js';
+import { useCurrentInView, useEndInView } from './use-current-in-view.js';
 
-/** Lists the commands and events that the search finds. The newest is at the top. */
+/**
+ * Lists the commands and events that the search finds. The newest is at the bottom. In a replay, a click
+ * on a move opens it, and moves can be selected to give them a color.
+ */
 export function TimelinePanel({
   settings,
   match,
   entries,
   hits,
   search,
+  colors,
+  selected,
+  onSelect,
   onShow,
 }: {
   settings: MatchSettings;
@@ -22,18 +29,52 @@ export function TimelinePanel({
   entries: readonly TimelineEntry[];
   hits: ReadonlySet<number>;
   search: Search;
+  colors: EventColors;
+  /** The moves that get the next color. */
+  selected: ReadonlySet<number>;
+  onSelect: (revisions: ReadonlySet<number>) => void;
   /** Shows the match at a revision. Only a recorded match can do that. */
   onShow: ((revision: number) => void) | null;
 }) {
   const list = useRef<HTMLOListElement>(null);
   useCurrentInView(list, onShow ? match.revision : null);
+  /** Where a selection with the shift key starts. */
+  const start = useRef<number | null>(null);
+  const shown = isSearching(search)
+    ? entries.filter(({ revision }) => hits.has(revision))
+    : entries;
+  useEndInView(list, onShow ? null : shown.at(-1)?.revision);
   if (entries.length === 0) return <p className="hint">Nobody has moved yet.</p>;
   const names = Object.fromEntries(
     match.saved.players.map((id) => [id, getPlayerName(settings, match, id)]),
   );
-  const shown = isSearching(search)
-    ? entries.filter(({ revision }) => hits.has(revision))
-    : entries;
+  const select = (revision: number, isRange: boolean) => {
+    const next = new Set(selected);
+    const isOn = !selected.has(revision);
+    const from = isRange ? (start.current ?? revision) : revision;
+    const [low, high] = [Math.min(from, revision), Math.max(from, revision)];
+    for (const { revision: at } of shown) {
+      if (at < low || at > high) continue;
+      if (isOn) next.add(at);
+      else next.delete(at);
+    }
+    start.current = revision;
+    onSelect(next);
+  };
+  const click = ({ target, shiftKey }: MouseEvent) => {
+    if (!(target instanceof Element)) return;
+    const revision = Number(target.closest('[data-revision]')?.getAttribute('data-revision'));
+    if (!onShow || !revision) return;
+    if (target instanceof HTMLInputElement) {
+      select(revision, shiftKey);
+      return;
+    }
+    const button = target.closest('button, label');
+    // The other buttons in a move have their own work, and selecting text is not a click.
+    if (button ? button.matches('.revision') : getSelection()?.isCollapsed !== false) {
+      onShow(revision);
+    }
+  };
   const wanted = search.text.trim().toLowerCase();
   /** What the search found in the log, as the entry does not say it. */
   const wordsAt = new Map(
@@ -43,7 +84,12 @@ export function TimelinePanel({
     }),
   );
   return (
-    <ol ref={list} className="timeline" aria-label="Timeline">
+    <ol
+      ref={list}
+      className={onShow ? 'timeline opens' : 'timeline'}
+      aria-label="Timeline"
+      onClick={click}
+    >
       {shown.map((entry) => (
         <Entry
           key={entry.revision}
@@ -52,7 +98,9 @@ export function TimelinePanel({
           search={search}
           words={wordsAt.get(entry.revision)}
           isCurrent={entry.revision === match.revision}
-          onShow={onShow}
+          canOpen={onShow !== null}
+          color={colors.get(entry.revision)}
+          isSelected={selected.has(entry.revision)}
         />
       ))}
     </ol>
@@ -65,33 +113,49 @@ interface EntryProps {
   search: Search;
   words: string | undefined;
   isCurrent: boolean;
-  onShow: ((revision: number) => void) | null;
+  canOpen: boolean;
+  color: string | undefined;
+  isSelected: boolean;
 }
 
 /** An entry of the history never changes, except that an undo can take it back. */
 const Entry = memo(
-  function Entry({ entry, names, search: { text, type }, words, isCurrent, onShow }: EntryProps) {
+  function Entry({
+    entry,
+    names,
+    search: { text, type },
+    words,
+    isCurrent,
+    canOpen,
+    color,
+    isSelected,
+  }: EntryProps) {
     const { revision, player, title, command, events, isUndone } = entry;
     const mover = usePlayers()(player);
     const isOther = (value: unknown) => type !== '' && typeOf(value) !== type;
     return (
       <li
         className={isUndone ? 'undone' : undefined}
-        style={{ borderLeftColor: mover?.color }}
+        data-revision={revision}
+        style={styleOf(mover?.color, color)}
         aria-current={isCurrent ? 'step' : undefined}
       >
         <div className="move">
-          {onShow ? (
-            <button
-              type="button"
-              className="revision"
-              aria-label={`Show revision ${revision}`}
-              onClick={() => {
-                onShow(revision);
-              }}
-            >
-              {revision}
-            </button>
+          {canOpen ? (
+            <>
+              {/* The list listens to the clicks, for all of its moves. */}
+              <label className="select-move" title="Select, or a range with Shift">
+                <input
+                  type="checkbox"
+                  aria-label={`Select move ${revision}`}
+                  checked={isSelected}
+                  readOnly
+                />
+              </label>
+              <button type="button" className="revision" aria-label={`Show revision ${revision}`}>
+                {revision}
+              </button>
+            </>
           ) : (
             <span className="revision">{revision}</span>
           )}
@@ -129,7 +193,9 @@ const Entry = memo(
     before.words === after.words &&
     before.entry.revision === after.entry.revision &&
     before.entry.isUndone === after.entry.isUndone &&
-    Object.is(before.onShow === null, after.onShow === null) &&
+    before.canOpen === after.canOpen &&
+    before.color === after.color &&
+    before.isSelected === after.isSelected &&
     JSON.stringify(before.names) === JSON.stringify(after.names),
 );
 

@@ -131,7 +131,7 @@ describe('the inspectors', () => {
     await timeline
       .getByText('Only for Player 1, Player 2. A part for Player 3, Player 4')
       .waitFor();
-    const started = timeline.getByRole('listitem').filter({ hasText: 'PASS_CHOSEN' }).last();
+    const started = timeline.getByRole('listitem').filter({ hasText: 'PASS_CHOSEN' }).first();
     expect(await started.innerText()).not.toContain('Only for');
 
     // The fields of an event are words, and a filter leaves only the moves that fit.

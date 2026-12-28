@@ -27,7 +27,10 @@ async function show(width: number) {
   const render = (...players: BarPlayer[]) => {
     root.render(createElement(PlayerBar, { players }));
   };
-  return Object.assign(render, { place });
+  const renderToChoose = (onShow: (player: string) => void, ...players: BarPlayer[]) => {
+    root.render(createElement(PlayerBar, { players, shown: 'p1', onShow }));
+  };
+  return Object.assign(render, { place, renderToChoose });
 }
 
 const all = page.getByRole('list', { name: 'Players' });
@@ -60,6 +63,34 @@ it('names you first when several are at turn, and the winner at the end', async 
   await expect.element(current).toHaveAccessibleName('Ana Your turn and 1 other player');
   render(ANA, { ...BO, note: 'Winner', isActive: false, isWinner: true });
   await expect.element(current).toHaveAccessibleName('Bo Winner and 1 other player');
+});
+
+it('gives the current player their color, and the others none', async () => {
+  const render = await show(600);
+  render(ANA, { ...BO, color: { name: 'Lime', value: '#b4ee4b' } }, CY);
+  await expect.element(all.getByRole('listitem')).toHaveLength(3);
+  const borders = all
+    .getByRole('listitem')
+    .elements()
+    .map((one) => getComputedStyle(one).borderTopColor);
+  expect(borders[1]).toBe('rgb(180, 238, 75)');
+  expect(borders[0]).toBe(borders[2]);
+});
+
+it('shows the game as the player that someone clicks, also from the list', async () => {
+  const { place, renderToChoose } = await show(600);
+  const clicked: string[] = [];
+  renderToChoose((player) => clicked.push(player), ANA, BO, CY);
+  await expect
+    .element(all.getByRole('button', { name: 'Ana You' }))
+    .toHaveAttribute('aria-pressed', 'true');
+  await all.getByRole('button', { name: 'Cy Bot' }).click();
+  place.style.width = '200px';
+  await page.getByRole('button', { name: /and 2 other players/ }).click();
+  const list = page.getByRole('list', { name: 'All players' });
+  await expect.element(list.getByRole('listitem')).toHaveLength(3);
+  await list.getByRole('button', { name: 'Bo Playing' }).click();
+  expect(clicked).toEqual(['p3', 'p2']);
 });
 
 it('has no list for someone who plays alone', async () => {

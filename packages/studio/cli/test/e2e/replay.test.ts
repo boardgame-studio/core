@@ -75,7 +75,7 @@ describe('the Replay Viewer', () => {
     await page.getByRole('searchbox', { name: 'Search the moves' }).fill('"cell":8');
     await bar.getByRole('img', { name: /^Player 1: 3 moves, \d found$/ }).waitFor();
     await page.getByRole('button', { name: 'Clear' }).click();
-    await edge.dblclick();
+    await edge.dblclick({ position: { x: 60, y: 5 } });
     await bar.getByRole('img').first().waitFor({ state: 'detached' });
     await page.getByRole('tab', { name: 'State' }).click();
     await page.getByText('changed, was null').waitFor();
@@ -139,7 +139,7 @@ export default defineMetrics<{ board: (string | null)[] }, unknown>([
     await page.getByRole('tabpanel').getByRole('button').first().click();
     const bar = page.getByRole('region', { name: 'Replay' });
     await bar.getByRole('slider').fill('3');
-    await bar.getByRole('button', { name: 'Open the timeline' }).click();
+    await page.getByRole('button', { name: 'Open the timeline' }).click();
     const cells = bar.getByRole('img', { name: /^Cells, from 0 to 2\. At the end: .* 2, .* 1$/ });
     await cells.waitFor();
     await bar.getByText('Ahead').waitFor();
@@ -155,7 +155,50 @@ export default defineMetrics<{ board: (string | null)[] }, unknown>([
     await cells.click({ position: { x: 1, y: 5 }, force: true });
     await bar.getByText('Revision 0 of 3').waitFor();
     expect(await bar.getByText('Ahead').count()).toBe(0);
-    await bar.getByRole('button', { name: 'Fold the timeline' }).click();
+
+    // In the timeline, a click anywhere on a move opens it, but not one on its buttons.
+    await page.getByRole('tab', { name: 'Timeline' }).click();
+    const moves = page.getByRole('list', { name: 'Timeline' }).locator('> li');
+    expect(await moves.first().innerText()).toMatch(/^1\b/);
+    await moves.nth(1).click({ position: { x: 200, y: 45 } });
+    await bar.getByText('Revision 2 of 3').waitFor();
+    await moves.nth(2).getByRole('button', { name: 'Copy move 3 as JSON' }).click();
+    // Selected moves get a color, which the browser keeps.
+    await moves.nth(0).getByRole('checkbox').check();
+    await moves
+      .nth(2)
+      .getByRole('checkbox')
+      .click({ modifiers: ['Shift'] });
+    await page.getByText('3 selected').waitFor();
+    await page.getByRole('button', { name: 'Cyan' }).click();
+    await bar
+      .getByRole('img', { name: 'Player 1: 2 moves, 2 with a color', exact: true })
+      .waitFor();
+    await moves.nth(1).getByRole('checkbox').uncheck();
+    await page.getByRole('button', { name: 'Color wheel' }).click();
+    await page.getByRole('slider', { name: 'Color', exact: true }).press('ArrowRight');
+    await page.keyboard.press('Escape');
+    await bar.getByText('Revision 2 of 3').waitFor();
+    const kept = await page.evaluate(() => {
+      const key = Object.keys(localStorage).find((one) => one.startsWith('bgs:event-colors:'));
+      return key === undefined ? null : localStorage.getItem(key);
+    });
+    expect(JSON.parse(kept ?? 'null')).toEqual({ 1: '#ff5ef2', 2: 'pick-2', 3: '#ff5ef2' });
+    await page.getByRole('button', { name: 'Remove the color' }).click();
+    await bar.getByRole('img', { name: 'Player 1: 2 moves', exact: true }).waitFor();
+
+    // A click on a player in the bar shows the game as they see it.
+    const second = page.getByRole('list', { name: 'Players' }).getByRole('button').nth(1);
+    expect(await second.getAttribute('aria-pressed')).toBe('false');
+    await second.click();
+    await page.getByRole('combobox', { name: 'Show as' }).getByText('Player 2').waitFor();
+    expect(await second.getAttribute('aria-pressed')).toBe('true');
+
+    // In a narrow window, the tools are below the drawer, and neither covers the tab of the other.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole('button', { name: 'Fold the tools' }).click();
+    await page.getByRole('button', { name: 'Open the tools' }).waitFor();
+    await page.getByRole('button', { name: 'Fold the timeline' }).click();
     await cells.waitFor({ state: 'detached' });
   });
 

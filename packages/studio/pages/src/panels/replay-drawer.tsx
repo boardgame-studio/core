@@ -1,14 +1,14 @@
 import type { MatchReport, MatchSettings } from '@boardgame-studio/studio-protocol';
-import { PanelBottomClose, PanelBottomOpen } from 'lucide-react';
 import { useId } from 'react';
 import type { Playback } from '../game/playback.js';
 import { SidePanel } from '../side-panel.js';
-import { ToolButton } from '../tool-button.js';
 import type { AnalysisState } from './analysis.js';
+import type { EventColors } from './event-colors.js';
 import { Difference, ReplayButtons, ReplayPlace, ReplaySlider } from './replay-controls.js';
 import { ReplayRows } from './replay-rows.js';
 import type { Search } from './search.js';
 import type { TimelineEntry } from './timeline.js';
+import { VersionNote } from './version-note.js';
 
 /**
  * What is below a replay. Folded, it is one bar with the controls. Open, it shows the moves of each
@@ -21,6 +21,7 @@ export function ReplayDrawer({
   entries,
   hits,
   search,
+  colors,
   playback,
   analysis,
   analytics,
@@ -34,6 +35,7 @@ export function ReplayDrawer({
   /** The moves that the search finds. */
   hits: ReadonlySet<number>;
   search: Search;
+  colors: EventColors;
   playback: Playback;
   /** `null` until someone asks. */
   analysis: AnalysisState | null;
@@ -58,16 +60,11 @@ export function ReplayDrawer({
       className="drawer"
       foldsForMatch
       isInert={isInert}
+      tongue={{ open: 'Open the timeline', fold: 'Fold the timeline' }}
     >
-      {(isFolded, toggle) => {
+      {(isFolded) => {
         const buttons = (
           <>
-            <ToolButton
-              icon={isFolded ? PanelBottomOpen : PanelBottomClose}
-              name={isFolded ? 'Open the timeline' : 'Fold the timeline'}
-              isCollapsed
-              onClick={toggle}
-            />
             <ReplayButtons
               revision={revision}
               last={lastRevision}
@@ -76,6 +73,7 @@ export function ReplayDrawer({
               onPlay={setPlaying}
               onSpeed={setSpeed}
             />
+            <VersionNote warnings={warnings} isSame={difference === null} />
           </>
         );
         return (
@@ -97,7 +95,8 @@ export function ReplayDrawer({
               </div>
             ) : (
               <ReplayRows
-                {...{ settings, match, entries, hits, search, analysis, analytics, warnings }}
+                {...{ settings, match, entries, hits, search, colors }}
+                {...{ analysis, analytics }}
                 last={lastRevision}
                 buttons={buttons}
                 name={<ReplayPlace {...place} />}

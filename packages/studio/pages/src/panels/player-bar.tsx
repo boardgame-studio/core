@@ -1,7 +1,15 @@
 import type { PieceColor } from '@boardgame-studio/sdk';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Eye } from 'lucide-react';
 import { Popover } from 'radix-ui';
-import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+  type RefObject,
+} from 'react';
+import { playerColor } from './player-name.js';
 
 export interface BarPlayer {
   readonly id: string;
@@ -19,11 +27,32 @@ export interface BarPlayer {
   readonly isGone?: boolean;
 }
 
+interface SeatedPlayer extends BarPlayer {
+  readonly tone: string;
+}
+
+const toStyle = ({ tone }: SeatedPlayer) => ({ '--player': tone }) as CSSProperties;
+
 /**
- * Who plays, in the order of the seats, and whose turn it is. It takes the room that its row has left
+ * Who plays, in the order of the seats, and whose turn it is: the current player has their color of the
+ * timeline and the graphs. It takes the room that its row has left
  * and never a second row: when not all fit, it shows the current player, and a click lists the others.
  */
-export function PlayerBar({ players }: { players: readonly BarPlayer[] }) {
+export function PlayerBar({
+  players: seats,
+  shown = null,
+  onShow,
+}: {
+  players: readonly BarPlayer[];
+  /** The player whose picture of the game is on the screen. */
+  shown?: string | null;
+  /** Shows the game as a player sees it. Without it, a click on a player does nothing. */
+  onShow?: ((player: string) => void) | undefined;
+}) {
+  const players = seats.map((player, seat): SeatedPlayer => ({
+    ...player,
+    tone: playerColor(seat, player.color?.value),
+  }));
   const [place, setPlace] = useState<HTMLElement | null>(null);
   const list = useRef<HTMLUListElement>(null);
   const isFolded = useOverflow(list, players.map(({ id }) => id).join()) && players.length > 1;
@@ -31,6 +60,9 @@ export function PlayerBar({ players }: { players: readonly BarPlayer[] }) {
   const current = players[at];
   // Who comes next is first.
   const others = [...players.slice(at + 1), ...players.slice(0, at)];
+  // With a list to choose from, the current player is in it too.
+  const listed = onShow && current ? [current, ...others] : others;
+  const view = { shown, onShow };
   return (
     // `tools.css` has a style only for what is inside `studio-tools`, so the list is in here too.
     // That style cannot reach this element itself.
@@ -42,13 +74,14 @@ export function PlayerBar({ players }: { players: readonly BarPlayer[] }) {
       <div className={isFolded ? 'row folded' : 'row'}>
         <ul ref={list} aria-label="Players" className="seats">
           {players.map((player) => (
-            <PlayerItem key={player.id} player={player} />
+            <PlayerItem key={player.id} player={player} {...view} />
           ))}
         </ul>
         {isFolded && current && (
           <Popover.Root>
             <Popover.Trigger
               className={`current ${toClass(current)}`}
+              style={toStyle(current)}
               title="Show the other players"
             >
               <PlayerCard player={current} />
@@ -66,11 +99,11 @@ export function PlayerBar({ players }: { players: readonly BarPlayer[] }) {
                 align="start"
                 sideOffset={6}
                 collisionPadding={8}
-                aria-label="Other players"
+                aria-label={onShow ? 'All players' : 'Other players'}
               >
-                <ul aria-label="Other players" className="seats">
-                  {others.map((player) => (
-                    <PlayerItem key={player.id} player={player} />
+                <ul aria-label={onShow ? 'All players' : 'Other players'} className="seats">
+                  {listed.map((player) => (
+                    <PlayerItem key={player.id} player={player} {...view} />
                   ))}
                 </ul>
               </Popover.Content>
@@ -117,10 +150,39 @@ function findCurrent(players: readonly BarPlayer[]): number {
   return 0;
 }
 
-function PlayerItem({ player }: { player: BarPlayer }) {
+function PlayerItem({
+  player,
+  shown,
+  onShow,
+}: {
+  player: SeatedPlayer;
+  shown: string | null;
+  onShow: ((player: string) => void) | undefined;
+}) {
+  const current = player.isActive ? 'step' : undefined;
+  const look = { className: toClass(player), style: toStyle(player) };
+  if (!onShow) {
+    return (
+      <li {...look} aria-current={current}>
+        <PlayerCard player={player} />
+      </li>
+    );
+  }
+  const isShown = player.id === shown;
   return (
-    <li className={toClass(player)} aria-current={player.isActive ? 'step' : undefined}>
-      <PlayerCard player={player} />
+    <li aria-current={current}>
+      <button
+        type="button"
+        {...look}
+        aria-pressed={isShown}
+        title={isShown ? `You see the game as ${player.name}` : `See the game as ${player.name}`}
+        onClick={() => {
+          onShow(player.id);
+        }}
+      >
+        <PlayerCard player={player} />
+        {isShown && <Eye aria-hidden size={16} />}
+      </button>
     </li>
   );
 }

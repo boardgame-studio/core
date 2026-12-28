@@ -802,16 +802,32 @@ a {
 }
 
 .player.active {
-  border-color: var(--ink);
+  border-color: var(--player, var(--ink));
+  box-shadow: inset 0 0 0 1px var(--player, var(--ink));
 }
 
 .player.active .avatar {
-  color: var(--page);
-  background: var(--ink);
+  color: var(--on-fill);
+  background: var(--player, var(--ink));
 }
 
 .player:is(.active, .winner) .note {
   color: var(--ink);
+}
+
+button.player {
+  color: inherit;
+  background: none;
+  cursor: pointer;
+}
+
+button.player:hover {
+  background: var(--raised);
+}
+
+button.player > svg {
+  flex: none;
+  color: var(--quiet);
 }
 
 .player.gone {
@@ -1555,6 +1571,13 @@ tr.active {
   background: var(--surface);
 }
 
+/* There it would cover the list. */
+@media (max-width: 800px) {
+  .search-bar {
+    position: static;
+  }
+}
+
 .search-bar > input {
   flex: 1 1 100%;
   min-width: 0;
@@ -1784,11 +1807,6 @@ mark {
     flex-basis: 100%;
     order: 1;
   }
-
-  .drawer .rows-tools > .notes {
-    flex-basis: 100%;
-    order: 1;
-  }
 }
 
 /* The slider goes to the start and to the end too. */
@@ -1806,13 +1824,9 @@ mark {
   min-width: 0;
 }
 
-.rows-tools .notes {
-  flex: 1;
-  min-width: 0;
-}
-
 .rows-tools .zoom {
   display: flex;
+  margin-left: auto;
   gap: 4px;
 }
 
@@ -2017,6 +2031,7 @@ ul.values {
 }
 
 .timeline > li {
+  position: relative;
   padding: 10px 0 10px 8px;
   border-bottom: 1px solid var(--line);
   border-left: 3px solid transparent;
@@ -2034,6 +2049,109 @@ ul.values {
   margin: 6px 0 0 14px;
   padding: 0 0 0 14px;
   border-left: 1px solid var(--line);
+}
+
+/* The color of the player, and over it the one that the designer gave to the move. */
+:is(.timeline, .move-log) > li::before {
+  position: absolute;
+  inset: 0 auto 0 -3px;
+  width: 3px;
+  content: '';
+  background: linear-gradient(
+    var(--event, var(--mover, transparent)) 75%,
+    var(--mover, transparent) 75%
+  );
+}
+
+:is(.timeline, .move-log) > li[style*='--event']::before {
+  width: 6px;
+}
+
+.timeline.opens > li {
+  cursor: pointer;
+}
+
+.timeline.opens > li:hover {
+  background: var(--page);
+}
+
+.select-move {
+  display: grid;
+  flex: none;
+  place-items: center;
+  align-self: start;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+}
+
+.color-choice {
+  display: flex;
+  flex: 1 1 100%;
+  gap: 8px;
+  align-items: center;
+  min-height: 36px;
+  /* The box is over those of the moves. */
+  padding-left: 18px;
+}
+
+.color-choice .colors {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: end;
+}
+
+.color-choice .dot {
+  width: 24px;
+  min-height: 24px;
+  padding: 0;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  outline: 1px solid var(--edge);
+}
+
+.color-choice .dot[aria-pressed='true'] {
+  outline: 2px solid var(--ink);
+}
+
+.color-choice .dot:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.wheel,
+.color-choice .dot.wheel {
+  background: var(--wheel);
+}
+
+.color-wheel {
+  z-index: 50;
+  padding: 16px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.color-wheel > .wheel {
+  position: relative;
+  width: 180px;
+  height: 180px;
+  cursor: crosshair;
+  border-radius: 50%;
+  touch-action: none;
+}
+
+.color-wheel > .wheel > i {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  pointer-events: none;
+  border: 2px solid var(--on-fill);
+  border-radius: 50%;
+  outline: 2px solid var(--ink);
 }
 
 /* What follows from a move steps back behind it. */
@@ -2287,6 +2405,111 @@ ul.values {
   outline: none;
 }
 
+/* A small tab in the middle of the edge, over the game. It opens and folds the panel. */
+.tongue {
+  position: absolute;
+  z-index: 6;
+  touch-action: none;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 0;
+  color: var(--quiet);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  transition:
+    width 0.12s,
+    height 0.12s;
+}
+
+.tongue:is(:hover, :focus-visible) {
+  color: var(--ink);
+}
+
+.tongue.top {
+  bottom: 100%;
+  left: calc(50% - 32px);
+  width: 64px;
+  height: 14px;
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+}
+
+.tongue.top:is(:hover, :focus-visible) {
+  height: 22px;
+}
+
+.tongue.left {
+  top: calc(50% - 32px);
+  right: 100%;
+  width: 14px;
+  height: 64px;
+  border-right: 0;
+  border-radius: 8px 0 0 8px;
+}
+
+.tongue.left:is(:hover, :focus-visible) {
+  width: 22px;
+}
+
+/* A finger needs more room. */
+@media (pointer: coarse) {
+  .tongue.top {
+    height: 24px;
+  }
+
+  .tongue.left {
+    width: 24px;
+  }
+}
+
+/* The arrow points to where the edge goes. */
+.tongue > svg {
+  transition: transform 0.2s;
+}
+
+.tongue.top > svg {
+  transform: rotate(180deg);
+}
+
+.tongue.left > svg {
+  transform: rotate(90deg);
+}
+
+.collapsed > .tongue.top > svg {
+  transform: rotate(0deg);
+}
+
+.collapsed > .tongue.left > svg {
+  transform: rotate(-90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tongue,
+  .tongue > svg {
+    transition: none;
+  }
+}
+
+.version-note {
+  color: var(--quiet);
+  background: none;
+  border-color: transparent;
+}
+
+.tip {
+  z-index: 50;
+  display: grid;
+  gap: 6px;
+  max-width: min(340px, var(--radix-tooltip-content-available-width));
+  padding: 10px 14px;
+  font-size: 13px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+
 /* The game must not take the pointer while it moves over it. */
 .studio:has(.edge.dragging) {
   user-select: none;
@@ -2308,6 +2531,8 @@ ul.values {
   }
 
   .side:not(.collapsed) {
+    /* Its tab is over the drawer. */
+    z-index: 6;
     width: auto;
     max-width: none;
     height: var(--chosen-height, 38dvh);
@@ -2378,6 +2603,7 @@ ul.values {
 }
 
 .move-log > li {
+  position: relative;
   border-bottom: 1px solid var(--line);
   border-left: 3px solid transparent;
 }

@@ -21,29 +21,27 @@ export interface TimelineEntry {
   readonly isUndone: boolean;
 }
 
-/** Describes the history of a match, from the newest to the oldest entry. */
+/** Describes the history of a match, from the first entry to the last. */
 export function createTimeline({ saved, sights }: MatchReport): TimelineEntry[] {
   const { history, players } = saved;
   const valid = new Set(getValidRevisions(history));
-  return history
-    .map((entry, index): TimelineEntry => {
-      const { revision } = entry;
-      const nobody = { revision, player: null, command: null };
-      if (entry.kind === 'undo') {
-        const title = `Undo, back to revision ${entry.to}`;
-        return { ...nobody, title, events: [], isUndone: false };
-      }
-      const events = entry.events.map((value, at): TimelineEvent => {
-        const { all = [], partly = [] } = sights[index]?.[at] ?? {};
-        return { value, all: all.length === players.length ? null : all, partly };
-      });
-      const isUndone = !valid.has(revision);
-      return entry.kind === 'command'
-        ? {
-            ...{ revision, events, isUndone },
-            ...{ player: entry.playerId, title: '', command: entry.command },
-          }
-        : { ...nobody, title: `Time is over: ${entry.limitId}`, events, isUndone };
-    })
-    .reverse();
+  return history.map((entry, index): TimelineEntry => {
+    const { revision } = entry;
+    const nobody = { revision, player: null, command: null };
+    if (entry.kind === 'undo') {
+      const title = `Undo, back to revision ${entry.to}`;
+      return { ...nobody, title, events: [], isUndone: false };
+    }
+    const events = entry.events.map((value, at): TimelineEvent => {
+      const { all = [], partly = [] } = sights[index]?.[at] ?? {};
+      return { value, all: all.length === players.length ? null : all, partly };
+    });
+    const isUndone = !valid.has(revision);
+    return entry.kind === 'command'
+      ? {
+          ...{ revision, events, isUndone },
+          ...{ player: entry.playerId, title: '', command: entry.command },
+        }
+      : { ...nobody, title: `Time is over: ${entry.limitId}`, events, isUndone };
+  });
 }

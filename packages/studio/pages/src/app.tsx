@@ -14,7 +14,7 @@ import { GameInfoContext, useHost } from './host.js';
 import { MatchTools } from './match-tools.js';
 import { Messages } from './messages.js';
 import { EndScreen } from './panels/end-screen.js';
-import { Seats } from './panels/seats.js';
+import { readColors, Seats } from './panels/seats.js';
 import { LessonCard } from './panels/lesson-card.js';
 import { useAnalytics } from './api/use-analytics.js';
 import { useKeptPlaytest } from './saves/keep-playtest.js';
@@ -126,7 +126,17 @@ export function App({ connection }: { connection: GameConnection }) {
       isReplay={replay !== null}
       seats={
         settings && match && !hasCover ? (
-          <Seats game={game} settings={settings} match={match} />
+          <Seats
+            game={game}
+            settings={settings}
+            match={match}
+            {...(!settings.tutorial && {
+              onShow: (player) => {
+                // A second click lets the picture follow the turns again.
+                connection.setViewer(!replay && viewer === player ? null : player);
+              },
+            })}
+          />
         ) : undefined
       }
     >
@@ -224,6 +234,7 @@ export function App({ connection }: { connection: GameConnection }) {
       {settings && (
         <MatchTools
           {...{ settings, match, game, renderer, viewer, screen, playback, analytics }}
+          colors={match ? readColors(game, settings, match) : undefined}
           shown={settings}
           analysis={state.analysis}
           isInert={hasCover}

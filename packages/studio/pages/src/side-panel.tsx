@@ -1,3 +1,4 @@
+import { ChevronUp } from 'lucide-react';
 import {
   createContext,
   use,
@@ -64,6 +65,7 @@ export function SidePanel({
   isInert = false,
   foldsForMatch = false,
   startsOpen = false,
+  tongue,
   kept,
   children,
 }: {
@@ -82,6 +84,11 @@ export function SidePanel({
   foldsForMatch?: boolean;
   /** With `foldsForMatch`: a match does not fold it at first. */
   startsOpen?: boolean;
+  /**
+   * The names of a small tab in the middle of the edge. A click on it opens or folds the panel, and a drag
+   * changes the size. Without it, the panel has its own button.
+   */
+  tongue?: { readonly open: string; readonly fold: string };
   kept?: KeptPanel;
   children: (isCollapsed: boolean, toggle: () => void) => ReactNode;
 }) {
@@ -109,6 +116,8 @@ export function SidePanel({
     before: PanelChoice;
   } | null>(null);
   const [isDragging, setDragging] = useState(false);
+  /** The click that ends a drag of the tab does not fold the panel. */
+  const wasDragged = useRef(false);
   const isBelow = side === 'bottom' || (side === 'right' && isNarrow && !isCollapsed);
   const edge: Edge = side === 'left' ? 'right' : isBelow ? 'top' : 'left';
 
@@ -145,9 +154,11 @@ export function SidePanel({
     const { edge, box, x, y } = current;
     current.moved ||= Math.hypot(clientX - x, clientY - y) > CLICK;
     if (!current.moved) return;
-    if (edge === 'right') resize(edge, clientX - box.left);
-    else if (edge === 'left') resize(edge, box.right - clientX);
-    else resize(edge, box.bottom - clientY);
+    wasDragged.current = true;
+    // As far as the pointer went, so that the panel does not jump to it at the start.
+    if (edge === 'right') resize(edge, box.width + clientX - x);
+    else if (edge === 'left') resize(edge, box.width - (clientX - x));
+    else resize(edge, box.height - (clientY - y));
   };
   const press = (event: KeyboardEvent) => {
     if (event.key === 'Enter') {
@@ -177,6 +188,29 @@ export function SidePanel({
     setDragging(false);
   };
 
+  /** What drags the edge: the edge itself, and the tab in the middle of it. */
+  const handle = {
+    onPointerDown: (event: PointerEvent) => {
+      const box = panel.current?.getBoundingClientRect();
+      wasDragged.current = false;
+      if (event.button !== 0 || !box) return;
+      event.currentTarget.setPointerCapture(event.pointerId);
+      drag.current = {
+        edge,
+        box,
+        x: event.clientX,
+        y: event.clientY,
+        moved: false,
+        before: choice,
+      };
+      setDragging(true);
+    },
+    onPointerMove: move,
+    onPointerUp: stop,
+    onPointerCancel: stop,
+    onLostPointerCapture: stop,
+  };
+
   return (
     <div
       ref={panel}
@@ -189,6 +223,21 @@ export function SidePanel({
         } as CSSProperties
       }
     >
+      {tongue && (
+        <button
+          type="button"
+          className={`tongue ${edge}`}
+          aria-label={isCollapsed ? tongue.open : tongue.fold}
+          title={isCollapsed ? tongue.open : tongue.fold}
+          {...handle}
+          onClick={() => {
+            if (wasDragged.current) wasDragged.current = false;
+            else toggle();
+          }}
+        >
+          <ChevronUp aria-hidden size={14} />
+        </button>
+      )}
       {children(isCollapsed, toggle)}
       <div
         role="separator"
@@ -198,24 +247,7 @@ export function SidePanel({
         aria-valuetext={!isCollapsed ? 'Open' : side === 'bottom' ? 'Folded' : 'Only icons'}
         title={`Drag to change the size. Double-click to ${isCollapsed ? 'open' : 'collapse'}`}
         className={`edge ${edge}${isDragging ? ' dragging' : ''}`}
-        onPointerDown={(event) => {
-          const box = panel.current?.getBoundingClientRect();
-          if (event.button !== 0 || !box) return;
-          event.currentTarget.setPointerCapture(event.pointerId);
-          drag.current = {
-            edge,
-            box,
-            x: event.clientX,
-            y: event.clientY,
-            moved: false,
-            before: choice,
-          };
-          setDragging(true);
-        }}
-        onPointerMove={move}
-        onPointerUp={stop}
-        onPointerCancel={stop}
-        onLostPointerCapture={stop}
+        {...handle}
         onDoubleClick={toggle}
         onKeyDown={press}
       />

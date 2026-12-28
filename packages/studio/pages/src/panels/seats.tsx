@@ -7,10 +7,13 @@ export function Seats({
   game,
   settings,
   match,
+  onShow,
 }: {
   game: GameInfo | null;
   settings: MatchSettings;
   match: MatchReport;
+  /** Shows the game as a player sees it. */
+  onShow?: (player: string) => void;
 }) {
   const { activePlayers, result, saved, replay } = match;
   const people = settings.seats.filter(({ bot }) => bot === null).length;
@@ -36,11 +39,11 @@ export function Seats({
               : 'Played';
     return { id: id || String(index), name, note, color: colors[id], isActive, isWinner, isYou };
   });
-  return <PlayerBar players={players} />;
+  return <PlayerBar players={players} shown={match.viewer} onShow={onShow} />;
 }
 
 /** The colors as the game page gives them, also to the seats that chose none. */
-function readColors(
+export function readColors(
   game: GameInfo | null,
   { seats }: MatchSettings,
   { saved: { players } }: MatchReport,
