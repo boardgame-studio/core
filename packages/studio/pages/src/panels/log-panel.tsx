@@ -1,6 +1,9 @@
 import type { MatchReport, MatchSettings } from '@boardgame-studio/studio-protocol';
 import { useLayoutEffect, useRef } from 'react';
 import { getPlayerName } from './players.js';
+import { Marked } from './readable.js';
+import { isSearching, type Search } from './search.js';
+import { useCurrentInView } from './use-current-in-view.js';
 
 /**
  * Lists the moves in the words of the game, as the viewer may read them. The newest move is at the
@@ -10,25 +13,34 @@ import { getPlayerName } from './players.js';
 export function LogPanel({
   settings,
   match,
+  hits,
+  search,
   onOpen,
 }: {
   settings: MatchSettings;
   match: MatchReport;
+  /** The moves that the search finds. */
+  hits: ReadonlySet<number>;
+  search: Search;
   /** Shows the match at a revision, in a replay. */
   onOpen: (revision: number) => void;
 }) {
   const list = useRef<HTMLOListElement>(null);
+  useCurrentInView(list, match.replay ? match.revision : null);
   /** Whether the list showed its end before the last change. */
   const follows = useRef(true);
-  const { log } = match;
+  const isRunning = match.replay === null;
+  const log = isSearching(search)
+    ? match.log.filter(({ revision }) => hits.has(revision))
+    : match.log;
   const last = log.at(-1)?.revision;
 
   useLayoutEffect(() => {
     const element = list.current;
-    if (element && follows.current) element.scrollTop = element.scrollHeight;
-  }, [last]);
+    if (element && isRunning && follows.current) element.scrollTop = element.scrollHeight;
+  }, [last, isRunning]);
 
-  if (log.length === 0) return <p className="hint">Nobody has moved yet.</p>;
+  if (match.log.length === 0) return <p className="hint">Nobody has moved yet.</p>;
   const viewer = getPlayerName(settings, match, match.viewer);
   return (
     <>
@@ -57,7 +69,11 @@ export function LogPanel({
                 {lines.length === 0 ? (
                   <span className="quiet"> made a move that {viewer} cannot see</span>
                 ) : (
-                  lines.map((line, index) => <span key={index}>{line}</span>)
+                  lines.map((line, index) => (
+                    <span key={index}>
+                      <Marked text={line} wanted={search.text} />
+                    </span>
+                  ))
                 )}
               </span>
             </button>

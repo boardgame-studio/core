@@ -1,0 +1,27 @@
+/*
+ * The places of a match and its tools, for a page that shows a game itself. The first child is the
+ * game. The one with the class `studio-tools` has no box, so that its tools can go around the game.
+ */
+.match-layout {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) auto;
+  grid-template-areas: 'stage side' 'drawer side';
+  min-height: 0;
+}
+
+.match-layout > * {
+  grid-area: stage;
+  min-width: 0;
+  min-height: 0;
+}
+
+.match-layout > .studio-tools {
+  display: contents;
+}
+
+@media (max-width: 800px) {
+  .match-layout:has(.side:not(.collapsed)) {
+    grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr);
+    grid-template-areas: 'stage' 'drawer' 'side';
+  }
+}

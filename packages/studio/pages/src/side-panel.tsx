@@ -39,7 +39,7 @@ interface Limits {
   readonly collapse: number;
 }
 
-/** Where the edge is that moves. The tools are below the game in a narrow window, so theirs is on top. */
+/** Where the edge is that moves. What is below the game has it on top, as the tools in a narrow window. */
 type Edge = 'left' | 'right' | 'top';
 
 const LIMITS: Readonly<Record<Edge, Limits>> = {
@@ -70,7 +70,7 @@ export function SidePanel({
   /** The name under which the choice is kept. */
   name: string;
   /** The side of the window. In a narrow window, the one on the right is below the game. */
-  side: 'left' | 'right';
+  side: 'left' | 'right' | 'bottom';
   /** What the panel is, in the name of its edge. */
   label: string;
   className: string;
@@ -109,7 +109,8 @@ export function SidePanel({
     before: PanelChoice;
   } | null>(null);
   const [isDragging, setDragging] = useState(false);
-  const edge: Edge = side === 'left' ? 'right' : isNarrow && !isCollapsed ? 'top' : 'left';
+  const isBelow = side === 'bottom' || (side === 'right' && isNarrow && !isCollapsed);
+  const edge: Edge = side === 'left' ? 'right' : isBelow ? 'top' : 'left';
 
   const choose = (next: PanelChoice) => {
     if (match) {
@@ -194,7 +195,7 @@ export function SidePanel({
         tabIndex={0}
         aria-label={`Edge of ${label}`}
         aria-orientation={edge === 'top' ? 'horizontal' : 'vertical'}
-        aria-valuetext={isCollapsed ? 'Only icons' : 'Open'}
+        aria-valuetext={!isCollapsed ? 'Open' : side === 'bottom' ? 'Folded' : 'Only icons'}
         title={`Drag to change the size. Double-click to ${isCollapsed ? 'open' : 'collapse'}`}
         className={`edge ${edge}${isDragging ? ' dragging' : ''}`}
         onPointerDown={(event) => {

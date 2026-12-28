@@ -2,6 +2,7 @@ import { LogOut, Pause, Play, RotateCcw, Undo2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { GameInfo, MatchReport, MatchSettings } from '@boardgame-studio/studio-protocol';
 import { SCREENS } from './game/screens.js';
+import { AboutMatch } from './panels/about-match.js';
 import { getPlayerName } from './panels/players.js';
 import { RendererSelect } from './setup/renderer-select.js';
 import { Select } from './select.js';
@@ -33,7 +34,7 @@ export function Toolbar({
   children,
 }: {
   controls: MatchControls;
-  game: Pick<GameInfo, 'renderers'> | null;
+  game: Pick<GameInfo, 'bots' | 'renderers'> | null;
   /** The chosen renderer, or `null` for the default. */
   renderer: string | null;
   settings: MatchSettings;
@@ -92,6 +93,7 @@ export function Toolbar({
       />
       {!isCollapsed && (
         <>
+          {match && <AboutMatch bots={game?.bots ?? []} settings={settings} match={match} />}
           {setViewer && match && (
             <label>
               Show as{' '}

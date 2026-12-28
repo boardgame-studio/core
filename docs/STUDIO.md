@@ -274,12 +274,15 @@ The Studio shows mistakes in the code, broken assets, and problems with `game.js
 | Tab         | What it shows                                                                                                        |
 | ----------- | -------------------------------------------------------------------------------------------------------------------- |
 | Log         | The moves in the words of the game, as the player on the screen may read them. A click opens the replay at that move |
-| Match       | The players, the turn, the seed, and the options                                                                     |
 | Commands    | The available actions of each player. Send one, or write your own as any player                                      |
-| Timeline    | All commands and events, and who can see each event                                                                  |
+| Timeline    | All commands and events with their fields, and who can see each event. A button copies a move as JSON                |
 | State       | The complete state with all secrets. Changes since the last revision are marked                                      |
 | Player view | Exactly what the game tells one player                                                                               |
 | Saves       | Matches under a name. They are files in `.bgs/<version>/saves`                                                       |
+
+**Log** and **Timeline** have the same search: a text, a player, and a type of command or event. In a replay, two arrows go from hit to hit, and the drawer below the game marks them.
+
+The button **About this match** has the players, the seed and the options.
 
 ## Replays
 
@@ -287,6 +290,11 @@ In the Studio app, the page **Replays** has two views: the matches that people p
 
 A saved match can be watched again. Open it with **Replay**, or open a downloaded file. You can play, stop, go step by step, jump to a revision, change the speed, and watch as any player.
 
-The tab **Analysis** of a replay has the numbers of the match at the move on the screen: turns, moves and choices for every game, and all [metrics](GAME_SDK.md#metrics) of yours. Each one shows how it changed with the last move, and a crown marks who is ahead, if the metric has `best`. A metric with `timeline` also has a line through the match, and a click on it opens that move. The titles and the order of the sections come from [`analytics.json`](GAME_SDK.md#simulations-and-their-charts), which can also hide a number. The match is measured when you first open the tab.
+The controls are in a drawer below the game. Open it to see the whole match on one line of time:
+
+- **Moves:** one row for each player, with a mark for each move.
+- **Graphs:** one for each metric, with a line for each player, and the values at the move on the screen beside it. A crown marks who is ahead, if the metric has `best`. There are turns, moves and choices for every game, and all [metrics](GAME_SDK.md#metrics) of yours. Without a choice of yours under **Graphs**, those with `timeline` show. The browser remembers your choice for each game.
+
+Point at the rows to read a move, and click to open it. Drag the edge of the drawer to change its height, and zoom in on a long match. The titles and the order under **Graphs** come from [`analytics.json`](GAME_SDK.md#simulations-and-their-charts), which can also hide a number. The match is measured when you first open the drawer.
 
 When the rules have changed since the recording, the replay shows the first place where they give another match.

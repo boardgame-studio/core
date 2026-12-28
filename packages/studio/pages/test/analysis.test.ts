@@ -1,6 +1,13 @@
 import type { AnalysisRow } from '@boardgame-studio/core-engine';
 import { describe, expect, it } from 'vitest';
-import { arrangeRows, changeAt, leadersAt, lineOf } from '../src/panels/analysis.js';
+import {
+  arrangeRows,
+  changesOf,
+  defaultGraphs,
+  leadersAt,
+  pathOf,
+  rangeOf,
+} from '../src/panels/analysis.js';
 
 const row = (id: string, change: Partial<AnalysisRow> = {}): AnalysisRow => ({
   id,
@@ -58,9 +65,9 @@ describe('a number of a match', () => {
     ],
   });
 
-  it('has a change since the revision before', () => {
-    expect([0, 1, 2].map((revision) => changeAt(gold, revision, 0))).toEqual([null, 2, null]);
-    expect(changeAt(gold, 2, 1)).toBeNull();
+  it('says at which moves it changes', () => {
+    expect(changesOf(gold, 0)).toEqual([1]);
+    expect(changesOf(gold, 1)).toEqual([2]);
   });
 
   it('says who is ahead, and nobody when all are equal', () => {
@@ -69,19 +76,23 @@ describe('a number of a match', () => {
     expect(leadersAt({ ...gold, best: null }, 1)).toEqual([]);
   });
 
-  it('is a line on the same scale for all players, with few points', () => {
-    expect(lineOf(gold, 0)).toEqual([
-      [0, 1],
-      [0.5, 0],
-      [1, 0],
-    ]);
-    expect(lineOf(gold, 1)).toEqual([
-      [0, 1],
-      [0.5, 1],
-    ]);
-    const long = { ...gold, values: Array.from({ length: 2000 }, (_, index) => [index, 0]) };
-    expect(lineOf(long, 0)).toHaveLength(201);
-    expect(lineOf(long, 0).at(-1)).toEqual([1, 0]);
-    expect(lineOf({ ...gold, values: [[2, 2]] }, 0)).toEqual([[0, 0.5]]);
+  it('is a line with steps, on the same scale for all players', () => {
+    expect(rangeOf(gold)).toEqual({ low: 1, high: 3 });
+    expect(pathOf(gold, 0)).toBe('M0 1H1V0H2');
+    // It ends where the number does.
+    expect(pathOf(gold, 1)).toBe('M0 1H2');
+    expect(pathOf({ ...gold, values: [[null], [2], [2]] }, 0)).toBe('M1 0.5H2');
+    expect(pathOf({ ...gold, values: [['red']] }, 0)).toBe('');
+  });
+});
+
+describe('the graphs at first', () => {
+  const read = (...all: AnalysisRow[]) => defaultGraphs([{ title: '', rows: all }]);
+
+  it('are those that the game wants, or its first ones', () => {
+    const [wood, ore] = [row('game.wood', { timeline: true }), row('game.ore')];
+    expect(read(row('turns'), wood, ore)).toEqual(['game.wood']);
+    expect(read(row('turns'), ore)).toEqual(['game.ore']);
+    expect(read(row('turns'), row('choices'))).toEqual(['turns', 'choices']);
   });
 });

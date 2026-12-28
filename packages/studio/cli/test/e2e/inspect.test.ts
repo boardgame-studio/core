@@ -133,5 +133,19 @@ describe('the inspectors', () => {
       .waitFor();
     const started = timeline.getByRole('listitem').filter({ hasText: 'PASS_CHOSEN' }).last();
     expect(await started.innerText()).not.toContain('Only for');
+
+    // The fields of an event are words, and a filter leaves only the moves that fit.
+    expect(await timeline.innerText()).not.toContain('{"');
+    await choose(page.getByLabel('Player', { exact: true }), 'Player 2');
+    await page.getByText('1 of 4 moves').waitFor();
+    expect(await timeline.locator('> li').count()).toBe(1);
+    await page.getByRole('searchbox', { name: 'Search the moves' }).fill('no such card');
+    await page.getByText('Nothing found').waitFor();
+    // The log has the same search.
+    await page.getByRole('tab', { name: 'Log' }).click();
+    await page.getByRole('button', { name: 'Clear' }).click();
+    await expect
+      .poll(() => page.getByRole('list', { name: 'Log of moves' }).getByRole('listitem').count())
+      .toBe(4);
   });
 });

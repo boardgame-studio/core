@@ -6,15 +6,18 @@ import type {
 } from '@boardgame-studio/studio-protocol';
 import { Tabs } from 'radix-ui';
 import { PanelRightClose, PanelRightOpen } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import type { Playback } from './game/playback.js';
-import { AnalysisPanel, type AnalysisState } from './panels/analysis-panel.js';
+import { MatchStatus } from './panels/about-match.js';
+import type { AnalysisState } from './panels/analysis.js';
 import { CommandPanel } from './panels/command-panel.js';
 import { LogPanel } from './panels/log-panel.js';
-import { MatchPanel } from './panels/match-panel.js';
-import { ReplayBar } from './panels/replay-bar.js';
+import { ReplayDrawer } from './panels/replay-drawer.js';
+import { SearchBar } from './panels/search-bar.js';
+import { findRevisions, useSearch } from './panels/search.js';
 import { StatePanel } from './panels/state-panel.js';
 import { TimelinePanel } from './panels/timeline-panel.js';
+import { createTimeline } from './panels/timeline.js';
 import { ViewPanel } from './panels/view-panel.js';
 import { ShownMatchContext, SidePanel } from './side-panel.js';
 import { ToolButton } from './tool-button.js';
@@ -26,16 +29,17 @@ export interface ToolControls extends MatchControls {
   readonly openMove: (revision: number) => void;
   readonly setPlaying: (isPlaying: boolean) => void;
   readonly setSpeed: (speed: number) => void;
-  /** Measures the replay. Without it, there is no tab `Analysis`. It must stay the same function. */
+  /** Measures the replay. Without it, the drawer has no graphs. It must stay the same function. */
   readonly analyze?: () => void;
   /** Sends a command as any player. Gives why it was refused, or `null`. */
   readonly submit?: (player: string, command: unknown) => Promise<CommandProblem | null>;
 }
 
 /**
- * The tools beside a game: its controls, and tabs that show the whole match. The Studio and the pages
- * of the platform show the same ones. They start as icons, so that the game has the room, and stay open
- * for the rest of the match once the designer has opened them.
+ * The tools around a game: beside it, its controls and tabs that show the whole match, and below it,
+ * the drawer of a replay. The Studio and the pages of the platform show the same ones. They start
+ * folded, so that the game has the room, and stay open for the rest of the match once the designer has
+ * opened them. The page gives them their places: `side` and `drawer` in a grid (see `layout.css`).
  */
 export function MatchTools({
   settings,
@@ -85,11 +89,23 @@ export function MatchTools({
    * starts with its timeline.
    */
   const [tab, setTab] = useState<{ readonly replay: boolean; readonly name: string } | null>(null);
-  const shownTab = tab?.replay === Boolean(replay) ? tab.name : replay ? 'timeline' : 'match';
-  const { submit, openMove, analyze } = controls;
+  const shownTab = tab?.replay === Boolean(replay) ? tab.name : replay ? 'timeline' : 'log';
+  const { submit, openMove } = controls;
   const [only] = useState({});
+  const place = shown ?? only;
+  const [search, setSearch] = useSearch(place);
+  const entries = useMemo(() => (match ? createTimeline(match) : []), [match]);
+  const log = match?.log;
+  const hits = useMemo(() => findRevisions(entries, log ?? [], search), [entries, log, search]);
+  const searchBar = match && entries.length > 0 && (
+    <SearchBar
+      {...{ settings, match, entries, hits, search }}
+      onSearch={setSearch}
+      onShow={replay && openMove}
+    />
+  );
   return (
-    <ShownMatchContext value={shown ?? only}>
+    <ShownMatchContext value={place}>
       <SidePanel
         name="tools"
         side="right"
@@ -121,14 +137,7 @@ export function MatchTools({
                 onClick={toggle}
               />
             </Toolbar>
-            {match && replay && (
-              <ReplayBar
-                {...{ isCollapsed, match, replay, playback }}
-                onShow={openMove}
-                onPlay={controls.setPlaying}
-                onSpeed={controls.setSpeed}
-              />
-            )}
+            {match && <MatchStatus settings={settings} match={match} />}
             {!isCollapsed && (
               <Tabs.Root
                 value={shownTab}
@@ -139,10 +148,8 @@ export function MatchTools({
               >
                 <Tabs.List aria-label="Tools" className="tab-list">
                   <Tabs.Trigger value="log">Log</Tabs.Trigger>
-                  <Tabs.Trigger value="match">Match</Tabs.Trigger>
                   {!replay && submit && <Tabs.Trigger value="commands">Commands</Tabs.Trigger>}
                   <Tabs.Trigger value="timeline">Timeline</Tabs.Trigger>
-                  {replay && analyze && <Tabs.Trigger value="analysis">Analysis</Tabs.Trigger>}
                   <Tabs.Trigger value="state">State</Tabs.Trigger>
                   <Tabs.Trigger value="view">Player view</Tabs.Trigger>
                   {saves !== undefined && <Tabs.Trigger value="saves">Saves</Tabs.Trigger>}
@@ -150,17 +157,14 @@ export function MatchTools({
                 {match && (
                   <>
                     <Tabs.Content value="log">
+                      {searchBar}
                       <LogPanel
-                        settings={settings}
-                        match={match}
+                        {...{ settings, match, hits, search }}
                         onOpen={(revision) => {
                           if (!replay) setTab({ replay: true, name: 'log' });
                           openMove(revision);
                         }}
                       />
-                    </Tabs.Content>
-                    <Tabs.Content value="match">
-                      <MatchPanel bots={game?.bots ?? []} settings={settings} match={match} />
                     </Tabs.Content>
                     {submit && (
                       <Tabs.Content value="commands">
@@ -168,21 +172,12 @@ export function MatchTools({
                       </Tabs.Content>
                     )}
                     <Tabs.Content value="timeline">
+                      {searchBar}
                       <TimelinePanel
-                        settings={settings}
-                        match={match}
+                        {...{ settings, match, entries, hits, search }}
                         onShow={replay && openMove}
                       />
                     </Tabs.Content>
-                    {replay && analyze && (
-                      <Tabs.Content value="analysis">
-                        <AnalysisPanel
-                          {...{ settings, match, analysis, analytics }}
-                          onAnalyze={analyze}
-                          onShow={openMove}
-                        />
-                      </Tabs.Content>
-                    )}
                     <Tabs.Content value="state">
                       <StatePanel match={match} />
                     </Tabs.Content>
@@ -197,6 +192,12 @@ export function MatchTools({
           </aside>
         )}
       </SidePanel>
+      {match && replay && (
+        <ReplayDrawer
+          {...{ settings, match, replay, entries, hits, search, playback, analysis, analytics }}
+          {...{ isInert, controls }}
+        />
+      )}
     </ShownMatchContext>
   );
 }

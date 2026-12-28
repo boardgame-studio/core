@@ -43,6 +43,16 @@
   --bad: #ff7a6b;
   --bad-ink: #ff7a6b;
 
+  /* The players in a graph, in this order: neighbors differ also for people who are color-blind. */
+  --seat-1: #338ced;
+  --seat-2: #e76624;
+  --seat-3: #00a888;
+  --seat-4: #d28e05;
+  --seat-5: #e24d8b;
+  --seat-6: #0aac23;
+  --seat-7: #9887ef;
+  --seat-8: #eb6263;
+
   --shadow: 0 8px 24px rgb(0 0 0 / 40%);
   --display: 'Schibsted Grotesk Variable', system-ui, sans-serif;
   --sans: 'Inter Variable', system-ui, sans-serif;

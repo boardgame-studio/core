@@ -63,6 +63,20 @@ export function JsonTree({
   );
 }
 
+/** One value with a tree inside, without a search of its own. `text` marks what is looked for. */
+export function TreeBranch({ name, value, text }: { name: string; value: unknown; text: string }) {
+  const node: TreeNode = { key: name, value, before: undefined, change: 'none' };
+  // It opens only when the text is inside.
+  const isInside = text !== '' && matches(node, { text, onlyChanges: false });
+  return (
+    <span className="json-tree">
+      <ul>
+        <Item node={node} filter={{ text: isInside ? text : '', onlyChanges: false }} depth={1} />
+      </ul>
+    </span>
+  );
+}
+
 function Children({ node, filter, depth }: { node: TreeNode; filter: TreeFilter; depth: number }) {
   const children = getChildren(node).filter((child) => matches(child, filter));
   return (

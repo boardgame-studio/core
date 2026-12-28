@@ -303,8 +303,10 @@ textarea {
 
 .studio {
   display: grid;
-  grid-template: auto auto minmax(0, 1fr) / auto minmax(0, 1fr) auto;
-  grid-template-areas: 'header header header' 'menu messages messages' 'menu stage side';
+  grid-template: auto auto minmax(0, 1fr) auto / auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'header header header' 'menu messages messages' 'menu stage side'
+    'menu drawer side';
   height: 100dvh;
 }
 
@@ -1350,25 +1352,6 @@ legend {
   width: auto;
 }
 
-.side.collapsed .replay-buttons {
-  flex-flow: column;
-}
-
-.side.collapsed .replay-bar {
-  padding: 10px 8px;
-}
-
-.replay-place {
-  font-size: 12px;
-  line-height: 1.3;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-.replay-place span {
-  display: block;
-  color: var(--quiet);
-}
-
 .side.collapsed .toolbar {
   flex-flow: column;
   padding: 10px 8px;
@@ -1411,11 +1394,6 @@ legend {
   padding: 12px;
 }
 
-.match-panel {
-  display: grid;
-  gap: 14px;
-}
-
 table {
   width: 100%;
   border-collapse: collapse;
@@ -1435,114 +1413,6 @@ thead th {
 
 tr.active {
   font-weight: 600;
-}
-
-.match-panel dl {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 4px 12px;
-}
-
-.analysis {
-  display: grid;
-  gap: 22px;
-}
-
-.analysis h2 {
-  margin-bottom: 4px;
-  font-size: 14px;
-}
-
-.analysis .wide {
-  overflow-x: auto;
-}
-
-/* The columns of all sections are in one line. */
-.analysis table {
-  table-layout: fixed;
-}
-
-.analysis thead td {
-  width: 34%;
-}
-
-.analysis :is(td, thead th) {
-  min-width: 84px;
-  font-variant-numeric: tabular-nums;
-}
-
-.analysis tbody th {
-  min-width: 110px;
-  color: var(--quiet);
-}
-
-.analysis .has-line > * {
-  border-bottom: 0;
-}
-
-.analysis .change {
-  margin-left: 6px;
-  font-size: 12px;
-  color: var(--quiet);
-}
-
-.analysis .ahead svg {
-  display: inline;
-  margin-left: 6px;
-  vertical-align: -2px;
-}
-
-.analysis .broken {
-  color: var(--bad-ink);
-  overflow-wrap: anywhere;
-}
-
-.analysis svg[role='img'] {
-  display: block;
-  width: 100%;
-  height: 28px;
-  overflow: visible;
-  cursor: pointer;
-}
-
-.analysis polyline {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 1.5;
-  vector-effect: non-scaling-stroke;
-}
-
-.analysis .now {
-  stroke: var(--quiet);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
-}
-
-.shapes {
-  display: grid;
-  gap: 8px;
-}
-
-.shapes > i {
-  height: 26px;
-  background: var(--raised);
-  border-radius: 6px;
-}
-
-.shapes > .title {
-  width: 40%;
-  height: 18px;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .shapes > i {
-    animation: shapes 1.6s ease-in-out infinite;
-  }
-  @keyframes shapes {
-    50% {
-      opacity: 0.5;
-    }
-  }
 }
 
 .player-select {
@@ -1663,6 +1533,445 @@ tr.active {
   display: block;
   width: 100%;
   margin: 4px 0 8px;
+}
+
+/* The search stays over the list that it filters. */
+.search-bar {
+  position: sticky;
+  z-index: 1;
+  top: -12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: -12px -12px 0;
+  padding: 12px;
+  background: var(--surface);
+}
+
+.search-bar > input {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+.search-bar > .select {
+  flex: 1;
+  min-width: 0;
+}
+
+.search-bar .found {
+  display: flex;
+  flex: 1 1 100%;
+  gap: 6px;
+  align-items: center;
+}
+
+.search-bar .found > p {
+  flex: 1;
+  color: var(--quiet);
+}
+
+.search-bar .found > .tool {
+  width: 36px;
+  min-height: 36px;
+}
+
+mark {
+  color: inherit;
+  background: color-mix(in srgb, var(--learn) 32%, transparent);
+  border-radius: 3px;
+}
+
+/* A command or an event: its name, then its fields. */
+.readable {
+  overflow-wrap: anywhere;
+}
+
+.readable > b {
+  font: 600 13px/1.6 var(--mono);
+}
+
+.readable .field-of {
+  display: inline-block;
+  max-width: 100%;
+  margin-left: 10px;
+  vertical-align: top;
+}
+
+.readable .field-of > i {
+  font-style: normal;
+  color: var(--quiet);
+}
+
+.readable .json-tree {
+  display: block;
+}
+
+.timeline .move {
+  display: flex;
+  gap: 4px;
+  align-items: baseline;
+}
+
+.timeline .move > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.timeline .other {
+  opacity: 0.5;
+}
+
+.timeline .copy {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  min-height: 28px;
+  padding: 0;
+  color: var(--quiet);
+  background: none;
+  border: 0;
+}
+
+.timeline .copy:hover {
+  color: var(--ink);
+}
+
+.about-match,
+.graph-choice {
+  z-index: 50;
+  display: grid;
+  gap: 12px;
+  max-width: min(360px, var(--radix-popover-content-available-width));
+  max-height: var(--radix-popover-content-available-height);
+  padding: 16px;
+  overflow: auto;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.about-match h2 {
+  font-size: 15px;
+}
+
+.about-match dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 14px;
+}
+
+.about-match dl > div {
+  display: contents;
+}
+
+.about-match dd {
+  overflow-wrap: anywhere;
+}
+
+.graph-choice label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 30px;
+}
+
+/* What is below a replay: its controls, and all that happened on one line of time. */
+.drawer {
+  position: relative;
+  z-index: 5;
+  grid-area: drawer;
+  min-width: 0;
+  height: var(--chosen-height, 320px);
+  max-height: 60dvh;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  container: drawer / inline-size;
+}
+
+.drawer.collapsed {
+  height: auto;
+}
+
+.drawer > section {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.drawer .difference {
+  max-height: 25dvh;
+  padding: 10px 14px 0;
+  overflow: auto;
+}
+
+.drawer .difference dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 12px;
+  overflow-wrap: anywhere;
+}
+
+.drawer .problem:not(.difference) {
+  padding: 0 14px 8px;
+}
+
+.replay-bar {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 10px;
+}
+
+.replay-buttons {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.replay-buttons > .select {
+  flex: none;
+  margin-left: 4px;
+}
+
+.replay-position {
+  display: flex;
+  flex: 1;
+  gap: 12px;
+  align-items: center;
+  min-width: 0;
+}
+
+.replay-position > input {
+  flex: 1;
+  min-width: 0;
+}
+
+.replay-position > label {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+@container drawer (max-width: 620px) {
+  .replay-bar {
+    flex-wrap: wrap;
+  }
+
+  .replay-position {
+    flex-basis: 100%;
+    order: 1;
+  }
+
+  .rows-tools {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .drawer .rows-tools > .notes {
+    flex-basis: 100%;
+    order: 1;
+  }
+}
+
+/* The slider goes to the start and to the end too. */
+@container drawer (max-width: 400px) {
+  .replay-buttons > .tool:is(:first-child, :nth-child(5)) {
+    display: none;
+  }
+}
+
+.rows-tools {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  padding: 2px 10px 8px;
+}
+
+.rows-tools .notes {
+  flex: 1;
+  min-width: 0;
+}
+
+.rows-tools .zoom {
+  display: flex;
+  gap: 4px;
+}
+
+.rows {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  border-top: 1px solid var(--line);
+}
+
+.rows-inside {
+  --labels: 210px;
+
+  position: relative;
+  /* The names keep their width, and only the time grows. */
+  width: calc(var(--labels) + (100% - var(--labels)) * var(--zoom, 1));
+  cursor: crosshair;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+@container drawer (max-width: 620px) {
+  .rows-inside {
+    --labels: 130px;
+  }
+}
+
+/* One line for all rows. It has the same place as the plots. */
+.rows .time {
+  position: absolute;
+  inset: 0 16px 0 calc(var(--labels) + 16px);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.rows .time > i {
+  position: absolute;
+  inset-block: 0;
+  width: 0;
+  margin-left: -1px;
+  border-left: 2px solid var(--ink);
+}
+
+.rows .time > .hovered {
+  border-left: 1px dashed var(--quiet);
+}
+
+.lane {
+  display: grid;
+  grid-template-columns: var(--labels) minmax(0, 1fr);
+  border-bottom: 1px solid var(--line);
+}
+
+/* It stays when the time beside it scrolls. */
+.row-label {
+  position: sticky;
+  z-index: 2;
+  left: 0;
+  display: grid;
+  gap: 2px;
+  align-content: center;
+  min-width: 0;
+  padding: 4px 10px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  cursor: default;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+}
+
+.plot {
+  position: relative;
+  min-height: 28px;
+  padding: 0 16px;
+}
+
+.plot > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.graph .plot {
+  min-height: 72px;
+  padding-block: 8px;
+}
+
+.plot path {
+  fill: none;
+  stroke: var(--mark, var(--ink));
+  /* A gap stays between two moves until there is less than two pixels for each. */
+  stroke-width: clamp(1px, (100cqi - 250px) * var(--zoom, 1) * 0.6 / var(--count, 100), 5px);
+  vector-effect: non-scaling-stroke;
+}
+
+.plot path.faint {
+  opacity: 0.25;
+}
+
+.plot > svg.lines {
+  position: absolute;
+  inset: 8px 16px;
+  width: calc(100% - 32px);
+  height: calc(100% - 16px);
+}
+
+.plot .lines path {
+  stroke-width: 2px;
+}
+
+.plot .scale {
+  position: absolute;
+  top: 1px;
+  left: 2px;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--quiet);
+}
+
+.plot .scale.low {
+  top: auto;
+  bottom: 1px;
+}
+
+.swatch {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+}
+
+.swatch > i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.rows-tip > b {
+  display: block;
+}
+
+.timeline .words {
+  padding-left: 34px;
+}
+
+ul.values {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.values > li {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--quiet);
+}
+
+.values b {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.rows-tip {
+  position: fixed;
+  z-index: 50;
+  max-width: min(360px, 50vw);
+  padding: 8px 12px;
+  font-size: 13px;
+  pointer-events: none;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 8px;
 }
 
 .timeline,
@@ -1787,33 +2096,6 @@ tr.active {
 
 .saves .state.over {
   color: var(--ink);
-}
-
-.replay-bar {
-  display: grid;
-  gap: 8px;
-  padding: 10px 12px;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-}
-
-.replay-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}
-
-.replay-position input {
-  width: 100%;
-  padding: 0;
-}
-
-.replay-bar dl {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 2px 10px;
-  overflow-wrap: anywhere;
 }
 
 .open-file {
@@ -1975,8 +2257,8 @@ tr.active {
   }
 
   .studio:has(.side:not(.collapsed)) {
-    grid-template: auto auto minmax(0, 1fr) auto / auto minmax(0, 1fr);
-    grid-template-areas: 'header header' 'menu messages' 'menu stage' 'menu side';
+    grid-template: auto auto minmax(0, 1fr) auto auto / auto minmax(0, 1fr);
+    grid-template-areas: 'header header' 'menu messages' 'menu stage' 'menu drawer' 'menu side';
   }
 
   .side:not(.collapsed) {

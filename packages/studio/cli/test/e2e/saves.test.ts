@@ -57,7 +57,9 @@ describe('saves and undo', () => {
     await page.getByRole('button', { name: 'Continue Center taken' }).press('Enter');
     await openTools(page);
     await page.getByText('Move 2: Player 2').waitFor();
-    await page.getByRole('rowheader', { name: 'Ana' }).waitFor();
+    await page.getByRole('button', { name: 'About this match' }).click();
+    await page.getByRole('dialog').getByText('Ana', { exact: true }).waitFor();
+    await page.keyboard.press('Escape');
     await game.getByText('Your turn. You play O.').waitFor({ state: 'attached' });
 
     // Another version of the rules cannot continue it, and the running match stays.
@@ -69,7 +71,6 @@ describe('saves and undo', () => {
       .getByRole('alert')
       .getByText(/needs version 1 of the game/)
       .waitFor();
-    await page.getByRole('tab', { name: 'Match' }).click();
     await page.getByText('Move 2: Player 2').waitFor();
 
     await page.getByRole('tab', { name: 'Saves' }).click();
@@ -152,7 +153,7 @@ describe('saves and undo', () => {
     await drag(-before);
     await page.getByRole('tab').first().waitFor({ state: 'detached' });
     await drag(before);
-    await page.getByRole('tab', { name: 'Match' }).waitFor();
+    await page.getByRole('tab', { name: 'Log' }).waitFor();
     await edge.dblclick();
     await page.getByRole('tab').first().waitFor({ state: 'detached' });
     const buttons = page.getByRole('toolbar', { name: 'Match' }).getByRole('button');
@@ -173,7 +174,7 @@ describe('saves and undo', () => {
     await buttons.first().waitFor();
     expect(await page.getByRole('tab').count()).toBe(0);
     await edge.press('Enter');
-    await page.getByRole('tab', { name: 'Match' }).waitFor();
+    await page.getByRole('tab', { name: 'Log' }).waitFor();
     expect(await page.getByRole('button', { name: 'Undo' }).innerText()).toBe('Undo');
   });
 
@@ -279,7 +280,6 @@ describe('saves and undo', () => {
     await page.getByRole('button', { name: 'Close replay' }).click();
 
     await page.getByRole('button', { name: 'Leave match' }).waitFor();
-    await page.getByRole('tab', { name: 'Match' }).click();
     await page.getByText('Move 2: Player 2').waitFor();
     await game.locator('[data-cell="0"]').press('Enter');
     await page.getByText('Move 3: Player 1').waitFor();

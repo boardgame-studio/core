@@ -12,7 +12,7 @@ import {
 } from '@boardgame-studio/studio-protocol';
 
 import type { SaveKey } from '../api/client.js';
-import type { AnalysisState } from '../panels/analysis-panel.js';
+import type { AnalysisState } from '../panels/analysis.js';
 import { Player, type Playback } from './playback.js';
 import { onSoundChange, readVolumes } from '../sound/volumes.js';
 
