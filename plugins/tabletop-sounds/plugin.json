@@ -3,7 +3,7 @@
   "id": "tabletop-sounds",
   "name": "Tabletop sounds",
   "description": "Ready sounds for cards, dice, chips and pieces.",
-  "platform": "^0.1.0-next.37",
+  "platform": "^0.1.0-next.38",
   "levels": ["audio"],
   "assets": "assets"
 }
