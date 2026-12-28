@@ -199,12 +199,27 @@ export default defineMetrics<{ board: (string | null)[] }, unknown>([
     await page.getByRole('combobox', { name: 'Show as' }).getByText('Player 2').waitFor();
     expect(await second.getAttribute('aria-pressed')).toBe('true');
 
-    // In a narrow window, the tools are below the drawer, and neither covers the tab of the other.
+    // In a narrow window, everything is in the tabs of one panel below the game.
     await page.setViewportSize({ width: 390, height: 844 });
+    const tab = (name: string) => page.getByRole('tab', { name, exact: true });
+    await tab('Moves').waitFor();
+    expect(await page.getByRole('separator').count()).toBe(1);
+    expect(await tab('Timeline').getAttribute('aria-selected')).toBe('true');
+    await tab('Moves').click();
+    await cells.waitFor();
+    expect(await bar.getByRole('slider').count()).toBe(1);
     await page.getByRole('button', { name: 'Fold the tools' }).click();
-    await page.getByRole('button', { name: 'Open the tools' }).waitFor();
-    await page.getByRole('button', { name: 'Fold the timeline' }).click();
     await cells.waitFor({ state: 'detached' });
+    // The tabs stay, none of them is open, and a click opens one.
+    expect(await page.getByRole('tab', { selected: true }).count()).toBe(0);
+    await bar.getByRole('button', { name: 'Next' }).click();
+    await bar.getByText('Revision 3 of 3').waitFor();
+    await tab('Options').click();
+    await page.getByRole('combobox', { name: 'Renderer' }).waitFor();
+    // With more room, the options are over the tabs again.
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await tab('Options').waitFor({ state: 'detached' });
+    expect(await tab('Timeline').getAttribute('aria-selected')).toBe('true');
   });
 
   it('shows the point of view of each player', async () => {

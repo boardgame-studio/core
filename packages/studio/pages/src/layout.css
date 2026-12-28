@@ -18,10 +18,3 @@
 .match-layout > .studio-tools {
   display: contents;
 }
-
-@media (max-width: 800px) {
-  .match-layout:has(.side:not(.collapsed)) {
-    grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr);
-    grid-template-areas: 'stage' 'drawer' 'side';
-  }
-}

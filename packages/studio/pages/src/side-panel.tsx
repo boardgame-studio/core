@@ -40,13 +40,13 @@ interface Limits {
   readonly collapse: number;
 }
 
-/** Where the edge is that moves. What is below the game has it on top, as the tools in a narrow window. */
+/** Where the edge is that moves. What is below the game has it on top. */
 type Edge = 'left' | 'right' | 'top';
 
 const LIMITS: Readonly<Record<Edge, Limits>> = {
   right: { min: 84, max: 360, collapse: 72 },
   left: { min: 280, max: 720, collapse: 200 },
-  top: { min: 160, max: 900, collapse: 110 },
+  top: { min: 200, max: 900, collapse: 130 },
 };
 /** How far a key moves the edge, in pixels. */
 const STEP = 16;
@@ -71,7 +71,7 @@ export function SidePanel({
 }: {
   /** The name under which the choice is kept. */
   name: string;
-  /** The side of the window. In a narrow window, the one on the right is below the game. */
+  /** The side of the window. */
   side: 'left' | 'right' | 'bottom';
   /** What the panel is, in the name of its edge. */
   label: string;
@@ -104,7 +104,6 @@ export function SidePanel({
       }
     : chosen;
   const { isCollapsed, width, height } = choice;
-  const isNarrow = useSyncExternalStore(subscribeToWidth, isWindowNarrow, () => false);
   const panel = useRef<HTMLDivElement>(null);
   /** The edge stays the same one during a drag, also when the panel moves to another place. */
   const drag = useRef<{
@@ -118,8 +117,7 @@ export function SidePanel({
   const [isDragging, setDragging] = useState(false);
   /** The click that ends a drag of the tab does not fold the panel. */
   const wasDragged = useRef(false);
-  const isBelow = side === 'bottom' || (side === 'right' && isNarrow && !isCollapsed);
-  const edge: Edge = side === 'left' ? 'right' : isBelow ? 'top' : 'left';
+  const edge: Edge = ({ left: 'right', right: 'left', bottom: 'top' } as const)[side];
 
   const choose = (next: PanelChoice) => {
     if (match) {
@@ -255,7 +253,10 @@ export function SidePanel({
   );
 }
 
-/** The same width as in the style, where the tools move below the game. */
+/** Whether the window has no room beside the game, so that everything is below it. */
+export const useNarrow = (): boolean =>
+  useSyncExternalStore(subscribeToWidth, isWindowNarrow, () => false);
+
 const NARROW = '(max-width: 800px)';
 const isWindowNarrow = () => window.matchMedia(NARROW).matches;
 

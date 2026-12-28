@@ -10,24 +10,7 @@ import type { TimelineEntry } from './timeline.js';
 import type { MoveColors } from './type-colors.js';
 import { VersionNote } from './version-note.js';
 
-/**
- * What is below a replay. Folded, it is one bar with the controls. Open, it shows the moves of each
- * player and the graphs of the metrics, all on the same line of time.
- */
-export function ReplayDrawer({
-  settings,
-  match,
-  replay: { warnings, difference, lastRevision },
-  entries,
-  hits,
-  search,
-  colors,
-  playback,
-  analysis,
-  analytics,
-  controls: { openMove, setPlaying, setSpeed, analyze },
-  isInert,
-}: {
+interface ReplayProps {
   settings: MatchSettings;
   match: MatchReport;
   replay: NonNullable<MatchReport['replay']>;
@@ -47,11 +30,10 @@ export function ReplayDrawer({
     readonly setSpeed: (speed: number) => void;
     readonly analyze?: () => void;
   };
-  isInert: boolean;
-}) {
-  const id = useId();
-  const { revision } = match;
-  const place = { id, revision, last: lastRevision };
+}
+
+/** What is below a replay, when the tools are beside it. */
+export function ReplayDrawer({ isInert, ...props }: ReplayProps & { isInert: boolean }) {
   return (
     <SidePanel
       name="drawer"
@@ -62,52 +44,70 @@ export function ReplayDrawer({
       isInert={isInert}
       tongue={{ open: 'Open the timeline', fold: 'Fold the timeline' }}
     >
-      {(isFolded) => {
-        const buttons = (
-          <>
-            <ReplayButtons
-              revision={revision}
-              last={lastRevision}
-              playback={playback}
-              onShow={openMove}
-              onPlay={setPlaying}
-              onSpeed={setSpeed}
-            />
-            <VersionNote warnings={warnings} isSame={difference === null} />
-          </>
-        );
-        return (
-          <section aria-label="Replay">
-            {difference && (
-              <Difference
-                difference={difference}
-                last={lastRevision}
-                recorded={match.saved.revision}
-              />
-            )}
-            {isFolded ? (
-              <div className="replay-bar">
-                {buttons}
-                <div className="replay-position">
-                  <ReplaySlider {...place} onShow={openMove} />
-                  <ReplayPlace {...place} />
-                </div>
-              </div>
-            ) : (
-              <ReplayRows
-                {...{ settings, match, entries, hits, search, colors }}
-                {...{ analysis, analytics }}
-                last={lastRevision}
-                buttons={buttons}
-                name={<ReplayPlace {...place} />}
-                slider={<ReplaySlider {...place} onShow={openMove} />}
-                onShow={openMove}
-                {...(analyze && { onAnalyze: analyze })}
-              />
-            )}
-          </section>
-        );
-      }}
+      {(isFolded) => <ReplaySection {...props} isShort={isFolded} />}
     </SidePanel>
+  );
+}
+
+/**
+ * The controls of a replay. A short one is a bar with a slider. Else it also shows the moves of each
+ * player and the graphs of the metrics, all on the same line of time.
+ */
+export function ReplaySection({
+  settings,
+  match,
+  replay: { warnings, difference, lastRevision },
+  entries,
+  hits,
+  search,
+  colors,
+  playback,
+  analysis,
+  analytics,
+  controls: { openMove, setPlaying, setSpeed, analyze },
+  isShort,
+}: ReplayProps & { isShort: boolean }) {
+  const id = useId();
+  const { revision } = match;
+  const place = { id, revision, last: lastRevision };
+  const buttons = (
+    <>
+      <ReplayButtons
+        revision={revision}
+        last={lastRevision}
+        playback={playback}
+        onShow={openMove}
+        onPlay={setPlaying}
+        onSpeed={setSpeed}
+      />
+      <VersionNote warnings={warnings} isSame={difference === null} />
+    </>
+  );
+  return (
+    <section aria-label="Replay" className={isShort ? 'replay short' : 'replay'}>
+      {difference && (
+        <Difference difference={difference} last={lastRevision} recorded={match.saved.revision} />
+      )}
+      {isShort ? (
+        <div className="replay-bar">
+          {buttons}
+          <div className="replay-position">
+            <ReplaySlider {...place} onShow={openMove} />
+            <ReplayPlace {...place} />
+          </div>
+        </div>
+      ) : (
+        <ReplayRows
+          {...{ settings, match, entries, hits, search, colors }}
+          {...{ analysis, analytics }}
+          last={lastRevision}
+          buttons={buttons}
+          name={<ReplayPlace {...place} />}
+          slider={<ReplaySlider {...place} onShow={openMove} />}
+          onShow={openMove}
+          {...(analyze && { onAnalyze: analyze })}
+        />
+      )}
+    </section>
   );
 }

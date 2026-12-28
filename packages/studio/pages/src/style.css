@@ -1728,26 +1728,38 @@ mark {
   height: auto;
 }
 
-.drawer > section {
+.replay {
   display: flex;
+  flex: 1;
   flex-direction: column;
   height: 100%;
+  min-height: 0;
 }
 
-.drawer .difference {
+.dock .replay.short {
+  flex: none;
+  height: auto;
+  border-bottom: 1px solid var(--line);
+}
+
+.dock.collapsed .replay.short {
+  border-bottom: 0;
+}
+
+.replay .difference {
   max-height: 25dvh;
   padding: 10px 14px 0;
   overflow: auto;
 }
 
-.drawer .difference dl {
+.replay .difference dl {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 2px 12px;
   overflow-wrap: anywhere;
 }
 
-.drawer .problem:not(.difference) {
+.replay .problem:not(.difference) {
   padding: 0 14px 8px;
 }
 
@@ -2597,27 +2609,73 @@ ul.values {
   pointer-events: none;
 }
 
-@media (max-width: 800px) {
-  .studio:not(:has(.side)) {
-    grid-template: auto auto minmax(0, 1fr) / auto minmax(0, 1fr);
-    grid-template-areas: 'header header' 'menu messages' 'menu stage';
-  }
+/* All tools in a narrow window: tabs, the controls of a replay, and what the open tab shows. */
+.dock {
+  position: relative;
+  z-index: 5;
+  grid-area: drawer;
+  width: 100%;
+  min-width: 0;
+  height: var(--chosen-height, 46dvh);
+  max-height: 75dvh;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  container: drawer / inline-size;
+}
 
-  .studio:has(.side:not(.collapsed)) {
-    grid-template: auto auto minmax(0, 1fr) auto auto / auto minmax(0, 1fr);
-    grid-template-areas: 'header header' 'menu messages' 'menu stage' 'menu drawer' 'menu side';
-  }
+.dock.collapsed {
+  height: auto;
+}
 
-  .side:not(.collapsed) {
-    /* Its tab is over the drawer. */
-    z-index: 6;
-    width: auto;
-    max-width: none;
-    height: var(--chosen-height, 38dvh);
-    max-height: 70dvh;
-    border-top: 1px solid var(--line);
-    border-left: 0;
-  }
+.dock > aside {
+  height: 100%;
+}
+
+.dock .tabs {
+  height: 100%;
+}
+
+.dock-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+
+/* The tabs that do not fit scroll. The commands of the match stay. */
+.dock-bar > .tab-list {
+  flex: 1;
+  flex-wrap: nowrap;
+  min-width: 0;
+  padding: 0 4px;
+  overflow-x: auto;
+  border-bottom: 0;
+  scrollbar-width: none;
+}
+
+.dock-bar > .tab-list button {
+  flex: none;
+  min-height: 48px;
+}
+
+.dock-bar > .toolbar {
+  flex: none;
+  flex-wrap: nowrap;
+  gap: 4px;
+  padding: 2px 6px;
+  border-left: 1px solid var(--line);
+}
+
+.match-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  align-content: start;
+  align-items: center;
+}
+
+.match-options[hidden] {
+  display: none;
 }
 
 .end-screen {
