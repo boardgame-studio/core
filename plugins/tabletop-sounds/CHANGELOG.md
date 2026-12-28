@@ -1,5 +1,9 @@
 # @boardgame-studio/plugin-tabletop-sounds
 
+## 0.1.0-next.40
+
+No changes in this release.
+
 ## 0.1.0-next.39
 
 No changes in this release.
