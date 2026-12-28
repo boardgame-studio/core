@@ -1,5 +1,22 @@
 # @boardgame-studio/studio-pages
 
+## 0.1.0-next.42
+
+### Minor Changes
+
+- [#230](https://github.com/boardgame-studio/core/pull/230) [`57129a5`](https://github.com/boardgame-studio/core/commit/57129a5ccedea7538da109e755e9f6d9ea213b4a) Thanks [@maleksandar](https://github.com/maleksandar)! - - **Timeline:** it goes from the first move to the last, and a click anywhere on a move opens it. In a replay, moves can be selected and get a color, suggested or from a color wheel, which their marks in the drawer have too. The browser keeps the colors in its local storage.
+  - **Player bar:** the current player has their color of the timeline and the graphs. With `onShow`, a click on a player shows the game as they see it. `MatchTools` takes `colors` for games whose pieces have colors.
+  - **Panels:** a small tab in the middle of the edge opens and folds the tools and the drawer, in place of a button. That a replay comes from another version is an icon with an explanation.
+  - **Search:** without `shown`, `MatchTools` keeps the search in the address of the page.
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @boardgame-studio/core-engine@0.1.0-next.42
+  - @boardgame-studio/runtime-batch@0.1.0-next.42
+  - @boardgame-studio/sdk@0.1.0-next.42
+  - @boardgame-studio/studio-protocol@0.1.0-next.42
+
 ## 0.1.0-next.41
 
 ### Minor Changes
