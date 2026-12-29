@@ -11,7 +11,7 @@ export const ANTHROPIC_KEY = 'ANTHROPIC_API_KEY';
 export const DEFAULT_SETTINGS: LocalSettings = {
   port: 4700,
   botTimeLimit: 5000,
-  aiModel: 'claude-opus-5-5',
+  aiModel: 'claude-sonnet-5-6',
 };
 
 /** Where a key comes from. The environment of the server wins over the file. */

@@ -234,6 +234,10 @@ function SettingsForm({
           }}
         />
       </label>
+      <p className="hint">
+        claude-sonnet-5-6 is good for most games. An Opus model, such as claude-opus-5-6, can cost
+        about three times as much for a game.
+      </p>
       <div className="actions">
         <button type="submit" disabled={isBusy}>
           Save settings
