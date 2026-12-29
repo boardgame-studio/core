@@ -1,5 +1,17 @@
 # @boardgame-studio/studio-pages
 
+## 0.1.0-next.44
+
+### Patch Changes
+
+- [#237](https://github.com/boardgame-studio/core/pull/237) [`f638940`](https://github.com/boardgame-studio/core/commit/f6389401124089eff1e3461c97a7cc6ed1ba1a49) Thanks [@maleksandar](https://github.com/maleksandar)! - - **Colors:** a move with colored types has the color of the player in the middle: 2/5 type, 1/5 player, 2/5 type. This is so in the drawer of a replay, the timeline and the log.
+  - **Narrow windows:** the focus ring of a tab in the `dock` is whole.
+- Updated dependencies []:
+  - @boardgame-studio/core-engine@0.1.0-next.44
+  - @boardgame-studio/runtime-batch@0.1.0-next.44
+  - @boardgame-studio/sdk@0.1.0-next.44
+  - @boardgame-studio/studio-protocol@0.1.0-next.44
+
 ## 0.1.0-next.43
 
 ### Minor Changes
