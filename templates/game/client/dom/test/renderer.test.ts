@@ -1,5 +1,5 @@
 import { createTestMatch } from '@boardgame-studio/core-testkit';
-import { checkRenderer, startRenderer } from '@boardgame-studio/renderer-testkit';
+import { checkPhone, checkRenderer, startRenderer } from '@boardgame-studio/renderer-testkit';
 import game, { type Command, type Event, type State } from 'my-game/rules';
 import { describe, expect, it, onTestFinished } from 'vitest';
 import { page } from 'vitest/browser';
@@ -48,6 +48,14 @@ describe('the HTML client', () => {
     await checkRenderer(renderer, [updateOf(match, 'ana'), updateOf(match, 'boris')], {
       assets: ASSETS,
       animationSpeed: 1000,
+    });
+  });
+
+  it('fits a phone, where everything can be reached by scrolling', async () => {
+    await page.viewport(360, 640);
+    const match = newMatch();
+    await checkPhone(renderer, [updateOf(match, 'ana'), updateOf(match, 'boris')], {
+      assets: ASSETS,
     });
   });
 

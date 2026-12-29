@@ -16,7 +16,8 @@ const DURATION = 300;
 
 const STYLES = `
 .pig { display: grid; gap: 16px; justify-items: center; padding: 16px; font: 16px system-ui, sans-serif;
-  color: #f5f7fa; background: #3b2f4a; min-height: 100%; box-sizing: border-box; }
+  color: #f5f7fa; background: #3b2f4a; height: 100%; overflow: auto; align-content: start;
+  box-sizing: border-box; }
 .pig-status { margin: 0; font-size: 24px; font-weight: 700; text-align: center; }
 .pig-alert { margin: 0; color: #ffb4a9; }
 .pig-alert:empty { display: none; }
