@@ -38,6 +38,15 @@ describe('the published packages', () => {
     },
   );
 
+  it('bring the guides for designers, for the AI Design Agent of the Studio', () => {
+    const cli = 'packages/studio/cli';
+    expect(read(`${cli}/package.json`).files).toContain('guides');
+    for (const name of ['GAME_SDK.md', 'CLIENTS.md', 'PLUGINS.md', 'ACCESSIBILITY.md']) {
+      const guide = readFileSync(path.join(root, cli, 'guides', name), 'utf8');
+      expect(guide, name).toBe(readFileSync(path.join(root, 'docs', name), 'utf8'));
+    }
+  });
+
   it('share one version', () => {
     expect(new Set(published.map(({ json }) => json.version)).size).toBe(1);
   });
