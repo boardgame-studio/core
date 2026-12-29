@@ -196,7 +196,7 @@ For its other pages, the app runs `bgs build`, `bgs upload`, and `bgs simulate -
 
 - the port, which applies the next time the Studio starts, unless `--port` names one;
 - the time that a computer player has for one move (5 seconds by default);
-- the AI model, `claude-opus-5-5` by default.
+- the AI model, `claude-sonnet-5-6` by default. An Opus model, such as `claude-opus-5-6`, can cost about three times as much for a game.
 
 They are in `settings.json` in `.boardgame-studio` in your home folder.
 

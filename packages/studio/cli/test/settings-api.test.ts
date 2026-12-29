@@ -44,7 +44,7 @@ describe('the settings of the local server', () => {
     const { request } = await start(answer);
     const first = await request('GET', 'settings');
     expect(first.body).toEqual({
-      settings: { port: 4700, botTimeLimit: 5000, aiModel: 'claude-opus-5-5' },
+      settings: { port: 4700, botTimeLimit: 5000, aiModel: 'claude-sonnet-5-6' },
       keys: { platform: 'none', anthropic: 'none' },
       platform: 'https://cardboardgames.dev',
     } satisfies SettingsInfo);
@@ -82,12 +82,12 @@ describe('the settings of the local server', () => {
     });
     expect(asked.body).toEqual({
       text: 'Two players.',
-      model: 'claude-opus-5-5',
+      model: 'claude-sonnet-5-6',
       stopReason: 'end_turn',
     } satisfies AiAnswer);
     expect(keys).toEqual([KEY]);
     expect(create).toHaveBeenCalledWith({
-      model: 'claude-opus-5-5',
+      model: 'claude-sonnet-5-6',
       max_tokens: 16_000,
       system: 'You know board games.',
       messages: [{ role: 'user', content: 'How many play Oware?' }],
