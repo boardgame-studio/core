@@ -1,5 +1,26 @@
 # @boardgame-studio/studio-cli
 
+## 0.1.0-next.45
+
+### Minor Changes
+
+- [#240](https://github.com/boardgame-studio/core/pull/240) [`316da9e`](https://github.com/boardgame-studio/core/commit/316da9e6cc8c22f57022d29b08c6c0d5fc6e7f4e) Thanks [@maleksandar](https://github.com/maleksandar)! - - **Guides:** the package has the guides for rules, clients, plugins and accessibility in its folder `guides`, so that a program such as the AI Design Agent of the Studio reads those of the version that a game uses.
+  - **Pages:** `GuideText` shows a text in Markdown as the guides of a game look.
+  - **Pages:** Guides can have code blocks, quotes and lists in lists. Names such as `two_words` stay as they are.
+  - **Pages:** With `askAgent` and `onAsk`, a host offers to ask its agent about a match, at the move on the screen.
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @boardgame-studio/core-engine@0.1.0-next.45
+  - @boardgame-studio/renderer-protocol@0.1.0-next.45
+  - @boardgame-studio/runtime-batch@0.1.0-next.45
+  - @boardgame-studio/runtime-headless@0.1.0-next.45
+  - @boardgame-studio/runtime-local@0.1.0-next.45
+  - @boardgame-studio/sdk@0.1.0-next.45
+  - @boardgame-studio/studio-project@0.1.0-next.45
+  - @boardgame-studio/studio-protocol@0.1.0-next.45
+
 ## 0.1.0-next.44
 
 ### Patch Changes

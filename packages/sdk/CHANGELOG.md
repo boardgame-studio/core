@@ -1,5 +1,9 @@
 # @boardgame-studio/sdk
 
+## 0.1.0-next.45
+
+No changes in this release.
+
 ## 0.1.0-next.44
 
 No changes in this release.
