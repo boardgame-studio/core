@@ -1,4 +1,5 @@
 export { request, useGameApi, type GameApi } from './api/client.js';
+export { GuideText } from './guides/guide-drawer.js';
 export { useBuildChoice, type BuildChoice } from './builds.js';
 export { GameView } from './game-view.js';
 export { SettingsView, type SettingsApi } from './settings/settings-view.js';
