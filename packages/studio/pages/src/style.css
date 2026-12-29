@@ -2089,16 +2089,13 @@ ul.values {
   border-left: 1px solid var(--line);
 }
 
-/* The color of the player, and over it those that the designer gave to the types of the move. */
+/* The color of the player, between those that the designer gave to the types of the move. */
 :is(.timeline, .move-log) > li::before {
   position: absolute;
   inset: 0 auto 0 -3px;
   width: 3px;
   content: '';
-  background: linear-gradient(
-    var(--types, var(--mover, transparent) 0 75%),
-    var(--mover, transparent) 75%
-  );
+  background: linear-gradient(var(--types, var(--mover, transparent) 0 100%));
 }
 
 :is(.timeline, .move-log) > li[style*='--types']::before {
@@ -2656,6 +2653,8 @@ ul.values {
 .dock-bar > .tab-list button {
   flex: none;
   min-height: 48px;
+  /* The row scrolls, and would cut a focus ring outside of the tab. */
+  outline-offset: -3px;
 }
 
 .dock-bar > .toolbar {

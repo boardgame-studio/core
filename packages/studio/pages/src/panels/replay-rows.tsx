@@ -29,13 +29,20 @@ import { getPlayerName } from './players.js';
 import { Readable } from './readable.js';
 import { isSearching, type Search } from './search.js';
 import type { TimelineEntry } from './timeline.js';
-import { cssOf, type MoveColors } from './type-colors.js';
+import { bandsOf, cssOf, PLAYER_BAND, type MoveColors } from './type-colors.js';
 
 /** In a zoomed match, at least so many moves stay in view. */
 const FEWEST = 10;
 const HEIGHT = 56;
-/** From where to where a mark goes in its row, and where the color of the player starts below. */
-const [TOP, SPLIT, BOTTOM] = [0.15, 0.675, 0.85];
+/** From where to where a mark goes in its row. */
+const [TOP, BOTTOM] = [0.15, 0.85];
+const WHOLE = [0, 100] as const;
+
+/** A line of the mark of a move, from and to a percentage of its height. */
+const lineOf = (revision: number, from: number, to: number) => {
+  const [start, end] = [from, to].map((part) => TOP + ((BOTTOM - TOP) * part) / 100);
+  return `M${revision} ${start}V${end}`;
+};
 
 /** What the pointer is over. */
 interface Hover {
@@ -358,8 +365,8 @@ function Values({
 }
 
 /**
- * A mark for each move of a player. With a search, the others step back. Of a move whose types have
- * colors, the upper three quarters have these.
+ * A mark for each move of a player. With a search, the others step back. A move whose types have
+ * colors shows these, with the color of the player in the middle.
  */
 const Moves = memo(function Moves({
   entries,
@@ -383,20 +390,20 @@ const Moves = memo(function Moves({
     !isUndone && (hits === null || hits.has(revision));
   const draw = (list: readonly TimelineEntry[]) =>
     list
-      .map(({ revision }) => `M${revision} ${colors.has(revision) ? SPLIT : TOP}V${BOTTOM}`)
+      .map(({ revision }) => {
+        const [from, to] = colors.has(revision) ? PLAYER_BAND : WHOLE;
+        return lineOf(revision, from, to);
+      })
       .join('');
   const colored = own.filter(({ revision }) => colors.has(revision));
   /** The lines of each color. The colors of one move are below each other. */
-  const tops = new Map<string, string>();
+  const bands = new Map<string, string>();
   for (const entry of colored) {
     const { revision } = entry;
-    const list = colors.get(revision) ?? [];
-    const height = (SPLIT - TOP) / list.length;
-    list.forEach((event, at) => {
-      const key = `${isPlain(entry) ? '' : 'faint'} ${event}`;
-      const from = TOP + at * height;
-      tops.set(key, `${tops.get(key) ?? ''}M${revision} ${from}V${from + height}`);
-    });
+    for (const { color: type, from, to } of bandsOf(colors.get(revision) ?? [])) {
+      const key = `${isPlain(entry) ? '' : 'faint'} ${type}`;
+      bands.set(key, (bands.get(key) ?? '') + lineOf(revision, from, to));
+    }
   }
   const found = hits && own.filter(({ revision }) => hits.has(revision)).length;
   return (
@@ -409,13 +416,13 @@ const Moves = memo(function Moves({
     >
       <path className="faint" d={draw(own.filter((entry) => !isPlain(entry)))} />
       <path d={draw(own.filter(isPlain))} />
-      {[...tops].map(([key, lines]) => {
-        const [className = '', event = ''] = key.split(' ');
+      {[...bands].map(([key, lines]) => {
+        const [className = '', type = ''] = key.split(' ');
         return (
           <path
             key={key}
             className={className}
-            style={{ '--mark': cssOf(event) } as CSSProperties}
+            style={{ '--mark': cssOf(type) } as CSSProperties}
             d={lines}
           />
         );

@@ -24,13 +24,35 @@ const isColor = (value: unknown): value is string =>
 
 export const cssOf = (color: string): string => (HEX.test(color) ? color : `var(--${color})`);
 
-/** The colors of the bar beside a move in a list: those of its types, and below them the player's. */
+/** Where the color of the player is in a move with colors, in percent: in the middle of them. */
+export const PLAYER_BAND = [40, 60] as const;
+
+/** Where the colors of a move are, in percent. They share evenly what the player leaves. */
+export function bandsOf(
+  colors: readonly string[],
+): { readonly color: string; readonly from: number; readonly to: number }[] {
+  const [start, end] = PLAYER_BAND;
+  const part = (100 - (end - start)) / colors.length;
+  return colors.flatMap((color, at) => {
+    const [from, to] = [at * part, (at + 1) * part];
+    return [
+      { color, from, to: Math.min(to, start) },
+      { color, from: Math.max(from, start) + end - start, to: to + end - start },
+    ].filter((band) => band.from < band.to);
+  });
+}
+
+/** The colors of the bar beside a move in a list: those of its types around the player's. */
 export function styleOf(player: string | undefined, colors: readonly string[] = []): CSSProperties {
-  const part = 75 / colors.length;
-  const stops = colors.map((color, at) => `${cssOf(color)} ${at * part}% ${(at + 1) * part}%`);
+  const bands = [
+    ...bandsOf(colors).map(({ color, from, to }) => ({ css: cssOf(color), from, to })),
+    { css: 'var(--mover, transparent)', from: PLAYER_BAND[0], to: PLAYER_BAND[1] },
+  ].sort((one, other) => one.from - other.from);
   return {
     '--mover': player,
-    ...(stops.length > 0 && { '--types': stops.join(', ') }),
+    ...(colors.length > 0 && {
+      '--types': bands.map(({ css, from, to }) => `${css} ${from}% ${to}%`).join(', '),
+    }),
   } as CSSProperties;
 }
 
