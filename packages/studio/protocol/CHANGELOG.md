@@ -1,5 +1,14 @@
 # @boardgame-studio/studio-protocol
 
+## 0.1.0-next.45
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @boardgame-studio/core-engine@0.1.0-next.45
+  - @boardgame-studio/renderer-protocol@0.1.0-next.45
+  - @boardgame-studio/sdk@0.1.0-next.45
+
 ## 0.1.0-next.44
 
 ### Patch Changes
