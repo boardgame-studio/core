@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { TimelineEntry } from '../src/panels/timeline.js';
 import {
+  bandsOf,
   colorAt,
   colorMoves,
   parseColors,
@@ -46,12 +47,18 @@ describe('the colors of types', () => {
     ]);
   });
 
-  it('share the bar of a move', () => {
+  it('share the bar of a move, with the player in the middle', () => {
+    expect(styleOf('red', ['pick-1'])).toEqual({
+      '--mover': 'red',
+      '--types': 'var(--pick-1) 0% 40%, var(--mover, transparent) 40% 60%, var(--pick-1) 60% 100%',
+    });
     expect(styleOf('red', ['pick-1', '#ff1919'])).toEqual({
       '--mover': 'red',
-      '--types': 'var(--pick-1) 0% 37.5%, #ff1919 37.5% 75%',
+      '--types': 'var(--pick-1) 0% 40%, var(--mover, transparent) 40% 60%, #ff1919 60% 100%',
     });
     expect(styleOf('red')).toEqual({ '--mover': 'red' });
+    const thirds = bandsOf(['pick-1', 'pick-2', 'pick-3']);
+    expect(thirds.map(({ color }) => color)).toEqual(['pick-1', 'pick-2', 'pick-2', 'pick-3']);
   });
 
   it('come from a wheel, with white in the middle', () => {
