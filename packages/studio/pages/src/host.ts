@@ -8,8 +8,19 @@ export interface HostRecording {
   readonly version: string;
   /** The file of the match. */
   readonly file: unknown;
+  /** Asks the agent of the program about it, at the move on the screen. */
+  readonly onAsk?: (move: number) => void;
   /** The designer has left the replay, or plays on from one of its moves. */
   readonly onEnd: (isPlaying: boolean) => void;
+}
+
+/** A match in a file that the designer wants to talk about with an agent. */
+export interface AskedMatch {
+  readonly kind: 'save' | 'playtest';
+  readonly version: string;
+  readonly name: string;
+  /** The move on the screen, when the match is open. */
+  readonly move?: number;
 }
 
 /** The matches of simulations, as a second view of the page Replays. */
@@ -40,6 +51,8 @@ export interface StudioHost {
   readonly recording?: HostRecording | undefined;
   /** Without it, the page Replays has only the matches that people played. */
   readonly simulations?: HostSimulations;
+  /** Opens an agent that helps with the game. Without it, no match has a button for that. */
+  readonly askAgent?: (match: AskedMatch) => void;
   /** Opens a website from a guide of the game. Without it, a link opens another tab. */
   readonly openWebsite?: (url: string) => void;
   /**

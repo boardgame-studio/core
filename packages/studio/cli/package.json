@@ -18,7 +18,8 @@
     "dist",
     "!dist/.tsbuildinfo",
     "pages",
-    "template"
+    "template",
+    "guides"
   ],
   "dependencies": {
     "@anthropic-ai/sdk": "1.23.0",

@@ -1,5 +1,5 @@
 import type { GameManifest } from '@boardgame-studio/sdk';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useGameApi } from '../api/client.js';
 import { useHost } from '../host.js';
 import { parseMarkdown, type Block, type Inline } from './markdown.js';
@@ -79,11 +79,28 @@ export function GuideDrawer({ index, onClose }: { index: number; onClose: () => 
   );
 }
 
-type AssetUrl = (asset: string) => string;
+/** Shows a text in Markdown as a guide of the game looks, for pages of the host. It has no images. */
+export function GuideText({ text }: { text: string }) {
+  const blocks = useMemo(() => parseMarkdown(text), [text]);
+  return blocks.map((block, at) => <BlockView key={at} block={block} getAssetUrl={null} />);
+}
+
+/** Gives the address of an image, or `null` where there are none. */
+type AssetUrl = ((asset: string) => string) | null;
 
 function BlockView({ block, getAssetUrl }: { block: Block; getAssetUrl: AssetUrl }) {
   const inline = (content: readonly Inline[]) => renderInline(content, getAssetUrl);
+  const below = (blocks: readonly Block[]) =>
+    blocks.map((child, at) => <BlockView key={at} block={child} getAssetUrl={getAssetUrl} />);
   switch (block.kind) {
+    case 'code':
+      return (
+        <pre tabIndex={0}>
+          <code>{block.text}</code>
+        </pre>
+      );
+    case 'quote':
+      return <blockquote>{below(block.children)}</blockquote>;
     case 'heading': {
       const Heading = `h${Math.min(block.level + 1, 5)}` as 'h2' | 'h3' | 'h4' | 'h5';
       return <Heading>{inline(block.content)}</Heading>;
@@ -91,7 +108,12 @@ function BlockView({ block, getAssetUrl }: { block: Block; getAssetUrl: AssetUrl
     case 'paragraph':
       return <p>{inline(block.content)}</p>;
     case 'list': {
-      const items = block.items.map((item, at) => <li key={at}>{inline(item)}</li>);
+      const items = block.items.map(({ content, children }, at) => (
+        <li key={at}>
+          {inline(content)}
+          {below(children)}
+        </li>
+      ));
       return block.ordered ? <ol>{items}</ol> : <ul>{items}</ul>;
     }
     case 'table':
@@ -132,7 +154,11 @@ function renderInline(content: readonly Inline[], getAssetUrl: AssetUrl): ReactN
       case 'code':
         return <code key={at}>{part.text}</code>;
       case 'image':
-        return <img key={at} src={getAssetUrl(part.asset)} alt={part.alt} />;
+        return getAssetUrl === null ? (
+          part.alt
+        ) : (
+          <img key={at} src={getAssetUrl(part.asset)} alt={part.alt} />
+        );
       case 'link':
         return /^https?:\/\//.test(part.href) ? (
           <Website key={at} url={part.href}>

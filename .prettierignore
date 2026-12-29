@@ -4,3 +4,4 @@ coverage/
 pnpm-lock.yaml
 packages/studio/cli/pages/
 packages/studio/cli/template/
+packages/studio/cli/guides/

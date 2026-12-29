@@ -1,4 +1,4 @@
-import { LogOut, Pause, Play, RotateCcw, Undo2 } from 'lucide-react';
+import { LogOut, Pause, Play, RotateCcw, Sparkles, Undo2 } from 'lucide-react';
 import type { GameInfo, MatchReport, MatchSettings } from '@boardgame-studio/studio-protocol';
 import { SCREENS } from './game/screens.js';
 import { AboutMatch } from './panels/about-match.js';
@@ -12,6 +12,8 @@ export interface MatchControls {
   readonly undo?: () => void;
   readonly setPaused?: (isPaused: boolean) => void;
   readonly restart?: () => void;
+  /** Opens an agent, to talk about the match at this move. */
+  readonly askAgent?: () => void;
   /** Leaves the match, or closes the replay. */
   readonly leave: () => void;
   /** Keeps the picture of one player. With `null`, it follows the turns. */
@@ -74,6 +76,15 @@ export function Toolbar({
           name="Restart"
           isCollapsed={isCollapsed}
           onClick={controls.restart}
+        />
+      )}
+      {controls.askAgent && (
+        <ToolButton
+          icon={Sparkles}
+          name="Ask the agent"
+          isCollapsed={isCollapsed}
+          hint="Opens the AI Design Agent with this match"
+          onClick={controls.askAgent}
         />
       )}
       <ToolButton

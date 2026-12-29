@@ -2311,6 +2311,11 @@ ul.values {
   transform: rotate(90deg);
 }
 
+.saves .ask {
+  display: inline-flex;
+  align-items: center;
+}
+
 .saves .numbers {
   flex-basis: 100%;
   padding: 4px 0 14px 30px;
@@ -2922,6 +2927,21 @@ ul.values {
   text-align: left;
   vertical-align: top;
   border-bottom: 1px solid var(--line);
+}
+
+.guide-text pre {
+  padding: 10px 12px;
+  overflow-x: auto;
+  font-size: 13px;
+  background: var(--raised);
+  border-radius: 8px;
+}
+
+.guide-text blockquote {
+  padding-left: 12px;
+  margin: 12px 0;
+  color: var(--quiet);
+  border-left: 3px solid var(--line);
 }
 
 .guide-text img {
