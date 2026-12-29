@@ -1,3 +1,4 @@
+export { checkPhone } from './phone.js';
 export {
   checkRenderer,
   checkTerminalRenderer,

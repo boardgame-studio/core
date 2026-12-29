@@ -160,6 +160,7 @@ A client can also be an npm package, installed with `pnpm add`. Then list the cl
 
 - **Draw from the view.** Keep no state of the game besides the newest update. A new update replaces an animation that still runs.
 - **Offer only the moves in `actions`.** The rules decide what is legal, so the client does not repeat them.
+- **Scroll by itself.** The host gives the client an element of a fixed size, which can be as small as a phone, and cuts off what is larger. So the outermost element of a client in HTML has `height: 100%` and `overflow: auto`, unless everything always fits.
 - **Report each update as shown** when its animations end, also when it shows nothing new.
 - **Show refusals and the result.** A refusal is safe to show to the player who sent the move.
 - **Work with the keys and a screen reader.** [ACCESSIBILITY.md](ACCESSIBILITY.md) lists what a client must do.
@@ -189,6 +190,15 @@ expect(await harness.nextCommand()).toEqual({ type: 'PLACE_MARK', cell: 4 });
 ````
 
 `startTerminalRenderer` does the same for a terminal client: `type(line)` types a line, and `output` holds what the client wrote. `checkRenderer` and `checkTerminalRenderer` run the checks of the protocol for a list of updates: every update is reported as shown, and the client survives a refused move and a jump back. `checkRenderer` also shows the last update with events again without them, and fails when the text of the picture differs. Announcements for screen readers (`aria-live`) may differ.
+
+`checkPhone` checks that a client in HTML fits a phone of 360 × 640 pixels: nothing goes over the side, scrolling reaches every text and button, and each button is at least 44 × 44 pixels. Give it views with much on the table, such as from late in a match, and one with the result:
+
+```js
+await page.viewport(360, 640);
+await checkPhone(renderer, [{ playerId: 'ana', view, actions }]);
+```
+
+Setting only the size of the page does not test a phone: `startRenderer` draws in an element of 1000 × 700, unless the test gives it another one.
 
 Updates can come from a match that was saved in the Studio. `getPlayerUpdates` of `@boardgame-studio/core-testkit` turns a saved match into the updates that one player gets, revision by revision. So a client can be tested with real matches, message by message:
 
