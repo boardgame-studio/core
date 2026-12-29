@@ -1,5 +1,17 @@
 # @boardgame-studio/studio-project
 
+## 0.1.0-next.46
+
+### Minor Changes
+
+- [#245](https://github.com/boardgame-studio/core/pull/245) [`b086751`](https://github.com/boardgame-studio/core/commit/b0867517736bfc4ec97f2ae97909d46b5d3706dd) Thanks [@maleksandar](https://github.com/maleksandar)! - - **AI:** `claude-sonnet-5-6` is the default model, and the settings say what an Opus model costs in comparison. A model that you chose stays.
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @boardgame-studio/sdk@0.1.0-next.46
+  - @boardgame-studio/studio-protocol@0.1.0-next.46
+
 ## 0.1.0-next.45
 
 ### Patch Changes

@@ -1,5 +1,9 @@
 # @boardgame-studio/plugin-playcanvas
 
+## 0.1.0-next.46
+
+No changes in this release.
+
 ## 0.1.0-next.45
 
 No changes in this release.

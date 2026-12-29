@@ -1,5 +1,26 @@
 # @boardgame-studio/studio-cli
 
+## 0.1.0-next.46
+
+### Minor Changes
+
+- [#246](https://github.com/boardgame-studio/core/pull/246) [`6b1ac67`](https://github.com/boardgame-studio/core/commit/6b1ac67a0096d024f16ea8497e5884da6504dd12) Thanks [@maleksandar](https://github.com/maleksandar)! - - **Tests:** `checkPhone` checks that a client in HTML fits a small phone: nothing goes over the side, scrolling reaches everything, and buttons are large enough to tap.
+  - **New games:** the table of the example scrolls when it is higher than its place, and has this test.
+
+- [#245](https://github.com/boardgame-studio/core/pull/245) [`b086751`](https://github.com/boardgame-studio/core/commit/b0867517736bfc4ec97f2ae97909d46b5d3706dd) Thanks [@maleksandar](https://github.com/maleksandar)! - - **AI:** `claude-sonnet-5-6` is the default model, and the settings say what an Opus model costs in comparison. A model that you chose stays.
+
+### Patch Changes
+
+- Updated dependencies [[`b086751`](https://github.com/boardgame-studio/core/commit/b0867517736bfc4ec97f2ae97909d46b5d3706dd)]:
+  - @boardgame-studio/studio-project@0.1.0-next.46
+  - @boardgame-studio/core-engine@0.1.0-next.46
+  - @boardgame-studio/renderer-protocol@0.1.0-next.46
+  - @boardgame-studio/runtime-batch@0.1.0-next.46
+  - @boardgame-studio/runtime-headless@0.1.0-next.46
+  - @boardgame-studio/runtime-local@0.1.0-next.46
+  - @boardgame-studio/sdk@0.1.0-next.46
+  - @boardgame-studio/studio-protocol@0.1.0-next.46
+
 ## 0.1.0-next.45
 
 ### Minor Changes

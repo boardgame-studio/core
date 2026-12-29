@@ -1,5 +1,17 @@
 # @boardgame-studio/renderer-testkit
 
+## 0.1.0-next.46
+
+### Minor Changes
+
+- [#246](https://github.com/boardgame-studio/core/pull/246) [`6b1ac67`](https://github.com/boardgame-studio/core/commit/6b1ac67a0096d024f16ea8497e5884da6504dd12) Thanks [@maleksandar](https://github.com/maleksandar)! - - **Tests:** `checkPhone` checks that a client in HTML fits a small phone: nothing goes over the side, scrolling reaches everything, and buttons are large enough to tap.
+  - **New games:** the table of the example scrolls when it is higher than its place, and has this test.
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @boardgame-studio/renderer-protocol@0.1.0-next.46
+
 ## 0.1.0-next.45
 
 ### Patch Changes
