@@ -2,7 +2,7 @@ import type { GameInfo } from '@boardgame-studio/studio-protocol';
 import { useId, useState } from 'react';
 import { MatchList } from './match-list.js';
 import { OpenFile } from './open-file.js';
-import { useMatches } from './use-matches.js';
+import { useMatches, type KeptMatch } from './use-matches.js';
 import { useHost, type HostSimulations } from '../host.js';
 import { Select } from '../select.js';
 
@@ -22,7 +22,8 @@ export function Replays({
   version: number;
   /** Why the last match could not open, or `null`. */
   refusal: string | null;
-  onWatch: (file: unknown) => void;
+  /** `match` is not there for a file from another place. */
+  onWatch: (file: unknown, match?: KeptMatch) => void;
 }) {
   const id = useId();
   const { simulations } = useHost();
@@ -81,14 +82,20 @@ export function Replays({
               bots={bots}
               action="Watch"
               onOpen={(match) => {
-                open(match, onWatch);
+                open(match, (file) => {
+                  onWatch(file, match);
+                });
               }}
               onDelete={remove}
               measure={measure}
             />
           </div>
           <div className="card">
-            <OpenFile onOpen={onWatch} />
+            <OpenFile
+              onOpen={(file) => {
+                onWatch(file);
+              }}
+            />
           </div>
         </>
       )}

@@ -10,7 +10,7 @@ import { DEFAULT_SCREEN, SCREENS } from './game/screens.js';
 import { GuideButtons, GuideDrawer } from './guides/guide-drawer.js';
 import { BuildSelect, useBuildChoice } from './builds.js';
 import { BackLink, Header } from './header.js';
-import { GameInfoContext, useHost } from './host.js';
+import { GameInfoContext, useHost, type AskedMatch } from './host.js';
 import { MatchTools } from './match-tools.js';
 import { Messages } from './messages.js';
 import { EndScreen } from './panels/end-screen.js';
@@ -27,7 +27,7 @@ import { SoundButton } from './sound/sound-button.js';
 
 /** The game is in the middle, and the tools are at the side. */
 export function App({ connection }: { connection: GameConnection }) {
-  const { bar, menu, page, gamesLink, section, recording } = useHost();
+  const { bar, menu, page, gamesLink, section, recording, askAgent } = useHost();
   const { chosen } = useBuildChoice();
   const { project, error } = useProject();
   const state = useSyncExternalStore(connection.subscribe, connection.getState);
@@ -43,6 +43,8 @@ export function App({ connection }: { connection: GameConnection }) {
     isFromReplays.current = false;
     if (connection.getState().match?.replay) connection.leave();
   }, [section, isCovered, connection]);
+  /** The file of the match that is open as a replay. Without one, it came from elsewhere. */
+  const [watched, setWatched] = useState<AskedMatch | null>(null);
   useRecording(connection, recording);
   const analytics = useAnalytics(state.analysis !== null);
   const [screen, setScreen] = useState(DEFAULT_SCREEN);
@@ -89,8 +91,9 @@ export function App({ connection }: { connection: GameConnection }) {
     const { settings: next, saved } = readMatchFile(game, file);
     play(next, saved, playtest);
   };
-  const watch = (file: unknown) => {
+  const watch = (file: unknown, from: AskedMatch | null = null) => {
     if (!game) return;
+    setWatched(from);
     const { settings: next, saved } = readMatchFile(game, file);
     connection.watch(next, saved);
   };
@@ -99,9 +102,9 @@ export function App({ connection }: { connection: GameConnection }) {
       bots={game.bots}
       version={written}
       refusal={section === 'replays' ? refusal : null}
-      onWatch={(file) => {
+      onWatch={(file, from) => {
         isFromReplays.current = section === 'replays';
-        watch(file);
+        watch(file, from);
       }}
     />
   );
@@ -110,12 +113,34 @@ export function App({ connection }: { connection: GameConnection }) {
   const listsReplays = section === 'replays' && !replay && !isOpening;
   const covering = page ?? (listsReplays ? replays : undefined);
   const hasCover = isCovered || listsReplays;
+  // The first move makes the file of a playtest.
+  const playing: AskedMatch | null =
+    state.playtest && match && match.revision > 0
+      ? { kind: 'playtest', version: state.playtest.version, name: state.playtest.name }
+      : null;
+  const asked = replay ? watched : playing;
+  const askAboutMatch = () => {
+    if (!match) return undefined;
+    const move = match.revision;
+    const { onAsk } = recording ?? {};
+    if (onAsk)
+      return () => {
+        onAsk(move);
+      };
+    if (!askAgent || !asked || recording) return undefined;
+    const { kind, version, name } = asked;
+    return () => {
+      askAgent({ kind, version, name, move });
+    };
+  };
+  const ask = askAboutMatch();
   /** Shows a move in a replay. A running match first becomes a replay. */
   const openMove = (revision: number) => {
     if (replay || !settings || !match) {
       connection.showRevision(revision);
       return;
     }
+    setWatched(playing);
     connection.watch(settings, match.saved, revision);
   };
 
@@ -186,6 +211,7 @@ export function App({ connection }: { connection: GameConnection }) {
               connection.leave();
             }}
             onReplay={() => {
+              setWatched(playing);
               connection.watch(settings, match.saved);
             }}
             onClose={() => {
@@ -250,6 +276,7 @@ export function App({ connection }: { connection: GameConnection }) {
               if (settings.tutorial) connection.start(settings);
               else play(settings);
             },
+            ...(ask && { askAgent: ask }),
             leave: () => {
               connection.leave();
             },
@@ -276,7 +303,9 @@ export function App({ connection }: { connection: GameConnection }) {
                 settings={settings}
                 match={match}
                 onLoad={load}
-                onWatch={watch}
+                onWatch={(file) => {
+                  watch(file);
+                }}
               />
             )
           }

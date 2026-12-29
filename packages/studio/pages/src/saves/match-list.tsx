@@ -1,6 +1,7 @@
 import type { GameInfo, MatchNumbers } from '@boardgame-studio/studio-protocol';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Sparkles } from 'lucide-react';
 import { useId, useState } from 'react';
+import { useHost } from '../host.js';
 import { DeleteButton } from './delete-button.js';
 import { NumbersTable } from './numbers-table.js';
 import type { KeptMatch } from './use-matches.js';
@@ -41,7 +42,8 @@ function Row({
   onDelete,
   measure,
 }: Omit<Parameters<typeof MatchList>[0], 'matches'> & { match: KeptMatch }) {
-  const { kind, name, savedAt, seats, winners } = match;
+  const { kind, version, name, savedAt, seats, winners } = match;
+  const { askAgent } = useHost();
   const id = useId();
   const [isOpen, setOpen] = useState(false);
   const [numbers, setNumbers] = useState<MatchNumbers | null>(null);
@@ -83,6 +85,19 @@ function Row({
       >
         {action}
       </button>
+      {askAgent && (
+        <button
+          type="button"
+          className="ask"
+          aria-label={`Ask the agent about ${name}`}
+          title="Ask the agent about it"
+          onClick={() => {
+            askAgent({ kind, version, name });
+          }}
+        >
+          <Sparkles aria-hidden size={16} />
+        </button>
+      )}
       <DeleteButton
         name={name}
         onDelete={() => {
