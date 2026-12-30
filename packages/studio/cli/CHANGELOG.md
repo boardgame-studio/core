@@ -1,5 +1,23 @@
 # @boardgame-studio/studio-cli
 
+## 0.1.0-next.47
+
+### Patch Changes
+
+- [#251](https://github.com/boardgame-studio/core/pull/251) [`b2f71e4`](https://github.com/boardgame-studio/core/commit/b2f71e4033b0bddd890848bcaf783f39ec628b5a) Thanks [@maleksandar](https://github.com/maleksandar)! - The menu of a game stays folded or open on every page, and has no line above the AI. A result of a simulation can have a name. A disabled button can say why in a tooltip. A game loads behind a moving bar. The list of games says players, tags, version and the newest build. New games have an `AGENTS.md` for any coding agent. The AI Design Agent is now AIDA.
+
+  Buttons, tags and controls have more color. The menu keeps its state on every page, its list of projects has a search, and a project opens on the page that was shown.
+
+- Updated dependencies [[`b2f71e4`](https://github.com/boardgame-studio/core/commit/b2f71e4033b0bddd890848bcaf783f39ec628b5a)]:
+  - @boardgame-studio/studio-protocol@0.1.0-next.47
+  - @boardgame-studio/studio-project@0.1.0-next.47
+  - @boardgame-studio/core-engine@0.1.0-next.47
+  - @boardgame-studio/renderer-protocol@0.1.0-next.47
+  - @boardgame-studio/runtime-batch@0.1.0-next.47
+  - @boardgame-studio/runtime-headless@0.1.0-next.47
+  - @boardgame-studio/runtime-local@0.1.0-next.47
+  - @boardgame-studio/sdk@0.1.0-next.47
+
 ## 0.1.0-next.46
 
 ### Minor Changes
