@@ -257,7 +257,7 @@ function snapshot(
 /** The revision that a player's command with this ID made, or `null` when there is none. */
 function findCommand(session: AnySession, playerId: PlayerId, commandId: string): number | null {
   const entry = session.history.find(
-    (item) => item.kind === 'command' && item.playerId === playerId && item.commandId === commandId,
+    (item) => item.kind !== 'timeout' && item.playerId === playerId && item.commandId === commandId,
   );
   return entry?.revision ?? null;
 }

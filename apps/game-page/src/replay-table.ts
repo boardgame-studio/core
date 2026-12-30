@@ -4,11 +4,13 @@ import {
   analyzeSteps,
   getEntryEvents,
   getPlayerUpdate,
+  getValidRevisions,
   getViewers,
   MoveLog,
   replayMatch,
   SightFinder,
   viewOf,
+  withoutUndone,
   type MatchAnalysis,
   type Replay,
 } from '@boardgame-studio/core-engine';
@@ -40,7 +42,13 @@ export function prepareReplay(
   { game }: Pick<MatchTableOptions, 'game'>,
   message: ReplayMessage,
 ): PreparedReplay {
-  return { message, replay: replayMatch(game, message.saved) };
+  // Only the moves that count.
+  const saved = withoutUndone(message.saved);
+  const revision =
+    saved === message.saved
+      ? message.revision
+      : getValidRevisions(message.saved.history).findLastIndex((own) => own <= message.revision);
+  return { message: { ...message, saved, revision }, replay: replayMatch(game, saved) };
 }
 
 export async function openReplayTable(

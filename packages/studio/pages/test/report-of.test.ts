@@ -25,16 +25,16 @@ async function record(last?: number) {
 
 describe('the report of a recorded match', () => {
   it('shows one revision of a replay, and the one before', async () => {
-    const report = reportOf(await record(), { revision: 2, viewer: 'p2', isReplay: true });
+    const report = reportOf(await record(), { revision: 1, viewer: 'p2', isReplay: true });
+    // The move that was undone does not count, so the replay ends with the one before.
     expect(report).toMatchObject({
-      revision: 2,
-      before: { revision: 1 },
+      revision: 1,
+      before: { revision: 0 },
       viewer: 'p2',
       undoableSteps: 0,
-      replay: { lastRevision: 3, difference: null },
+      replay: { lastRevision: 1, difference: null },
     });
-    // An undo has no line in the log.
-    expect(report.log.map(({ revision }) => revision)).toEqual([1, 2]);
+    expect(report.log.map(({ revision }) => revision)).toEqual([1]);
     expect(
       reportOf(await record(), { revision: 0, viewer: 'p1', isReplay: true }).before,
     ).toBeNull();

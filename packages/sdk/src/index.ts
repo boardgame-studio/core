@@ -47,6 +47,9 @@ export {
   type GameEvent,
   type SetupContext,
   type SpectatorRules,
+  TAKE_BACK,
+  type Move,
+  type TakeBack,
 } from './game-definition.js';
 export {
   createGrid,

@@ -16,6 +16,7 @@ import {
   replayMatch,
   restoreSession,
   SightFinder,
+  withoutUndone,
   type EventSight,
   type MoveLogEntry,
   type ReplayDifference,
@@ -117,7 +118,9 @@ export async function recordInSandbox(
     }
     const { match, names = {}, last } = parsed.data;
     const game = gameOf(modules);
-    const { saved, refusedAt } = await saveOf(modules, match);
+    const { saved: played, refusedAt } = await saveOf(modules, match);
+    // To watch a match again, only the moves that count matter.
+    const saved = last === undefined ? withoutUndone(played as SavedMatch) : played;
     const { steps, warnings, difference } = replayMatch(game, saved);
     const kept = saved as SavedMatch;
     const { players } = kept;

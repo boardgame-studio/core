@@ -1,6 +1,7 @@
 import {
   PlatformError,
   SPECTATOR_ID,
+  TAKE_BACK,
   type GameCommand,
   type GameDefinition,
   type GameEvent,
@@ -8,10 +9,10 @@ import {
   type PlayerId,
   type TimeLimit,
 } from '@boardgame-studio/sdk';
-import { applyCommand, applyTimeout, Lock, type CommandError } from './apply-command.js';
+import { applyCommand, applyTimeout, Lock, refuse, type CommandError } from './apply-command.js';
 import { seal } from './data.js';
-import { getValidRevisions, type HistoryEntry } from './history.js';
-import { createPosition, type Position } from './position.js';
+import { getEntryEvents, getValidRevisions, type HistoryEntry } from './history.js';
+import { callGame, createPosition, type Position } from './position.js';
 import {
   eventsOf,
   getPlayerUpdate,
@@ -143,10 +144,11 @@ export class GameSession<
     this.#position = position;
     this.#history = [...history];
     for (const entry of history) {
-      if (entry.kind === 'command' && entry.commandId !== undefined) {
-        const { playerId, commandId, revision, events } = entry;
-        this.#outcomes.set(outcomeKey(playerId, commandId), { ok: true, revision, events });
-      }
+      if (entry.kind === 'timeout') continue;
+      const { playerId, commandId, revision } = entry;
+      if (playerId === undefined || commandId === undefined) continue;
+      const events = getEntryEvents(entry);
+      this.#outcomes.set(outcomeKey(playerId, commandId), { ok: true, revision, events });
     }
   }
 
@@ -260,12 +262,29 @@ export class GameSession<
           `Cannot undo ${steps} commands, because ${available} can be undone.`,
         );
       }
-      const to = getValidRevisions(this.#history).at(-1 - steps) ?? 0;
-      this.#position = this.#calculatePosition(to);
-      const revision = this.revision + 1;
-      this.#history.push(Object.freeze({ kind: 'undo', revision, to }));
-      return revision;
+      return this.#goBack(getValidRevisions(this.#history).at(-1 - steps) ?? 0);
     });
+  }
+
+  /** Makes an earlier revision valid again, and returns the new one. */
+  #goBack(to: number, by: { readonly playerId?: PlayerId; readonly commandId?: string } = {}) {
+    this.#position = this.#calculatePosition(to);
+    const revision = this.revision + 1;
+    this.#history.push(Object.freeze({ kind: 'undo', revision, to, ...by }));
+    return revision;
+  }
+
+  /**
+   * Whether the player can send `TAKE_BACK` now: the last command that counts is their own, the match
+   * goes on, and the game says with `canTakeBack` that this command gave them no new information.
+   */
+  canTakeBack(playerId: PlayerId): boolean {
+    if (!this.#game.canTakeBack || this.result !== null) return false;
+    const last = this.#history[(getValidRevisions(this.#history).at(-1) ?? 0) - 1];
+    if (last?.kind !== 'command' || last.playerId !== playerId) return false;
+    const { command, events } = last;
+    const move = { command, events, playerId };
+    return callGame(this.#game.id, 'canTakeBack', () => this.#game.canTakeBack?.(move) ?? false);
   }
 
   /** Plays the match again, checks that it is still the same, and returns an earlier position. */
@@ -303,6 +322,13 @@ export class GameSession<
         },
       };
     }
+    if (this.#game.canTakeBack && isTakeBack(input)) {
+      if (!this.canTakeBack(playerId)) {
+        return refuse('NOTHING_TO_TAKE_BACK', 'You cannot take back your last move.');
+      }
+      const to = getValidRevisions(this.#history).at(-2) ?? 0;
+      return { ok: true, revision: this.#goBack(to, { playerId, ...id }), events: [] };
+    }
     const applied = applyCommand(this.#game, this.players, this.#position, playerId, input);
     if (!applied.ok) return applied;
 
@@ -330,7 +356,8 @@ export class GameSession<
   /**
    * Lists the commands that the player can send now.
    *
-   * The list is empty for a player who is not active, and for a game that does not list commands.
+   * The list is empty for a player who is not active, and for a game that does not list commands. It
+   * never has `TAKE_BACK`, so that a bot does not go back and forth.
    */
   getAvailableActions(playerId: PlayerId): readonly Command[] {
     const view = this.getPlayerView(playerId);
@@ -351,13 +378,18 @@ export class GameSession<
     const { revision, state, activePlayers, result } = this;
     const last = this.#history.at(-1);
     const commandId =
-      last?.kind === 'command' && last.playerId === playerId ? (last.commandId ?? null) : null;
-    return getPlayerUpdate(
+      last && last.kind !== 'timeout' && last.playerId === playerId
+        ? (last.commandId ?? null)
+        : null;
+    const update = getPlayerUpdate(
       this.#game,
       { revision, state, activePlayers, result, events },
       playerId,
       { commandId, ...options },
     );
+    if (options?.canAct === false || !this.canTakeBack(playerId)) return update;
+    // The session answers it, so the type of the game's commands does not have it.
+    return { ...update, actions: [...update.actions, TAKE_BACK as GameCommand as Command] };
   }
 
   /** Returns the match as plain JSON data, with all secrets. See `restoreSession`. */
@@ -375,6 +407,9 @@ export class GameSession<
     }
   }
 }
+
+const isTakeBack = (input: unknown): boolean =>
+  typeof input === 'object' && input !== null && 'type' in input && input.type === TAKE_BACK.type;
 
 /** The key includes the player, so that nobody can read the outcome of someone else's command. */
 function outcomeKey(playerId: PlayerId, commandId: string): string {
