@@ -1,5 +1,16 @@
 # @boardgame-studio/studio-pages
 
+## 0.1.0-next.48
+
+### Patch Changes
+
+- [#253](https://github.com/boardgame-studio/core/pull/253) [`10f6508`](https://github.com/boardgame-studio/core/commit/10f65086dae5c54c724f28e2769f977ef0eb6668) Thanks [@maleksandar](https://github.com/maleksandar)! - The site and the Studio share the card, the row and the cover of a project, the tools above a list, and the page Analytics. Tags stay in one line, with a limit. A select keeps a long text in one line. The list of projects in the menu always has a search, and shows covers. A saved match and a key go only after a question in a dialog.
+- Updated dependencies []:
+  - @boardgame-studio/core-engine@0.1.0-next.48
+  - @boardgame-studio/runtime-batch@0.1.0-next.48
+  - @boardgame-studio/sdk@0.1.0-next.48
+  - @boardgame-studio/studio-protocol@0.1.0-next.48
+
 ## 0.1.0-next.47
 
 ### Patch Changes
