@@ -52,7 +52,7 @@ const CARDS: Record<Brand, readonly [ReactNode, ReactNode, ReactNode]> = {
  */
 export function Logo({
   brand,
-  size = 28,
+  size = 36,
   isLoading = false,
   isPlain = false,
 }: {
