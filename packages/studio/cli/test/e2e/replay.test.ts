@@ -200,7 +200,7 @@ export default defineMetrics<{ board: (string | null)[] }, unknown>([
     expect(await second.getAttribute('aria-pressed')).toBe('true');
 
     // In a narrow window, everything is in the tabs of one panel below the game.
-    await page.setViewportSize({ width: 390, height: 844 });
+    await page.setViewportSize({ width: 700, height: 844 });
     const tab = (name: string) => page.getByRole('tab', { name, exact: true });
     await tab('Moves').waitFor();
     expect(await page.getByRole('separator').count()).toBe(1);
@@ -216,6 +216,17 @@ export default defineMetrics<{ board: (string | null)[] }, unknown>([
     await bar.getByText('Revision 3 of 3').waitFor();
     await tab('Options').click();
     await page.getByRole('combobox', { name: 'Renderer' }).waitFor();
+    // A phone has only the controls.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await tab('Options').waitFor({ state: 'detached' });
+    expect(await page.getByRole('tab').count()).toBe(0);
+    expect(await page.getByRole('separator').count()).toBe(0);
+    await bar.getByRole('button', { name: 'Back' }).click();
+    await bar.getByText('Revision 2 of 3').waitFor();
+    const tools = page.getByRole('complementary', { name: 'Tools' });
+    expect((await tools.boundingBox())?.height).toBeLessThan(110);
+    expect(await tools.evaluate((one) => one.scrollWidth <= one.clientWidth)).toBe(true);
+    await page.getByRole('button', { name: 'Close replay' }).waitFor();
     // With more room, the options are over the tabs again.
     await page.setViewportSize({ width: 1280, height: 800 });
     await tab('Options').waitFor({ state: 'detached' });

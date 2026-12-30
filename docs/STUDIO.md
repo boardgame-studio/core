@@ -252,6 +252,8 @@ The bar above the match shows the players in the order of their seats, and marks
 
 The tools beside a match start as a narrow bar of icons, so that the game has the room. The first icon opens them, and they stay open until the match closes. Drag their border to change their size, which the Studio remembers. Drag it past a point, or double-click it, and only the icons are left again.
 
+A phone has one bar below the match instead: undo, pause, restart and leave, or the controls of a replay. The other tools are for a bigger screen.
+
 The Studio keeps each playtest as it goes on, from the first move, in `.bgs/<version>/playtests`. To keep one position under a name, use the tab **Saves** during the match. Below the form for a new playtest, **Continue a match** lists what has no end yet: playtests that you left, and saved positions. **Replays** lists all of them, also the finished ones and those of one build, to watch them again. A playtest waits while you watch a replay, and goes on when you close it.
 
 When the game has a [tutorial](GAME_SDK.md#a-tutorial), **Learn to play** starts it, with you in the first seat and bots in the others. What you read is above the game, unless the client of the game shows it itself. Undo, saves and replays work as in any match.

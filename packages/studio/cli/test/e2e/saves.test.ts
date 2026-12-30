@@ -215,6 +215,35 @@ describe('saves and undo', () => {
     expect((await tools.boundingBox())?.height).toBeCloseTo(400, -1);
   });
 
+  it('leave only the commands of the match on a phone', async () => {
+    const folder = createFolder();
+    copyGame('tic-tac-toe', folder);
+    const { page } = await open(await startStudio(folder));
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole('button', { name: 'Start the playtest' }).press('Enter');
+    const tools = page.getByRole('complementary', { name: 'Tools' });
+    const commands = tools.getByRole('button');
+    await tools.getByRole('button', { name: 'Leave match' }).waitFor();
+    expect(await commands.evaluateAll((all) => all.map((one) => one.ariaLabel))).toEqual([
+      'Undo',
+      'Pause',
+      'Restart',
+      'Leave match',
+    ]);
+    expect((await tools.boundingBox())?.height).toBeLessThan(60);
+    // Sideways, they are beside the game. Only a touch screen is a phone there.
+    const session = await page.context().newCDPSession(page);
+    await session.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+    await session.send('Emulation.setEmitTouchEventsForMouse', {
+      enabled: true,
+      configuration: 'mobile',
+    });
+    await page.setViewportSize({ width: 844, height: 390 });
+    await expect.poll(async () => (await tools.boundingBox())?.width).toBeLessThan(60);
+    expect(await page.getByRole('tab').count()).toBe(0);
+    expect(await commands.count()).toBe(4);
+  });
+
   it('let computer players wait', async () => {
     const folder = createFolder();
     copyGame('tic-tac-toe', folder);

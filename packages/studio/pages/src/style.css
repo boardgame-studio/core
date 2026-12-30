@@ -2670,6 +2670,50 @@ ul.values {
   border-left: 1px solid var(--line);
 }
 
+/* On a phone, only the commands of the match, or the controls of a replay. */
+.phone-bar {
+  z-index: 5;
+  grid-area: drawer;
+  width: 100%;
+  min-width: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  container: drawer / inline-size;
+}
+
+.phone-bar > aside {
+  display: flex;
+  align-items: start;
+}
+
+.phone-bar .replay {
+  height: auto;
+  min-width: 0;
+}
+
+.phone-bar .toolbar {
+  flex: none;
+  flex-wrap: nowrap;
+  gap: 4px;
+  margin-left: auto;
+  padding: 6px;
+}
+
+/* Sideways, a phone has more room beside the game than below it. A slider needs the width. */
+@media (min-width: 601px) {
+  .phone-bar:not(:has(.replay)) {
+    grid-area: side;
+    width: auto;
+    border-top: 0;
+    border-left: 1px solid var(--line);
+    container: none;
+  }
+
+  .phone-bar:not(:has(.replay)) .toolbar {
+    flex-direction: column;
+  }
+}
+
 .match-options {
   display: flex;
   flex-wrap: wrap;
