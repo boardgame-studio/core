@@ -15,10 +15,9 @@ function show(view: 'board' | 'list') {
   const onOpen = vi.fn<() => void>();
   const onRemove = vi.fn<() => void>();
   root.render(
-    createElement(
-      ProjectGrid,
-      { view },
-      createElement(ProjectCard, {
+    createElement(ProjectGrid, {
+      view,
+      children: createElement(ProjectCard, {
         view,
         title: 'Harbor',
         link: (content, className) =>
@@ -27,7 +26,7 @@ function show(view: 'board' | 'list') {
         tags: ['cards', 'bluffing', 'trading', 'economy'],
         actions: createElement('button', { type: 'button', onClick: onRemove }, 'Remove'),
       }),
-    ),
+    }),
   );
   return { place, onOpen, onRemove };
 }
