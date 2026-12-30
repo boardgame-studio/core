@@ -9,8 +9,10 @@ export { createCamera, type CameraControl, type CameraOptions, type Pose } from 
 export {
   CHUNKS,
   createPaint,
+  createSea,
   createWater,
   type PaintOptions,
+  type SeaOptions,
   type WaterOptions,
 } from './materials.js';
 export { loadModel, type Model } from './models.js';
