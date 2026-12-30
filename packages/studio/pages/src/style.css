@@ -330,6 +330,8 @@ textarea {
   z-index: 5;
   grid-area: menu;
   container: menu / inline-size;
+  /* Else a wide page beside it would make it narrower. */
+  flex: none;
   width: var(--chosen-width, 236px);
   max-width: 40vw;
   min-height: 0;
@@ -485,22 +487,42 @@ textarea {
   height: 18px;
 }
 
-/* Something goes on in a page. */
+/* Something runs in a page: the light of `.running`, above the background of the item. */
+.menu .has-light::after {
+  position: absolute;
+  inset: 0;
+  padding: 2px;
+  pointer-events: none;
+  content: '';
+  background: conic-gradient(
+    from var(--running-angle),
+    var(--line) 55%,
+    var(--tone, var(--ink)) 85%,
+    var(--line)
+  );
+  border-radius: inherit;
+  mask:
+    linear-gradient(var(--ink) 0 0) content-box exclude,
+    linear-gradient(var(--ink) 0 0);
+  animation: turn-light 2.4s linear infinite;
+}
+
+/* Something waits in a page. The dot takes no place, so that nothing moves when it comes. */
+.menu .item {
+  position: relative;
+}
+
 .menu .note {
-  flex: none;
+  position: absolute;
+  top: calc(50% - 4px);
+  right: 12px;
   width: 8px;
   height: 8px;
-  margin-left: auto;
   background: var(--ink);
   border-radius: 50%;
 }
 
-.menu.collapsed .item {
-  position: relative;
-}
-
 .menu.collapsed .note {
-  position: absolute;
   top: 6px;
   right: 6px;
 }

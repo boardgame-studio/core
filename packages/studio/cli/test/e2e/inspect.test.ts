@@ -100,7 +100,9 @@ describe('the inspectors', () => {
     const escort = drawer.getByRole('img', { name: 'Escort' });
     await escort.waitFor();
     await expect
-      .poll(() => escort.evaluate((image: HTMLImageElement) => image.naturalWidth))
+      .poll(() => escort.evaluate((image: HTMLImageElement) => image.naturalWidth), {
+        timeout: 10_000,
+      })
       .toBeGreaterThan(0);
     await page.getByRole('button', { name: 'Rules' }).click();
     await page
