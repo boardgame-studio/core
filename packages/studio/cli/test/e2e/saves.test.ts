@@ -75,7 +75,7 @@ describe('saves and undo', () => {
 
     await page.getByRole('tab', { name: 'Saves' }).click();
     await page.getByRole('button', { name: 'Delete Center taken' }).click();
-    await page.getByRole('button', { name: 'Really delete Center taken' }).click();
+    await page.getByRole('button', { name: 'Delete it' }).click();
     await page.getByText('There are no saved matches.').waitFor();
   });
 
@@ -116,7 +116,8 @@ describe('saves and undo', () => {
 
     const { page } = await open(await startStudio(folder));
     const replays = page.getByRole('region', { name: 'Replays' });
-    const row = replays.getByRole('button', { expanded: false });
+    // The other one asks before it deletes the match.
+    const row = replays.getByRole('button', { expanded: false }).first();
     await row.click();
     const count = report.matches[0]?.commands ?? 0;
     await replays.getByText(`${count} turns`, { exact: true }).waitFor();
@@ -299,7 +300,7 @@ describe('saves and undo', () => {
     await page.getByRole('region', { name: 'Replay', exact: true }).waitFor();
     await page.getByRole('button', { name: 'Close replay' }).click();
     await replays.getByRole('button', { name: /^Delete/ }).click();
-    await replays.getByRole('button', { name: /^Really delete/ }).click();
+    await page.getByRole('button', { name: 'Delete it' }).click();
     await replays.getByText(/^None yet/).waitFor();
   });
 

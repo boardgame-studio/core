@@ -1,22 +1,16 @@
-import { useState } from 'react';
+import { ConfirmButton } from '../confirm-button.js';
 
-/** Deletes something with the second click. */
+/** Deletes a match after a question. */
 export function DeleteButton({ name, onDelete }: { name: string; onDelete: () => void }) {
-  const [isSure, setSure] = useState(false);
   return (
-    <button
-      type="button"
-      className="danger"
-      aria-label={isSure ? `Really delete ${name}` : `Delete ${name}`}
-      onBlur={() => {
-        setSure(false);
-      }}
-      onClick={() => {
-        setSure(!isSure);
-        if (isSure) onDelete();
-      }}
+    <ConfirmButton
+      label={`Delete ${name}`}
+      title="Delete this match?"
+      text={`${name} is deleted from this computer. This cannot be undone.`}
+      action="Delete it"
+      onConfirm={onDelete}
     >
-      {isSure ? 'Really delete?' : 'Delete'}
-    </button>
+      Delete
+    </ConfirmButton>
   );
 }
