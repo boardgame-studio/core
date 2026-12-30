@@ -1,5 +1,19 @@
 # @boardgame-studio/runtime-batch
 
+## 0.1.0-next.52
+
+### Minor Changes
+
+- [#267](https://github.com/boardgame-studio/core/pull/267) [`4fab10f`](https://github.com/boardgame-studio/core/commit/4fab10fe000aee13d24ab96f2f8b7b6d52cab5c1) Thanks [@maleksandar](https://github.com/maleksandar)! - A game can let players take back their own last command with `canTakeBack`, and a replay shows only the moves that count.
+
+### Patch Changes
+
+- Updated dependencies [[`4fab10f`](https://github.com/boardgame-studio/core/commit/4fab10fe000aee13d24ab96f2f8b7b6d52cab5c1)]:
+  - @boardgame-studio/sdk@0.1.0-next.52
+  - @boardgame-studio/core-engine@0.1.0-next.52
+  - @boardgame-studio/runtime-sandbox@0.1.0-next.52
+  - @boardgame-studio/runtime-headless@0.1.0-next.52
+
 ## 0.1.0-next.51
 
 ### Patch Changes
