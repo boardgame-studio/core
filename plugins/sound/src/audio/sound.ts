@@ -19,6 +19,11 @@ export interface SoundOptions<Name extends string> {
   readonly moments?: Moments;
   /** The first track, as the ID of an asset. Without it, there is no music until `setMusic`. */
   readonly music?: string;
+  /**
+   * A sound of the place that never ends, such as the sea or a tavern, as the ID of an asset. It
+   * loops beside the music, and follows the volume of the effects.
+   */
+  readonly ambience?: string;
 }
 
 /** The sound of a match. It says nothing that the picture does not, as a player can turn it off. */
@@ -32,6 +37,8 @@ export interface Sound<Name extends string> {
   readonly follow: (session: Pick<RendererSession, 'onMessage'>) => void;
   /** Changes the track, as the ID of an asset. With `null`, the music fades out. */
   readonly setMusic: (id: string | null, volume?: number) => void;
+  /** Changes the sound of the place, as the ID of an asset. With `null`, it fades out. */
+  readonly setAmbience: (id: string | null, volume?: number) => void;
   /** Ends all sound. Call it from `stop` of the renderer. */
   readonly stop: () => void;
 }
@@ -56,6 +63,8 @@ interface Engine {
   readonly music: GainNode;
   readonly duck: GainNode;
   readonly player: Music;
+  /** The sound of the place. */
+  readonly place: Music;
   /** The files of the effects, by their asset IDs. */
   readonly buffers: Map<string, { readonly buffer: AudioBuffer; readonly start: number }>;
 }
@@ -66,7 +75,7 @@ interface Engine {
  */
 export function createSound<Name extends string>(
   host: Host,
-  { effects, moments = {}, music }: SoundOptions<Name>,
+  { effects, moments = {}, music, ambience }: SoundOptions<Name>,
 ): Sound<Name> {
   const table = new Map<string, ReturnType<typeof toEffect>>();
   for (const [name, input] of Object.entries<EffectInput | undefined>(effects)) {
@@ -81,6 +90,10 @@ export function createSound<Name extends string>(
   const removers: (() => void)[] = [];
   let track: { readonly id: string | null; readonly volume: number } = {
     id: music ?? null,
+    volume: 1,
+  };
+  let place: { readonly id: string | null; readonly volume: number } = {
+    id: ambience ?? null,
     volume: 1,
   };
   let engine: Engine | null = null;
@@ -110,12 +123,14 @@ export function createSound<Name extends string>(
       music: musicGain,
       duck,
       player: new Music(context, duck, findUrl, report),
+      place: new Music(context, effectsGain, findUrl, report),
       buffers: new Map(),
     };
     for (const id of new Set([...table.values()].flatMap(({ files }) => files))) {
       void load(started, id);
     }
     started.player.choose(track.id, track.volume);
+    started.place.choose(place.id, place.volume);
     return started;
   };
 
@@ -140,11 +155,12 @@ export function createSound<Name extends string>(
     const { volumes } = host.sound;
     if (!engine && volumes.effects === 0 && volumes.music === 0) return;
     engine ??= start();
-    const { context, effects: effectsGain, music: musicGain, player } = engine;
+    const { context, effects: effectsGain, music: musicGain, player, place: around } = engine;
     // A sudden change would click.
     effectsGain.gain.setTargetAtTime(toGain(volumes.effects), context.currentTime, 0.02);
     musicGain.gain.setTargetAtTime(toGain(volumes.music), context.currentTime, 0.02);
     player.setPaused(document.hidden || volumes.music === 0);
+    around.setPaused(document.hidden || volumes.effects === 0);
     // Before the first tap, the browser waits with it.
     const change = document.hidden ? context.suspend() : context.resume();
     // It fails when the match ends while the browser still waits.
@@ -235,10 +251,15 @@ export function createSound<Name extends string>(
       track = { id, volume };
       engine?.player.choose(id, volume);
     },
+    setAmbience: (id, volume = 1) => {
+      place = { id, volume };
+      engine?.place.choose(id, volume);
+    },
     stop: () => {
       isStopped = true;
       for (const remove of removers) remove();
       engine?.player.stop();
+      engine?.place.stop();
       void engine?.context.close();
       engine = null;
     },

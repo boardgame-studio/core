@@ -52,7 +52,7 @@ my-cards/
   "id": "my-cards",
   "name": "My cards",
   "description": "Cards for my games.",
-  "platform": "^0.1.0-next.50",
+  "platform": "^0.1.0-next.51",
   "levels": ["core", "dom"],
   "assets": "assets"
 }
@@ -91,8 +91,8 @@ The core of a game may import only `core`. A client may also import the level of
     "./dom": "./src/dom/index.ts"
   },
   "peerDependencies": {
-    "@boardgame-studio/sdk": "^0.1.0-next.50",
-    "@boardgame-studio/renderer-kit-dom": "^0.1.0-next.50"
+    "@boardgame-studio/sdk": "^0.1.0-next.51",
+    "@boardgame-studio/renderer-kit-dom": "^0.1.0-next.51"
   },
   "peerDependenciesMeta": {
     "@boardgame-studio/renderer-kit-dom": { "optional": true }
@@ -185,16 +185,16 @@ Test each board of a game with `findBoardProblems`, so that a mistake in the dat
 
 `@boardgame-studio/plugin-playcanvas` is for clients in 3D with [PlayCanvas](https://playcanvas.com). It has the parts that every table in 3D needs, and no table: the game shapes its own things and decides where they are. Install `playcanvas` beside it, in the version that its `peerDependencies` name.
 
-| Part                         | What it gives                                                                                                                                                                                                                      |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `createStage`                | A canvas with a sun, soft shadows, light from the sky, and an overlay for things that lie in front of the picture, measured in CSS pixels. It follows the size of its element, and lowers its quality on a device that is too slow |
-| `createCamera`               | Drag, pinch, wheel and keys, with limits, flights, and taps told apart from drags                                                                                                                                                  |
-| `stage.motion`               | Movements that follow the animation speed of the host. They end at once on a hidden page, or when the player prefers less motion, so `reportShown` never waits for a picture that nobody sees                                      |
-| `Shaper`                     | Builds one mesh from many simple shapes with colors in the vertices. A tile with thirty trees is one draw call                                                                                                                     |
-| `createPaint`, `createWater` | Materials for these meshes, with wind, and water that flows and falls                                                                                                                                                              |
-| `loadModel`                  | Loads a `.glb` file from the assets of the game, with its animations                                                                                                                                                               |
-| `pick`, `hitLevel`           | What is under the pointer, without asking the graphics card                                                                                                                                                                        |
-| `createAccessLayer`          | Invisible buttons over the canvas for the keyboard and screen readers                                                                                                                                                              |
+| Part                                      | What it gives                                                                                                                                                                                                                      |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createStage`                             | A canvas with a sun, soft shadows, light from the sky, and an overlay for things that lie in front of the picture, measured in CSS pixels. It follows the size of its element, and lowers its quality on a device that is too slow |
+| `createCamera`                            | Drag, pinch, wheel and keys, with limits, flights, and taps told apart from drags                                                                                                                                                  |
+| `stage.motion`                            | Movements that follow the animation speed of the host. They end at once on a hidden page, or when the player prefers less motion, so `reportShown` never waits for a picture that nobody sees                                      |
+| `Shaper`                                  | Builds one mesh from many simple shapes with colors in the vertices. A tile with thirty trees is one draw call                                                                                                                     |
+| `createPaint`, `createWater`, `createSea` | Materials for these meshes, with wind, water that flows and falls, and an open sea with foam at its coasts                                                                                                                         |
+| `loadModel`                               | Loads a `.glb` file from the assets of the game, with its animations                                                                                                                                                               |
+| `pick`, `hitLevel`                        | What is under the pointer, without asking the graphics card                                                                                                                                                                        |
+| `createAccessLayer`                       | Invisible buttons over the canvas for the keyboard and screen readers                                                                                                                                                              |
 
 ```js
 import {
@@ -248,6 +248,7 @@ sound.follow(session);
 - An effect that `isImportant` makes the music quieter while it plays.
 - `sound.play('CARD_PLAYED')` plays an effect at another time, such as when the card lands. Leave its name out of the events of the game then, or it plays twice.
 - `sound.setMusic('music/end')` fades to another track, and `sound.setMusic(null)` to silence.
+- `ambience: 'sounds/sea'` is a sound of the place that loops beside the music. It follows the volume of the effects, and `sound.setAmbience` changes it.
 - Call `sound.stop()` when the renderer stops.
 
 `@boardgame-studio/plugin-tabletop-sounds` has ready sounds by [Kenney](https://kenney.nl), free for any project. List it in `plugins` of `game.json` too, and use its sounds in the same table, beside your own:

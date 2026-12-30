@@ -234,3 +234,21 @@ it('says once which sound is missing, and plays the others', async () => {
   update({ events: [taken] });
   expect(notices).toHaveLength(1);
 });
+
+it('plays the sound of the place beside the music, with the volume of the effects', async () => {
+  const play = vi.spyOn(HTMLMediaElement.prototype, 'play');
+  const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause');
+  const { control, tap, sound } = open(
+    { music: 'song', ambience: 'sea' },
+    { assets: { song: tone(0.5), sea: tone(0.5) } },
+  );
+  await tap();
+  expect(new Set(play.mock.contexts).size).toBe(2);
+  control.set({ effects: 1, music: 0 });
+  const [music] = play.mock.contexts;
+  expect(pause.mock.contexts).toContain(music);
+  pause.mockClear();
+  control.set({ effects: 0, music: 0 });
+  expect(new Set(pause.mock.contexts).size).toBe(2);
+  sound.setAmbience(null);
+});

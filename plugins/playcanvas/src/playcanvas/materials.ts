@@ -151,3 +151,72 @@ export function createWater(
   material.update();
   return material;
 }
+
+/**
+ * Open water. The `u` of its mesh says how far a corner is from land: 0 at the coast, and 1 where
+ * the water is deep. Foam runs to the coast, and small crests come and go outside.
+ */
+const SEA_COLOR = `
+uniform float uStageTime;
+uniform vec3 uShallow;
+uniform vec3 uDeep;
+uniform vec3 uFoam;
+float seaHash(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+float seaNoise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(seaHash(i), seaHash(i + vec2(1.0, 0.0)), f.x), mix(seaHash(i + vec2(0.0, 1.0)), seaHash(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+void getAlbedo() {
+	vec2 p = vPositionW.xz;
+	float t = uStageTime;
+	float shore = vUv0.x;
+	float wide = seaNoise(p * 0.32 + vec2(t * 0.03, 0.0)) * 0.6 + seaNoise(p * 0.85 - vec2(0.0, t * 0.05)) * 0.4;
+	float fine = seaNoise(p * vec2(2.2, 4.6) + vec2(t * 0.22, t * 0.1));
+	vec3 body = mix(uShallow, uDeep, smoothstep(0.04, 0.8, shore + (wide - 0.5) * 0.3));
+	body *= 0.9 + 0.2 * wide;
+	float near = 1.0 - smoothstep(0.0, 0.5, shore);
+	float run = fract(shore * 4.2 + t * 0.13 + wide * 0.8);
+	float band = smoothstep(0.0, 0.1, run) * (1.0 - smoothstep(0.12, 0.34, run));
+	float foam = band * near * 0.75 + (1.0 - smoothstep(0.02, 0.075, shore + (fine - 0.5) * 0.06));
+	float size = fwidth(p.x) + fwidth(p.y);
+	float crest = smoothstep(0.8, 0.86, fine) * smoothstep(0.55, 0.72, wide) * (1.0 - smoothstep(0.03, 0.16, size));
+	dAlbedo = mix(body, uFoam, clamp(max(foam, crest * 0.38), 0.0, 1.0));
+}
+`;
+const SEA_NORMAL = `
+void getNormal() {
+	vec2 p = vPositionW.xz;
+	float t = uStageTimeN;
+	float calm = 1.0 - smoothstep(0.03, 0.2, fwidth(p.x) + fwidth(p.y));
+	vec2 wave = vec2(sin(p.x * 1.9 + p.y * 0.8 + t * 1.1) + sin(p.y * 2.7 - t * 0.9 + p.x), cos(p.y * 1.6 - p.x * 1.2 + t) + sin(p.x * 2.9 + t * 1.3)) * 0.035;
+	wave += vec2(sin(p.x * 7.3 + p.y * 5.1 + t * 2.3), cos(p.y * 8.1 - p.x * 4.3 + t * 2.0)) * 0.045 * calm;
+	dNormalW = normalize(dVertexNormalW + vec3(wave.x, 0.0, wave.y));
+}
+`;
+
+export interface SeaOptions extends Omit<WaterOptions, 'opacity'> {
+  readonly foam?: Paint;
+}
+
+export function createSea(
+  device: pc.GraphicsDevice,
+  { shallow, deep, foam = '#f3fbfa' }: SeaOptions,
+): pc.StandardMaterial {
+  const material = createWater(device, { shallow, deep, opacity: 1 });
+  material.blendType = pc.BLEND_NONE;
+  material.gloss = 0.8;
+  material.specularityFactor = 0.7;
+  const chunks = material.getShaderChunks(pc.SHADERLANGUAGE_GLSL);
+  chunks.set('diffusePS', SEA_COLOR);
+  chunks.set('normalMapPS', `uniform float uStageTimeN;\n${SEA_NORMAL}`);
+  material.setParameter(
+    'uFoam',
+    toRgb(foam).map((part) => part ** 2.2),
+  );
+  material.update();
+  return material;
+}
