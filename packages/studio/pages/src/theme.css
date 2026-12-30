@@ -109,6 +109,169 @@
   }
 }
 
+/* The logos (`ui/logo.tsx`): three cards behind each other, in colors of what the place is for. */
+.logo {
+  --gap: var(--logo-gap, var(--page));
+
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+  flex: none;
+}
+
+.logo-games {
+  --card-1: var(--play);
+  --card-2: var(--learn);
+  --card-3: var(--share-ink);
+}
+
+.logo-studio {
+  --card-1: var(--make);
+  --card-2: var(--test);
+  --card-3: var(--ai);
+}
+
+.logo svg {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.logo svg:nth-child(2) {
+  z-index: 2;
+  transform: translate(7.8%, -7.8%);
+}
+
+.logo svg:nth-child(3) {
+  z-index: 1;
+  transform: translate(15.6%, -15.6%);
+}
+
+.logo-card {
+  fill: var(--card-1);
+  stroke: var(--gap);
+  stroke-width: 5px;
+  paint-order: stroke;
+}
+
+.logo svg:nth-child(2) .logo-card {
+  fill: var(--card-2);
+}
+
+.logo svg:nth-child(3) .logo-card {
+  fill: var(--card-3);
+}
+
+.logo-symbol {
+  fill: var(--gap);
+}
+
+.logo-line {
+  fill: none;
+  stroke: var(--gap);
+  stroke-width: 5.9px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.logo.is-plain {
+  --card-1: var(--ink);
+  --card-2: var(--quiet);
+  --card-3: var(--edge);
+}
+
+/* Each card makes the same way, a third of it apart. */
+.logo.is-loading svg {
+  animation: logo-shuffle 3.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.logo.is-loading svg:nth-child(2) {
+  animation-delay: -2.4s;
+}
+
+.logo.is-loading svg:nth-child(3) {
+  animation-delay: -1.2s;
+}
+
+/* Without color, the light belongs to the place in front, not to a card. */
+.logo.is-plain.is-loading .logo-card {
+  animation: logo-light 3.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.logo.is-plain.is-loading svg:nth-child(2) .logo-card {
+  animation-delay: -2.4s;
+}
+
+.logo.is-plain.is-loading svg:nth-child(3) .logo-card {
+  animation-delay: -1.2s;
+}
+
+@keyframes logo-shuffle {
+  0%,
+  16.67% {
+    z-index: 9;
+    transform: translate(0, 0);
+  }
+
+  24.67% {
+    z-index: 9;
+    transform: translate(24%, 3%) rotate(8deg);
+  }
+
+  24.83% {
+    z-index: 0;
+    transform: translate(24%, 3%) rotate(8deg);
+  }
+
+  33.33%,
+  50% {
+    z-index: 1;
+    transform: translate(15.6%, -15.6%);
+  }
+
+  66.67%,
+  83.33% {
+    z-index: 2;
+    transform: translate(7.8%, -7.8%);
+  }
+
+  100% {
+    z-index: 3;
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes logo-light {
+  0%,
+  20% {
+    fill: var(--card-1);
+  }
+
+  33.33%,
+  50% {
+    fill: var(--card-3);
+  }
+
+  66.67%,
+  83.33% {
+    fill: var(--card-2);
+  }
+
+  100% {
+    fill: var(--card-1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo.is-loading svg,
+  .logo.is-plain.is-loading .logo-card {
+    animation: none;
+  }
+}
+
 /* A game on its way (`ui/loading-game.tsx`). */
 .loading-game {
   display: grid;
@@ -124,23 +287,6 @@
   text-align: center;
   background: var(--page);
   animation: loading-appear 0.25s 0.2s both;
-}
-
-.loading-game rect {
-  fill: var(--quiet);
-  animation: loading-piece 1.6s ease-in-out infinite;
-}
-
-.loading-game rect:nth-child(2) {
-  animation-delay: 0.2s;
-}
-
-.loading-game rect:nth-child(3) {
-  animation-delay: 0.4s;
-}
-
-.loading-game rect:nth-child(4) {
-  animation-delay: 0.6s;
 }
 
 .loading-bar {
@@ -168,16 +314,6 @@
   }
 }
 
-@keyframes loading-piece {
-  30% {
-    fill: var(--ink);
-  }
-
-  60% {
-    fill: var(--quiet);
-  }
-}
-
 @keyframes loading-bar {
   from {
     transform: translateX(-100%) scaleX(0.5);
@@ -190,10 +326,6 @@
 
 /* The bar still shows that something goes on, by its light. */
 @media (prefers-reduced-motion: reduce) {
-  .loading-game rect {
-    animation: none;
-  }
-
   .loading-bar::after {
     transform: none;
     animation: loading-light 2s ease-in-out infinite alternate;
