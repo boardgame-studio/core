@@ -82,7 +82,8 @@
   initial-value: 0deg;
 }
 
-@keyframes running {
+/* No keyword of `animation`, such as `running`: as a name, it would be read as the keyword. */
+@keyframes turn-light {
   to {
     --running-angle: 360deg;
   }
@@ -99,7 +100,7 @@
         var(--line)
       )
       border-box;
-  animation: running 2.4s linear infinite;
+  animation: turn-light 2.4s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

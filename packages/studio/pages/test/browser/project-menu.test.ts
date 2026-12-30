@@ -8,7 +8,14 @@ import { ShownMatchContext, type KeptPanel } from '../../src/side-panel.js';
 
 const PAGES: readonly MenuPage[] = [
   { id: 'code', title: 'Code', icon: Code, tone: 'make', note: 'Not saved' },
-  { id: 'playtest', title: 'Playtest', icon: Play, tone: 'play' },
+  {
+    id: 'playtest',
+    title: 'Playtest',
+    icon: Play,
+    tone: 'play',
+    note: 'A simulation runs',
+    isRunning: true,
+  },
 ];
 
 interface Options {
@@ -20,13 +27,18 @@ interface Options {
 
 const GAMES = ['Oware', 'Hearts', 'Tablić', 'Chess', 'Pig'];
 
-/** Shows it on a page with only the style of the tools, as on the website. */
+/** Shows it on a page with only the theme and the style of the tools, as on the website. */
 async function show(options: Options = {}) {
   const { width = 1200, games = GAMES, ...props } = options;
   await page.viewport(width, 700);
   localStorage.clear();
   const style = document.createElement('style');
-  style.textContent = await commands.readFile('packages/studio/pages/dist/tools.css');
+  const [theme, tools] = await Promise.all([
+    commands.readFile('packages/studio/pages/src/theme.css'),
+    commands.readFile('packages/studio/pages/dist/tools.css'),
+  ]);
+  // The fonts are not needed here.
+  style.textContent = theme.replace(/@import [^;]+;/g, '') + tools;
   document.head.append(style);
   const place = document.createElement('div');
   place.className = 'studio-tools';
@@ -99,6 +111,38 @@ it('leads to the pages, and shows the open one', async () => {
     .toHaveAccessibleDescription('Not saved');
   await playtest.click();
   expect(onOpen).toHaveBeenCalledExactlyOnceWith('playtest');
+});
+
+it('has a light that turns around a page where something runs', async () => {
+  await show();
+  await expect.element(playtest).toHaveAccessibleDescription('A simulation runs');
+  const element = playtest.element();
+  expect(element.querySelector('.note')).toBeNull();
+  const angle = () => getComputedStyle(element, '::after').getPropertyValue('--running-angle');
+  const before = angle();
+  await expect.poll(angle).not.toBe(before);
+});
+
+it('keeps its width, whatever is beside it and whatever goes on in a page', async () => {
+  await show();
+  await expect.element(playtest).toBeVisible();
+  const menu = playtest.element().closest('.menu');
+  const place = document.querySelector<HTMLElement>('.studio-tools');
+  if (!menu || !place) throw new Error('There is no menu.');
+  // As the page of a project on the website.
+  place.style.display = 'flex';
+  const wide = document.createElement('main');
+  wide.style.minWidth = '0';
+  place.append(wide);
+  const measure = () => menu.getBoundingClientRect().width;
+  const before = measure();
+  wide.textContent = 'A long line of a report. '.repeat(100);
+  expect(measure()).toBe(before);
+  const name = page.getByText('Code').element();
+  const left = name.getBoundingClientRect();
+  document.querySelector('.menu .note')?.remove();
+  expect(name.getBoundingClientRect().width).toBe(left.width);
+  expect(measure()).toBe(before);
 });
 
 it('folds to icons that keep their names, and remembers it', async () => {

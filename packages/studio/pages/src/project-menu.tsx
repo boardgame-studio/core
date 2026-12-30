@@ -27,8 +27,10 @@ export interface MenuPage {
   readonly icon: LucideIcon;
   /** What the page is for, as the color of its icon. */
   readonly tone?: Tone;
-  /** Something goes on there. A dot shows it, and a screen reader reads it. */
+  /** What waits there. A dot shows it, and a screen reader reads it. */
   readonly note?: string | undefined;
+  /** Something runs there, as `note` says. A light goes around the item, instead of the dot. */
+  readonly isRunning?: boolean;
   /** It is not there yet. */
   readonly isSoon?: boolean;
 }
@@ -226,12 +228,12 @@ function Pages({
   return (
     <nav aria-label={`Pages of ${title}`}>
       {pages.map((page) => {
-        const { id, title: name, icon: Icon, tone, note, isSoon = false } = page;
+        const { id, title: name, icon: Icon, tone, note, isRunning = false, isSoon = false } = page;
         const isShown = id === shown;
         return (
           <Slot.Root
             key={id}
-            className="item"
+            className={isRunning ? 'item has-light' : 'item'}
             aria-label={isCollapsed ? name : undefined}
             aria-description={note}
             title={isCollapsed ? name : undefined}
@@ -245,7 +247,9 @@ function Pages({
                 <Icon aria-hidden />
                 <span className="name">{name}</span>
                 {isSoon && <span className="soon">Soon</span>}
-                {note !== undefined && <span aria-hidden className="note" title={note} />}
+                {note !== undefined && !isRunning && (
+                  <span aria-hidden className="note" title={note} />
+                )}
               </>,
             )}
           </Slot.Root>
