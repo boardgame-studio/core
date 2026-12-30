@@ -1,5 +1,16 @@
 # @boardgame-studio/studio-pages
 
+## 0.1.0-next.50
+
+### Patch Changes
+
+- [#259](https://github.com/boardgame-studio/core/pull/259) [`e85168a`](https://github.com/boardgame-studio/core/commit/e85168a69ca559938f333958c4d336d312fa9e26) Thanks [@maleksandar](https://github.com/maleksandar)! - The logo in the top bar is bigger: 36 px instead of 28.
+- Updated dependencies []:
+  - @boardgame-studio/core-engine@0.1.0-next.50
+  - @boardgame-studio/runtime-batch@0.1.0-next.50
+  - @boardgame-studio/sdk@0.1.0-next.50
+  - @boardgame-studio/studio-protocol@0.1.0-next.50
+
 ## 0.1.0-next.49
 
 ### Patch Changes
