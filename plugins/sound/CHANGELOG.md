@@ -1,5 +1,16 @@
 # @boardgame-studio/plugin-sound
 
+## 0.1.0-next.51
+
+### Minor Changes
+
+- [#264](https://github.com/boardgame-studio/core/pull/264) [`d2774d5`](https://github.com/boardgame-studio/core/commit/d2774d5334ea47cbef39011e62a81168992031b3) Thanks [@maleksandar](https://github.com/maleksandar)! - `ambience` of `createSound` plays a sound of the place, such as the sea, beside the music. `createSea` of the PlayCanvas plugin is open water with foam at its coasts.
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @boardgame-studio/renderer-protocol@0.1.0-next.51
+
 ## 0.1.0-next.50
 
 ### Patch Changes
