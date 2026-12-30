@@ -1,6 +1,7 @@
 import type { GameInfo, MatchSettings } from '@boardgame-studio/studio-protocol';
 import type { SaveKey } from '../api/client.js';
 import { UnfinishedMatches } from '../saves/unfinished-matches.js';
+import { LoadingGame } from '../ui/loading-game.js';
 import { MatchSetup } from './match-setup.js';
 import { createTutorialSettings } from './settings.js';
 
@@ -54,7 +55,7 @@ export function Playtest({
           onStart={onStart}
         />
       ) : (
-        <p role="status">Loading the game…</p>
+        <LoadingGame label="Loading the game…" />
       )}
       {game && <UnfinishedMatches bots={game.bots} version={written} onContinue={onContinue} />}
       {lessons && (

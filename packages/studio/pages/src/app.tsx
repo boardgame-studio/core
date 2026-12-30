@@ -22,7 +22,7 @@ import { readMatchFile } from './saves/match-file.js';
 import { Replays } from './saves/replays.js';
 import { SavePanel } from './saves/save-panel.js';
 import { Playtest } from './setup/playtest.js';
-import { ShownMatchContext } from './side-panel.js';
+import { LoadingGame } from './ui/loading-game.js';
 import { SoundButton } from './sound/sound-button.js';
 
 /** The game is in the middle, and the tools are at the side. */
@@ -68,10 +68,14 @@ export function App({ connection }: { connection: GameConnection }) {
         {menu}
         {isCovered && <main className="page">{page}</main>}
         <main className="stage" inert={isCovered}>
-          <div className="notice">
-            <p role={error === null ? 'status' : 'alert'}>{error ?? 'Opening the game…'}</p>
-            {error !== null && chosen !== null && <BuildSelect />}
-          </div>
+          {error === null ? (
+            <LoadingGame label="Opening the game…" />
+          ) : (
+            <div className="notice">
+              <p role="alert">{error}</p>
+              {chosen !== null && <BuildSelect />}
+            </div>
+          )}
         </main>
       </div>
     );
@@ -176,7 +180,7 @@ export function App({ connection }: { connection: GameConnection }) {
   return (
     <div className="studio">
       {isMatchShown ? header : (bar ?? header)}
-      <ShownMatchContext value={isMatchShown ? settings : null}>{menu}</ShownMatchContext>
+      {menu}
       <Messages
         state={state}
         projectProblem={project.problem ?? error ?? keepProblem}
@@ -221,16 +225,8 @@ export function App({ connection }: { connection: GameConnection }) {
         )}
         {!settings && (
           <div className="cover">
-            {isReturning && (
-              <div className="notice">
-                <p role="status">Back to the playtest…</p>
-              </div>
-            )}
-            {isOpening && (
-              <div className="notice">
-                <p role="status">Opening the match…</p>
-              </div>
-            )}
+            {isReturning && <LoadingGame label="Back to the playtest…" />}
+            {isOpening && <LoadingGame label="Opening the match…" />}
             {!isReturning && (!recording || refusal !== null) && (game ?? !failure) && (
               <Playtest
                 name={project.manifest.name}

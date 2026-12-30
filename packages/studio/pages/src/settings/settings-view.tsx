@@ -32,7 +32,7 @@ export function SettingsView({
   children,
 }: {
   api: SettingsApi;
-  /** Is a page of a game then, and leaves out what only concerns the Studio in a browser. */
+  /** In a window of the app, which has the title. It leaves out what only concerns a browser. */
   inApp?: boolean;
   /** Without it, a link to a website opens another tab. */
   openWebsite?: (url: string) => void;
@@ -94,7 +94,7 @@ export function SettingsView({
 
   return (
     <div className="settings-page">
-      {inApp ? <h2>Settings</h2> : <h1>Settings</h1>}
+      {!inApp && <h1>Settings</h1>}
       {error !== null && (
         <pre role="alert" className="problem">
           {error}

@@ -38,7 +38,7 @@ describe('the published packages', () => {
     },
   );
 
-  it('bring the guides for designers, for the AI Design Agent of the Studio', () => {
+  it('bring the guides for designers, for AIDA in the Studio', () => {
     const cli = 'packages/studio/cli';
     expect(read(`${cli}/package.json`).files).toContain('guides');
     for (const name of ['GAME_SDK.md', 'CLIENTS.md', 'PLUGINS.md', 'ACCESSIBILITY.md']) {

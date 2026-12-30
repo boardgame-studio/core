@@ -1,6 +1,7 @@
 import { existsSync, globSync } from 'node:fs';
 import path from 'node:path';
 import type { GameEntry } from '@boardgame-studio/studio-protocol';
+import { listBuilds } from './builds.js';
 import { isBundle, readBundle } from './bundle.js';
 import { MANIFEST, readProject, readWrittenManifest } from './read-project.js';
 
@@ -25,18 +26,36 @@ export function findGames(folder: string): string[] {
 
 /** Describes a game for the list, also when it has a problem. */
 export function describeGame(folder: string, id: string): GameEntry {
-  let name: string | null = null;
-  let description: string | null = null;
+  let entry: GameEntry = {
+    id,
+    folder,
+    name: null,
+    description: null,
+    tags: [],
+    version: null,
+    players: null,
+    builtAt: null,
+    problem: null,
+  };
   try {
     if (isBundle(folder)) {
-      ({ name, description } = readBundle(folder).manifest);
-      return { id, folder, name, description, problem: null };
+      const { name, description, tags, version = null, players } = readBundle(folder).manifest;
+      return { ...entry, name, description, tags, version, players };
     }
-    ({ name, description } = readWrittenManifest(folder));
+    const { name, description, tags, version = null } = readWrittenManifest(folder);
+    const [newest] = listBuilds(folder);
+    entry = {
+      ...entry,
+      name,
+      description,
+      tags,
+      version,
+      players: newest?.players ?? null,
+      builtAt: newest?.builtAt ?? null,
+    };
     readProject(folder);
-    return { id, folder, name, description, problem: null };
+    return entry;
   } catch (error) {
-    const problem = error instanceof Error ? error.message : String(error);
-    return { id, folder, name, description, problem };
+    return { ...entry, problem: error instanceof Error ? error.message : String(error) };
   }
 }

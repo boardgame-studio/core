@@ -37,6 +37,8 @@ export {
   type JobStatus,
   type MatchInfo,
   type MatchNumbers,
+  renameSchema,
+  titleSchema,
   type SimulationInfo,
   type SimulationResult,
   type LibraryFolder,

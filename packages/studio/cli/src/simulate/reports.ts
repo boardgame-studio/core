@@ -1,7 +1,14 @@
-import { rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import path from 'node:path';
 import { parseReport, type SimulationReport } from '@boardgame-studio/runtime-batch';
+import { z } from '@boardgame-studio/sdk';
 import { Problem } from '@boardgame-studio/studio-project';
-import { nameOfTime, saveNameSchema, type SaveInfo } from '@boardgame-studio/studio-protocol';
+import {
+  nameOfTime,
+  saveNameSchema,
+  titleSchema,
+  type SaveInfo,
+} from '@boardgame-studio/studio-protocol';
 import { SaveStore } from '../server/saves.js';
 
 /**
@@ -70,6 +77,36 @@ export class ReportStore {
   async delete(version: string, name: string): Promise<void> {
     await this.#files.delete(version, name);
     await this.deletePage(version, name);
+    await rm(this.#titleOf(version, name), { force: true });
+  }
+
+  /**
+   * What the designer calls a report, or `null`. It is beside the report and not in it, because the
+   * platform knows a report by the hash of its content.
+   */
+  async readTitle(version: string, name: string): Promise<string | null> {
+    const text = await readFile(this.#titleOf(version, name), 'utf8').catch(() => null);
+    return titleSchema.nullable().catch(null).parse(text);
+  }
+
+  /** An empty title takes it away. */
+  async writeTitle(version: string, name: string, title: string): Promise<void> {
+    const parsed = titleSchema.or(z.literal('')).safeParse(title.trim());
+    if (!parsed.success) throw new Problem(parsed.error.issues[0]?.message ?? 'Take another name.');
+    const file = this.#titleOf(version, name);
+    if (parsed.data === '') {
+      await rm(file, { force: true });
+      return;
+    }
+    if ((await this.#files.read(version, name)) === null) {
+      throw new Problem(`There is no result "${name}".`);
+    }
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(file, parsed.data);
+  }
+
+  #titleOf(version: string, name: string): string {
+    return `${this.#files.placeOf(version, name)}.title.txt`;
   }
 
   isName(name: string): boolean {

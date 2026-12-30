@@ -91,6 +91,10 @@ export function createGameApi(id: string, played: string) {
       /** Plays a match of it again, by its number from 0, and gives it as the file of a match. */
       playAgain: (key: SaveKey, index: number) =>
         request('GET', `${simulationOf(key)}/matches/${index}`),
+      /** An empty name takes it away. */
+      rename: async (key: SaveKey, title: string): Promise<void> => {
+        await request('PATCH', simulationOf(key), { title });
+      },
       delete: async (key: SaveKey): Promise<void> => {
         await request('DELETE', simulationOf(key));
       },

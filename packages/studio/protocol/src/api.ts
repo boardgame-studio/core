@@ -20,7 +20,7 @@ import type { Seat } from './messages.js';
  * | `GET playtests`          | `MatchInfo[]`, the same for the playtests       |
  * | `playtests/<v>/<name>`   | `GET`, `PUT` and `DELETE` as for `saves`        |
  * | `GET simulations`        | `SimulationInfo[]`, the newest first            |
- * | `simulations/<v>/<name>` | `GET` a `SimulationResult`, or `DELETE` it      |
+ * | `simulations/<v>/<name>` | `GET` a `SimulationResult`, `PATCH` its name with a `RenameRequest`, or `DELETE` it |
  * | `GET simulations/<v>/<name>/matches/<index>` | A match of it, played again, as the JSON of a save |
  * | `GET jobs`               | `Job[]`                                         |
  * | `POST jobs`              | Starts a `JobRequest`, and answers with a `Job` |
@@ -94,6 +94,13 @@ export interface GameEntry {
   /** `null` when `game.json` cannot be read. */
   readonly name: string | null;
   readonly description: string | null;
+  readonly tags: readonly string[];
+  /** The version in `game.json`, or `null`. */
+  readonly version: string | null;
+  /** How many can play, as the newest build says it. `null` before the first build. */
+  readonly players: { readonly min: number; readonly max: number } | null;
+  /** When the newest build was made, as an ISO date, or `null`. */
+  readonly builtAt: string | null;
   /** Why the game cannot be opened, or `null`. */
   readonly problem: string | null;
 }
@@ -210,6 +217,8 @@ export interface MatchNumbers {
 
 /** What a list says about the report of `bgs simulate`. */
 export interface SimulationInfo extends SaveInfo {
+  /** What the designer calls it, or `null`. `name` is its file, and stays. */
+  readonly title: string | null;
   /** The names of the bots, one for each seat. */
   readonly bots: readonly string[];
   /** How many matches are over, of how many. A run that was stopped has fewer. */
@@ -232,6 +241,17 @@ export function nameOfTime(date: Date): string {
   const time = [date.getHours(), date.getMinutes(), date.getSeconds()].map(two).join('-');
   return `${day} ${time}`;
 }
+
+/** What a designer calls something, in their own words. */
+export const titleSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(80, { error: 'A name has at most 80 characters.' })
+  .regex(/^\P{Cc}+$/u, { error: 'A name is one line.' });
+
+/** An empty title takes the name away. */
+export const renameSchema = z.strictObject({ title: z.string() });
 
 /** Names that work as a file name on every system. */
 export const saveNameSchema = z

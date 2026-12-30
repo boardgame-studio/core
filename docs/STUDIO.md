@@ -192,11 +192,11 @@ For its other pages, the app runs `bgs build`, `bgs upload`, and `bgs simulate -
 
 ## Settings and keys
 
-**Settings**, above the list of games and in the menu of a game in the Studio app, holds the settings of the local server for all games:
+**Settings**, above the list of games and beside the account in the Studio app, holds the settings of the local server for all games:
 
 - the port, which applies the next time the Studio starts, unless `--port` names one;
 - the time that a computer player has for one move (5 seconds by default);
-- the AI model, `claude-sonnet-5-6` by default. An Opus model, such as `claude-opus-5-6`, can cost about three times as much for a game.
+- the model for the AI features of the Studio.
 
 They are in `settings.json` in `.boardgame-studio` in your home folder.
 
