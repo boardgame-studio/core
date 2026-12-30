@@ -1,4 +1,5 @@
-import { LogOut, Pause, Play, RotateCcw, Sparkles, Undo2 } from 'lucide-react';
+import { LogOut, Pause, Play, RotateCcw, Undo2 } from 'lucide-react';
+import { AidaIcon } from './ui/aida.js';
 import type { GameInfo, MatchReport, MatchSettings } from '@boardgame-studio/studio-protocol';
 import { SCREENS } from './game/screens.js';
 import { AboutMatch } from './panels/about-match.js';
@@ -12,7 +13,7 @@ export interface MatchControls {
   readonly undo?: () => void;
   readonly setPaused?: (isPaused: boolean) => void;
   readonly restart?: () => void;
-  /** Opens an agent, to talk about the match at this move. */
+  /** Opens AIDA, to talk about the match at this move. */
   readonly askAgent?: () => void;
   /** Leaves the match, or closes the replay. */
   readonly leave: () => void;
@@ -80,10 +81,10 @@ export function Toolbar({
       )}
       {controls.askAgent && (
         <ToolButton
-          icon={Sparkles}
-          name="Ask the agent"
+          icon={AidaIcon}
+          name="Ask AIDA"
           isCollapsed={isCollapsed}
-          hint="Opens the AI Design Agent with this match"
+          hint="Opens AIDA, the AI Design Assistant, with this match"
           onClick={controls.askAgent}
         />
       )}

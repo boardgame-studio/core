@@ -37,6 +37,7 @@ export function listVersions(gameFolder: string): string[] {
 /** A build of a game on this computer. */
 export interface KeptBuild extends BuildInfo {
   readonly folder: string;
+  readonly players: { readonly min: number; readonly max: number };
 }
 
 /** The builds of a game folder, the newest first. Their files are checked when one opens. */
@@ -46,8 +47,10 @@ export function listBuilds(gameFolder: string): KeptBuild[] {
       const folder = path.join(getVersionFolder(gameFolder, version), 'build');
       const file = path.join(folder, BUNDLE_MANIFEST);
       try {
-        if (!parseBundleManifest(JSON.parse(readFileSync(file, 'utf8'))).ok) return [];
-        return [{ version, builtAt: statSync(file).mtime.toISOString(), folder }];
+        const parsed = parseBundleManifest(JSON.parse(readFileSync(file, 'utf8')));
+        if (!parsed.ok) return [];
+        const { players } = parsed.manifest;
+        return [{ version, builtAt: statSync(file).mtime.toISOString(), folder, players }];
       } catch {
         return [];
       }

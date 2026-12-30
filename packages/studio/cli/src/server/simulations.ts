@@ -18,6 +18,7 @@ export async function listSimulations(store: ReportStore): Promise<SimulationInf
       return [
         {
           ...info,
+          title: await store.readTitle(info.version, info.name),
           bots: botNames,
           matches: summary.matches,
           planned: experiment.matches,

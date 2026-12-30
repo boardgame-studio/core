@@ -3,6 +3,7 @@ import { readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import {
   jobRequestSchema,
+  renameSchema,
   type AssetInfo,
   type GuideText,
   type ProjectInfo,
@@ -206,6 +207,13 @@ export class StudioApi {
         const result = await readSimulation(this.#simulations, this.#project.folder, version, name);
         if (result === null) throw new HttpError(404, `There is no result "${name}".`);
         sendJson(response, 200, result);
+        return;
+      }
+      case 'PATCH': {
+        const parsed = renameSchema.safeParse(JSON.parse(await readJson(request)));
+        if (!parsed.success) throw new HttpError(400, parsed.error.message);
+        await this.#simulations.writeTitle(version, name, parsed.data.title);
+        response.writeHead(204).end();
         return;
       }
       case 'DELETE':

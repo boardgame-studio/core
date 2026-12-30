@@ -9,7 +9,7 @@ import type { Tone } from './tone.js';
 /** `site` is for the Studio, where the style of the match tools would reach into the portal. */
 const OVERLAY = 'site fixed inset-0 z-40 bg-page/80';
 const PANEL =
-  'site fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] -translate-1/2 gap-4 overflow-auto rounded-xl border border-line bg-surface p-6';
+  'fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] -translate-1/2 gap-4 overflow-auto rounded-xl border border-line bg-surface p-6';
 
 const SIDE =
   'site fixed inset-y-0 right-0 z-50 grid w-full max-w-xl content-start gap-4 overflow-auto border-l border-line bg-surface p-6';
@@ -19,6 +19,7 @@ export function Dialog({
   trigger,
   title,
   side = false,
+  hasToolLook = false,
   open,
   onOpenChange,
   children,
@@ -27,6 +28,8 @@ export function Dialog({
   title: string;
   /** Along the right side, for something long to read. */
   side?: boolean;
+  /** The content has the look of the match tools, such as `SettingsView`, and not that of the site. */
+  hasToolLook?: boolean;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   children: ReactNode;
@@ -39,8 +42,17 @@ export function Dialog({
       {trigger !== undefined && <Radix.Trigger asChild>{trigger}</Radix.Trigger>}
       <Radix.Portal>
         <Radix.Overlay className={OVERLAY} />
-        <Radix.Content aria-describedby={undefined} className={side ? SIDE : `${PANEL} max-w-lg`}>
-          <div className="flex items-start justify-between gap-4">
+        <Radix.Content
+          aria-describedby={undefined}
+          className={
+            side
+              ? SIDE
+              : hasToolLook
+                ? `${PANEL} content-start max-w-3xl`
+                : `site ${PANEL} max-w-lg`
+          }
+        >
+          <div className="site flex items-start justify-between gap-4">
             <Radix.Title className="text-[22px] leading-tight">{title}</Radix.Title>
             <Radix.Close asChild>
               <Button look="ghost" size="icon" aria-label="Close" className="-mt-2 -mr-2">
@@ -90,7 +102,7 @@ export function Confirm({
       {trigger !== undefined && <AlertDialog.Trigger asChild>{trigger}</AlertDialog.Trigger>}
       <AlertDialog.Portal>
         <AlertDialog.Overlay className={OVERLAY} />
-        <AlertDialog.Content className={`${PANEL} max-w-md`}>
+        <AlertDialog.Content className={`site ${PANEL} max-w-md`}>
           <AlertDialog.Title className="text-[22px] leading-tight">{title}</AlertDialog.Title>
           <AlertDialog.Description asChild>
             <div className="grid gap-2.5 text-quiet">{text}</div>

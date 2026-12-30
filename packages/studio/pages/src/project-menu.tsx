@@ -1,31 +1,54 @@
-import { ChevronsUpDown, Menu as MenuIcon, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
+import {
+  ChevronsUpDown,
+  LayoutGrid,
+  Menu as MenuIcon,
+  PanelLeftClose,
+  PanelLeftOpen,
+  X,
+} from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { Dialog, DropdownMenu, Slot } from 'radix-ui';
-import { Fragment, useState, type ReactElement, type ReactNode } from 'react';
+import { Dialog, Popover, Slot } from 'radix-ui';
+import {
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 import { SidePanel, type KeptPanel } from './side-panel.js';
-import type { Tone } from './ui/tone.js';
+import { arrange, DEFAULT_CHOICE } from './ui/project-list.js';
+import { toneOf, type Tone } from './ui/tone.js';
 
 /** A page of a game, as the menu shows it. */
 export interface MenuPage {
   readonly id: string;
   readonly title: string;
   readonly icon: LucideIcon;
-  /** What the page is for. Its icon has this color while the page is open. */
+  /** What the page is for, as the color of its icon. */
   readonly tone?: Tone;
   /** Something goes on there. A dot shows it, and a screen reader reads it. */
   readonly note?: string | undefined;
   /** It is not there yet. */
   readonly isSoon?: boolean;
-  /** A line above it. */
-  readonly isApart?: boolean;
+}
+
+/** Another game of the designer. */
+export interface OtherGame {
+  readonly id: string;
+  readonly title: string;
+  /** A link or a button to it, with `content` in it. */
+  readonly link: (content: ReactNode) => ReactElement;
 }
 
 interface Props {
   title: string;
   /** The picture of the game. */
   cover?: ReactNode;
-  /** The other games and the way to all of them, each a link or a button. */
-  others: readonly ReactElement[];
+  /** The other games. The page opens them on the page that is open now. */
+  others: readonly OtherGame[];
+  /** A link or a button to the list of all games, with `content` in it. */
+  all: (content: ReactNode) => ReactElement;
   pages: readonly MenuPage[];
   /** The `id` of the open page. */
   shown: string | null;
@@ -34,8 +57,9 @@ interface Props {
 }
 
 /**
- * The menu of a game at the side: the game on top, then its pages. It folds to icons. The Studio and
- * the website show the same one, so that you find your way in both.
+ * The menu of a game at the side: the game on top, then its pages. It folds to icons, and only the
+ * designer folds or opens it: it is the same on every page and beside a match. The Studio and the
+ * website show the same one, so that you find your way in both.
  */
 export function ProjectMenu({
   hasDrawer = false,
@@ -56,7 +80,6 @@ export function ProjectMenu({
         side="left"
         label="the menu"
         className={hasDrawer ? 'menu has-drawer' : 'menu'}
-        foldsForMatch
         {...(kept && { kept })}
       >
         {(isCollapsed, toggle) => (
@@ -85,44 +108,113 @@ export function ProjectMenu({
   );
 }
 
+/** With fewer games, a search would only be in the way. */
+const SEARCHED = 5;
+
 function Head({
   title,
   cover,
   others,
+  all,
   isCollapsed,
   place,
 }: Props & { isCollapsed: boolean; place: HTMLElement | null }) {
+  const [search, setSearch] = useState('');
+  const list = useRef<HTMLDivElement>(null);
+  const found = arrange(
+    others,
+    ({ title: name }) => ({
+      name,
+      description: null,
+      tags: [],
+      players: null,
+      status: '',
+      changedAt: null,
+    }),
+    { ...DEFAULT_CHOICE, sort: 'name', search },
+  );
+  /** Goes through the games with the arrows, and from the search to the first one with Enter. */
+  const press = (event: KeyboardEvent<HTMLDivElement>) => {
+    const games = [...(list.current?.querySelectorAll<HTMLElement>('a, button') ?? [])];
+    const at = games.indexOf(event.target as HTMLElement);
+    if (event.key === 'ArrowDown') games[at + 1]?.focus();
+    else if (event.key === 'ArrowUp') games[Math.max(at - 1, 0)]?.focus();
+    else if (event.key === 'Enter' && at === -1 && search.trim() !== '') games[0]?.click();
+    else return;
+    event.preventDefault();
+  };
   return (
-    <DropdownMenu.Root>
-      <DropdownMenu.Trigger
+    // As it also opens above the drawer, which holds the focus.
+    <Popover.Root
+      modal
+      onOpenChange={() => {
+        setSearch('');
+      }}
+    >
+      <Popover.Trigger
         className="project"
         aria-label={`${title}. Choose another game`}
         title={isCollapsed ? title : undefined}
       >
-        <span aria-hidden className="project-cover">
+        <span aria-hidden className="project-cover" style={toneStyle(toneOf(title))}>
           {cover ?? title.charAt(0).toUpperCase()}
         </span>
         <strong className="name">{title}</strong>
         <ChevronsUpDown aria-hidden className="name" />
-      </DropdownMenu.Trigger>
-      <DropdownMenu.Portal container={place}>
-        <DropdownMenu.Content
+      </Popover.Trigger>
+      <Popover.Portal container={place}>
+        <Popover.Content
           className="project-list"
           align="start"
           sideOffset={6}
           collisionPadding={8}
           aria-label="Other games"
+          onKeyDown={press}
         >
-          {others.map((game, index) => (
-            <DropdownMenu.Item key={game.key ?? index} asChild>
-              {game}
-            </DropdownMenu.Item>
-          ))}
-        </DropdownMenu.Content>
-      </DropdownMenu.Portal>
-    </DropdownMenu.Root>
+          {others.length >= SEARCHED && (
+            <input
+              type="search"
+              aria-label="Find a project"
+              placeholder="Find a project"
+              value={search}
+              onChange={({ target }) => {
+                setSearch(target.value);
+              }}
+            />
+          )}
+          <div ref={list}>
+            <div className="games">
+              {found.map(({ id, title: name, link }) => (
+                <Popover.Close key={id} asChild>
+                  {link(
+                    <>
+                      <span aria-hidden className="project-cover" style={toneStyle(toneOf(name))}>
+                        {name.charAt(0).toUpperCase()}
+                      </span>
+                      {name}
+                    </>,
+                  )}
+                </Popover.Close>
+              ))}
+              {others.length > 0 && found.length === 0 && <p role="status">No project fits.</p>}
+            </div>
+            <Popover.Close asChild>
+              {all(
+                <>
+                  <LayoutGrid aria-hidden />
+                  All your projects
+                </>,
+              )}
+            </Popover.Close>
+          </div>
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }
+
+const toneStyle = (tone: Tone | undefined) =>
+  tone && ({ '--tone': `var(--${tone}-ink)` } as CSSProperties);
 
 function Pages({
   title,
@@ -135,33 +227,29 @@ function Pages({
   return (
     <nav aria-label={`Pages of ${title}`}>
       {pages.map((page) => {
-        const { id, title: name, icon: Icon, tone, note, isSoon = false, isApart = false } = page;
+        const { id, title: name, icon: Icon, tone, note, isSoon = false } = page;
         const isShown = id === shown;
         return (
-          <Fragment key={id}>
-            {isApart && <hr />}
-            <Slot.Root
-              className="item"
-              aria-label={isCollapsed ? name : undefined}
-              aria-description={note}
-              title={isCollapsed ? name : undefined}
-              aria-current={isShown ? 'page' : undefined}
-              onClick={onOpen}
-            >
-              {linkTo(
-                page,
-                <>
-                  <Icon
-                    aria-hidden
-                    {...(isShown && tone && { style: { color: `var(--${tone}-ink)` } })}
-                  />
-                  <span className="name">{name}</span>
-                  {isSoon && <span className="soon">Soon</span>}
-                  {note !== undefined && <span aria-hidden className="note" title={note} />}
-                </>,
-              )}
-            </Slot.Root>
-          </Fragment>
+          <Slot.Root
+            key={id}
+            className="item"
+            aria-label={isCollapsed ? name : undefined}
+            aria-description={note}
+            title={isCollapsed ? name : undefined}
+            aria-current={isShown ? 'page' : undefined}
+            style={toneStyle(tone)}
+            onClick={onOpen}
+          >
+            {linkTo(
+              page,
+              <>
+                <Icon aria-hidden />
+                <span className="name">{name}</span>
+                {isSoon && <span className="soon">Soon</span>}
+                {note !== undefined && <span aria-hidden className="note" title={note} />}
+              </>,
+            )}
+          </Slot.Root>
         );
       })}
     </nav>

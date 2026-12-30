@@ -1,5 +1,5 @@
 import { Code, Play } from 'lucide-react';
-import { createElement } from 'react';
+import { createElement, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { expect, it, onTestFinished, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
@@ -24,6 +24,7 @@ async function show(options: { kept?: KeptPanel; hasDrawer?: boolean; width?: nu
   document.body.append(place);
   const root = createRoot(place);
   const onOpen = vi.fn<(id: string) => void>();
+  const onOther = vi.fn<(id: string) => void>();
   onTestFinished(async () => {
     root.unmount();
     place.remove();
@@ -39,7 +40,22 @@ async function show(options: { kept?: KeptPanel; hasDrawer?: boolean; width?: nu
           title: 'Gem Rivals',
           pages: PAGES,
           shown: 'code',
-          others: [createElement('button', { key: 'all', type: 'button' }, 'All games')],
+          others: ['Oware', 'Hearts', 'Tablić', 'Chess', 'Pig'].map((title) => ({
+            id: title,
+            title,
+            link: (content: ReactNode) =>
+              createElement(
+                'button',
+                {
+                  type: 'button',
+                  onClick: () => {
+                    onOther(title);
+                  },
+                },
+                content,
+              ),
+          })),
+          all: (content) => createElement('button', { type: 'button' }, content),
           linkTo: ({ id }, content) =>
             createElement(
               'button',
@@ -57,7 +73,7 @@ async function show(options: { kept?: KeptPanel; hasDrawer?: boolean; width?: nu
     );
   };
   render();
-  return { render, onOpen };
+  return { render, onOpen, onOther };
 }
 
 const fold = page.getByRole('button', { name: 'Fold the menu' });
@@ -94,27 +110,34 @@ it('starts and is kept where the page says, without the storage', async () => {
   expect(localStorage.length).toBe(0);
 });
 
-it('folds for a match, and is as before after it', async () => {
+it('stays as it is when a match opens and closes', async () => {
   const { render } = await show();
+  render({});
   await expect.element(fold).toBeVisible();
-  const match = {};
-  render(match);
-  await expect.element(unfold).toBeVisible();
-  // Opened by hand, it stays open for this match, also when another page covers it for a while.
-  await unfold.click();
+  await fold.click();
   render(null);
-  render(match);
-  await expect.element(fold).toBeVisible();
+  await expect.element(unfold).toBeVisible();
   render({});
   await expect.element(unfold).toBeVisible();
-  render(null);
-  await expect.element(fold).toBeVisible();
 });
 
-it('leads to the other games', async () => {
-  await show();
-  await page.getByRole('button', { name: 'Gem Rivals. Choose another game' }).click();
-  await expect.element(page.getByRole('menuitem', { name: 'All games' })).toBeVisible();
+it('finds the other games, and leads to them and to all of them', async () => {
+  const { onOther } = await show();
+  const open = page.getByRole('button', { name: 'Gem Rivals. Choose another game' });
+  await open.click();
+  await expect.element(page.getByRole('button', { name: 'All your projects' })).toBeVisible();
+  const search = page.getByRole('searchbox', { name: 'Find a project' });
+  await expect.element(search).toHaveFocus();
+  await search.fill('nothing');
+  await expect.element(page.getByText('No project fits.')).toBeVisible();
+  await search.fill('tablic');
+  await expect.element(page.getByRole('button', { name: 'Oware' })).not.toBeInTheDocument();
+  await userEvent.keyboard('{Enter}');
+  expect(onOther).toHaveBeenCalledExactlyOnceWith('Tablić');
+  await expect.element(search).not.toBeInTheDocument();
+  await open.click();
+  await userEvent.keyboard('{ArrowDown}');
+  await expect.element(page.getByRole('button', { name: 'Chess' })).toHaveFocus();
 });
 
 it('is a drawer on a phone, which closes with a choice', async () => {

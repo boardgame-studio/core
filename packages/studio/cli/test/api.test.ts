@@ -307,9 +307,25 @@ describe('simulations', () => {
       body: { report: { summary: { matches: 3 } }, analytics: { hide: ['turns'] } },
     });
     expect((await request('GET', 'simulations/0.0.0/missing')).status).toBe(404);
+    const titles = async () =>
+      ((await request('GET', 'simulations')).body as { title: string | null }[]).map(
+        ({ title }) => title,
+      );
+    const rename = async (title: string, name = 'first') =>
+      (await request('PATCH', `simulations/0.0.0/${name}`, { title })).status;
+    expect(await titles()).toEqual([null]);
+    expect(await rename('  Cheaper cards: try 2 ')).toBe(204);
+    expect(await titles()).toEqual(['Cheaper cards: try 2']);
+    expect(await rename('x'.repeat(81))).toBeGreaterThan(399);
+    expect(await rename('Lost', 'missing')).toBeGreaterThan(399);
+    expect(await titles()).toEqual(['Cheaper cards: try 2']);
+    expect(await rename(' ')).toBe(204);
+    expect(await titles()).toEqual([null]);
+    await rename('Again');
     expect((await request('GET', 'simulations/..%2f/first')).status).toBeGreaterThan(399);
     expect((await request('DELETE', 'simulations/0.0.0/first')).status).toBe(204);
     expect(existsSync(path.join(folder, '.bgs/0.0.0/simulations/first.html'))).toBe(false);
+    expect(existsSync(path.join(folder, '.bgs/0.0.0/simulations/first.title.txt'))).toBe(false);
   }, 60_000);
 });
 

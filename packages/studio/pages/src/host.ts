@@ -8,7 +8,7 @@ export interface HostRecording {
   readonly version: string;
   /** The file of the match. */
   readonly file: unknown;
-  /** Asks the agent of the program about it, at the move on the screen. */
+  /** Asks AIDA about it, at the move on the screen. */
   readonly onAsk?: (move: number) => void;
   /** The designer has left the replay, or plays on from one of its moves. */
   readonly onEnd: (isPlaying: boolean) => void;

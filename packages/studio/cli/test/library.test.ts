@@ -136,7 +136,19 @@ describe('the Studio server', () => {
     }
     const { body } = await request('GET', 'library');
     expect(body).toMatchObject([
-      { folder: single, games: [{ folder: single, name: 'Hearts', problem: null }] },
+      {
+        folder: single,
+        games: [
+          {
+            folder: single,
+            name: 'Hearts',
+            tags: expect.any(Array) as string[],
+            players: null,
+            builtAt: null,
+            problem: null,
+          },
+        ],
+      },
       {
         folder: several,
         games: [

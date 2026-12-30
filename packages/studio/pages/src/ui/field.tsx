@@ -106,7 +106,7 @@ export function SelectField({
                   >
                     <Radix.ItemText>{option.label}</Radix.ItemText>
                     <Radix.ItemIndicator>
-                      <Check aria-hidden className="size-4" />
+                      <Check aria-hidden className="size-4 text-make-ink" />
                     </Radix.ItemIndicator>
                   </Radix.Item>
                 ))}
@@ -143,7 +143,7 @@ export function SwitchField({
           checked={checked}
           onCheckedChange={onChange}
           aria-describedby={hint === undefined ? undefined : `${id}-below`}
-          className="h-7 w-12 shrink-0 rounded-full border border-edge bg-raised p-0.5 data-[state=checked]:border-ink data-[state=checked]:bg-ink"
+          className="h-7 w-12 shrink-0 rounded-full border border-edge bg-raised p-0.5 data-[state=checked]:border-play data-[state=checked]:bg-play"
         >
           <Switch.Thumb className="block size-5.5 rounded-full bg-quiet transition-transform data-[state=checked]:translate-x-4.5 data-[state=checked]:bg-page" />
         </Switch.Root>
