@@ -31,6 +31,9 @@ export interface UndoEntry {
   readonly revision: number;
   /** The revision whose state is valid again. */
   readonly to: number;
+  /** The player who took back their own command. It is missing when the host did it. */
+  readonly playerId?: PlayerId;
+  readonly commandId?: string;
 }
 
 /** The events of the change that an entry records, with all secrets. An undo and the start have none. */
@@ -51,4 +54,24 @@ export function getValidRevisions(history: readonly HistoryEntry<unknown, unknow
     else revisions.push(entry.revision);
   }
   return revisions;
+}
+
+/**
+ * Returns a match that has only the entries that count: those that were taken back are gone, together
+ * with the undo, and the others get new numbers without gaps. The end of the match stays the same. Data that is no
+ * match comes back as it is, because `replayMatch` explains what is wrong with it.
+ */
+export function withoutUndone<
+  Match extends {
+    readonly revision: number;
+    readonly history: readonly HistoryEntry<unknown, unknown>[];
+  },
+>(match: Match): Match {
+  const isMatch: boolean = Array.isArray(match.history);
+  if (!isMatch || !match.history.some(({ kind }) => kind === 'undo')) return match;
+  const valid = new Set(getValidRevisions(match.history));
+  const history = match.history
+    .filter(({ kind, revision }) => kind !== 'undo' && valid.has(revision))
+    .map((entry, index) => ({ ...entry, revision: index + 1 }));
+  return { ...match, revision: history.length, history };
 }

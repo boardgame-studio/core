@@ -186,6 +186,16 @@ function getAvailableActions(view: View, playerId: PlayerId): readonly Command[]
 
 It receives the view and not the state, so it cannot reveal a secret. The view must therefore contain everything that the player needs to choose.
 
+### Taking a move back
+
+With `canTakeBack`, a player can take back their own last command, one after the other. Say yes only to a command that told them nothing new: no card was drawn, and nothing hidden was shown. Say no to the command that ends a turn, so that the player decides there.
+
+```ts
+canTakeBack: ({ command }) => command.type === 'SAIL' || command.type === 'TRADE',
+```
+
+The engine does the rest. The `actions` of an update have `TAKE_BACK` when it is possible, and the client sends it like any other command, for example from a button **Undo**. The rules never see it, and bots do not get it. It stops at a command of another player, at a timeout, and at the end of the match. A replay shows only the moves that count.
+
 ## Results
 
 `getGameResult` returns `null` while the match continues.

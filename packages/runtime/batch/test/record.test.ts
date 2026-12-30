@@ -1,4 +1,5 @@
 import marks from '@boardgame-studio/core-test-games/marks';
+import { createSession, type SavedMatch } from '@boardgame-studio/core-engine';
 import { DEFAULT_LIMITS, type BundleModules } from '@boardgame-studio/runtime-sandbox';
 import { defineBots, findBots, SPECTATOR_ID, type AnyBot } from '@boardgame-studio/sdk';
 import { describe, expect, it } from 'vitest';
@@ -110,6 +111,31 @@ describe('recording a whole match in a sandbox', () => {
     expect(checkRecording(request(match), recording, DEFAULT_LIMITS).ok).toBe(true);
   });
 
+  it('has only the moves that count, but all of them while the match goes on', async () => {
+    const session = createSession(marks, { players: ['a', 'b'], seed: 'undo', allowUndo: true });
+    const move = () => {
+      const [player = ''] = session.activePlayers;
+      session.submit(player, session.getAvailableActions(player)[0]);
+    };
+    move();
+    move();
+    session.undo();
+    move();
+    const savedMatch = JSON.parse(JSON.stringify(session.save())) as SavedMatch;
+    const { saved, steps, difference } = await record({ savedMatch });
+    expect(saved.history.map(({ kind, revision }) => [kind, revision])).toEqual([
+      ['command', 1],
+      ['command', 2],
+    ]);
+    expect(steps).toHaveLength(3);
+    expect(steps.at(-1)?.state).toEqual(session.state);
+    expect(difference).toBeNull();
+    const live = await recordInSandbox(modules, {
+      ...request({ savedMatch }),
+      last: 2,
+    });
+    expect(live).toMatchObject({ ok: true, recording: { first: 3, saved: { revision: 4 } } });
+  });
   it('gives the same from the moves alone, without a bot', async () => {
     const range = { from: 0, count: 12, moveBytes: 10_000 };
     const played = await playInSandbox(modules, {

@@ -42,7 +42,13 @@ const savedMatchSchema = z.object({
         limitId: z.string(),
         events: z.array(z.unknown()),
       }),
-      z.object({ kind: z.literal('undo'), revision, to: revision }),
+      z.object({
+        kind: z.literal('undo'),
+        revision,
+        to: revision,
+        playerId: z.string().optional(),
+        commandId: z.string().optional(),
+      }),
     ]),
   ),
 });

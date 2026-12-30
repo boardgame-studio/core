@@ -1,5 +1,6 @@
 import {
   PlatformError,
+  TAKE_BACK,
   type GameCommand,
   type GameDefinition,
   type GameEvent,
@@ -94,17 +95,23 @@ interface Repeatable {
 function repeat(session: Repeatable, entry: HistoryEntry<unknown, unknown>): string | null {
   try {
     if (entry.kind === 'undo') {
-      const valid = getValidRevisions(session.history);
-      session.undo(valid.length - 1 - valid.indexOf(entry.to));
-      return null;
+      if (entry.playerId === undefined) {
+        const valid = getValidRevisions(session.history);
+        session.undo(valid.length - 1 - valid.indexOf(entry.to));
+        return null;
+      }
+      return problemOf(session.submit(entry.playerId, TAKE_BACK));
     }
-    const outcome =
+    return problemOf(
       entry.kind === 'timeout'
         ? session.submitTimeout(entry.limitId)
-        : session.submit(entry.playerId, entry.command);
-    return outcome.ok ? null : `${outcome.error.code}: ${outcome.error.message}`;
+        : session.submit(entry.playerId, entry.command),
+    );
   } catch (error) {
     if (error instanceof PlatformError) return `${error.code}: ${error.message}`;
     throw error;
   }
 }
+
+const problemOf = (outcome: ReturnType<Repeatable['submit']>): string | null =>
+  outcome.ok ? null : `${outcome.error.code}: ${outcome.error.message}`;

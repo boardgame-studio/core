@@ -2,6 +2,8 @@ import {
   analyzeSteps,
   matchAnalysisSchema,
   replayMatch,
+  withoutUndone,
+  type SavedMatch,
   runAnalysis,
   type MatchAnalysis,
 } from '@boardgame-studio/core-engine';
@@ -49,7 +51,9 @@ export async function analyzeInSandbox(
       throw new PlatformError('INVALID_ARGUMENT', message);
     }
     const game = gameOf(modules);
-    const { saved } = await saveOf(modules, parsed.data.match);
+    const { saved: played } = await saveOf(modules, parsed.data.match);
+    // The same revisions as in the recording of a whole match.
+    const saved = withoutUndone(played as SavedMatch);
     let metrics: readonly GameMetric[] = [];
     let problem: string | null = null;
     try {
@@ -58,7 +62,7 @@ export async function analyzeInSandbox(
       problem = failureOf(error).message;
     }
     const { steps } = replayMatch(game, saved);
-    const { players } = saved as { readonly players: readonly string[] };
+    const { players } = saved;
     const analysis = runAnalysis(analyzeSteps(game, players, steps, metrics));
     return { ok: true, analysis: { ...analysis, problem } };
   } catch (error) {

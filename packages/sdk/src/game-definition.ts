@@ -120,6 +120,19 @@ export interface GameDefinition<
    */
   getAvailableActions?(view: NoInfer<View>, playerId: PlayerId): readonly NoInfer<Command>[];
 
+  /**
+   * Lets players take back their own last command, one after the other. Without it, nobody can.
+   *
+   * Say yes only to a command that told the player nothing new, because they keep what they saw: no
+   * card was drawn, and nothing hidden was shown. Say no to the end of a turn, so that the player
+   * decides there that the turn is right.
+   *
+   * The engine goes back when a player sends `TAKE_BACK`, and it lists that command in the `actions` of
+   * an update when it is possible. Another player's command, a timeout and the end of the match all
+   * stop it.
+   */
+  canTakeBack?(move: Move<NoInfer<Command>, NoInfer<Event>>): boolean;
+
   /** Limits the time of the players. Leave it out for a game without time limits. */
   readonly timer?: GameTimer<NoInfer<State>, NoInfer<Event>>;
 
@@ -129,6 +142,20 @@ export interface GameDefinition<
   /** Returns the result when the match is over, and `null` while it continues. */
   getGameResult(state: State): GameResult | null;
 }
+
+/** A command that a player sent, and what followed from it. The events have all secrets. */
+export interface Move<Command extends GameCommand, Event extends GameEvent> {
+  readonly playerId: PlayerId;
+  readonly command: Command;
+  readonly events: readonly Event[];
+}
+
+/**
+ * Takes back the last command of the player who sends it, when `canTakeBack` of the game allows it. The
+ * engine answers it, so `commandSchema` and `transition` never see it.
+ */
+export const TAKE_BACK = Object.freeze({ type: 'TAKE_BACK' } as const);
+export type TakeBack = typeof TAKE_BACK;
 
 /** The form of a game ID: lowercase words with hyphens, such as `tic-tac-toe`. */
 export const GAME_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;

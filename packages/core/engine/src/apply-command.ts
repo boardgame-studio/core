@@ -104,7 +104,7 @@ interface Refusal {
   readonly error: CommandError;
 }
 
-function refuse(code: string, message: string): Refusal {
+export function refuse(code: string, message: string): Refusal {
   return { ok: false, error: { source: 'engine', code, message } };
 }
 
