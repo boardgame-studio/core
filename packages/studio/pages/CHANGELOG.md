@@ -1,5 +1,21 @@
 # @boardgame-studio/studio-pages
 
+## 0.1.0-next.49
+
+### Patch Changes
+
+- [#256](https://github.com/boardgame-studio/core/pull/256) [`4b76f04`](https://github.com/boardgame-studio/core/commit/4b76f04adc5bac7390423e6baa0edd988e05ccbe) Thanks [@maleksandar](https://github.com/maleksandar)! - The light around something that runs turns again: the name of its keyframes was a keyword of CSS. In the menu of a project, a page where something runs has the same light instead of the dot (`isRunning`).
+
+  The menu keeps its width beside wide content, and its dot takes no place.
+
+  The website and the Studio have a logo each (`Logo` with `brand`): three cards, which are shuffled while a game loads. `LoadingGame` has `brand`, which is the Studio when nothing is given.
+
+- Updated dependencies []:
+  - @boardgame-studio/core-engine@0.1.0-next.49
+  - @boardgame-studio/runtime-batch@0.1.0-next.49
+  - @boardgame-studio/sdk@0.1.0-next.49
+  - @boardgame-studio/studio-protocol@0.1.0-next.49
+
 ## 0.1.0-next.48
 
 ### Patch Changes
