@@ -58,7 +58,7 @@ async function show(options: Options = {}) {
         ShownMatchContext,
         { value: match },
         createElement(ProjectMenu, {
-          title: 'Gem Rivals',
+          title: 'Harbor',
           pages: PAGES,
           shown: 'code',
           others: games.map((title) => ({
@@ -177,20 +177,18 @@ it('stays as it is when a match opens and closes', async () => {
 it('is not covered by the bar of a narrow window', async () => {
   await show({ hasDrawer: true });
   await playtest.click();
-  await expect
-    .element(page.getByRole('button', { name: 'Gem Rivals, Code' }))
-    .not.toBeInTheDocument();
+  await expect.element(page.getByRole('button', { name: 'Harbor, Code' })).not.toBeInTheDocument();
 });
 
 it('can search among few games too', async () => {
   await show({ games: ['Oware'] });
-  await page.getByRole('button', { name: 'Gem Rivals. Choose another game' }).click();
+  await page.getByRole('button', { name: 'Harbor. Choose another game' }).click();
   await expect.element(page.getByRole('searchbox', { name: 'Find a project' })).toBeVisible();
 });
 
 it('finds the other games, and leads to them and to all of them', async () => {
   const { onOther } = await show();
-  const open = page.getByRole('button', { name: 'Gem Rivals. Choose another game' });
+  const open = page.getByRole('button', { name: 'Harbor. Choose another game' });
   await open.click();
   await expect.element(page.getByRole('button', { name: 'All your projects' })).toBeVisible();
   const search = page.getByRole('searchbox', { name: 'Find a project' });
@@ -210,12 +208,12 @@ it('finds the other games, and leads to them and to all of them', async () => {
 it('is a drawer on a phone, which closes with a choice', async () => {
   const { onOpen } = await show({ hasDrawer: true, width: 400 });
   await expect.element(playtest).not.toBeInTheDocument();
-  await page.getByRole('button', { name: 'Gem Rivals, Code' }).click();
+  await page.getByRole('button', { name: 'Harbor, Code' }).click();
   await expect.element(page.getByRole('dialog')).toBeVisible();
   await playtest.click();
   expect(onOpen).toHaveBeenCalledExactlyOnceWith('playtest');
   await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
-  await page.getByRole('button', { name: 'Gem Rivals, Code' }).click();
+  await page.getByRole('button', { name: 'Harbor, Code' }).click();
   await userEvent.keyboard('{Escape}');
   await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
 });

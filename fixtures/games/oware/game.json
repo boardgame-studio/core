@@ -17,5 +17,17 @@
       "module": "client/pixi/src/index.ts"
     }
   ],
+  "bots": "core/src/bots/index.ts",
+  "assets": "client/assets",
+  "guides": [
+    {
+      "title": "Rules",
+      "file": "docs/rules.md"
+    },
+    {
+      "title": "Player aid",
+      "file": "docs/aid.md"
+    }
+  ],
   "tags": ["abstract", "mancala"]
 }

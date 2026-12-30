@@ -49,15 +49,15 @@ async function readTab({ page }: StudioPage, name: string): Promise<string> {
 describe('the renderers of a game', () => {
   it('show the same match, and the Studio shows the same log and timeline', async () => {
     const folder = createFolder();
-    copyGame('three-fronts', folder);
-    linkPackage(folder, 'three-fronts-text', {
-      'package.json': { name: 'three-fronts-text', type: 'module', exports: { '.': './index.js' } },
+    copyGame('oware', folder);
+    linkPackage(folder, 'oware-text', {
+      'package.json': { name: 'oware-text', type: 'module', exports: { '.': './index.js' } },
       'index.js': TEXT_RENDERER,
     });
     changeJson(path.join(folder, 'game.json'), {
       clients: [
         { name: 'HTML', kind: 'browser', module: 'client/dom/src/index.ts' },
-        { name: 'Text', kind: 'browser', package: 'three-fronts-text' },
+        { name: 'Text', kind: 'browser', package: 'oware-text' },
       ],
     });
     const studio = await open(await startStudio(folder));
@@ -70,11 +70,11 @@ describe('the renderers of a game', () => {
     await page.getByText(/^Move 5:/).waitFor();
     await page.getByRole('button', { name: 'Pause' }).click();
     await page.getByRole('tab', { name: 'Saves' }).click();
-    await page.getByLabel('Name', { exact: true }).fill('Battle');
+    await page.getByLabel('Name', { exact: true }).fill('Harvest');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     const log = await readTab(studio, 'Log');
     const timeline = await readTab(studio, 'Timeline');
-    expect(log).toMatch(/played/);
+    expect(log).toMatch(/sown/);
 
     // The match continues from where it is, with the other renderer.
     await choose(page.getByLabel('Renderer'), 'Text');
@@ -85,13 +85,11 @@ describe('the renderers of a game', () => {
 
     // The saved match, watched with both renderers.
     await page.getByRole('tab', { name: 'Saves' }).click();
-    await page.getByRole('button', { name: 'Replay Battle' }).click();
+    await page.getByRole('button', { name: 'Replay Harvest' }).click();
     await openTools(page);
     await page.getByText(/^Revision 0 of/).waitFor();
     await game.getByText(/^Text view of .* at 0$/).waitFor({ state: 'attached' });
-    await expect
-      .poll(() => readTab(studio, 'Timeline'), { timeout: 15_000 })
-      .toMatch(/DEPLOY|PLAY/);
+    await expect.poll(() => readTab(studio, 'Timeline'), { timeout: 15_000 }).toMatch(/SOW/);
     const replayed = await readTab(studio, 'Timeline');
     await choose(page.getByLabel('Renderer'), 'HTML');
     await game.getByText(/^Text view of/).waitFor({ state: 'detached' });

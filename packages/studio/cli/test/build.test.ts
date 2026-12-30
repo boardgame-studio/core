@@ -1,11 +1,4 @@
-import {
-  appendFileSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { BUNDLE_MANIFEST, parseBundleManifest } from '@boardgame-studio/sdk';
@@ -35,7 +28,7 @@ const importsOf = (file: string) =>
 describe('bgs build', () => {
   it('builds the metrics of a game, and stops when one breaks', TIMEOUT, async () => {
     const folder = createFolder();
-    copyGame('gem-rivals', folder);
+    copyGame('oware', folder);
     const file = path.join(folder, 'game.json');
     const json = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
     writeFileSync(file, JSON.stringify({ ...json, metrics: 'core/src/metrics/index.ts' }));
@@ -44,12 +37,12 @@ describe('bgs build', () => {
       writeFileSync(
         path.join(folder, 'core/src/metrics/index.ts'),
         `import { defineMetrics } from '@boardgame-studio/sdk';
-import { GOALS } from '../rules/index.js';
+import { HOUSES_PER_PLAYER } from '../rules/index.js';
 export default defineMetrics([{ id: 'goal', name: 'Goal', description: 'The goal.', measure: () => ${measure} }]);`,
       );
     };
     await expect(buildGame(folder)).rejects.toThrow(/"metrics" is "core\/src\/metrics/);
-    write('GOALS.points');
+    write('HOUSES_PER_PLAYER');
     const built = await buildGame(folder);
     expect(built.manifest.metrics).toBe('metrics.js');
     // It holds its own copy of what it uses, so it runs without the other modules.
@@ -86,12 +79,12 @@ export default defineMetrics([{ id: 'goal', name: 'Goal', description: 'The goal
 
   it('writes a bundle that a host can load and play', TIMEOUT, async () => {
     const folder = createFolder();
-    copyGame('gem-rivals', folder);
+    copyGame('oware', folder);
     const lines: string[] = [];
     const built = await buildGame(folder, { log: (line) => lines.push(line) });
 
     expect(built.folder).toBe(path.join(folder, '.bgs/0.0.0/build'));
-    expect(built.name).toMatch(/^gem-rivals@1\+[A-Za-z0-9]{12}$/);
+    expect(built.name).toMatch(/^oware@1\+[A-Za-z0-9]{12}$/);
     expect(lines.at(-1)).toMatch(/^Played a match of \d+ moves to its end\.$/);
     const json: unknown = JSON.parse(
       readFileSync(path.join(built.folder, BUNDLE_MANIFEST), 'utf8'),
@@ -99,7 +92,7 @@ export default defineMetrics([{ id: 'goal', name: 'Goal', description: 'The goal
     expect(parseBundleManifest(json)).toMatchObject({ ok: true });
     const { manifest } = built;
     expect(manifest).toMatchObject({
-      id: 'gem-rivals',
+      id: 'oware',
       players: { min: 2, max: 2 },
       rules: 'rules.js',
       bots: 'bots.js',
@@ -116,13 +109,13 @@ export default defineMetrics([{ id: 'goal', name: 'Goal', description: 'The goal
     ]);
 
     const loaded = await loadBundle(built.folder);
-    expect(loaded.game.id).toBe('gem-rivals');
+    expect(loaded.game.id).toBe('oware');
     expect([...loaded.bots.keys()].length).toBeGreaterThan(0);
   });
 
   it('names an asset that is too large for a phone', TIMEOUT, async () => {
     const folder = createFolder();
-    copyGame('gem-rivals', folder);
+    copyGame('oware', folder);
     const file = path.join(folder, 'game.json');
     const json = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
     writeFileSync(file, JSON.stringify({ ...json, assets: 'assets' }));
@@ -160,18 +153,22 @@ export default defineMetrics([{ id: 'goal', name: 'Goal', description: 'The goal
 
   it('builds a game that is all in the standard places', TIMEOUT, async () => {
     const folder = createFolder();
-    copyGame('three-fronts', folder);
+    copyGame('oware', folder);
     const file = path.join(folder, 'game.json');
     const { rules, clients, bots, metrics, assets, guides, ...short } = JSON.parse(
       readFileSync(file, 'utf8'),
     ) as Record<string, unknown>;
     expect([rules, clients, bots, assets, guides].every(Boolean)).toBe(true);
-    // The test has no `three` package.
-    rmSync(path.join(folder, 'client/three'), { recursive: true });
     const write = (changes: object = {}) => {
       writeFileSync(file, JSON.stringify({ ...short, manifestVersion: 4, ...changes }));
     };
     write();
+    mkdirSync(path.join(folder, 'client/terminal/src'), { recursive: true });
+    writeFileSync(
+      path.join(folder, 'client/terminal/src/index.ts'),
+      `import { defineRenderer } from '@boardgame-studio/renderer-protocol';
+export default defineRenderer({ start: () => Promise.resolve({ stop: () => Promise.resolve() }) });`,
+    );
     mkdirSync(path.join(folder, 'docs/guides'));
     writeFileSync(path.join(folder, 'docs/guides/aid.md'), '# Player aid\n');
     writeFileSync(path.join(folder, 'docs/guides/rules.md'), '# The rules\n');
@@ -209,7 +206,7 @@ export default defineMetrics([{ id: 'goal', name: 'Goal', description: 'The goal
     }));
     write({ description: 'Another text.', version: '1.2.0', colors });
     const other = await buildGame(folder, { out: path.join(createFolder(), 'bundle') });
-    expect(other.name).toMatch(/^three-fronts@1\.2\.0\+/);
+    expect(other.name).toMatch(/^oware@1\.2\.0\+/);
     expect(toGameManifest(readBundle(other.folder)).version).toBe('1.2.0');
     expect(toGameManifest(readBundle(other.folder)).colors).toEqual(colors);
     expect(other.manifest.files).toEqual(built.manifest.files);
@@ -238,7 +235,7 @@ export default defineMetrics([{ id: 'goal', name: 'Goal', description: 'The goal
 
   it('says which source files it used, beside the bundle', TIMEOUT, async () => {
     const folder = createFolder();
-    copyGame('gem-rivals', folder);
+    copyGame('oware', folder);
     const readSource = () =>
       JSON.parse(
         readFileSync(path.join(folder, '.bgs/0.0.0/build-source.json'), 'utf8'),

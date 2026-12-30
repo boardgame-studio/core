@@ -14,7 +14,7 @@ import { copyGame, createFolder } from '../../project/test/game-folder.js';
 
 /** The reference games to play, with the bot that plays every seat but the first. */
 const GAMES: readonly [name: string, bot: string | null][] = [
-  ['gem-rivals', 'greedy'],
+  ['oware', 'greedy'],
   ['ne-ljuti-se-covece', null],
   ['hearts', null],
 ];

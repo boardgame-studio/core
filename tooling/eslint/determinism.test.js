@@ -29,8 +29,8 @@ describe('determinism rules', () => {
     ['games/hearts/core/src/rules/index.ts', true],
     ['packages/core/engine/src/session.ts', true],
     ['games/hearts/client/dom/src/index.ts', false],
-    ['games/gem-rivals/core/src/rules/index.ts', true],
-    ['games/gem-rivals/client/shared/src/art.ts', false],
+    ['games/oware/core/src/rules/index.ts', true],
+    ['games/oware/client/shared/src/sound.ts', false],
     ['plugins/playing-cards/src/core/index.ts', true],
     ['plugins/playing-cards/src/dom/index.ts', false],
   ])('apply to %s: %s', async (file, applies) => {

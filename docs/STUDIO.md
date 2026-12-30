@@ -143,12 +143,12 @@ Some changes need a **major version**, such as `2.0.0` after `1.3.0`. Below `1.0
 ## Play in the terminal
 
 ```sh
-bgs play games/three-fronts
+bgs play games/tic-tac-toe
 ```
 
 `bgs play` runs a match in the terminal: you against computer players, with the first client of kind `terminal`. The computer players are the first bot of the game, or a random player. `--client <name>` chooses another client for the terminal, and `--seed <text>` plays the match of that seed again. The match ends with its result, or when the input ends, for example with Ctrl+D.
 
-A client for the terminal gets a `TerminalHost` instead of an element: it writes text, and reads the lines that the player types. The terminal kit, `@boardgame-studio/renderer-kit-terminal`, has a numbered list of answers, a question that asks again until the answer is good, text that wraps, and tables. Tic-tac-toe and Three Fronts have one, in `client/terminal`. `startTerminalRenderer` of the renderer testkit tests such a client without a terminal: it types lines and keeps what the client writes.
+A client for the terminal gets a `TerminalHost` instead of an element: it writes text, and reads the lines that the player types. The terminal kit, `@boardgame-studio/renderer-kit-terminal`, has a numbered list of answers, a question that asks again until the answer is good, text that wraps, and tables. Tic-tac-toe has one, in `client/terminal`. `startTerminalRenderer` of the renderer testkit tests such a client without a terminal: it types lines and keeps what the client writes.
 
 ## Open a game
 
