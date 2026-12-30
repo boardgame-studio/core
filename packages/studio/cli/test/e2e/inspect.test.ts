@@ -94,20 +94,20 @@ describe('the inspectors', () => {
   });
 
   it('open the rules of the game in a drawer, with its pictures', async () => {
-    const { page } = await openForPeople('three-fronts', 2);
+    const { page } = await openForPeople('oware', 2);
     await page.getByRole('button', { name: 'Player aid' }).click();
     const drawer = page.getByRole('complementary', { name: 'Player aid' });
-    const escort = drawer.getByRole('img', { name: 'Escort' });
-    await escort.waitFor();
+    const board = drawer.getByRole('img', { name: 'Board' });
+    await board.waitFor();
     await expect
-      .poll(() => escort.evaluate((image: HTMLImageElement) => image.naturalWidth), {
+      .poll(() => board.evaluate((image: HTMLImageElement) => image.naturalWidth), {
         timeout: 10_000,
       })
       .toBeGreaterThan(0);
     await page.getByRole('button', { name: 'Rules' }).click();
     await page
       .getByRole('complementary', { name: 'Rules' })
-      .getByRole('heading', { name: 'Withdrawing' })
+      .getByRole('heading', { name: 'Capturing' })
       .waitFor();
     await page.getByRole('button', { name: 'Close the guide' }).click();
     expect(await page.getByRole('complementary', { name: 'Rules' }).count()).toBe(0);

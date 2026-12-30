@@ -6,7 +6,8 @@
   "description": "A reference game with captures and the distribution of seeds: the core",
   "type": "module",
   "exports": {
-    "./rules": "./src/rules/index.ts"
+    "./rules": "./src/rules/index.ts",
+    "./bots": "./src/bots/index.ts"
   },
   "scripts": {
     "typecheck": "tsc"

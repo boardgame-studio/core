@@ -521,8 +521,6 @@ The players need the rules and often a short player aid. Write them in Markdown 
 - An image shows an asset by its ID: `![Escort](cards/sky-1)` shows `assets/cards/sky-1.svg`. Images of plugins have their prefix, such as `playing-cards:card-back`.
 - The Studio refuses a game whose guide file is missing or has no heading for its title.
 
-[Three Fronts](../games/three-fronts/docs) has both: the rules, and a player aid with a picture of every card.
-
 ## Testing
 
 `@boardgame-studio/core-testkit` plays a match in a few lines. It works with every test runner.

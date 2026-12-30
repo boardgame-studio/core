@@ -33,7 +33,7 @@ describe('readProject', () => {
   });
 
   it('reads a game whose core and clients are packages of their own', () => {
-    const folder = createGame('gem-rivals');
+    const folder = createGame('oware');
     const project = readProject(folder);
     expect(project.coreFolder).toBe(path.join(folder, 'core'));
     expect(project.renderers.map(({ name, specifier }) => [name, specifier])).toEqual([
@@ -210,6 +210,6 @@ describe('listAssets', () => {
   });
 
   it('is empty without an assets folder', () => {
-    expect(listAssets(readProject(createGame('oware')))).toEqual({});
+    expect(listAssets(readProject(createGame('tic-tac-toe')))).toEqual({});
   });
 });

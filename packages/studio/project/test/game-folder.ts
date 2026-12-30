@@ -59,8 +59,6 @@ export function copyGame(
     ['renderer-kit-terminal', 'renderer/kit-terminal'],
     ['plugin-playing-cards', '../plugins/playing-cards'],
     ['plugin-sound', '../plugins/sound'],
-    ['plugin-board-graph', '../plugins/board-graph'],
-    ['plugin-ismcts', '../plugins/ismcts'],
   ];
   for (const [name, folder] of linked) {
     const link = path.join(scope, name);
