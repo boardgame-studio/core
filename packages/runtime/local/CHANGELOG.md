@@ -1,5 +1,14 @@
 # @boardgame-studio/runtime-local
 
+## 0.1.0-next.48
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @boardgame-studio/core-engine@0.1.0-next.48
+  - @boardgame-studio/renderer-protocol@0.1.0-next.48
+  - @boardgame-studio/sdk@0.1.0-next.48
+
 ## 0.1.0-next.47
 
 ### Patch Changes
