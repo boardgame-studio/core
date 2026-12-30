@@ -190,7 +190,7 @@ It receives the view and not the state, so it cannot reveal a secret. The view m
 
 With `canTakeBack`, a player can take back their own last command, one after the other. Say yes only to a command that told them nothing new: no card was drawn, and nothing hidden was shown. Say no to the command that ends a turn, so that the player decides there.
 
-```ts
+```js
 canTakeBack: ({ command }) => command.type === 'SAIL' || command.type === 'TRADE',
 ```
 
