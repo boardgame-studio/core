@@ -86,8 +86,10 @@ export function SelectField({
             {...wiring}
             className={cn(BOX, 'flex items-center justify-between gap-2 text-left')}
           >
-            <Radix.Value placeholder={placeholder} />
-            <Radix.Icon>
+            <span className="min-w-0 truncate">
+              <Radix.Value placeholder={placeholder} />
+            </span>
+            <Radix.Icon className="shrink-0">
               <ChevronDown aria-hidden className="size-4 text-quiet" />
             </Radix.Icon>
           </Radix.Trigger>
@@ -95,7 +97,7 @@ export function SelectField({
             <Radix.Content
               position="popper"
               sideOffset={6}
-              className="site z-50 max-h-(--radix-select-content-available-height) min-w-(--radix-select-trigger-width) overflow-auto rounded-lg border border-line bg-raised p-1"
+              className="site z-50 max-h-(--radix-select-content-available-height) max-w-[min(28rem,calc(100vw-1rem))] min-w-(--radix-select-trigger-width) overflow-auto rounded-lg border border-line bg-raised p-1"
             >
               <Radix.Viewport>
                 {options.map((option) => (
@@ -104,8 +106,10 @@ export function SelectField({
                     value={option.value}
                     className="flex min-h-10 cursor-pointer items-center justify-between gap-3 rounded-md px-3 text-[15px] outline-none data-highlighted:bg-ink/10"
                   >
-                    <Radix.ItemText>{option.label}</Radix.ItemText>
-                    <Radix.ItemIndicator>
+                    <span className="min-w-0 truncate" title={option.label}>
+                      <Radix.ItemText>{option.label}</Radix.ItemText>
+                    </span>
+                    <Radix.ItemIndicator className="shrink-0">
                       <Check aria-hidden className="size-4 text-make-ink" />
                     </Radix.ItemIndicator>
                   </Radix.Item>

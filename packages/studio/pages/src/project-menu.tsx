@@ -37,6 +37,8 @@ export interface MenuPage {
 export interface OtherGame {
   readonly id: string;
   readonly title: string;
+  /** Its picture. Without one, the first letter of its name stands there. */
+  readonly cover?: ReactNode;
   /** A link or a button to it, with `content` in it. */
   readonly link: (content: ReactNode) => ReactElement;
 }
@@ -108,9 +110,6 @@ export function ProjectMenu({
   );
 }
 
-/** With fewer games, a search would only be in the way. */
-const SEARCHED = 5;
-
 function Head({
   title,
   cover,
@@ -171,7 +170,7 @@ function Head({
           aria-label="Other games"
           onKeyDown={press}
         >
-          {others.length >= SEARCHED && (
+          {others.length > 0 && (
             <input
               type="search"
               aria-label="Find a project"
@@ -184,12 +183,12 @@ function Head({
           )}
           <div ref={list}>
             <div className="games">
-              {found.map(({ id, title: name, link }) => (
+              {found.map(({ id, title: name, cover: picture, link }) => (
                 <Popover.Close key={id} asChild>
                   {link(
                     <>
                       <span aria-hidden className="project-cover" style={toneStyle(toneOf(name))}>
-                        {name.charAt(0).toUpperCase()}
+                        {picture ?? name.charAt(0).toUpperCase()}
                       </span>
                       {name}
                     </>,

@@ -509,6 +509,47 @@ textarea {
   margin: 0 12px 12px;
 }
 
+/* A question before something is deleted, with the look of `Confirm` in `studio-pages/ui`. */
+.confirm-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: color-mix(in srgb, var(--page) 80%, transparent);
+}
+
+.confirm {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 61;
+  display: grid;
+  gap: 16px;
+  width: min(448px, calc(100% - 32px));
+  padding: 24px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  transform: translate(-50%, -50%);
+}
+
+.confirm h2 {
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+.confirm p {
+  color: var(--quiet);
+  overflow-wrap: anywhere;
+}
+
+.confirm .answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
 /* On a phone, the menu covers the page. */
 .menu-bar,
 .menu-shade {

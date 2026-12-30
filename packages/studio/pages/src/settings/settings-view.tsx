@@ -6,6 +6,7 @@ import type {
 } from '@boardgame-studio/studio-protocol';
 import { CircleCheck, TriangleAlert } from 'lucide-react';
 import { useEffect, useId, useState, type ReactNode, type SubmitEvent } from 'react';
+import { ConfirmButton } from '../confirm-button.js';
 
 /** Reads and changes the settings on this computer. A key goes there, and never comes back. */
 export interface SettingsApi {
@@ -342,9 +343,15 @@ function KeyForm({
           {isStored ? 'Replace key' : 'Store key'}
         </button>
         {isStored && (
-          <button type="button" disabled={isBusy} onClick={() => void remove()}>
+          <ConfirmButton
+            disabled={isBusy}
+            title="Remove this key?"
+            text="It is removed from this computer. To use it again, you have to enter it again."
+            action="Remove it"
+            onConfirm={() => void remove()}
+          >
             Remove key
-          </button>
+          </ConfirmButton>
         )}
       </div>
       {message}

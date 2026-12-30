@@ -11,9 +11,18 @@ const PAGES: readonly MenuPage[] = [
   { id: 'playtest', title: 'Playtest', icon: Play, tone: 'play' },
 ];
 
+interface Options {
+  kept?: KeptPanel;
+  hasDrawer?: boolean;
+  width?: number;
+  games?: readonly string[];
+}
+
+const GAMES = ['Oware', 'Hearts', 'Tablić', 'Chess', 'Pig'];
+
 /** Shows it on a page with only the style of the tools, as on the website. */
-async function show(options: { kept?: KeptPanel; hasDrawer?: boolean; width?: number } = {}) {
-  const { width = 1200, ...props } = options;
+async function show(options: Options = {}) {
+  const { width = 1200, games = GAMES, ...props } = options;
   await page.viewport(width, 700);
   localStorage.clear();
   const style = document.createElement('style');
@@ -40,7 +49,7 @@ async function show(options: { kept?: KeptPanel; hasDrawer?: boolean; width?: nu
           title: 'Gem Rivals',
           pages: PAGES,
           shown: 'code',
-          others: ['Oware', 'Hearts', 'Tablić', 'Chess', 'Pig'].map((title) => ({
+          others: games.map((title) => ({
             id: title,
             title,
             link: (content: ReactNode) =>
@@ -119,6 +128,20 @@ it('stays as it is when a match opens and closes', async () => {
   await expect.element(unfold).toBeVisible();
   render({});
   await expect.element(unfold).toBeVisible();
+});
+
+it('is not covered by the bar of a narrow window', async () => {
+  await show({ hasDrawer: true });
+  await playtest.click();
+  await expect
+    .element(page.getByRole('button', { name: 'Gem Rivals, Code' }))
+    .not.toBeInTheDocument();
+});
+
+it('can search among few games too', async () => {
+  await show({ games: ['Oware'] });
+  await page.getByRole('button', { name: 'Gem Rivals. Choose another game' }).click();
+  await expect.element(page.getByRole('searchbox', { name: 'Find a project' })).toBeVisible();
 });
 
 it('finds the other games, and leads to them and to all of them', async () => {
