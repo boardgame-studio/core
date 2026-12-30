@@ -89,8 +89,8 @@ function Row({
         <button
           type="button"
           className="ask"
-          aria-label={`Ask the agent about ${name}`}
-          title="Ask the agent about it"
+          aria-label={`Ask AIDA about ${name}`}
+          title="Ask AIDA about it"
           onClick={() => {
             askAgent({ kind, version, name });
           }}
