@@ -2,6 +2,7 @@ import { ChevronUp } from 'lucide-react';
 import {
   createContext,
   use,
+  useCallback,
   useRef,
   useState,
   useSyncExternalStore,
@@ -254,18 +255,33 @@ export function SidePanel({
 }
 
 /** Whether the window has no room beside the game, so that everything is below it. */
-export const useNarrow = (): boolean =>
-  useSyncExternalStore(subscribeToWidth, isWindowNarrow, () => false);
+export const useNarrow = (): boolean => useMedia(NARROW);
+
+/**
+ * Whether this is a phone, upright or sideways. It plays and playtests, and has no room for the tools
+ * of a designer.
+ */
+export const usePhone = (): boolean => useMedia(PHONE);
 
 const NARROW = '(max-width: 800px)';
-const isWindowNarrow = () => window.matchMedia(NARROW).matches;
+const PHONE = '(max-width: 600px), (max-height: 500px) and (pointer: coarse)';
 
-function subscribeToWidth(listener: () => void): () => void {
-  const query = window.matchMedia(NARROW);
-  query.addEventListener('change', listener);
-  return () => {
-    query.removeEventListener('change', listener);
-  };
+function useMedia(media: string): boolean {
+  const subscribe = useCallback(
+    (listener: () => void) => {
+      const query = window.matchMedia(media);
+      query.addEventListener('change', listener);
+      return () => {
+        query.removeEventListener('change', listener);
+      };
+    },
+    [media],
+  );
+  return useSyncExternalStore(
+    subscribe,
+    () => window.matchMedia(media).matches,
+    () => false,
+  );
 }
 
 function readChoice(key: string): PanelChoice {

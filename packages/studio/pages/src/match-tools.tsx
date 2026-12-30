@@ -20,7 +20,7 @@ import { TimelinePanel } from './panels/timeline-panel.js';
 import { createTimeline } from './panels/timeline.js';
 import { colorMoves, useTypeColors } from './panels/type-colors.js';
 import { ViewPanel } from './panels/view-panel.js';
-import { ShownMatchContext, SidePanel, useNarrow } from './side-panel.js';
+import { ShownMatchContext, SidePanel, useNarrow, usePhone } from './side-panel.js';
 import { MatchOptions, Toolbar, type MatchControls } from './toolbar.js';
 
 /** What the designer can do beside the game: with a running match, or with a replay. */
@@ -40,7 +40,8 @@ export interface ToolControls extends MatchControls {
  * the drawer of a replay. The Studio and the pages of the platform show the same ones. They start
  * folded, so that the game has the room, and stay open for the rest of the match once the designer has
  * opened them. The page gives them their places: `side` and `drawer` in a grid (see `layout.css`). In a
- * narrow window, all of them are tabs of one panel, the `dock`, in the place of the drawer.
+ * narrow window, all of them are tabs of one panel, the `dock`, in the place of the drawer. A phone
+ * has only a bar there, with the commands of the match or the controls of a replay.
  */
 export function MatchTools({
   settings,
@@ -97,6 +98,7 @@ export function MatchTools({
    */
   const [tab, setTab] = useState<{ readonly replay: boolean; readonly name: string } | null>(null);
   const isNarrow = useNarrow();
+  const isPhone = usePhone();
   const chosenTab = tab?.replay === Boolean(replay) ? tab.name : null;
   // Beside a wide game, the moves and the options have their own places.
   const hasTab = chosenTab !== null && (isNarrow || !['moves', 'options'].includes(chosenTab));
@@ -186,7 +188,15 @@ export function MatchTools({
   return (
     <ShownMatchContext value={place}>
       <NamedPlayers settings={settings} match={match} pieces={pieces}>
-        {isNarrow ? (
+        {isPhone ? (
+          <div className="phone-bar" inert={isInert}>
+            <aside aria-label="Tools">
+              {match && <MatchStatus settings={settings} match={match} />}
+              {replayProps && <ReplaySection {...replayProps} isShort />}
+              <Toolbar {...options} isCollapsed />
+            </aside>
+          </div>
+        ) : isNarrow ? (
           <SidePanel {...panel} side="bottom" className="dock">
             {(isFolded, toggle) => (
               <aside aria-label="Tools">
