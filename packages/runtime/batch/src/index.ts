@@ -12,10 +12,12 @@ export {
   ANALYTICS_FILE,
   chartsOf,
   DEFAULT_ANALYTICS,
+  fitAnalytics,
   parseAnalytics,
   type AnalyticsChart,
   type AnalyticsItem,
   type AnalyticsSettings,
+  type FittedAnalytics,
 } from './analytics.js';
 export {
   drawChart,

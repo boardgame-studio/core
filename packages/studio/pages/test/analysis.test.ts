@@ -31,9 +31,19 @@ describe('the order of the numbers of a match', () => {
     ['This game', 'game.gold', 'game.wood'],
   ];
 
-  it('is a plain one without a file, or with one that does not fit', () => {
+  it('is a plain one without a file, or with a damaged one', () => {
     expect(read(null)).toEqual(plain);
-    expect(read({ version: 1, hide: ['game.stone'] })).toEqual(plain);
+    expect(read({ version: 2, hide: ['turns'] })).toEqual(plain);
+  });
+
+  it('leaves out what an older version of the game does not measure', () => {
+    const sections = [
+      { title: 'Stone', show: ['game.stone'] },
+      { title: 'Riches', show: ['game.stone', 'game.wood'] },
+    ];
+    expect(read({ version: 1, sections, hide: ['game.old', 'commands'], others: false })).toEqual([
+      ['Riches', 'game.wood'],
+    ]);
   });
 
   it('follows the sections, once for each number, and hides what the file hides', () => {

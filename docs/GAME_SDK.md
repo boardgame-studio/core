@@ -433,7 +433,7 @@ An optional `analytics.json` in the folder of the game chooses what a report sho
 | A number of the game          | `histogram`, for each player also `spread`, with `timeline` also `timeline`, and with `best` also `leader` |
 | A flag or a word of the game  | `bars`, and for each player also `winners`                                                                 |
 
-It holds settings only, so a change to it needs no new release. `bgs build` checks it.
+It holds settings only, so a change to it needs no new release. `bgs build` checks it. An older build can lack a metric that it names: its report leaves that out, and says so.
 
 ## Time limits
 

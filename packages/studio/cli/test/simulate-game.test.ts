@@ -114,7 +114,20 @@ describe('bgs simulate', () => {
     expect(page).not.toContain('Wins by seat');
     write({ hide: ['gold'] });
     await expect(simulateGame(folder, { matches: 5 })).rejects.toThrow('no metric "gold"');
-    writeFileSync(file, JSON.stringify({ version: 1 }));
+
+    // A build that is there can be older than the file.
+    const lines: string[] = [];
+    const playOld = async () => {
+      const old = { build: '0.0.0', matches: 5, name: 'old', page: true };
+      const result = await simulateGame(folder, { ...old, log: (line) => lines.push(line) });
+      return readFileSync(String(result.files.page), 'utf8');
+    };
+    write({ sections: [{ title: 'My section', show: ['game.gold', 'turns'] }], others: false });
+    expect(await playOld()).toContain('My section');
+    expect(lines).toContain('This build does not measure: game.gold.');
+    writeFileSync(file, '{');
+    expect(await playOld()).toContain('Wins by seat');
+    expect(lines.at(-1)).toMatch(/^The page shows the usual charts\. .*is not valid JSON/);
   });
 
   it('says what is wrong before it plays', TIMEOUT, async () => {
