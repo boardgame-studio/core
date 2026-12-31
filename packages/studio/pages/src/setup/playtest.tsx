@@ -36,28 +36,26 @@ export function Playtest({
   /** Grows with each playtest that was kept. */
   written: number;
 }) {
-  const lessons = game && createTutorialSettings(game);
+  // As the picture before it, in the middle, so that nothing jumps.
+  if (!game) return <LoadingGame label="Loading the game…" />;
+  const lessons = createTutorialSettings(game);
   return (
     <div className="playtest">
       <div className="intro">
         <h2>Playtest</h2>
         <p>Try the game as a real match runs it: against bots, or with you in every seat.</p>
       </div>
-      {game ? (
-        <MatchSetup
-          key={JSON.stringify(game)}
-          game={game}
-          gameKey={gameKey}
-          isBundle={isBundle}
-          refusal={refusal}
-          renderer={renderer}
-          onRenderer={onRenderer}
-          onStart={onStart}
-        />
-      ) : (
-        <LoadingGame label="Loading the game…" />
-      )}
-      {game && <UnfinishedMatches bots={game.bots} version={written} onContinue={onContinue} />}
+      <MatchSetup
+        key={JSON.stringify(game)}
+        game={game}
+        gameKey={gameKey}
+        isBundle={isBundle}
+        refusal={refusal}
+        renderer={renderer}
+        onRenderer={onRenderer}
+        onStart={onStart}
+      />
+      <UnfinishedMatches bots={game.bots} version={written} onContinue={onContinue} />
       {lessons && (
         <section className="card learn">
           <h3>New to {name}?</h3>

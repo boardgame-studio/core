@@ -672,6 +672,22 @@ textarea {
   color: var(--quiet);
 }
 
+/* The keys that lead there. They show only when somebody looks at the item. */
+.keys {
+  margin-left: auto;
+  padding: 1px 6px;
+  font: 600 12px/18px var(--sans, inherit);
+  color: var(--quiet);
+  background: var(--page);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  opacity: 0;
+}
+
+:is(a, button):is(:hover, :focus-visible) > .keys {
+  opacity: 1;
+}
+
 /* It takes the place of the game and of its tools. They keep their size, so the game does not notice. */
 .page {
   grid-row: stage-start / -1;
@@ -2532,7 +2548,7 @@ ul.values {
     white-space: normal;
   }
 
-  .menu .soon {
+  .menu :is(.soon, .keys) {
     display: none;
   }
 }
@@ -2564,7 +2580,7 @@ ul.values {
   padding: 0;
 }
 
-.menu.collapsed :is(.name, .soon) {
+.menu.collapsed :is(.name, .soon, .keys) {
   display: none;
 }
 
