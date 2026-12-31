@@ -14,6 +14,7 @@ export function MatchRow({
   at,
   badges,
   line,
+  select,
   actions,
   onOpen,
   children,
@@ -21,6 +22,8 @@ export function MatchRow({
   at: number;
   badges: ReactNode;
   line: string;
+  /** Its `SelectBox`, in a list where several can be selected. */
+  select?: ReactNode;
   actions: ReactNode;
   onOpen?: () => void;
   /** Shown while the row is open. */
@@ -30,6 +33,7 @@ export function MatchRow({
   const [open, setOpen] = useState(false);
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2.5 border-t border-line py-3">
+      {select}
       <button
         type="button"
         aria-expanded={open}

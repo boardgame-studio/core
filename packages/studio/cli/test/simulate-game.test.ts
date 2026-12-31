@@ -3,6 +3,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readSimulationProgress } from '@boardgame-studio/studio-protocol';
 import { run } from '../src/run.js';
+import { describeBuild } from '../src/simulate/describe-build.js';
 import { describeProgress, describeReport, simulateGame } from '../src/simulate/simulate-game.js';
 import { copyGame, createFolder } from '../../project/test/game-folder.js';
 
@@ -51,6 +52,39 @@ describe('bgs simulate', () => {
     expect(lines.at(-1)).toBe('Every match went as before.');
     expect(again.files.page).toBeNull();
     expect(again.report.matches).toEqual(report.matches);
+  });
+
+  it('plays a build that is there, whatever the files are now', TIMEOUT, async () => {
+    const options = { matches: 5, seed: 'cli', workers: 1 };
+    const first = await simulateGame(folder, { ...options, name: 'first' });
+    writeFileSync(path.join(folder, 'core/src/rules/index.ts'), 'This is no code.');
+    const lines: string[] = [];
+    const { report, files } = await simulateGame(folder, {
+      ...options,
+      build: '0.0.0',
+      name: 'second',
+      log: (line) => lines.push(line),
+    });
+    expect(report.matches).toEqual(first.report.matches);
+    expect(report.game).toMatchObject({
+      contentHash: first.report.game.contentHash,
+      commit: null,
+      hasChanges: null,
+    });
+    expect(files.data).toBe(path.join(folder, '.bgs/0.0.0/simulations/second.json'));
+    expect(lines.join('\n')).toMatch(/^Playing 5 matches of Tic-tac-toe 0\.0\.0:/);
+    await expect(simulateGame(folder, { build: '0.4.0' })).rejects.toThrow(
+      'There is no build 0.4.0 in this folder. There are: 0.0.0.',
+    );
+    await expect(
+      simulateGame(path.join(folder, '.bgs/0.0.0/build'), { build: '0.0.0' }),
+    ).rejects.toThrow('without --build');
+
+    expect(await describeBuild(folder, '0.0.0')).toEqual({
+      players: { min: 2, max: 2 },
+      bots: [],
+    });
+    await expect(describeBuild(folder, '0.4.0')).rejects.toThrow('no build 0.4.0');
   });
 
   it('describes its progress in a terminal', () => {

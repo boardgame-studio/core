@@ -111,18 +111,31 @@ describe('the preview', () => {
   });
 
   it('shows the game as on a phone', async () => {
-    const { page, game } = await openTwo();
+    const { page, game, studio } = await openTwo();
     const getSize = () => game.locator('#stage').evaluate(() => [innerWidth, innerHeight]);
     // The frame takes its new size a moment after the choice.
-    await choose(page.getByLabel('Screen'), 'Phone, upright');
-    await expect.poll(getSize).toEqual([390, 844]);
-    await choose(page.getByLabel('Screen'), 'Phone, sideways');
-    await expect.poll(getSize).toEqual([844, 390]);
+    await page.getByRole('button', { name: 'Screen: Whole window' }).click();
+    const menu = page.getByRole('dialog', { name: 'Screen' });
+    await menu.getByRole('button', { name: 'iPhone SE' }).click();
+    await expect.poll(getSize).toEqual([375, 667]);
+    await menu.getByLabel('Height').fill('800');
+    await expect.poll(getSize).toEqual([375, 800]);
+    await menu.getByRole('button', { name: '1:1' }).click();
+    await expect.poll(async () => new Set(await getSize()).size).toBe(1);
+    await menu.getByRole('button', { name: 'iPhone SE' }).click();
+    await menu.getByRole('button', { name: 'Turn it' }).click();
+    await expect.poll(getSize).toEqual([667, 375]);
+    await page.keyboard.press('Escape');
     // The screen is as large as a real phone, and the Studio makes it smaller when it must.
-    await page.setViewportSize({ width: 700, height: 500 });
+    await page.setViewportSize({ width: 600, height: 500 });
     const getWidth = async () => (await page.locator('iframe').boundingBox())?.width;
-    await expect.poll(getWidth, { timeout: 15_000 }).toBeLessThanOrEqual(700);
-    expect(await getSize()).toEqual([844, 390]);
+    await expect.poll(getWidth, { timeout: 15_000 }).toBeLessThanOrEqual(600);
+    expect(await getSize()).toEqual([667, 375]);
+    // The next match has the same screen, also after the page has loaded again.
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.reload();
+    await startMatch(studio);
+    await expect.poll(getSize).toEqual([667, 375]);
   });
 
   it('names broken assets, and the game continues', async () => {

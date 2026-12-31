@@ -102,6 +102,16 @@ describe('saves and undo', () => {
     expect(await watch.evaluateAll((all) => all.map(({ ariaLabel }) => ariaLabel))).toEqual([
       'Watch Old',
     ]);
+    // Only what the list shows is selected.
+    await choose(select, 'All builds');
+    await replays.getByRole('checkbox', { name: 'Select all' }).check();
+    await choose(select, '0.9.0');
+    await replays.getByText('1 selected').waitFor();
+    await choose(select, 'All builds');
+    await replays.getByRole('button', { name: 'Delete 2 matches' }).click();
+    await page.getByRole('button', { name: 'Delete them' }).click();
+    await replays.getByText('None yet.').waitFor();
+    expect(readdirSync(path.join(folder, '.bgs/0.9.0/saves'))).toEqual([]);
   });
 
   it('open to show the numbers of the match', async () => {
@@ -166,7 +176,7 @@ describe('saves and undo', () => {
     await edge.dblclick({ position: { x: 5, y: 60 } });
     await page.getByRole('tab').first().waitFor({ state: 'detached' });
     const buttons = page.getByRole('toolbar', { name: 'Match' }).getByRole('button');
-    const names = ['Undo', 'Pause', 'Restart', 'Leave match'];
+    const names = ['Undo', 'Pause', 'Restart', 'Leave match', 'Screen: Whole window'];
     for (const [index, name] of names.entries()) {
       expect(await buttons.nth(index).getAttribute('aria-label')).toBe(name);
     }

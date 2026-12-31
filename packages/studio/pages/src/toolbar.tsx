@@ -1,7 +1,8 @@
 import { LogOut, Pause, Play, RotateCcw, Undo2 } from 'lucide-react';
 import { AidaIcon } from './ui/aida.js';
 import type { GameInfo, MatchReport, MatchSettings } from '@boardgame-studio/studio-protocol';
-import { SCREENS } from './game/screens.js';
+import { ScreenChoice } from './game/screen-choice.js';
+import type { Screen } from './game/screens.js';
 import { AboutMatch } from './panels/about-match.js';
 import { getPlayerName } from './panels/players.js';
 import { RendererSelect } from './setup/renderer-select.js';
@@ -31,17 +32,20 @@ interface Options {
   match: MatchReport | null;
   /** The player whose picture stays on the screen, or `null`. */
   viewer: string | null;
-  screen: string;
-  onScreen: (screen: string) => void;
+  screen: Screen;
+  onScreen: (screen: Screen) => void;
 }
 
 /** Controls the match and its picture. */
 export function Toolbar({
   isCollapsed,
+  hasScreens = true,
   ...options
 }: Options & {
   /** Shows only the basic commands, as icons. */
   isCollapsed: boolean;
+  /** Without them, the game has the screen that it is on. */
+  hasScreens?: boolean;
 }) {
   const { controls, match } = options;
   const isReplay = match?.replay != null;
@@ -95,6 +99,9 @@ export function Toolbar({
         isCollapsed={isCollapsed}
         onClick={controls.leave}
       />
+      {isCollapsed && hasScreens && (
+        <ScreenChoice screen={options.screen} onChange={options.onScreen} isCollapsed />
+      )}
       {!isCollapsed && <MatchOptions {...options} />}
     </div>
   );
@@ -136,13 +143,7 @@ export function MatchOptions({
       )}
       {game && <RendererSelect game={game} value={renderer} onChange={setRenderer} />}
       <label>
-        Screen{' '}
-        <Select
-          label="Screen"
-          value={screen}
-          options={Object.keys(SCREENS).map((name) => ({ value: name, label: name }))}
-          onChange={onScreen}
-        />
+        Screen <ScreenChoice screen={screen} onChange={onScreen} />
       </label>
     </>
   );

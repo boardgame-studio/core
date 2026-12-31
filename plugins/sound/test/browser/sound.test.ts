@@ -219,6 +219,18 @@ it('plays one track in a loop, changes it, and stops', async () => {
   expect(contexts[0]?.state).toBe('closed');
 });
 
+it('says when the music plays, and does not wait for what cannot play', async () => {
+  const silent = open({}, { volumes: { effects: 0, music: 0 } });
+  await silent.sound.ready;
+  expect(contexts).toHaveLength(0);
+  const play = vi.spyOn(HTMLMediaElement.prototype, 'play');
+  const { sound } = open({ music: 'card' });
+  await sound.ready;
+  const [player] = play.mock.contexts as HTMLMediaElement[];
+  // Without a tap, the browser can refuse it. Then the wait has an end too.
+  if (contexts[0]?.state === 'running') expect(player?.paused).toBe(false);
+});
+
 it('says once which sound is missing, and plays the others', async () => {
   const { notices, update, sound } = open({
     effects: { CARD_PLAYED: 'card', TRICK_TAKEN: ['lost', 'lost'] },

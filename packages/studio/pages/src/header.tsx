@@ -32,7 +32,7 @@ export function Header({
   const { gamesLink } = useHost();
   const { manifest, code, bundle, platformVersion } = project;
   return (
-    <header className="header">
+    <header className="header match-bar">
       <BackLink>{gamesLink}</BackLink>
       <h1>{manifest.name}</h1>
       {seats === undefined ? (

@@ -5,6 +5,8 @@ interface Track {
   readonly id: string;
   readonly player: HTMLAudioElement;
   readonly gain: GainNode;
+  /** Settles when it plays, or when it cannot now. */
+  readonly started: Promise<void>;
 }
 
 /** How long one track fades out while the next one fades in, in seconds. */
@@ -62,9 +64,25 @@ export class Music {
     const gain = this.#context.createGain();
     gain.gain.value = 0;
     this.#context.createMediaElementSource(player).connect(gain).connect(this.#output);
-    this.#track = { id, player, gain };
+    const started = new Promise<void>((resolve) => {
+      for (const type of ['playing', 'error']) {
+        player.addEventListener(
+          type,
+          () => {
+            resolve();
+          },
+          { once: true },
+        );
+      }
+    });
+    this.#track = { id, player, gain, started };
     this.#fade(this.#track, toGain(volume));
     this.setPaused(this.#isPaused);
+  }
+
+  /** Settles when the track plays. Without a track that should play, it does so at once. */
+  get started(): Promise<void> {
+    return this.#isPaused || !this.#track ? Promise.resolve() : this.#track.started;
   }
 
   setPaused(isPaused: boolean): void {

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { getScale, type Size } from './screens.js';
+import { placeScreen, type Screen, type Size } from './screens.js';
 
 /** The page of the game. It stays in the document, because it also knows the game's options. */
 export function GameFrame({
@@ -10,8 +10,7 @@ export function GameFrame({
 }: {
   url: string;
   name: string;
-  /** The size of the simulated screen, or `null` for all available space. */
-  screen: Size | null;
+  screen: Screen;
   /** Receives the frame, and returns a function that lets it go. */
   attach: (frame: HTMLIFrameElement | null) => () => void;
 }) {
@@ -29,11 +28,12 @@ export function GameFrame({
     };
   }, []);
 
-  const style: CSSProperties | undefined = screen
-    ? { ...screen, transform: `scale(${getScale(screen, space)})` }
+  const placed = placeScreen(screen, space);
+  const style: CSSProperties | undefined = placed
+    ? { width: placed.width, height: placed.height, transform: `scale(${placed.scale})` }
     : undefined;
   return (
-    <div ref={container} className={screen ? 'game-space device' : 'game-space'}>
+    <div ref={container} className={placed ? 'game-space device' : 'game-space'}>
       <iframe
         key={url}
         ref={attach}

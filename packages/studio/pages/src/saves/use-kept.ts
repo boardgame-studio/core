@@ -42,3 +42,11 @@ export function useKept<Item>(
     },
   };
 }
+
+/** Deletes one after the other. The first problem ends it, so that nobody misses it. */
+export async function deleteAll<Item>(
+  items: readonly Item[],
+  remove: (item: Item) => Promise<void>,
+): Promise<void> {
+  for (const item of items) await remove(item);
+}

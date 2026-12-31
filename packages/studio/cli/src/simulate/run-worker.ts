@@ -13,7 +13,12 @@ export type WorkerAnswer<Result> =
  * Runs code of a game once, in a worker, so that each run loads the build as it is now, and code that
  * hangs can be stopped. `name` is the one of a built module in this folder. Throws an `HttpError`.
  */
-export async function runWorker<Result>(name: string, data: object): Promise<Result> {
+export async function runWorker<Result>(
+  name: string,
+  data: object,
+  /** What did not work, before the reason. */
+  failure = 'The match cannot be played',
+): Promise<Result> {
   // The tests run the sources, and a worker needs the built one.
   const folder = import.meta.url.endsWith('.ts') ? '../../dist/simulate' : '.';
   const worker = new Worker(new URL(`${folder}/${name}.js`, import.meta.url), {
@@ -37,7 +42,7 @@ export async function runWorker<Result>(name: string, data: object): Promise<Res
   });
   try {
     const answer = await promise;
-    if (!answer.ok) throw new HttpError(400, `The match cannot be played: ${answer.problem}`);
+    if (!answer.ok) throw new HttpError(400, `${failure}: ${answer.problem}`);
     return answer.result;
   } finally {
     clearTimeout(timer);

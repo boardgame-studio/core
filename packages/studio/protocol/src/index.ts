@@ -29,6 +29,7 @@ export {
   type ApiError,
   type AssetInfo,
   type BuildInfo,
+  type BuildPlayers,
   type GuideText,
   type CodeVersion,
   type GameEntry,

@@ -218,6 +218,9 @@ export async function openGamePage(options: GamePageOptions): Promise<void> {
     };
     link.send({ type: 'ready', game: describeGame(loaded, describeBots(bots), modules) });
     for (const notice of loaded.notices) link.send({ type: 'notice', message: notice });
+    // A large renderer takes a while to load, and the first match would wait for it. A problem shows
+    // when a match starts.
+    void loadRenderer(modules).catch(() => undefined);
   } catch (error) {
     // The browser says only that a module is missing. The message of the server can come later.
     await new Promise((resolve) => setTimeout(resolve, 500));

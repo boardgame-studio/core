@@ -39,6 +39,11 @@ export interface Sound<Name extends string> {
   readonly setMusic: (id: string | null, volume?: number) => void;
   /** Changes the sound of the place, as the ID of an asset. With `null`, it fades out. */
   readonly setAmbience: (id: string | null, volume?: number) => void;
+  /**
+   * Settles when the music and the sound of the place play, or after a moment when they cannot now.
+   * Wait for it before a long piece of work, such as building a 3D scene: a busy page starts no sound.
+   */
+  readonly ready: Promise<void>;
   /** Ends all sound. Call it from `stop` of the renderer. */
   readonly stop: () => void;
 }
@@ -53,6 +58,8 @@ const STEP = 0.09;
 const REPEAT = 0.04;
 /** What is left of the music during an important effect. */
 const DUCKED = 0.25;
+/** How long `ready` takes at most, in milliseconds: before the first tap, nothing plays. */
+const LONGEST_START = 400;
 /** A browser starts sound only after one of these. */
 const TAPS = ['pointerdown', 'pointerup', 'keydown'] as const;
 
@@ -241,8 +248,21 @@ export function createSound<Name extends string>(
     document.removeEventListener('visibilitychange', adjust);
   });
   adjust();
+  const startSound = async () => {
+    if (!engine) return;
+    const { context, player, place: around } = engine;
+    await Promise.all([context.resume(), player.started, around.started]);
+  };
+  const ready = Promise.race([
+    // It fails when the match ends while the browser still waits.
+    startSound().catch(() => undefined),
+    new Promise<void>((resolve) => {
+      setTimeout(resolve, LONGEST_START);
+    }),
+  ]);
 
   return {
+    ready,
     play: (name) => {
       playAt(`effect:${name}`, 0);
     },

@@ -1,0 +1,133 @@
+/*
+ * What depends on the whole page, also outside of the tools: full screen, and the keys of shortcuts.
+ * `full-screen.tsx` and `keys.tsx` set the attributes.
+ */
+
+/* Only the game is left. The bar comes over it, so that the game keeps its size. */
+:root[data-full-screen] .match-bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 30;
+  background: var(--page);
+  transition:
+    translate 0.2s,
+    visibility 0.2s;
+}
+
+:root[data-full-screen='game'] .match-bar {
+  visibility: hidden;
+  translate: 0 -100%;
+}
+
+:root[data-full-screen] :is(.menu, .side, .dock, .phone-bar, .drawer) {
+  display: none;
+}
+
+/* Without the controls of a replay, nothing would move. They come with the bar. */
+:root[data-full-screen='bar'] :is(.drawer, .dock:has(.replay), .phone-bar:has(.replay)) {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 30;
+  display: block;
+  width: auto;
+}
+
+/* The tongue below the bar, or alone at the top of the game. */
+.bar-tongue {
+  position: fixed;
+  top: 0;
+  left: calc(50% - 32px);
+  z-index: 31;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 14px;
+  min-height: 0;
+  padding: 0;
+  color: var(--quiet);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 0;
+  border-radius: 0 0 8px 8px;
+  opacity: 0.75;
+  transition:
+    top 0.2s,
+    height 0.12s,
+    opacity 0.12s;
+}
+
+.bar-tongue:is(:hover, :focus-visible, [aria-expanded='true']) {
+  height: 22px;
+  color: var(--ink);
+  opacity: 1;
+}
+
+.bar-tongue[aria-expanded='true'] {
+  /* The height of the bar. */
+  top: 60px;
+}
+
+.bar-tongue[aria-expanded='true'] > svg {
+  transform: rotate(180deg);
+}
+
+/* A finger needs more room. */
+@media (pointer: coarse) {
+  .bar-tongue {
+    height: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar-tongue,
+  :root[data-full-screen] .match-bar {
+    transition: none;
+  }
+}
+
+/* The keys that lead there. They show while the command key is held, and not before. */
+.keys {
+  flex: none;
+  padding: 1px 6px;
+  font: 600 12px/18px var(--sans, inherit);
+  color: var(--ink);
+  white-space: nowrap;
+  background: var(--page);
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  opacity: 0;
+}
+
+/* They keep their place in a list, so that nothing moves when they come. */
+:is(.item, .project-list button, .project-list a) > .keys {
+  margin-left: auto;
+}
+
+:root[data-keys] .keys {
+  opacity: 1;
+}
+
+/* Where only the icon has room, they stand over it. */
+.menu.collapsed .item > .keys,
+.project > .keys {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  padding: 0 4px;
+  font-size: 11px;
+  line-height: 16px;
+  pointer-events: none;
+}
+
+@container menu (max-width: 180px) {
+  .menu .item > .keys {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    padding: 0 4px;
+    font-size: 11px;
+    line-height: 16px;
+    pointer-events: none;
+  }
+}

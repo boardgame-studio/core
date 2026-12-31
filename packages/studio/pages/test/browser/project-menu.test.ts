@@ -3,7 +3,8 @@ import { createElement, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { expect, it, onTestFinished, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
-import { ProjectMenu, type MenuPage, type Shortcut } from '../../src/project-menu.js';
+import { showKeys, type Shortcut } from '../../src/keys.js';
+import { ProjectMenu, type MenuPage } from '../../src/project-menu.js';
 import { ShownMatchContext, type KeptPanel } from '../../src/side-panel.js';
 
 const PAGES: readonly MenuPage[] = [
@@ -233,11 +234,26 @@ it('names the keys of an item on hover, and for a screen reader', async () => {
   if (!keys) throw new Error('The item has no keys.');
   expect(getComputedStyle(keys).opacity).toBe('0');
   await userEvent.hover(playtest);
-  await expect.poll(() => getComputedStyle(keys).opacity).toBe('1');
-  await expect
-    .element(page.getByRole('button', { name: 'Harbor. Choose another game' }))
-    .toHaveAttribute('title', 'Choose another game (⌘P)');
+  expect(getComputedStyle(keys).opacity).toBe('0');
+  showKeys(true);
+  onTestFinished(() => {
+    showKeys(false);
+  });
+  const areAllShown = () =>
+    [...document.querySelectorAll('.menu .keys')].map((own) => [
+      own.textContent,
+      own.checkVisibility({ opacityProperty: true }),
+    ]);
+  const all = [
+    ['⌘P', true],
+    ['⌘4', true],
+    ['⌘B', true],
+  ];
+  expect(areAllShown()).toEqual(all);
   await fold.click();
-  await expect.element(playtest).toHaveAttribute('title', 'Playtest (⌘4)');
-  await expect.element(unfold).toHaveAttribute('title', 'Open the menu (⌘B)');
+  await expect.element(playtest).toHaveAttribute('title', 'Playtest');
+  await expect.element(unfold).toHaveAttribute('title', 'Open the menu');
+  expect(areAllShown()).toEqual(all);
+  showKeys(false);
+  expect(getComputedStyle(keys).opacity).toBe('0');
 });

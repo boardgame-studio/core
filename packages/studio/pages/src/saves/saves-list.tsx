@@ -1,7 +1,11 @@
-import { useGameApi } from '../api/client.js';
+import { useGameApi, type SaveKey } from '../api/client.js';
+import { useSelection } from '../ui/selection.js';
 import { DeleteButton } from './delete-button.js';
 import { OpenFile } from './open-file.js';
-import { useKept } from './use-kept.js';
+import { SavedBar, SelectSaved } from './select-saved.js';
+import { deleteAll, useKept } from './use-kept.js';
+
+const idOf = ({ version, name }: SaveKey) => `${version}/${name}`;
 
 /** Lists the matches that the designer has saved, of all versions of the game. */
 export function SavesList({
@@ -17,6 +21,7 @@ export function SavesList({
 }) {
   const { saves } = useGameApi();
   const { items, error, run, reload } = useKept(saves, version);
+  const selection = useSelection(items?.map(idOf) ?? []);
   return (
     <section className="saves" aria-label="Saved matches">
       {error !== null && (
@@ -25,9 +30,18 @@ export function SavesList({
         </p>
       )}
       {items?.length === 0 && <p className="hint">There are no saved matches.</p>}
+      <SavedBar
+        count={items?.length ?? 0}
+        selection={selection}
+        onDelete={(ids) => {
+          const gone = items?.filter((save) => ids.includes(idOf(save))) ?? [];
+          run(deleteAll(gone, saves.delete).finally(reload));
+        }}
+      />
       <ul>
         {items?.map((save) => (
-          <li key={`${save.version}/${save.name}`}>
+          <li key={idOf(save)}>
+            <SelectSaved id={idOf(save)} name={save.name} selection={selection} />
             <span className="name">
               {save.name}{' '}
               <span className="when">
