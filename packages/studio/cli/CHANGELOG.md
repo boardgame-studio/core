@@ -1,5 +1,20 @@
 # @boardgame-studio/studio-cli
 
+## 0.1.0-next.55
+
+### Patch Changes
+
+- [#276](https://github.com/boardgame-studio/core/pull/276) [`fa184f0`](https://github.com/boardgame-studio/core/commit/fa184f056a5dc70eb25469e369bbbfe4d556e28b) Thanks [@maleksandar](https://github.com/maleksandar)! - An older build can lack a metric that `analytics.json` names. `fitAnalytics` reads the settings for it, and says what is missing. `bgs simulate --build` plays such a build, and the numbers of a replay keep the sections of the game. `bgs build` still refuses a name that does not exist.
+- Updated dependencies [[`fa184f0`](https://github.com/boardgame-studio/core/commit/fa184f056a5dc70eb25469e369bbbfe4d556e28b)]:
+  - @boardgame-studio/runtime-batch@0.1.0-next.55
+  - @boardgame-studio/core-engine@0.1.0-next.55
+  - @boardgame-studio/renderer-protocol@0.1.0-next.55
+  - @boardgame-studio/runtime-headless@0.1.0-next.55
+  - @boardgame-studio/runtime-local@0.1.0-next.55
+  - @boardgame-studio/sdk@0.1.0-next.55
+  - @boardgame-studio/studio-project@0.1.0-next.55
+  - @boardgame-studio/studio-protocol@0.1.0-next.55
+
 ## 0.1.0-next.54
 
 ### Patch Changes
