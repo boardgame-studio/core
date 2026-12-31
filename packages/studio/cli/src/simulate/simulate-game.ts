@@ -14,7 +14,7 @@ import { getCodeVersion, isBundle, Problem } from '@boardgame-studio/studio-proj
 import { NO_VERSION, type SimulationProgress } from '@boardgame-studio/studio-protocol';
 import { buildGame } from '../build/build-game.js';
 import { loadBundle } from '../build/load-bundle.js';
-import { readAnalytics } from '../build/read-analytics.js';
+import { readAnalyticsFor } from '../build/read-analytics.js';
 import { findBuild } from '../upload/upload-build.js';
 import { renderReportPage } from './report-page.js';
 import { ReportStore } from './reports.js';
@@ -93,7 +93,6 @@ export async function simulateGame(
   const bundleFolder = await chooseBundle();
   const { bundle, game, bots, metrics } = await loadBundle(bundleFolder);
   const { manifest } = bundle;
-  const settings = await readAnalytics(folder, metrics);
   if (earlier && earlier.game.id !== manifest.id) {
     throw new Problem(`The report "${again ?? ''}" is of another game: ${earlier.game.id}.`);
   }
@@ -168,7 +167,11 @@ export async function simulateGame(
   // A page from before must not stay beside a new report with the same name.
   if (!options.page) await store.deletePage(played, name);
   const page = options.page
-    ? await store.writePage(played, name, renderReportPage(report, settings))
+    ? await store.writePage(
+        played,
+        name,
+        renderReportPage(report, await readAnalyticsFor(folder, metrics, log)),
+      )
     : null;
   if (earlier) log(compare(earlier, report));
   return { report, name, files: { data: store.fileOf(played, name), page } };

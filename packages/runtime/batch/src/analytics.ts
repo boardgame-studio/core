@@ -96,9 +96,7 @@ export function chartsOf({
  * `PlatformError` with the code `INVALID_ANALYTICS` that names every problem.
  */
 export function parseAnalytics(json: unknown, metrics: readonly MetricInfo[]): AnalyticsSettings {
-  const result = analyticsSchema.safeParse(json);
-  if (!result.success) throw invalid(z.prettifyError(result.error));
-  const settings = result.data;
+  const settings = readSettings(json);
   const known = new Map(metrics.map((metric) => [metric.id, metric]));
   const problems = new Set<string>();
   const check = (id: string, chart?: AnalyticsChart) => {
@@ -124,6 +122,41 @@ export function parseAnalytics(json: unknown, metrics: readonly MetricInfo[]): A
   });
   if (problems.size > 0) throw invalid([...problems].join('\n'));
   return settings;
+}
+
+/** The settings for a build that can be older than them, and what it lacks. */
+export interface FittedAnalytics {
+  readonly settings: AnalyticsSettings;
+  /** What the settings name and the build does not have: a metric, or a chart as `game.gold (leader)`. */
+  readonly missing: readonly string[];
+}
+
+/**
+ * Reads the parsed JSON of `analytics.json` for any build of the game. The file belongs to the game
+ * as it is now, so an earlier build can lack a metric or a chart. The view leaves those out. Throws a
+ * `PlatformError` with the code `INVALID_ANALYTICS` only when the file itself is wrong.
+ */
+export function fitAnalytics(json: unknown, metrics: readonly MetricInfo[]): FittedAnalytics {
+  const settings = readSettings(json);
+  const known = new Map(metrics.map((metric) => [metric.id, metric]));
+  const missing = new Set<string>();
+  for (const item of settings.sections.flatMap(({ show }) => show)) {
+    const { metric: id, chart } =
+      typeof item === 'string' ? { metric: item, chart: undefined } : item;
+    const metric = known.get(id);
+    if (!metric) missing.add(id);
+    else if (chart !== undefined && !chartsOf(metric).includes(chart)) {
+      missing.add(`${id} (${chart})`);
+    }
+  }
+  // Nobody misses what is hidden.
+  return { settings, missing: [...missing] };
+}
+
+function readSettings(json: unknown): AnalyticsSettings {
+  const result = analyticsSchema.safeParse(json);
+  if (!result.success) throw invalid(z.prettifyError(result.error));
+  return result.data;
 }
 
 function invalid(problem: string): PlatformError {

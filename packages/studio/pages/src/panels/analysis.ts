@@ -1,7 +1,7 @@
 import type { AnalysisRow, MatchAnalysis } from '@boardgame-studio/core-engine';
 import {
   describeMetrics,
-  parseAnalytics,
+  fitAnalytics,
   type AnalyticsSettings,
 } from '@boardgame-studio/runtime-batch';
 
@@ -23,7 +23,8 @@ const GAME = 'game.';
 /**
  * Orders the numbers of a match as `analytics.json` says, and leaves out what it hides. The titles of
  * its charts are questions about many matches, so only those of its sections are used. `analytics` is
- * the JSON of the file: when it does not fit this version of the game, every number shows.
+ * the JSON of the file: what an earlier version of the game lacks is left out, and every number shows
+ * when the file is damaged.
  */
 export function arrangeRows(rows: readonly AnalysisRow[], analytics: unknown): AnalysisSection[] {
   const settings = readSettings(rows, analytics);
@@ -57,7 +58,7 @@ function readSettings(rows: readonly AnalysisRow[], json: unknown): AnalyticsSet
   if (json === null || json === undefined) return null;
   const own = rows.filter(({ id }) => id.startsWith(GAME));
   try {
-    return parseAnalytics(
+    return fitAnalytics(
       json,
       describeMetrics(
         own.map(({ id, best, ...row }) => ({
@@ -66,7 +67,7 @@ function readSettings(rows: readonly AnalysisRow[], json: unknown): AnalyticsSet
           ...(best && { best }),
         })),
       ),
-    );
+    ).settings;
   } catch {
     return null;
   }

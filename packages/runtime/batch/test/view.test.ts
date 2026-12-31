@@ -8,6 +8,7 @@ import {
   createView,
   describeMetrics,
   drawChart,
+  fitAnalytics,
   parseAnalytics,
   runBatch,
   viewOfSimulation,
@@ -83,6 +84,15 @@ There is no metric "nothing".`,
     );
     expect(() => parse({ section: [] })).toThrow(/section/);
     expect(() => parseAnalytics({ version: 2 }, infos)).toThrow(/version/);
+  });
+
+  it('fits a build that lacks some of it', () => {
+    const show = ['game.gold', { metric: 'turns', chart: 'leader' }, 'turns'];
+    const json = { version: 1, sections: [{ title: 'A', show }], hide: ['old'], others: false };
+    const { settings, missing } = fitAnalytics(json, infos);
+    expect(missing).toEqual(['game.gold', 'turns (leader)']);
+    expect(outline(createView(source, settings))).toEqual([['A', 'turns histogram all']]);
+    expect(() => fitAnalytics({ version: 2 }, infos)).toThrow(/version/);
   });
 });
 
