@@ -3,7 +3,9 @@
  * style is `tools.css`, for what is inside an element with the class `studio-tools`.
  */
 export { SPEEDS, type Playback } from './game/playback.js';
-export { DEFAULT_SCREEN, getScale, SCREENS, type Size } from './game/screens.js';
+export { FullScreenButton } from './full-screen.js';
+export { DEFAULT_SCREEN, placeScreen, type Screen, type Size } from './game/screens.js';
+export { useScreen } from './game/use-screen.js';
 export { MatchTools, type ToolControls } from './match-tools.js';
 export type { AnalysisState } from './panels/analysis.js';
 export { EndScreen } from './panels/end-screen.js';

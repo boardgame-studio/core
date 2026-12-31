@@ -23,6 +23,9 @@ import { SelectField } from './field.js';
 import { State } from './state.js';
 import { describeMatch, MatchRow } from './match-row.js';
 import { BotTable, Problems, ReportDetails } from './report-details.js';
+import { DeleteSelected, SelectBar, SelectBox } from './select-box.js';
+import { useSelection, type Selection } from './selection.js';
+import { useTimeText } from './time.js';
 
 const ALL = 'all';
 const NOTHING = 'nothing';
@@ -61,8 +64,8 @@ export function Analytics({
   /** Another choice is on its way. */
   isLoading: boolean;
   onChoose: (chosen: Chosen) => void;
-  /** Deletes one report, those of a build, or all of them. Without it, the page only shows them. */
-  onDelete?: (which: { matchId?: string; build?: number }) => void;
+  /** Deletes the reports of some matches, of a build, or all. Without it, the page only shows them. */
+  onDelete?: (which: { matchIds?: readonly string[]; build?: number }) => void;
   /** What leads to the replay of a match. */
   watch: (matchId: string) => ReactNode;
   children: ReactNode;
@@ -78,6 +81,8 @@ export function Analytics({
       (build === null || item.build === build) &&
       (who === null || (who === 'bots') === item.players.some(({ bot }) => bot !== null)),
   );
+
+  const selection = useSelection(shown.map(({ matchId }) => matchId));
 
   const choose = (next: Partial<Chosen>) => {
     onChoose({ build, with: other, who, ...next });
@@ -180,6 +185,18 @@ export function Analytics({
         {shown.length === 0 && (
           <p className="text-quiet">None among the latest {plural(reports.length, 'report')}.</p>
         )}
+        {onDelete && (
+          <SelectBar selection={selection} count={shown.length}>
+            <DeleteSelected
+              selection={selection}
+              one="report"
+              text="The numbers above change too. This cannot be undone. The matches themselves stay."
+              onDelete={(matchIds) => {
+                onDelete({ matchIds });
+              }}
+            />
+          </SelectBar>
+        )}
         <ul>
           {shown.map((report) => (
             <MatchReport
@@ -189,8 +206,9 @@ export function Analytics({
               tracked={data.metrics}
               watch={watch}
               {...(onDelete && {
+                selection,
                 onDelete: () => {
-                  onDelete({ matchId: report.matchId });
+                  onDelete({ matchIds: [report.matchId] });
                 },
               })}
             />
@@ -313,6 +331,7 @@ function MatchReport({
   report,
   tracked,
   watch,
+  selection,
   onDelete,
 }: {
   /** Such as `1.2.0`. */
@@ -320,8 +339,10 @@ function MatchReport({
   report: Report;
   tracked: GameReports['metrics'];
   watch: (matchId: string) => ReactNode;
+  selection?: Selection;
   onDelete?: () => void;
 }) {
+  const timeOf = useTimeText(true);
   const winners = report.match?.winners?.flatMap((seat) => {
     const player = report.players[seat];
     return player === undefined ? [] : [playerName(player)];
@@ -346,6 +367,15 @@ function MatchReport({
         winners: winners ?? null,
         tookMs: report.endedAt - report.startedAt,
       })}
+      select={
+        selection && (
+          <SelectBox
+            id={report.matchId}
+            name={`the match of ${timeOf(report.endedAt)}`}
+            selection={selection}
+          />
+        )
+      }
       actions={
         <>
           {report.kept && watch(report.matchId)}

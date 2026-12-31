@@ -15,11 +15,14 @@ import { NO_VERSION, type SimulationProgress } from '@boardgame-studio/studio-pr
 import { buildGame } from '../build/build-game.js';
 import { loadBundle } from '../build/load-bundle.js';
 import { readAnalytics } from '../build/read-analytics.js';
+import { findBuild } from '../upload/upload-build.js';
 import { renderReportPage } from './report-page.js';
 import { ReportStore } from './reports.js';
 import { runSimulation } from './run-simulation.js';
 
 export interface SimulateOptions {
+  /** The version of a build that is there, instead of a new one of the present files. */
+  readonly build?: string | undefined;
   readonly matches?: number | undefined;
   /** The bots by ID, one for each seat. A single one plays every seat. */
   readonly bots?: readonly string[] | undefined;
@@ -54,14 +57,14 @@ export interface SimulateResult {
 
 const DEFAULT_MATCHES = 1000;
 /**
- * Builds a game, plays many matches of its bots, and keeps the report with the version of the game,
+ * Builds a game, or takes a build that is there, plays many matches of its bots, and keeps the report with the version of the game,
  * such as in `.bgs/0.3.0/simulations`. Throws a `Problem` when no match can run.
  */
 export async function simulateGame(
   givenFolder: string,
   options: SimulateOptions = {},
 ): Promise<SimulateResult> {
-  const { log = () => undefined, progress = () => undefined, signal, again } = options;
+  const { log = () => undefined, progress = () => undefined, signal, again, build } = options;
   const folder = path.resolve(givenFolder);
   const store = new ReportStore(folder);
   const name = options.name ?? (await store.nameOf(new Date()));
@@ -78,7 +81,16 @@ export async function simulateGame(
     );
   }
 
-  const bundleFolder = isBundle(folder) ? folder : (await buildGame(folder, { log })).folder;
+  const chooseBundle = async (): Promise<string> => {
+    if (isBundle(folder)) {
+      if (build === undefined) return folder;
+      throw new Problem('This is a build already, so it goes without --build.');
+    }
+    // The files of the game can be other ones now, and stay as they are.
+    if (build !== undefined) return findBuild(folder, build).folder;
+    return (await buildGame(folder, { log })).folder;
+  };
+  const bundleFolder = await chooseBundle();
   const { bundle, game, bots, metrics } = await loadBundle(bundleFolder);
   const { manifest } = bundle;
   const settings = await readAnalytics(folder, metrics);
@@ -100,7 +112,7 @@ export async function simulateGame(
       };
   const botNames = experiment.bots.map((id) => bots.get(id)?.name ?? id);
   log(
-    `Playing ${plural(experiment.matches, 'match', 'matches')} of ${manifest.name}: ${botNames.join(', ')}. Seed: ${experiment.seed}`,
+    `Playing ${plural(experiment.matches, 'match', 'matches')} of ${manifest.name}${build === undefined ? '' : ` ${build}`}: ${botNames.join(', ')}. Seed: ${experiment.seed}`,
   );
 
   const createdAt = new Date();
@@ -130,7 +142,8 @@ export async function simulateGame(
       },
     },
   );
-  const version = await getCodeVersion(folder);
+  // Nobody knows which code an earlier build was made from.
+  const version = build === undefined ? await getCodeVersion(folder) : null;
   const report = createReport(
     {
       game: {

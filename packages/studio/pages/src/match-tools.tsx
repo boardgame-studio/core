@@ -7,6 +7,7 @@ import type {
 import { Tabs } from 'radix-ui';
 import { useMemo, useState, type ReactNode } from 'react';
 import type { Playback } from './game/playback.js';
+import type { Screen } from './game/screens.js';
 import { MatchStatus } from './panels/about-match.js';
 import type { AnalysisState } from './panels/analysis.js';
 import { CommandPanel } from './panels/command-panel.js';
@@ -69,9 +70,9 @@ export function MatchTools({
   renderer: string | null;
   /** The player whose picture stays on the screen, or `null`. */
   viewer: string | null;
-  /** One of `SCREENS`. */
-  screen: string;
-  onScreen: (screen: string) => void;
+  /** What `useScreen` gives. */
+  screen: Screen;
+  onScreen: (screen: Screen) => void;
   playback: Playback;
   controls: ToolControls;
   /** What `analyze` found until now. */
@@ -193,7 +194,7 @@ export function MatchTools({
             <aside aria-label="Tools">
               {match && <MatchStatus settings={settings} match={match} />}
               {replayProps && <ReplaySection {...replayProps} isShort />}
-              <Toolbar {...options} isCollapsed />
+              <Toolbar {...options} isCollapsed hasScreens={false} />
             </aside>
           </div>
         ) : isNarrow ? (

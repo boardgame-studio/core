@@ -1,4 +1,4 @@
-import { z, type GameManifest } from '@boardgame-studio/sdk';
+import { z, type BotInfo, type GameManifest } from '@boardgame-studio/sdk';
 import type { Seat } from './messages.js';
 
 /**
@@ -13,6 +13,7 @@ import type { Seat } from './messages.js';
  * | `GET guides/<index>`     | `GuideText` of a guide in `game.json`           |
  * | `GET analytics`          | The JSON of `analytics.json`, or `null`         |
  * | `GET builds`             | `BuildInfo[]`, the newest first                 |
+ * | `GET builds/<v>`         | `BuildPlayers` of the build of a version        |
  * | `GET saves`              | `MatchInfo[]` of all versions, the newest first |
  * | `GET saves/<v>/<name>`   | The saved JSON of a version of the game         |
  * | `PUT saves/<v>/<name>`   | Saves the JSON of the request                   |
@@ -174,6 +175,13 @@ export interface BuildInfo {
   readonly version: string;
   /** An ISO date. */
   readonly builtAt: string;
+}
+
+/** Who can play a build, such as in a simulation. */
+export interface BuildPlayers {
+  readonly players: { readonly min: number; readonly max: number };
+  /** Without the bots that every game has. */
+  readonly bots: readonly BotInfo[];
 }
 
 /** The version of a game that names none. */

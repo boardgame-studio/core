@@ -24,6 +24,7 @@ import { JobRunner, type JobType } from './jobs.js';
 import { listMatches } from './matches.js';
 import { SaveStore } from './saves.js';
 import { listSimulations, readAnalyticsFile, readSimulation } from './simulations.js';
+import { describeBuild } from '../simulate/describe-build.js';
 import { measureMatch } from '../simulate/measure-match.js';
 import { playAgain } from '../simulate/play-again.js';
 import { ReportStore } from '../simulate/reports.js';
@@ -159,6 +160,9 @@ export class StudioApi {
         sendJson(response, 200, { title: guide.title, text } satisfies GuideText);
         return;
       }
+      case 'GET builds':
+        sendJson(response, 200, await describeBuild(this.#project.folder, name));
+        return;
       case 'GET assets':
         await this.#sendAsset(name, response);
         return;

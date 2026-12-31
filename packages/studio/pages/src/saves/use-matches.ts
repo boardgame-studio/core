@@ -1,12 +1,15 @@
 import type { MatchInfo } from '@boardgame-studio/studio-protocol';
 import { useMemo } from 'react';
 import { useGameApi, type SaveKey } from '../api/client.js';
-import { useKept } from './use-kept.js';
+import { deleteAll, useKept } from './use-kept.js';
 
 /** A match in a file: one that the designer saved under a name, or a playtest that was kept. */
 export interface KeptMatch extends MatchInfo {
   readonly kind: 'save' | 'playtest';
 }
+
+/** Tells the matches of a list apart. */
+export const idOf = ({ kind, version, name }: KeptMatch): string => `${kind}/${version}/${name}`;
 
 /** All matches of a game in files, the newest first. */
 export function useMatches(version: number) {
@@ -41,8 +44,8 @@ export function useMatches(version: number) {
       );
     },
     measure: (match: KeptMatch) => storeOf(match).measure(match),
-    remove: (match: KeptMatch) => {
-      run(storeOf(match).delete(match).then(reload));
+    remove: (gone: readonly KeptMatch[]) => {
+      run(deleteAll(gone, (match) => storeOf(match).delete(match)).finally(reload));
     },
   };
 }

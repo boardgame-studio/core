@@ -9,8 +9,10 @@ const style = readFileSync(path.join(folder, 'src/style.css'), 'utf8')
   .replaceAll(/^@import .*;\n/gm, '')
   .replace(/^:root \{/m, ':scope {');
 const layout = readFileSync(path.join(folder, 'src/layout.css'), 'utf8');
+// Full screen and the keys of shortcuts depend on the whole page.
+const page = readFileSync(path.join(folder, 'src/page.css'), 'utf8');
 mkdirSync(path.join(folder, 'dist'), { recursive: true });
 writeFileSync(
   path.join(folder, 'dist/tools.css'),
-  `@scope (.studio-tools) {\n${style}}\n\n/* The game must not take the pointer while it moves over it. */\nbody:has(.edge.dragging) iframe {\n  pointer-events: none;\n}\n\n${layout}`,
+  `@scope (.studio-tools) {\n${style}}\n\n/* The game must not take the pointer while it moves over it. */\nbody:has(.edge.dragging) iframe {\n  pointer-events: none;\n}\n\n${layout}\n${page}`,
 );

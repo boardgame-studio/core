@@ -6,12 +6,13 @@ import { useProject } from './api/use-project.js';
 import type { GameConnection } from './game/game-connection.js';
 import { GameFrame } from './game/game-frame.js';
 import { useRecording } from './game/use-recording.js';
-import { DEFAULT_SCREEN, SCREENS } from './game/screens.js';
+import { useScreen } from './game/use-screen.js';
 import { GuideButtons, GuideDrawer } from './guides/guide-drawer.js';
 import { BuildSelect, useBuildChoice } from './builds.js';
 import { BackLink, Header } from './header.js';
 import { GameInfoContext, useHost, type AskedMatch } from './host.js';
 import { MatchTools } from './match-tools.js';
+import { FullScreenButton } from './full-screen.js';
 import { Messages } from './messages.js';
 import { EndScreen } from './panels/end-screen.js';
 import { readColors, Seats } from './panels/seats.js';
@@ -47,7 +48,7 @@ export function App({ connection }: { connection: GameConnection }) {
   const [watched, setWatched] = useState<AskedMatch | null>(null);
   useRecording(connection, recording);
   const analytics = useAnalytics(state.analysis !== null);
-  const [screen, setScreen] = useState(DEFAULT_SCREEN);
+  const [screen, setScreen] = useScreen();
   /** The match whose end screen the developer has closed. */
   const [closedEnd, setClosedEnd] = useState<object | null>(null);
   /** The guide of the game that is open, by its place in `game.json`. */
@@ -173,6 +174,7 @@ export function App({ connection }: { connection: GameConnection }) {
         <GuideButtons guides={project.manifest.guides} open={guide} onOpen={setGuide} />
       )}
       {!hasCover && settings && match?.usesSound && <SoundButton />}
+      {!hasCover && settings && <FullScreenButton />}
     </Header>
   );
   const isMatchShown = settings !== null && !hasCover;
@@ -204,7 +206,7 @@ export function App({ connection }: { connection: GameConnection }) {
         <GameFrame
           url={url}
           name={project.manifest.name}
-          screen={SCREENS[screen] ?? null}
+          screen={screen}
           attach={connection.attach}
         />
         {settings && match?.result && !replay && closedEnd !== settings && (

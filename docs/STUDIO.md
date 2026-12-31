@@ -188,7 +188,7 @@ To work on the Studio with the reference games, clone [boardgame-studio/games](h
 - It prints one line of JSON when the game is ready. `readServedGame` of `@boardgame-studio/studio-protocol` reads it, and says when the app and the game do not fit together.
 - It stops when its standard input ends. So it also ends when the app crashes, and a script must keep the input open.
 
-For its other pages, the app runs `bgs build`, `bgs upload`, and `bgs simulate --progress`, which prints lines of JSON while it plays: how many matches are over in all and in each thread. `readSimulationProgress` of `@boardgame-studio/studio-protocol` reads them.
+For its other pages, the app runs `bgs build`, `bgs upload`, and `bgs simulate --progress`, with `--build` when the designer chose a build. It prints lines of JSON while it plays: how many matches are over in all and in each thread. `readSimulationProgress` of `@boardgame-studio/studio-protocol` reads them.
 
 ## Settings and keys
 
@@ -247,10 +247,14 @@ The bar above the match shows the players in the order of their seats, and marks
 | Undo     | Takes back one command, and pauses                                   |
 | Pause    | Stops the computer players and the time limits                       |
 | Show as  | Keeps the picture of one player, also when it is not their turn      |
-| Screen   | Shows the game as on a phone or a tablet, upright or sideways        |
+| Screen   | Shows the game as on another screen                                  |
 | Renderer | Shows the match with another renderer of the game, if it has several |
 
 The tools beside a match start as a narrow bar of icons, so that the game has the room. The first icon opens them, and they stay open until the match closes. Drag their border to change their size, which the Studio remembers. Drag it past a point, or double-click it, and only the icons are left again.
+
+**Screen** has popular phones, tablets and computers, aspect ratios such as 16:9, and two fields for any other size or ratio. **Turn it** changes between upright and sideways. The browser remembers the choice for the next match.
+
+The button **Full screen**, at the end of the bar above a match, leaves only the game. A small tongue at the top shows the bar again, also with the way back. Escape ends it too.
 
 A phone has one bar below the match instead: undo, pause, restart and leave, or the controls of a replay. The other tools are for a bigger screen.
 

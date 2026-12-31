@@ -7,6 +7,7 @@ import {
   type MatchNumbers,
   type ApiError,
   type BuildInfo,
+  type BuildPlayers,
   type ProjectInfo,
   type SaveInfo,
   type SettingsInfo,
@@ -75,6 +76,9 @@ export function createGameApi(id: string, played: string) {
     readGuide: (index: number) => request('GET', `${base}guides/${index}`) as Promise<GuideText>,
     /** The JSON of `analytics.json` of the game, or `null`. */
     readAnalytics: () => request('GET', `${own}analytics`),
+    /** Who can play a build. It takes a moment, and a game with an older core does not know it. */
+    describeBuild: (version: string) =>
+      request('GET', `${own}builds/${encodeURIComponent(version)}`) as Promise<BuildPlayers>,
     /** The address of the file of an image asset, for the images of the guides. */
     getAssetUrl: (asset: string) => `${getGameApi(played)}assets/${encodeURIComponent(asset)}`,
     saves: {

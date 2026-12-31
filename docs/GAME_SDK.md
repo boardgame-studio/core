@@ -389,10 +389,12 @@ A good tutorial is short. Explain one rule in each step, just before the player 
 ```sh
 bgs simulate --matches 5000 --bots easy,hard
 bgs simulate --again "2026-12-23 17-05-09"
+bgs simulate --build 0.2.0
 ```
 
 - The bots move one seat on after each match, so that a strong seat does not look like a strong bot. `--no-rotate` keeps them where they are.
 - `--again` runs the experiment of a report once more, and says whether every match went the same.
+- `--build` plays a build that is there, instead of your files as they are now. So you can compare an earlier version with the same bots and seed.
 - Ctrl+C stops the run and keeps the matches that are over. The command ends with the code 1 when a match failed.
 - `--upload` also sends the report to the Simulation Lab of the platform, where only you see it. `bgs upload` sends an earlier one. [Upload builds and results](STUDIO.md#upload-builds-and-results) says how to set it up.
 

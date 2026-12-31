@@ -74,6 +74,7 @@ Options for play:
   --seed <text>    Play the match of this seed again. The default is a new match
 
 Options for simulate:
+  --build <version>  Play the build of this version, such as 0.3.0, instead of the files as they are
   --matches <number>  How many matches. The default is 1000
   --bots <list>    The bots by their IDs, with commas: one for each seat, or one for all seats. The
                    default is the first bot of the game. "Random" plays random moves
@@ -229,6 +230,7 @@ async function simulate(folder: string, values: ReturnType<typeof parse>['values
   let result;
   try {
     result = await simulateGame(folder, {
+      build: values.build,
       matches: parseCount('matches', values.matches),
       bots: values.bots?.split(',').map((id) => id.trim()),
       players: parseCount('players', values.players),

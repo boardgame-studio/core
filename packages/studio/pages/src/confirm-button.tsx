@@ -12,6 +12,7 @@ export function ConfirmButton({
   title,
   text,
   action,
+  cancel = 'Keep it',
   onConfirm,
 }: {
   children: ReactNode;
@@ -22,6 +23,7 @@ export function ConfirmButton({
   /** What will happen, and whether it can be undone. */
   text: string;
   action: string;
+  cancel?: string;
   onConfirm: () => void;
 }) {
   return (
@@ -37,7 +39,7 @@ export function ConfirmButton({
             <AlertDialog.Title>{title}</AlertDialog.Title>
             <AlertDialog.Description>{text}</AlertDialog.Description>
             <div className="answers">
-              <AlertDialog.Cancel>Keep it</AlertDialog.Cancel>
+              <AlertDialog.Cancel>{cancel}</AlertDialog.Cancel>
               <AlertDialog.Action className="danger" onClick={onConfirm}>
                 {action}
               </AlertDialog.Action>

@@ -249,6 +249,7 @@ sound.follow(session);
 - `sound.play('CARD_PLAYED')` plays an effect at another time, such as when the card lands. Leave its name out of the events of the game then, or it plays twice.
 - `sound.setMusic('music/end')` fades to another track, and `sound.setMusic(null)` to silence.
 - `ambience: 'sounds/sea'` is a sound of the place that loops beside the music. It follows the volume of the effects, and `sound.setAmbience` changes it.
+- `await sound.ready` before a long piece of work, such as building a 3D scene. A busy page starts no sound, so the music would wait for the end of it. It takes 0.4 seconds at most.
 - Call `sound.stop()` when the renderer stops.
 
 `@boardgame-studio/plugin-tabletop-sounds` has ready sounds by [Kenney](https://kenney.nl), free for any project. List it in `plugins` of `game.json` too, and use its sounds in the same table, beside your own:
