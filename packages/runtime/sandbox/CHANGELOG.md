@@ -1,5 +1,13 @@
 # @boardgame-studio/runtime-sandbox
 
+## 0.1.0-next.53
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @boardgame-studio/core-engine@0.1.0-next.53
+  - @boardgame-studio/sdk@0.1.0-next.53
+
 ## 0.1.0-next.52
 
 ### Patch Changes

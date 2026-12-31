@@ -1,5 +1,16 @@
 # @boardgame-studio/studio-pages
 
+## 0.1.0-next.53
+
+### Patch Changes
+
+- [#270](https://github.com/boardgame-studio/core/pull/270) [`3c1ae7b`](https://github.com/boardgame-studio/core/commit/3c1ae7bc23143ea6882cb6108ce85bf90d79ae01) Thanks [@maleksandar](https://github.com/maleksandar)! - The menu of a game can name the keyboard shortcut of each page, of the choice of another game and of folding. It shows on hover. While a game loads on the page Playtest, its logo is in the middle.
+- Updated dependencies []:
+  - @boardgame-studio/core-engine@0.1.0-next.53
+  - @boardgame-studio/runtime-batch@0.1.0-next.53
+  - @boardgame-studio/sdk@0.1.0-next.53
+  - @boardgame-studio/studio-protocol@0.1.0-next.53
+
 ## 0.1.0-next.52
 
 ### Patch Changes

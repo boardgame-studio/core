@@ -3,6 +3,6 @@
   "id": "sound",
   "name": "Sound",
   "description": "Plays the sound effects and the music of a game.",
-  "platform": "^0.1.0-next.52",
+  "platform": "^0.1.0-next.53",
   "levels": ["audio"]
 }

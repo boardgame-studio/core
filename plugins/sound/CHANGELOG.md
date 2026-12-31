@@ -1,5 +1,12 @@
 # @boardgame-studio/plugin-sound
 
+## 0.1.0-next.53
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @boardgame-studio/renderer-protocol@0.1.0-next.53
+
 ## 0.1.0-next.52
 
 ### Patch Changes
