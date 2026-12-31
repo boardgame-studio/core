@@ -1,5 +1,13 @@
 # @boardgame-studio/studio-project
 
+## 0.1.0-next.54
+
+### Patch Changes
+
+- Updated dependencies [[`bdb6b23`](https://github.com/boardgame-studio/core/commit/bdb6b23406f252bea38e85cc1e8263e8c3f98f7c)]:
+  - @boardgame-studio/studio-protocol@0.1.0-next.54
+  - @boardgame-studio/sdk@0.1.0-next.54
+
 ## 0.1.0-next.53
 
 ### Patch Changes
