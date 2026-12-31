@@ -1,5 +1,15 @@
 # @boardgame-studio/studio-protocol
 
+## 0.1.0-next.54
+
+### Patch Changes
+
+- [#273](https://github.com/boardgame-studio/core/pull/273) [`bdb6b23`](https://github.com/boardgame-studio/core/commit/bdb6b23406f252bea38e85cc1e8263e8c3f98f7c) Thanks [@maleksandar](https://github.com/maleksandar)! - A match has a button for full screen, with a small tongue at the top that shows the bar again. The preview has the screens of popular devices, aspect ratios and any size (`useScreen`, `placeScreen`), instead of `SCREENS` and `getScale`. The keys of shortcuts show while `showKeys` says so, and not on hover. Lists of matches and reports can select several and delete them (`ui/selection`, `ui/select-box`), and `onDelete` of `Analytics` gets `matchIds`. `bgs simulate --build <version>` plays a build that is there, and `GET builds/<version>` says who can play it. The game page loads the renderer before the first match, and `ready` of a sound settles when the music plays, so that a renderer can wait with a large scene.
+- Updated dependencies []:
+  - @boardgame-studio/core-engine@0.1.0-next.54
+  - @boardgame-studio/renderer-protocol@0.1.0-next.54
+  - @boardgame-studio/sdk@0.1.0-next.54
+
 ## 0.1.0-next.53
 
 ### Patch Changes
