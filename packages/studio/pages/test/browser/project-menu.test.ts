@@ -3,7 +3,7 @@ import { createElement, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { expect, it, onTestFinished, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
-import { ProjectMenu, type MenuPage } from '../../src/project-menu.js';
+import { ProjectMenu, type MenuPage, type Shortcut } from '../../src/project-menu.js';
 import { ShownMatchContext, type KeptPanel } from '../../src/side-panel.js';
 
 const PAGES: readonly MenuPage[] = [
@@ -23,6 +23,8 @@ interface Options {
   hasDrawer?: boolean;
   width?: number;
   games?: readonly string[];
+  pages?: readonly MenuPage[];
+  shortcuts?: Partial<Record<'games' | 'all' | 'fold', Shortcut>>;
 }
 
 const GAMES = ['Oware', 'Hearts', 'Tablić', 'Chess', 'Pig'];
@@ -216,4 +218,26 @@ it('is a drawer on a phone, which closes with a choice', async () => {
   await page.getByRole('button', { name: 'Harbor, Code' }).click();
   await userEvent.keyboard('{Escape}');
   await expect.element(page.getByRole('dialog')).not.toBeInTheDocument();
+});
+
+it('names the keys of an item on hover, and for a screen reader', async () => {
+  const shortcut = { text: '⌘4', keys: 'Meta+4' };
+  await show({
+    pages: PAGES.map((own) => (own.id === 'playtest' ? { ...own, shortcut } : own)),
+    shortcuts: { games: { text: '⌘P', keys: 'Meta+P' }, fold: { text: '⌘B', keys: 'Meta+B' } },
+  });
+  await expect.element(playtest).toHaveAttribute('aria-keyshortcuts', 'Meta+4');
+  // The keys are no part of the name.
+  await expect.element(playtest).toHaveAccessibleName('Playtest');
+  const keys = playtest.element().querySelector('.keys');
+  if (!keys) throw new Error('The item has no keys.');
+  expect(getComputedStyle(keys).opacity).toBe('0');
+  await userEvent.hover(playtest);
+  await expect.poll(() => getComputedStyle(keys).opacity).toBe('1');
+  await expect
+    .element(page.getByRole('button', { name: 'Harbor. Choose another game' }))
+    .toHaveAttribute('title', 'Choose another game (⌘P)');
+  await fold.click();
+  await expect.element(playtest).toHaveAttribute('title', 'Playtest (⌘4)');
+  await expect.element(unfold).toHaveAttribute('title', 'Open the menu (⌘B)');
 });

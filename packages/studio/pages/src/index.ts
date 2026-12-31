@@ -12,6 +12,6 @@ export {
 } from './host.js';
 export type { SoundChoice, SoundStore } from './sound/volumes.js';
 export { TopBar } from './top-bar.js';
-export { ProjectMenu, type MenuPage, type OtherGame } from './project-menu.js';
+export { ProjectMenu, type MenuPage, type OtherGame, type Shortcut } from './project-menu.js';
 export { Select, type SelectOption } from './select.js';
 export { SidePanel, type KeptPanel, type PanelChoice } from './side-panel.js';

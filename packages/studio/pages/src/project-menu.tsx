@@ -20,6 +20,12 @@ import { SidePanel, type KeptPanel } from './side-panel.js';
 import { arrange, DEFAULT_CHOICE } from './ui/project-list.js';
 import { toneOf, type Tone } from './ui/tone.js';
 
+/** The keys that lead somewhere, as text such as `⌘1`, and for `aria-keyshortcuts` such as `Meta+1`. */
+export interface Shortcut {
+  readonly text: string;
+  readonly keys: string;
+}
+
 /** A page of a game, as the menu shows it. */
 export interface MenuPage {
   readonly id: string;
@@ -33,6 +39,8 @@ export interface MenuPage {
   readonly isRunning?: boolean;
   /** It is not there yet. */
   readonly isSoon?: boolean;
+  /** It shows on hover. The page that has the menu listens for it. */
+  readonly shortcut?: Shortcut;
 }
 
 /** Another game of the designer. */
@@ -58,7 +66,20 @@ interface Props {
   shown: string | null;
   /** A link or a button to a page, with `content` in it. */
   linkTo: (page: MenuPage, content: ReactNode) => ReactElement;
+  /** Those of the choice of another game, of the list of all games, and of folding. */
+  shortcuts?: Partial<Readonly<Record<'games' | 'all' | 'fold', Shortcut>>>;
 }
+
+/** The keys at the end of an item, while the pointer or the focus is on it. */
+const Keys = ({ of }: { of: Shortcut | undefined }) =>
+  of && (
+    <kbd aria-hidden className="keys">
+      {of.text}
+    </kbd>
+  );
+/** Where no room is for the keys, the tooltip has them. */
+const withKeys = (text: string, shortcut: Shortcut | undefined) =>
+  shortcut ? `${text} (${shortcut.text})` : text;
 
 /**
  * The menu of a game at the side: the game on top, then its pages. It folds to icons, and only the
@@ -95,11 +116,13 @@ export function ProjectMenu({
               className="item fold"
               aria-expanded={!isCollapsed}
               aria-label={isCollapsed ? 'Open the menu' : undefined}
-              title={isCollapsed ? 'Open the menu' : undefined}
+              aria-keyshortcuts={menu.shortcuts?.fold?.keys}
+              title={isCollapsed ? withKeys('Open the menu', menu.shortcuts?.fold) : undefined}
               onClick={toggle}
             >
               {isCollapsed ? <PanelLeftOpen aria-hidden /> : <PanelLeftClose aria-hidden />}
               <span className="name">Fold the menu</span>
+              <Keys of={menu.shortcuts?.fold} />
             </button>
           </>
         )}
@@ -117,6 +140,7 @@ function Head({
   cover,
   others,
   all,
+  shortcuts,
   isCollapsed,
   place,
 }: Props & { isCollapsed: boolean; place: HTMLElement | null }) {
@@ -155,7 +179,14 @@ function Head({
       <Popover.Trigger
         className="project"
         aria-label={`${title}. Choose another game`}
-        title={isCollapsed ? title : undefined}
+        aria-keyshortcuts={shortcuts?.games?.keys}
+        title={
+          shortcuts?.games
+            ? withKeys(isCollapsed ? title : 'Choose another game', shortcuts.games)
+            : isCollapsed
+              ? title
+              : undefined
+        }
       >
         <span aria-hidden className="project-cover" style={toneStyle(toneOf(title))}>
           {cover ?? title.charAt(0).toUpperCase()}
@@ -204,6 +235,7 @@ function Head({
                 <>
                   <LayoutGrid aria-hidden />
                   All your projects
+                  <Keys of={shortcuts?.all} />
                 </>,
               )}
             </Popover.Close>
@@ -228,7 +260,16 @@ function Pages({
   return (
     <nav aria-label={`Pages of ${title}`}>
       {pages.map((page) => {
-        const { id, title: name, icon: Icon, tone, note, isRunning = false, isSoon = false } = page;
+        const {
+          id,
+          title: name,
+          icon: Icon,
+          tone,
+          note,
+          isRunning = false,
+          isSoon = false,
+          shortcut,
+        } = page;
         const isShown = id === shown;
         return (
           <Slot.Root
@@ -236,7 +277,8 @@ function Pages({
             className={isRunning ? 'item has-light' : 'item'}
             aria-label={isCollapsed ? name : undefined}
             aria-description={note}
-            title={isCollapsed ? name : undefined}
+            aria-keyshortcuts={shortcut?.keys}
+            title={isCollapsed ? withKeys(name, shortcut) : undefined}
             aria-current={isShown ? 'page' : undefined}
             style={toneStyle(tone)}
             onClick={onOpen}
@@ -247,6 +289,7 @@ function Pages({
                 <Icon aria-hidden />
                 <span className="name">{name}</span>
                 {isSoon && <span className="soon">Soon</span>}
+                <Keys of={shortcut} />
                 {note !== undefined && !isRunning && (
                   <span aria-hidden className="note" title={note} />
                 )}
