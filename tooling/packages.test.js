@@ -5,8 +5,9 @@ import { describe, expect, it } from 'vitest';
 
 const root = path.resolve(import.meta.dirname, '..');
 const REPOSITORY = 'git+https://github.com/boardgame-studio/core.git';
-/** Packages of the workspace that are never published. */
-const PRIVATE = ['@boardgame-studio/core-test-games'];
+/** Packages of the workspace that are never on npm. `studio-pages` is a file on GitHub (#280). */
+const PAGES = '@boardgame-studio/studio-pages';
+const PRIVATE = ['@boardgame-studio/core-test-games', PAGES];
 
 const read = (file) => JSON.parse(readFileSync(path.join(root, file), 'utf8'));
 const folders = globSync('{packages/*,packages/*/*,plugins/*}/package.json', { cwd: root })
@@ -49,6 +50,11 @@ describe('the published packages', () => {
 
   it('share one version', () => {
     expect(new Set(published.map(({ json }) => json.version)).size).toBe(1);
+  });
+
+  it('has the same version in the file of studio-pages, which needs them', () => {
+    const pages = all.find(({ json }) => json.name === PAGES);
+    expect(pages?.json.version).toBe(published[0]?.json.version);
   });
 
   it('depend on no private package, which nobody could install', () => {

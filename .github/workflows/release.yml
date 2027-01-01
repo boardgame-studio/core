@@ -4,7 +4,8 @@ name: Release
 #
 # On main, it opens or updates a "Version Packages" pull request from the changesets. Merging that
 # pull request publishes the new versions. npm uses trusted publishing (OIDC), so no npm token is
-# stored anywhere; GitHub Packages uses the token of the workflow.
+# stored anywhere; GitHub Packages uses the token of the workflow. `studio-pages` is not on npm: the
+# Studio and the website install its file from a release on GitHub (#280).
 
 on:
   push:
@@ -60,3 +61,21 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NPM_CONFIG_USERCONFIG: ${{ runner.temp }}/.npmrc
+      # Also when an earlier run published the packages and failed before this.
+      - name: Put the file of studio-pages on GitHub
+        run: |
+          version="$(node -p 'require("./packages/studio/pages/package.json").version')"
+          tag="studio-pages-v$version"
+          if gh release view "$tag" > /dev/null 2>&1; then exit 0; fi
+          # It needs the other packages in this version, so they come first.
+          if ! npm view "@boardgame-studio/sdk@$version" version | grep -q .; then exit 0; fi
+          early=false
+          if [[ "$version" == *-* ]]; then early=true; fi
+          pnpm build
+          pnpm --filter @boardgame-studio/studio-pages pack --out "$RUNNER_TEMP/studio-pages.tgz"
+          gh release create "$tag" "$RUNNER_TEMP/studio-pages.tgz" --target "$GITHUB_SHA" \
+            --latest=false --prerelease="$early" \
+            --title "Studio pages $version" \
+            --notes "The page around a running game, built, for the Studio and the website. See packages/studio/pages."
+        env:
+          GH_TOKEN: ${{ github.token }}
