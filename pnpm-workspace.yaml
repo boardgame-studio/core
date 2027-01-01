@@ -9,3 +9,7 @@ packages:
 
 engineStrict: true
 saveExact: true
+
+# Repaired versions of packages that others pin (`pnpm audit`). Remove a line when its parent has moved on.
+overrides:
+  '@vitest/browser>ws': 8.23.4
