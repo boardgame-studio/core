@@ -1,5 +1,16 @@
 # @boardgame-studio/studio-pages
 
+## 0.1.0-next.57
+
+### Patch Changes
+
+- [#284](https://github.com/boardgame-studio/core/pull/284) [`1d9078b`](https://github.com/boardgame-studio/core/commit/1d9078b1c865bf9445cca04c2a92ef68f0e8ec26) Thanks [@maleksandar](https://github.com/maleksandar)! - `studio-pages` is not on npm any more, because no game needs it. Each release puts its built file on GitHub, as `studio-pages-v<version>`.
+- Updated dependencies []:
+  - @boardgame-studio/core-engine@0.1.0-next.57
+  - @boardgame-studio/runtime-batch@0.1.0-next.57
+  - @boardgame-studio/sdk@0.1.0-next.57
+  - @boardgame-studio/studio-protocol@0.1.0-next.57
+
 ## 0.1.0-next.56
 
 ### Minor Changes
