@@ -1,5 +1,14 @@
 # @boardgame-studio/studio-project
 
+## 0.1.0-next.58
+
+### Patch Changes
+
+- [#289](https://github.com/boardgame-studio/core/pull/289) [`b8182b7`](https://github.com/boardgame-studio/core/commit/b8182b72a1f4fa37a31f1a74f1baa8b77ed1086c) Thanks [@maleksandar](https://github.com/maleksandar)! - The guides are shorter, one for each topic. The CLI also brings GAME_FOLDER, BOTS, METRICS, TEACHING and TESTING.
+- Updated dependencies []:
+  - @boardgame-studio/sdk@0.1.0-next.58
+  - @boardgame-studio/studio-protocol@0.1.0-next.58
+
 ## 0.1.0-next.57
 
 ### Patch Changes

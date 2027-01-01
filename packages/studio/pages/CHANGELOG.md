@@ -1,5 +1,16 @@
 # @boardgame-studio/studio-pages
 
+## 0.1.0-next.58
+
+### Patch Changes
+
+- [#292](https://github.com/boardgame-studio/core/pull/292) [`85a6671`](https://github.com/boardgame-studio/core/commit/85a667136590f18c2b262ee53e774e249bfdf311) Thanks [@maleksandar](https://github.com/maleksandar)! - A replay of a playtest or a saved match uses the build of its version when the rules have changed since then.
+- Updated dependencies []:
+  - @boardgame-studio/core-engine@0.1.0-next.58
+  - @boardgame-studio/runtime-batch@0.1.0-next.58
+  - @boardgame-studio/sdk@0.1.0-next.58
+  - @boardgame-studio/studio-protocol@0.1.0-next.58
+
 ## 0.1.0-next.57
 
 ### Patch Changes

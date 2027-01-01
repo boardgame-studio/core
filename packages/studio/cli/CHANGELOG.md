@@ -1,5 +1,22 @@
 # @boardgame-studio/studio-cli
 
+## 0.1.0-next.58
+
+### Patch Changes
+
+- [#289](https://github.com/boardgame-studio/core/pull/289) [`b8182b7`](https://github.com/boardgame-studio/core/commit/b8182b72a1f4fa37a31f1a74f1baa8b77ed1086c) Thanks [@maleksandar](https://github.com/maleksandar)! - The guides are shorter, one for each topic. The CLI also brings GAME_FOLDER, BOTS, METRICS, TEACHING and TESTING.
+
+- [#292](https://github.com/boardgame-studio/core/pull/292) [`85a6671`](https://github.com/boardgame-studio/core/commit/85a667136590f18c2b262ee53e774e249bfdf311) Thanks [@maleksandar](https://github.com/maleksandar)! - A replay of a playtest or a saved match uses the build of its version when the rules have changed since then.
+- Updated dependencies [[`b8182b7`](https://github.com/boardgame-studio/core/commit/b8182b72a1f4fa37a31f1a74f1baa8b77ed1086c)]:
+  - @boardgame-studio/studio-project@0.1.0-next.58
+  - @boardgame-studio/core-engine@0.1.0-next.58
+  - @boardgame-studio/renderer-protocol@0.1.0-next.58
+  - @boardgame-studio/runtime-batch@0.1.0-next.58
+  - @boardgame-studio/runtime-headless@0.1.0-next.58
+  - @boardgame-studio/runtime-local@0.1.0-next.58
+  - @boardgame-studio/sdk@0.1.0-next.58
+  - @boardgame-studio/studio-protocol@0.1.0-next.58
+
 ## 0.1.0-next.57
 
 ### Patch Changes
