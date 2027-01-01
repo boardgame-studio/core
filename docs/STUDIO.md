@@ -91,6 +91,8 @@ The Studio shows mistakes in the code, broken assets, and problems with `game.js
 
 In **Log** and **Timeline**, each player has a color, the same one as in the graphs of a replay. **Log** and **Timeline** have the same search: a text, a player, and a type of command or event. In a replay, two arrows go from hit to hit, and the drawer below the game marks them.
 
+The text can also ask for a field: `company: "longshot"` finds each command or event where it has this value, at any depth. Without the quotes, a part of the value is enough. Numbers can be compared, as in `price: >20`, and a name alone, as in `price:`, finds all that have the field. Several of them must fit the same command or event, so `type: "BOUGHT" price: >20` finds only the dear purchases. While you type, a list suggests the fields, types and values of this match, and in how many moves each one is. With types chosen in the list beside it, it suggests only what these types have.
+
 In the **Timeline** of a replay, you can give colors to moves. Select them with their boxes, a range with Shift, or everything that the search shows with the box on top. Then choose a suggested color, or any from the color wheel. In the drawer, most of the mark of such a move has your color, and its foot has that of the player. Only your browser keeps these colors, in its local storage.
 
 A click on a player in the bar at the top shows the match as that player sees it. In a playtest, a second click follows the turns again. A small tab in the middle of their edge opens and folds the tools and the drawer.

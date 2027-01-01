@@ -3,6 +3,7 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import { Select } from '../select.js';
 import { ToolButton } from '../tool-button.js';
 import { getPlayerName } from './players.js';
+import { SearchField } from './search-field.js';
 import { isSearching, nextHit, NO_SEARCH, typesOf, type Search } from './search.js';
 import type { TimelineEntry } from './timeline.js';
 import { TypeChoice } from './type-choice.js';
@@ -43,13 +44,15 @@ export function SearchBar({
   };
   return (
     <div className="search-bar" role="search">
-      <input
-        type="search"
-        aria-label="Search the moves"
-        placeholder="Search events, cards, words…"
-        value={search.text}
-        onChange={({ target }) => {
-          onSearch({ ...search, text: target.value });
+      <SearchField
+        entries={entries}
+        types={search.types}
+        names={Object.fromEntries(
+          match.saved.players.map((id) => [id, getPlayerName(settings, match, id)]),
+        )}
+        text={search.text}
+        onChange={(text) => {
+          onSearch({ ...search, text });
         }}
       />
       <Select

@@ -1,9 +1,10 @@
 import type { MatchReport, MatchSettings } from '@boardgame-studio/studio-protocol';
 import { Check, Copy } from 'lucide-react';
-import { memo, useRef, useState, type MouseEvent } from 'react';
+import { memo, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { PlayerName, usePlayers } from './player-name.js';
 import { getPlayerName } from './players.js';
 import { Marked, Readable } from './readable.js';
+import { createFieldCheck, fitsTerms, marksOf, parseQuery, type Query } from './query.js';
 import { hasType, isSearching, typeOf, type Search } from './search.js';
 import type { TimelineEntry, TimelineEvent } from './timeline.js';
 import { styleOf, type MoveColors, type TypeColors } from './type-colors.js';
@@ -39,6 +40,10 @@ export function TimelinePanel({
     ? entries.filter(({ revision }) => hits.has(revision))
     : entries;
   useEndInView(list, onShow ? null : shown.at(-1)?.revision);
+  const query = useMemo(
+    () => parseQuery(search.text, createFieldCheck(entries)),
+    [search.text, entries],
+  );
   if (entries.length === 0) return <p className="hint">Nobody has moved yet.</p>;
   const names = Object.fromEntries(
     match.saved.players.map((id) => [id, getPlayerName(settings, match, id)]),
@@ -53,7 +58,7 @@ export function TimelinePanel({
       onShow(revision);
     }
   };
-  const wanted = search.text.trim().toLowerCase();
+  const wanted = query.words.toLowerCase();
   /** What the search found in the log, as the entry does not say it. */
   const wordsAt = new Map(
     match.log.flatMap(({ revision, lines }) => {
@@ -74,6 +79,7 @@ export function TimelinePanel({
           entry={entry}
           names={names}
           search={search}
+          query={query}
           words={wordsAt.get(entry.revision)}
           isCurrent={entry.revision === match.revision}
           canOpen={onShow !== null}
@@ -89,6 +95,8 @@ interface EntryProps {
   entry: TimelineEntry;
   names: Readonly<Record<string, string>>;
   search: Search;
+  /** What the text of the search asks for. */
+  query: Query;
   words: string | undefined;
   isCurrent: boolean;
   canOpen: boolean;
@@ -101,7 +109,8 @@ const Entry = memo(
   function Entry({
     entry,
     names,
-    search: { text, types },
+    search: { types },
+    query,
     words,
     isCurrent,
     canOpen,
@@ -110,7 +119,8 @@ const Entry = memo(
   }: EntryProps) {
     const { revision, player, title, command, events, isUndone } = entry;
     const mover = usePlayers()(player);
-    const isOther = (value: unknown) => !hasType(value, types);
+    const isOther = (value: unknown) => !hasType(value, types) || !fitsTerms(value, query.terms);
+    const marks = marksOf(query);
     const colorOf = (value: unknown) => typeColors.get(typeOf(value) ?? '');
     return (
       <li
@@ -130,9 +140,9 @@ const Entry = memo(
           <div className={command !== null && isOther(command) ? 'other' : undefined}>
             {player !== null && <PlayerName id={player} />}{' '}
             {command === null ? (
-              <Marked text={title} wanted={text} />
+              <Marked text={title} wanted={marks} />
             ) : (
-              <Readable value={command} wanted={text} color={colorOf(command)} />
+              <Readable value={command} wanted={marks} color={colorOf(command)} />
             )}{' '}
             {isUndone && <span className="badge">undone</span>}
           </div>
@@ -140,14 +150,14 @@ const Entry = memo(
         </div>
         {words !== undefined && (
           <p className="hint words">
-            In the log: <Marked text={words} wanted={text} />
+            In the log: <Marked text={words} wanted={marks} />
           </p>
         )}
         {events.length > 0 && (
           <ul>
             {events.map((event, index) => (
               <li key={index} className={isOther(event.value) ? 'other' : undefined}>
-                <Readable value={event.value} wanted={text} color={colorOf(event.value)} />{' '}
+                <Readable value={event.value} wanted={marks} color={colorOf(event.value)} />{' '}
                 <Sight event={event} names={names} />
               </li>
             ))}

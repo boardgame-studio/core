@@ -72,11 +72,12 @@ export function ReplaySection({
 }: ReplayProps & { isShort: boolean }) {
   const id = useId();
   const { revision } = match;
-  const place = { id, revision, last: lastRevision };
+  // The handle follows the hand, and the game comes as fast as it can.
+  const place = { id, revision: playback.target ?? revision, last: lastRevision };
   const buttons = (
     <>
       <ReplayButtons
-        revision={revision}
+        revision={place.revision}
         last={lastRevision}
         playback={playback}
         onShow={openMove}
