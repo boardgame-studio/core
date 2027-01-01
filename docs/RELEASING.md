@@ -16,6 +16,8 @@ pnpm changeset
 
 It names the kind of change: `patch`, `minor` or `major` (while the version starts with 0, `minor` is a breaking change). Its text goes into the changelog.
 
+`studio-pages` is private and gets a changeset all the same, because it is released as a file.
+
 ## The prerelease channel
 
 The core is in the prerelease mode `next` (`.changeset/pre.json`), so versions look like `0.1.0-next.3` and install with `@next`. Leaving it is a decision of the owner: `pnpm changeset pre exit`.
@@ -26,6 +28,8 @@ The workflow `.github/workflows/release.yml` runs only in `boardgame-studio/core
 
 1. On `main`, it opens or updates the pull request "Version the core packages" from the changesets.
 2. Merging that pull request publishes the new versions: first to npm, with trusted publishing and provenance, then the same versions to GitHub Packages.
+
+3. The same workflow builds `studio-pages` and puts it on GitHub as the file of the release `studio-pages-v<version>`. The Studio and the website install that file. When this step fails, run the workflow again: it makes the release that is missing.
 
 No npm token lives in the repository or on a developer's machine.
 
