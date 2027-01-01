@@ -41,7 +41,6 @@ describe('a plugin in another folder', () => {
     await startMatch(studio);
     await game.getByText(/^Choose 3 more cards/).waitFor({ state: 'attached' });
 
-    const image = page.waitForResponse(/my\+back\.svg/);
     edit(path.join(folder, 'game.json'), '"plugins": [', '"plugins": ["my-cards", ');
     // The HTML client of Hearts draws the backs of the other hands with the image of the plugin.
     const client = path.join(folder, 'client/dom/src/table.ts');
@@ -57,7 +56,11 @@ describe('a plugin in another folder', () => {
     );
     edit(client, '`Choose ${', '`${getText()} ${');
     await game.getByText(/^Pick 3 more cards/).waitFor({ state: 'attached' });
-    expect((await image).status()).toBe(200);
+    // The size says that it loaded. The answer can be 200, or 304 when the page loaded twice.
+    const back = game.locator('img[src*="my+back.svg"]').first();
+    await expect
+      .poll(() => back.evaluate((image: HTMLImageElement) => image.naturalWidth))
+      .toBe(60);
 
     edit(path.join(plugin, 'src/dom.ts'), "['Pick']", "['Take']");
     await game.getByText(/^Take 3 more cards/).waitFor({ state: 'attached' });
