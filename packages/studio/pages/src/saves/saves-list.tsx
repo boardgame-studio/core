@@ -1,3 +1,4 @@
+import type { AskedMatch } from '../host.js';
 import { useGameApi, type SaveKey } from '../api/client.js';
 import { useSelection } from '@boardgame-studio/design-system/selection';
 import { DeleteButton } from './delete-button.js';
@@ -17,7 +18,8 @@ export function SavesList({
   version: number;
   onLoad: (file: unknown) => void;
   /** Opens the match as a replay. */
-  onWatch: (file: unknown) => void;
+  /** `from` is not there for a file from another place. */
+  onWatch: (file: unknown, from?: AskedMatch) => void;
 }) {
   const { saves } = useGameApi();
   const { items, error, run, reload } = useKept(saves, version);
@@ -62,7 +64,12 @@ export function SavesList({
               type="button"
               aria-label={`Replay ${save.name}`}
               onClick={() => {
-                run(saves.read(save).then(onWatch));
+                const { version, name } = save;
+                run(
+                  saves.read(save).then((file) => {
+                    onWatch(file, { kind: 'save', version, name });
+                  }),
+                );
               }}
             >
               Replay
@@ -76,7 +83,11 @@ export function SavesList({
           </li>
         ))}
       </ul>
-      <OpenFile onOpen={onWatch} />
+      <OpenFile
+        onOpen={(file) => {
+          onWatch(file);
+        }}
+      />
     </section>
   );
 }

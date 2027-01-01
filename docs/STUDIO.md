@@ -110,7 +110,9 @@ The controls are in a drawer below the game. Open it to see the whole match on o
 
 Point at the rows to read a move, and click to open it. Drag the edge of the drawer to change its height, and zoom in on a long match. The titles and the order under **Graphs** come from [`analytics.json`](METRICS.md#simulations-and-their-charts), which can also hide a number. The match is measured when you first open the drawer.
 
-When the rules have changed since the recording, the replay shows the first place where they give another match.
+A playtest or a saved match belongs to the version in which it was played. When the rules have changed since then, its replay uses the build of that version, and says so. For the version that you work on, your files come first, so the replay follows your changes.
+
+Each version keeps only its last build. When that one gives another match too, or there is none, the replay uses your files and shows the first place where the match differs.
 
 ## Settings and keys
 

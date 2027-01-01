@@ -65,8 +65,15 @@ AudioBufferSourceNode.prototype.start = function (...input) {
   await speaker.and(page.getByRole('button', { name: 'Turn the sound off' })).waitFor();
   const body = game.locator('body');
   const place = async (cell: number) => {
-    await game.locator(`[data-cell="${String(cell)}"]`).click();
-    await game.locator(`[data-cell="${String(cell)}"]:not([aria-label*="empty"])`).waitFor();
+    const button = game.locator(`[data-cell="${String(cell)}"]`);
+    // Chrome can give the first click to the form that has just closed, and a key before the turn
+    // has changed does nothing. On a taken cell, it does nothing either.
+    await expect
+      .poll(async () => {
+        await button.press('Enter');
+        return button.getAttribute('aria-label');
+      })
+      .not.toContain('empty');
   };
   await place(0);
   await expect.poll(() => body.getAttribute('data-sounds')).toBe('1');

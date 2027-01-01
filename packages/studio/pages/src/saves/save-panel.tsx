@@ -4,6 +4,7 @@ import {
   type MatchSettings,
 } from '@boardgame-studio/studio-protocol';
 import { useId, useState } from 'react';
+import type { AskedMatch } from '../host.js';
 import { useGameApi } from '../api/client.js';
 import { createMatchFile } from './match-file.js';
 import { download } from './open-file.js';
@@ -22,7 +23,7 @@ export function SavePanel({
   settings: MatchSettings;
   match: MatchReport;
   onLoad: (file: unknown) => void;
-  onWatch: (file: unknown) => void;
+  onWatch: (file: unknown, from?: AskedMatch) => void;
 }) {
   const { saves } = useGameApi();
   const id = useId();

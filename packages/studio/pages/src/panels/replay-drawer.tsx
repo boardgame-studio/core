@@ -1,5 +1,6 @@
 import type { MatchReport, MatchSettings } from '@boardgame-studio/studio-protocol';
 import { useId } from 'react';
+import type { PlayedBuild } from '../game/own-build.js';
 import type { Playback } from '../game/playback.js';
 import { SidePanel } from '../side-panel.js';
 import type { AnalysisState } from './analysis.js';
@@ -24,6 +25,7 @@ interface ReplayProps {
   analysis: AnalysisState | null;
   /** The JSON of `analytics.json`, or nothing. */
   analytics: unknown;
+  playedBuild: PlayedBuild | null;
   controls: {
     readonly openMove: (revision: number) => void;
     readonly setPlaying: (isPlaying: boolean) => void;
@@ -64,6 +66,7 @@ export function ReplaySection({
   playback,
   analysis,
   analytics,
+  playedBuild,
   controls: { openMove, setPlaying, setSpeed, analyze },
   isShort,
 }: ReplayProps & { isShort: boolean }) {
@@ -80,13 +83,18 @@ export function ReplaySection({
         onPlay={setPlaying}
         onSpeed={setSpeed}
       />
-      <VersionNote warnings={warnings} isSame={difference === null} />
+      <VersionNote warnings={warnings} isSame={difference === null} played={playedBuild} />
     </>
   );
   return (
     <section aria-label="Replay" className={isShort ? 'replay short' : 'replay'}>
       {difference && (
-        <Difference difference={difference} last={lastRevision} recorded={match.saved.revision} />
+        <Difference
+          difference={difference}
+          last={lastRevision}
+          recorded={match.saved.revision}
+          played={playedBuild}
+        />
       )}
       {isShort ? (
         <div className="replay-bar">
