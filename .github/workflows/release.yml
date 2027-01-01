@@ -67,8 +67,12 @@ jobs:
           version="$(node -p 'require("./packages/studio/pages/package.json").version')"
           tag="studio-pages-v$version"
           if gh release view "$tag" > /dev/null 2>&1; then exit 0; fi
-          # It needs the other packages in this version, so they come first.
-          if ! npm view "@boardgame-studio/sdk@$version" version | grep -q .; then exit 0; fi
+          # It needs the other packages in this version, so they come first. Changesets makes their
+          # releases here. npm itself can take some minutes to show a new version.
+          if ! gh release view "@boardgame-studio/sdk@$version" > /dev/null 2>&1; then
+            echo "Version $version is not published yet."
+            exit 0
+          fi
           early=false
           if [[ "$version" == *-* ]]; then early=true; fi
           pnpm build
