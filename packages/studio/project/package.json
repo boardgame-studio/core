@@ -7,7 +7,7 @@
     "url": "git+https://github.com/boardgame-studio/core.git",
     "directory": "packages/studio/project"
   },
-  "homepage": "https://github.com/boardgame-studio/core/blob/main/docs/STUDIO.md",
+  "homepage": "https://github.com/boardgame-studio/core/blob/main/docs/GAME_FOLDER.md",
   "bugs": "https://github.com/boardgame-studio/core/issues",
   "description": "The model of a game project on disk: game.json, its plugins and clients, and the library of game folders",
   "type": "module",

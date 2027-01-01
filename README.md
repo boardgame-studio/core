@@ -11,10 +11,21 @@ pnpm install
 pnpm dev # opens the game in the Studio
 ```
 
-- [Studio guide](docs/STUDIO.md): the folder of a game, and the commands of `bgs`
-- [Game SDK guide](docs/GAME_SDK.md): the rules, bots, metrics and simulations
-- [Client guide](docs/CLIENTS.md), with [accessibility](docs/ACCESSIBILITY.md): what the player sees
-- [Plugin guide](docs/PLUGINS.md): parts that several games share
+**Make a game**
+
+- [The rules](docs/GAME_SDK.md), step by step, and [the folder of a game](docs/GAME_FOLDER.md)
+- [Bots](docs/BOTS.md), [metrics and simulations](docs/METRICS.md), and [tests](docs/TESTING.md)
+- [Clients](docs/CLIENTS.md), with [accessibility](docs/ACCESSIBILITY.md): what the player sees
+- [A tutorial and the rules for the players](docs/TEACHING.md)
+- [Plugins](docs/PLUGINS.md): parts that several games share
+
+**Run it**
+
+- [The command line](docs/CLI.md): create, build, simulate, upload
+- [The Studio in the browser](docs/STUDIO.md): play, examine and replay a match
+
+**Understand it**
+
 - [Architecture](docs/ARCHITECTURE.md) and [decisions](docs/decisions/README.md): how it works, and why
 - [boardgame-studio/games](https://github.com/boardgame-studio/games): the reference games
 
@@ -39,4 +50,4 @@ Applications live in `apps/`, libraries in `packages/`, plugins in `plugins/`, t
 
 ## License
 
-[MIT](LICENSE). See [CONTRIBUTING.md](CONTRIBUTING.md) before you open a pull request.
+[MIT](LICENSE). See [CONTRIBUTING.md](CONTRIBUTING.md) before you open a pull request, and [SECURITY.md](SECURITY.md) for a security problem.

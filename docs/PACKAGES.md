@@ -4,16 +4,16 @@ Every package of the platform has the scope `@boardgame-studio` and a name of th
 
 ## For game developers
 
-| Package                 | Folder                           | What it is for                                                                     |
-| ----------------------- | -------------------------------- | ---------------------------------------------------------------------------------- |
-| `sdk`                   | `packages/sdk`                   | Everything the rules of a game need: `defineGame`, schemas, randomness, bots       |
-| `core-testkit`          | `packages/core/testkit`          | Tests of rules: test matches, generated matches, privacy, replays, player updates  |
-| `renderer-protocol`     | `packages/renderer/protocol`     | The messages between the core and a client, `defineRenderer`, and the hosts        |
-| `renderer-kit-dom`      | `packages/renderer/kit-dom`      | Optional parts for clients in HTML: elements, panels, drag and drop, announcements |
-| `renderer-kit-pixi`     | `packages/renderer/kit-pixi`     | Optional parts for clients drawn with Pixi: the stage, a camera, tweens, input     |
-| `renderer-kit-terminal` | `packages/renderer/kit-terminal` | Optional parts for clients in a terminal: numbered answers, questions, tables      |
-| `renderer-testkit`      | `packages/renderer/testkit`      | Tests of clients without the rules: send updates, read commands and output         |
-| `studio-cli`            | `packages/studio/cli`            | The `bgs` command: `create`, `dev`, `studio`, `play`, `build` and `simulate`       |
+| Package                 | Folder                           | What it is for                                                                         |
+| ----------------------- | -------------------------------- | -------------------------------------------------------------------------------------- |
+| `sdk`                   | `packages/sdk`                   | Everything the rules of a game need: `defineGame`, schemas, randomness, bots           |
+| `core-testkit`          | `packages/core/testkit`          | Tests of rules: test matches, generated matches, privacy, replays, player updates      |
+| `renderer-protocol`     | `packages/renderer/protocol`     | The messages between the core and a client, `defineRenderer`, and the hosts            |
+| `renderer-kit-dom`      | `packages/renderer/kit-dom`      | Optional parts for clients in HTML: elements, panels, drag and drop, announcements     |
+| `renderer-kit-pixi`     | `packages/renderer/kit-pixi`     | Optional parts for clients drawn with Pixi: the stage, a camera, tweens, input         |
+| `renderer-kit-terminal` | `packages/renderer/kit-terminal` | Optional parts for clients in a terminal: numbered answers, questions, tables          |
+| `renderer-testkit`      | `packages/renderer/testkit`      | Tests of clients without the rules: send updates, read commands and output             |
+| `studio-cli`            | `packages/studio/cli`            | The `bgs` command: `create`, `dev`, `studio`, `play`, `build`, `simulate` and `upload` |
 
 ## Inside the platform
 
@@ -37,12 +37,15 @@ Every package of the platform has the scope `@boardgame-studio` and a name of th
 
 A plugin is one package with a subpath export for each of its levels: `core`, `dom`, `pixi` and `playcanvas`. [PLUGINS.md](PLUGINS.md) explains how to use and write one.
 
-| Package                | Folder                  | What it is for                                                      |
-| ---------------------- | ----------------------- | ------------------------------------------------------------------- |
-| `plugin-playing-cards` | `plugins/playing-cards` | A deck of 52 playing cards, with their faces and names              |
-| `plugin-board-graph`   | `plugins/board-graph`   | Boards made of places, links and regions: adjacency, paths, regions |
-| `plugin-ismcts`        | `plugins/ismcts`        | A strong computer player for any game that lists its actions        |
+| Package                  | Folder                    | What it is for                                                                      |
+| ------------------------ | ------------------------- | ----------------------------------------------------------------------------------- |
+| `plugin-playing-cards`   | `plugins/playing-cards`   | A deck of 52 playing cards, with their faces and names                              |
+| `plugin-board-graph`     | `plugins/board-graph`     | Boards made of places, links and regions: adjacency, paths, regions                 |
+| `plugin-ismcts`          | `plugins/ismcts`          | A strong computer player for any game that lists its actions                        |
+| `plugin-playcanvas`      | `plugins/playcanvas`      | Clients in 3D: a stage with light and shadows, a camera, motion, picking and models |
+| `plugin-sound`           | `plugins/sound`           | The sound effects and the music of a game, in every kind of client                  |
+| `plugin-tabletop-sounds` | `plugins/tabletop-sounds` | Ready sounds for cards, dice, chips and pieces                                      |
 
 ## Games
 
-The reference games are in a repository of their own, [boardgame-studio/games](https://github.com/boardgame-studio/games), and install the packages above from npm. Each game has a `core` package with the rules, and its clients in `client/`. Their packages have the name of the game, such as `three-fronts` and `three-fronts-dom`, without the scope.
+The reference games are in a repository of their own, [boardgame-studio/games](https://github.com/boardgame-studio/games), and install the packages above from npm. Each game has a `core` package with the rules, and its clients in `client/`. Their packages have the name of the game, such as `hearts` and `hearts-dom`, without the scope.

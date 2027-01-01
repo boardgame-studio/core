@@ -4,6 +4,7 @@
  */
 import { cpSync, mkdirSync, renameSync, rmSync } from 'node:fs';
 import path from 'node:path';
+import { GUIDES } from '../guides.js';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const target = path.join(root, 'packages/studio/cli/template');
@@ -20,6 +21,6 @@ renameSync(path.join(target, 'game/.gitignore'), path.join(target, 'game/gitigno
 const guides = path.join(root, 'packages/studio/cli/guides');
 rmSync(guides, { recursive: true, force: true });
 mkdirSync(guides);
-for (const name of ['GAME_SDK.md', 'CLIENTS.md', 'PLUGINS.md', 'ACCESSIBILITY.md']) {
+for (const name of GUIDES) {
   cpSync(path.join(root, 'docs', name), path.join(guides, name));
 }

@@ -23,7 +23,7 @@ A client never sees the state of the game. After every change, it gets an **upda
 | `commandId`     | The ID of this player's move that made this revision, or `null`           |
 | `lesson`        | What the player reads now, only in a [tutorial](#in-a-tutorial)           |
 
-`colors` has an `id`, a `name` and a `value` such as `#1e88e5` for each player, from `colors` in `game.json` ([STUDIO.md](STUDIO.md#colors-of-the-pieces)). It is missing when the game has none, and a test can leave it out, so keep a color of your own for that. A color alone is not enough to tell the players apart: also show the name or a shape.
+`colors` has an `id`, a `name` and a `value` such as `#1e88e5` for each player, from `colors` in `game.json` ([GAME_FOLDER.md](GAME_FOLDER.md#colors-of-the-pieces)). It is missing when the game has none, and a test can leave it out, so keep a color of your own for that. A color alone is not enough to tell the players apart: also show the name or a shape.
 
 `remainingMs` is measured when the host sends the update. For a clock, add it to the time of the device when the update arrives, so the clocks of different devices never matter.
 
@@ -42,7 +42,7 @@ A client has a **session** with the newest update and three functions:
 
 ## In a tutorial
 
-A game can have a [tutorial](GAME_SDK.md#a-tutorial). A client needs nothing for it: `actions` has only the moves that fit the lesson, and the host shows the text. So a client that shows which moves are possible, and takes them from `actions`, teaches well at once.
+A game can have a [tutorial](TEACHING.md#a-tutorial). A client needs nothing for it: `actions` has only the moves that fit the lesson, and the host shows the text. So a client that shows which moves are possible, and takes them from `actions`, teaches well at once.
 
 A client can also show the lesson itself, for example next to the piece that it is about. It then sets `showsLessons: true` in `defineRenderer`, and the host leaves its own text out. `lesson` has a `step` and the number of `steps`, a `title`, a `text`, and `isOver` at the end of the match. It can have `hints`: texts for moments that only the client knows, such as a tile that is chosen but not placed. The author of the tutorial and the client agree on their names.
 
@@ -154,7 +154,7 @@ A client can also be an npm package, installed with `pnpm add`. Then list the cl
 
 ````json
 "clients": [{ "name": "Plain", "kind": "browser", "package": "tic-tac-toe-plain" }]
-``` A client of kind `terminal` runs with `bgs play`. [STUDIO.md](STUDIO.md) explains both.
+``` A client of kind `terminal` runs with `bgs play`. [STUDIO.md](STUDIO.md) and [CLI.md](CLI.md#play-in-the-terminal) explain them.
 
 ## What a good client does
 

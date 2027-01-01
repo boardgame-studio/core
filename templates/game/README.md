@@ -13,12 +13,12 @@ pnpm dev
 
 `pnpm dev` opens the game in the Studio. Change a file, and the running match continues with the new code.
 
-| Command          | What it does                                                              |
-| ---------------- | ------------------------------------------------------------------------- |
-| `pnpm dev`       | Opens the game in the Studio                                              |
-| `pnpm test`      | Runs the tests                                                            |
-| `pnpm build`     | Builds the bundle of the game in `.bgs/bundle`, and plays a match with it |
-| `pnpm typecheck` | Finds mistakes in the types                                               |
+| Command          | What it does                                                                       |
+| ---------------- | ---------------------------------------------------------------------------------- |
+| `pnpm dev`       | Opens the game in the Studio                                                       |
+| `pnpm test`      | Runs the tests                                                                     |
+| `pnpm build`     | Builds the bundle of the game in `.bgs/<version>/build`, and plays a match with it |
+| `pnpm typecheck` | Finds mistakes in the types                                                        |
 
 ## Files
 
@@ -45,7 +45,7 @@ These parts are found in the same way, when you add them:
 | `docs/guides/rules.md`      | The rules for the players. The first heading is the title     |
 | `client/assets/cover.png`   | The image of the game in lists. PNG, JPEG or WebP, up to 2 MB |
 
-The Studio saves matches in `.bgs/`. Git ignores this folder.
+The Studio keeps builds, matches and results in `.bgs/`, in a folder for each version. Git ignores it.
 
 ## Make it yours
 

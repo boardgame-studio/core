@@ -7,7 +7,7 @@
     "url": "git+https://github.com/boardgame-studio/core.git",
     "directory": "packages/core/testkit"
   },
-  "homepage": "https://github.com/boardgame-studio/core/blob/main/docs/GAME_SDK.md",
+  "homepage": "https://github.com/boardgame-studio/core/blob/main/docs/TESTING.md",
   "bugs": "https://github.com/boardgame-studio/core/issues",
   "description": "Helpers for testing the rules of a game",
   "type": "module",

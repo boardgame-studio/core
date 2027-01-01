@@ -4,7 +4,7 @@ Boardgame Studio lets a developer write a board game's rules once and then run t
 
 This page is the entry point. The [decisions](decisions/README.md) say what holds, why, and what we chose not to do.
 
-To write a game, read the [Game SDK guide](GAME_SDK.md). To write a client that shows it, read the [client guide](CLIENTS.md). To run it and to add clients, read the [Studio guide](STUDIO.md). To share parts between games, read the [plugin guide](PLUGINS.md). The [accessibility guide](ACCESSIBILITY.md) describes keyboard control and screen readers.
+To write a game, read the [Game SDK guide](GAME_SDK.md). To write a client that shows it, read the [client guide](CLIENTS.md). To run it, read about [the command line](CLI.md) and [the Studio](STUDIO.md). To share parts between games, read the [plugin guide](PLUGINS.md). The [accessibility guide](ACCESSIBILITY.md) describes keyboard control and screen readers.
 
 It is made for turn-based games, with cards, boards, hexes or dice, with hidden information and randomness. It is not made for real-time action games or complex physics.
 
@@ -22,7 +22,7 @@ flowchart LR
     CLIENT -- shown --> HOST
 ```
 
-1. A client sends a command of the game, such as `{ type: 'PLAY', card: 'escort', front: 'sky' }`. How the player chose it, with a click, a drag, or a key, is the client's choice.
+1. A client sends a command of the game, such as `{ type: 'PLAY_CARD', card: 'QS' }`. How the player chose it, with a click, a drag, or a key, is the client's choice.
 2. The host gives the command to the engine, together with the player's identity.
 3. The engine runs the rules, which return a new state and events, or a rule error.
 4. The rules filter the state and the events for each player. The host sends each client an update with the player's view, actions, and events.

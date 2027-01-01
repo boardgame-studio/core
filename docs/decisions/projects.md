@@ -17,7 +17,7 @@ hearts/
 └── docs/guides/       # guides for the players
 ```
 
-- **Each part has a standard place,** listed in [STUDIO.md](../STUDIO.md#the-game-folder). `game.json` says what the game is, and where a part is only when it is elsewhere. Only the rules are required.
+- **Each part has a standard place,** listed in [GAME_FOLDER.md](../GAME_FOLDER.md#the-standard-places). `game.json` says what the game is, and where a part is only when it is elsewhere. Only the rules are required.
 - **A mistake stops the build,** and the message names the file and what to do. A client that `game.json` leaves out is only mentioned, because an unfinished client is no mistake.
 - **One checker decides.** `completeManifest` of the SDK gets `game.json` and a way to look into the folder, so `bgs build`, `bgs dev` and the platform refuse a folder for the same reasons.
 - **Guides are in `docs/guides`,** and not in all of `docs`, so that the notes of a designer never reach the players by accident.
@@ -35,7 +35,7 @@ A plugin brings parts that several games need, such as a deck of cards: their lo
 
 ## The Studio
 
-The Studio becomes an Electron app in a repository of its own, for people who code first, and later also for people who describe a game to an AI agent. The Studio in the browser stays here, for people who work in a terminal. Both show the same page around a game, the package `studio-pages`.
+The Studio is an Electron app in [a repository of its own](https://github.com/boardgame-studio/studio), for people who code first, and later also for people who describe a game to an AI agent. The Studio in the browser stays here, for people who work in a terminal. Both show the same page around a game, the package `studio-pages`.
 
 - **One Studio for all games.** It keeps a list of folders in the home folder of the developer.
 - **Each game brings its own tools.** The Studio starts the `bgs` that is installed in the game, so a game keeps working with the version of the core that it was made with. It runs with the Node.js inside Electron, so nobody has to install one to use the Studio.
@@ -44,7 +44,7 @@ The Studio becomes an Electron app in a repository of its own, for people who co
 - **`bgs serve` ends with the app,** also after a crash: it runs as long as its standard input is open.
 - **It has only a small code editor, and needs no git.** The editor is for small changes, and it shows what the AI changed. For more, the Studio opens the game in VS Code or Cursor. It also shows guides and 3D models, and has buttons for the scripts of the game.
 - **A game has no internet there.** Its page reaches only its own files, and not the other programs on the computer. Builds, tests, simulations and `bgs serve` run in a sandbox of the app, where the system has one.
-- **An AI agent works in the folder of the game,** with the designer's own key. It shows each change, and the designer can undo it.
+- **An AI agent works in the folder of the game,** with the AI of their plan or their own key. It shows each change, and the designer can undo it.
 - **It works without a network,** apart from installing packages, uploads and the AI.
 - **Without a sandbox, it asks before it opens a folder.** An upload runs outside the sandbox, so it asks before the first one everywhere. Games of other people are for the platform, which has a sandbox.
 
@@ -85,6 +85,6 @@ The reference games are in a repository of their own and install the core from n
 - **Each game must be a git repository:** it stops people who only try an idea.
 - **Plugins of the Studio, for all games:** the same game would then behave differently on two computers.
 - **Plugins that register themselves in code:** a tool would have to run a plugin to learn what it adds.
-- **An editor in the Studio:** designers who code have one that they like, and the others work with the agent.
+- **A full editor in the Studio:** designers who code have one that they like, and the others work with the agent.
 - **One version of the core for all games:** less to install, but an update of the Studio could break an older game.
 - **The game inside the page of the Studio:** less code, but a broken game would break the Studio too.
