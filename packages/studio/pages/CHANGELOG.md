@@ -1,5 +1,16 @@
 # @boardgame-studio/studio-pages
 
+## 0.1.0-next.59
+
+### Patch Changes
+
+- [#294](https://github.com/boardgame-studio/core/pull/294) [`dfce277`](https://github.com/boardgame-studio/core/commit/dfce27701a58bac35d73a25d5b8328f59bdd9251) Thanks [@maleksandar](https://github.com/maleksandar)! - A replay goes to another place at once: it does not wait for the animations of what it has left. While you drag the slider, only the newest place counts. The search in the log and the timeline finds fields, such as `company: "longshot"` or `price: >20`, and suggests the fields, types and values of the match.
+- Updated dependencies []:
+  - @boardgame-studio/core-engine@0.1.0-next.59
+  - @boardgame-studio/runtime-batch@0.1.0-next.59
+  - @boardgame-studio/sdk@0.1.0-next.59
+  - @boardgame-studio/studio-protocol@0.1.0-next.59
+
 ## 0.1.0-next.58
 
 ### Patch Changes
