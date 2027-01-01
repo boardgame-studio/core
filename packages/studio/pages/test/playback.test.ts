@@ -21,7 +21,7 @@ describe('the playback of a replay', () => {
     vi.advanceTimersByTime(600);
     expect(show).toHaveBeenLastCalledWith(2, 1);
     player.handleShown(2, 2);
-    expect(onChange).toHaveBeenLastCalledWith({ isPlaying: false, speed: 1 });
+    expect(onChange.mock.lastCall?.[0]).toMatchObject({ isPlaying: false, speed: 1 });
   });
 
   it('can be faster', () => {
@@ -46,5 +46,33 @@ describe('the playback of a replay', () => {
       [1, 1],
       [4, 1],
     ]);
+  });
+
+  it('leaves out the places that a quick hand has left already', () => {
+    const show = vi.fn();
+    const onChange = vi.fn();
+    const player = new Player(show, onChange);
+    for (const revision of [40, 30, 20, 10, 0]) player.jump(revision);
+    // The handle is where the hand is, and only one picture is on its way.
+    expect(onChange.mock.lastCall?.[0]).toMatchObject({ target: 0 });
+    expect(show.mock.calls).toEqual([[40, 1]]);
+    player.handleShown(40, 50);
+    expect(show.mock.calls).toEqual([
+      [40, 1],
+      [0, 1],
+    ]);
+    player.handleShown(0, 50);
+    expect(onChange.mock.lastCall?.[0]).toMatchObject({ target: undefined });
+    vi.advanceTimersByTime(10_000);
+    expect(show).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not wait long for a slow picture', () => {
+    const show = vi.fn();
+    const player = new Player(show, vi.fn());
+    player.jump(40);
+    player.jump(5);
+    vi.advanceTimersByTime(250);
+    expect(show).toHaveBeenLastCalledWith(5, 1);
   });
 });

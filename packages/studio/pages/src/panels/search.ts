@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { MatchReport } from '@boardgame-studio/studio-protocol';
+import { createFieldCheck, fitsTerms, parseQuery } from './query.js';
 import type { TimelineEntry } from './timeline.js';
 
 /** What the designer looks for in the log, in the timeline and in the drawer. */
@@ -102,21 +103,23 @@ export function typesOf(entries: readonly TimelineEntry[]): string[] {
 
 /**
  * The revisions that fit all of the search. The text can be in the command, in an event, or in the words
- * of the log. With types, only the commands and events of these types count for the text.
+ * of the log. Parts such as `company: "longshot"` must all fit one command or event. With types, only the
+ * commands and events of these types count.
  */
 export function findRevisions(
   entries: readonly TimelineEntry[],
   log: MatchReport['log'],
   { text, player, types }: Search,
 ): ReadonlySet<number> {
-  const wanted = text.trim().toLowerCase();
+  const query = parseQuery(text, createFieldCheck(entries));
+  const wanted = query.words.toLowerCase();
   const words = new Map(log.map(({ revision, lines }) => [revision, lines.join('\n')]));
   const fits = ({ revision, player: mover, title, command, events }: TimelineEntry): boolean => {
     if (player !== '' && mover !== player) return false;
     const values = [command, ...events.map(({ value }) => value)].filter(
-      (value) => value !== null && hasType(value, types),
+      (value) => value !== null && hasType(value, types) && fitsTerms(value, query.terms),
     );
-    if (types.length > 0 && values.length === 0) return false;
+    if ((types.length > 0 || query.terms.length > 0) && values.length === 0) return false;
     if (wanted === '') return true;
     const texts = values.map((value) => JSON.stringify(value));
     if (types.length === 0)

@@ -3,6 +3,7 @@ import { useRef } from 'react';
 import { PlayerName, usePlayers } from './player-name.js';
 import { getPlayerName } from './players.js';
 import { Marked } from './readable.js';
+import { marksOf, parseQuery } from './query.js';
 import { isSearching, type Search } from './search.js';
 import { styleOf, type MoveColors } from './type-colors.js';
 import { useCurrentInView, useEndInView } from './use-current-in-view.js';
@@ -65,7 +66,7 @@ export function LogPanel({
                 ) : (
                   lines.map((line, index) => (
                     <span key={index}>
-                      <Marked text={line} wanted={search.text} />
+                      <Marked text={line} wanted={marksOf(parseQuery(search.text))} />
                     </span>
                   ))
                 )}

@@ -5,16 +5,23 @@ import { PlayerName, usePlayers } from './player-name.js';
 import { typeOf } from './search.js';
 import { cssOf } from './type-colors.js';
 
-/** Marks each place with the text, in any case. */
-export function Marked({ text, wanted }: { text: string; wanted: string }) {
-  const looked = wanted.trim().toLowerCase();
-  if (looked === '') return text;
+/** Marks each place with one of the texts, in any case. */
+export function Marked({ text, wanted }: { text: string; wanted: readonly string[] }) {
+  const looked = wanted.map((one) => one.trim().toLowerCase()).filter((one) => one !== '');
+  if (looked.length === 0) return text;
   const parts = [];
   let from = 0;
   const lower = text.toLowerCase();
-  for (let at = lower.indexOf(looked); at !== -1; at = lower.indexOf(looked, from)) {
-    parts.push(text.slice(from, at), <mark key={at}>{text.slice(at, at + looked.length)}</mark>);
-    from = at + looked.length;
+  for (;;) {
+    const places = looked
+      .map((one) => ({ at: lower.indexOf(one, from), length: one.length }))
+      .filter(({ at }) => at !== -1)
+      .sort((a, b) => a.at - b.at || b.length - a.length);
+    const [next] = places;
+    if (!next) break;
+    const end = next.at + next.length;
+    parts.push(text.slice(from, next.at), <mark key={next.at}>{text.slice(next.at, end)}</mark>);
+    from = end;
   }
   return [...parts, text.slice(from)];
 }
@@ -32,7 +39,7 @@ export function Readable({
   color,
 }: {
   value: unknown;
-  wanted: string;
+  wanted: readonly string[];
   /** The color of its type. */
   color?: string | undefined;
 }) {
@@ -62,7 +69,7 @@ export function Readable({
         const ids = (Array.isArray(field) ? field : [field]) as unknown[];
         const short = shorten(field);
         return short === null ? (
-          <TreeBranch key={key} name={key} value={field} text={wanted.trim()} />
+          <TreeBranch key={key} name={key} value={field} text={wanted[0] ?? ''} />
         ) : (
           <span key={key} className="field-of">
             <i>

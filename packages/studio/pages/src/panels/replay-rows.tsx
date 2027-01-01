@@ -288,7 +288,7 @@ export function ReplayRows({
                 {hovered.command === null ? (
                   hovered.title
                 ) : (
-                  <Readable value={hovered.command} wanted="" />
+                  <Readable value={hovered.command} wanted={[]} />
                 )}
                 {hovered.isUndone && ' (undone)'}
               </p>

@@ -157,7 +157,8 @@ export default defineMetrics<{ board: (string | null)[] }, unknown>([
     // A click opens the move at that time.
     await cells.click({ position: { x: 1, y: 5 }, force: true });
     await bar.getByText('Revision 0 of 3').waitFor();
-    expect(await bar.getByText('Ahead').count()).toBe(0);
+    // The number changes at once, and the rest comes with the picture.
+    await bar.getByText('Ahead').waitFor({ state: 'detached' });
 
     // In the timeline, a click anywhere on a move opens it, but not one on its buttons.
     await page.getByRole('tab', { name: 'Timeline' }).click();

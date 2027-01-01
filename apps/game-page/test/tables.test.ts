@@ -32,15 +32,20 @@ const settings: MatchSettings = {
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 /** A renderer that keeps every update, and reports each one as shown at once. */
-function createRenderer() {
+function createRenderer(isSlow = false) {
   const updates: RendererUpdate[] = [];
+  const host = {
+    getAnimationSpeed: () => 0,
+    reportShown: undefined as ((revision: number) => void) | undefined,
+  };
   const renderer: AnyRenderer = {
     protocol: RENDERER_PROTOCOL_VERSION,
-    start(_host, session) {
+    start({ getAnimationSpeed }, session) {
+      Object.assign(host, { getAnimationSpeed, reportShown: session.reportShown });
       const remove = session.onMessage((message) => {
         if (message.type !== 'update') return;
         updates.push(message);
-        session.reportShown(message.revision);
+        if (!isSlow) session.reportShown(message.revision);
       });
       return Promise.resolve({
         stop: () => {
@@ -50,7 +55,7 @@ function createRenderer() {
       });
     },
   };
-  return { renderer, updates };
+  return { renderer, updates, host };
 }
 
 const closers: (() => Promise<void>)[] = [];
@@ -58,8 +63,8 @@ afterEach(async () => {
   for (const close of closers.splice(0)) await close();
 });
 
-function prepare(gameOfTable: AnyGame = anyGame) {
-  const { renderer, updates } = createRenderer();
+function prepare(gameOfTable: AnyGame = anyGame, isSlow = false) {
+  const { renderer, updates, host } = createRenderer(isSlow);
   const reports: MatchReport[] = [];
   const errors: unknown[] = [];
   const options: MatchTableOptions = {
@@ -79,7 +84,7 @@ function prepare(gameOfTable: AnyGame = anyGame) {
   };
   const lastReport = () => reports.at(-1);
   const lastUpdate = () => updates.at(-1);
-  return { options, reports, updates, errors, lastReport, lastUpdate };
+  return { options, reports, updates, errors, host, lastReport, lastUpdate };
 }
 
 async function openMatch(
@@ -244,8 +249,8 @@ describe('the match table', () => {
 });
 
 describe('the replay table', () => {
-  async function openReplay(revision: number, viewer: string | null = null) {
-    const table = prepare();
+  async function openReplay(revision: number, viewer: string | null = null, isSlow = false) {
+    const table = prepare(anyGame, isSlow);
     const message = {
       type: 'replay' as const,
       settings,
@@ -271,6 +276,26 @@ describe('the replay table', () => {
     expect(table.lastUpdate()).toMatchObject({ revision: 3, events: [] });
     expect(table.lastReport()).toMatchObject({ revision: 3, actions: {}, undoableSteps: 0 });
     expect(table.lastReport()?.replay?.lastRevision).toBe(3);
+  });
+
+  it('hurries through what it has left already', async () => {
+    const { table, replay } = await openReplay(0, null, true);
+    const { host } = table;
+    host.reportShown?.(0);
+    void replay.show(1, 2);
+    expect(host.getAnimationSpeed()).toBe(2);
+    // The animation of the first move still runs.
+    void replay.show(2, 2);
+    expect(host.getAnimationSpeed()).toBeGreaterThan(100);
+    host.reportShown?.(1);
+    expect(host.getAnimationSpeed()).toBe(2);
+    // A jump has no animation of its own.
+    void replay.show(0, 2);
+    expect(host.getAnimationSpeed()).toBeGreaterThan(100);
+    host.reportShown?.(2);
+    expect(host.getAnimationSpeed()).toBeGreaterThan(100);
+    host.reportShown?.(0);
+    expect(host.getAnimationSpeed()).toBe(2);
   });
 
   it('keeps a revision inside the recorded match', async () => {
