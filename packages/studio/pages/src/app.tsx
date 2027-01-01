@@ -5,6 +5,7 @@ import type { SaveKey } from './api/client.js';
 import { useProject } from './api/use-project.js';
 import type { GameConnection } from './game/game-connection.js';
 import { GameFrame } from './game/game-frame.js';
+import { describePlayed, orderBuilds, useBestBuild, useOwnBuild } from './game/own-build.js';
 import { useRecording } from './game/use-recording.js';
 import { useScreen } from './game/use-screen.js';
 import { GuideButtons, GuideDrawer } from './guides/guide-drawer.js';
@@ -29,7 +30,10 @@ import { SoundButton } from './sound/sound-button.js';
 /** The game is in the middle, and the tools are at the side. */
 export function App({ connection }: { connection: GameConnection }) {
   const { bar, menu, page, gamesLink, section, recording, askAgent } = useHost();
-  const { chosen } = useBuildChoice();
+  const { builds, chosen, played } = useBuildChoice();
+  const own = useOwnBuild();
+  const fileReplay = recording ? null : own.replay;
+  const opening = recording ?? fileReplay ?? undefined;
   const { project, error } = useProject();
   const state = useSyncExternalStore(connection.subscribe, connection.getState);
   const { url, game, settings, match, refusal, failure, viewer, playback, renderer, isReturning } =
@@ -40,13 +44,16 @@ export function App({ connection }: { connection: GameConnection }) {
   /** A replay from the page Replays is a part of that page, and ends when the designer leaves it. */
   const isFromReplays = useRef(false);
   useEffect(() => {
-    if (section !== 'playtest' || isCovered || !isFromReplays.current) return;
+    if (section !== 'playtest' || isCovered) return;
+    if (fileReplay?.isFromReplays) fileReplay.onEnd(false);
+    if (!isFromReplays.current) return;
     isFromReplays.current = false;
     if (connection.getState().match?.replay) connection.leave();
-  }, [section, isCovered, connection]);
+  }, [section, isCovered, connection, fileReplay]);
   /** The file of the match that is open as a replay. Without one, it came from elsewhere. */
   const [watched, setWatched] = useState<AskedMatch | null>(null);
-  useRecording(connection, recording);
+  useRecording(connection, opening);
+  useBestBuild(connection, own, !project && error !== null);
   const analytics = useAnalytics(state.analysis !== null);
   const [screen, setScreen] = useScreen();
   /** The match whose end screen the developer has closed. */
@@ -99,6 +106,19 @@ export function App({ connection }: { connection: GameConnection }) {
   const watch = (file: unknown, from: AskedMatch | null = null) => {
     if (!game) return;
     setWatched(from);
+    const order =
+      from &&
+      orderBuilds(from.version, {
+        builds: builds.map(({ version }) => version),
+        chosen,
+        current: gameVersion,
+      });
+    if (order && order.length > 1) {
+      // The page of the running playtest goes, and this remembers it.
+      connection.setAside();
+      own.open({ file, from, isFromReplays: section === 'replays' }, order);
+      return;
+    }
     const { settings: next, saved } = readMatchFile(game, file);
     connection.watch(next, saved);
   };
@@ -114,7 +134,7 @@ export function App({ connection }: { connection: GameConnection }) {
     />
   );
   // A match that runs goes on behind the replays, until one of them opens.
-  const isOpening = recording !== undefined && refusal === null && failure === null;
+  const isOpening = opening !== undefined && refusal === null && failure === null;
   const listsReplays = section === 'replays' && !replay && !isOpening;
   const covering = page ?? (listsReplays ? replays : undefined);
   const hasCover = isCovered || listsReplays;
@@ -123,7 +143,7 @@ export function App({ connection }: { connection: GameConnection }) {
     state.playtest && match && match.revision > 0
       ? { kind: 'playtest', version: state.playtest.version, name: state.playtest.name }
       : null;
-  const asked = replay ? watched : playing;
+  const asked = replay ? (fileReplay?.from ?? watched) : playing;
   const askAboutMatch = () => {
     if (!match) return undefined;
     const move = match.revision;
@@ -229,12 +249,12 @@ export function App({ connection }: { connection: GameConnection }) {
           <div className="cover">
             {isReturning && <LoadingGame label="Back to the playtest…" />}
             {isOpening && <LoadingGame label="Opening the match…" />}
-            {!isReturning && (!recording || refusal !== null) && (game ?? !failure) && (
+            {!isReturning && (!opening || refusal !== null) && (game ?? !failure) && (
               <Playtest
                 name={project.manifest.name}
                 game={game}
                 gameKey={connection.id}
-                isBundle={project.bundle !== null && chosen === null}
+                isBundle={project.bundle !== null && played === null}
                 refusal={refusal}
                 renderer={renderer}
                 onRenderer={(next) => {
@@ -261,6 +281,7 @@ export function App({ connection }: { connection: GameConnection }) {
           colors={match ? readColors(game, settings, match) : undefined}
           shown={settings}
           analysis={state.analysis}
+          playedBuild={describePlayed(fileReplay, builds)}
           isInert={hasCover}
           onScreen={setScreen}
           controls={{
@@ -301,9 +322,7 @@ export function App({ connection }: { connection: GameConnection }) {
                 settings={settings}
                 match={match}
                 onLoad={load}
-                onWatch={(file) => {
-                  watch(file);
-                }}
+                onWatch={watch}
               />
             )
           }

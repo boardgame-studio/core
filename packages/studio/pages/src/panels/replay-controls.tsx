@@ -1,5 +1,6 @@
 import type { MatchReport } from '@boardgame-studio/studio-protocol';
 import { ChevronFirst, ChevronLast, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
+import type { PlayedBuild } from '../game/own-build.js';
 import { SPEEDS, type Playback } from '../game/playback.js';
 import { Select } from '../select.js';
 import { ToolButton } from '../tool-button.js';
@@ -105,17 +106,22 @@ export function Difference({
   difference: { revision, path, expected, actual },
   last,
   recorded,
+  played,
 }: {
   difference: NonNullable<Replay['difference']>;
   last: number;
   /** The last revision of the recorded match. */
   recorded: number;
+  /** The build of its version, when it was tried. */
+  played: PlayedBuild | null;
 }) {
   return (
     <div role="alert" className="problem difference">
       <p>
         The rules do not give the same match any more. The first difference is at revision{' '}
         {revision}, in <code>{path}</code>.
+        {played?.isUsed === false &&
+          ` The build ${played.version} gives another match too, so it is not the one that was played.`}
         {last < recorded && ` The replay ends after revision ${last}.`}
       </p>
       <dl>

@@ -4,23 +4,25 @@ import type { HostRecording } from '../host.js';
 import { readMatchFile } from '../saves/match-file.js';
 import type { GameConnection } from './game-connection.js';
 
+/** A match of the program around the pages, or a kept one. */
+type Recording = Pick<HostRecording, 'file' | 'onEnd'> & { readonly version: string | null };
+
 /**
- * Opens the match that the program around the pages gives, as soon as its build has loaded, and says
+ * Opens a recorded match, as soon as its build has loaded, and says
  * when the designer has left it.
  */
-export function useRecording(
-  connection: GameConnection,
-  recording: HostRecording | undefined,
-): void {
-  const { chosen } = useBuildChoice();
+export function useRecording(connection: GameConnection, recording: Recording | undefined): void {
+  const { played } = useBuildChoice();
   const { game, match, settings } = useSyncExternalStore(connection.subscribe, connection.getState);
   const isReplay = Boolean(match?.replay);
-  const opened = useRef<HostRecording | null>(null);
+  /** The page has loaded again, such as after a change of a file, and the replay comes back. */
+  const isReopening = settings !== null && match === null;
+  const opened = useRef<Recording | null>(null);
   /** Whether the opened one was on the screen. Before that, there is nothing to leave. */
   const wasShown = useRef(false);
   useEffect(() => {
     if (recording) {
-      if (chosen !== recording.version) {
+      if (played !== recording.version) {
         // Another build comes, with a page of its own.
         connection.setAside();
         return;
@@ -34,13 +36,13 @@ export function useRecording(
     }
     if (opened.current && connection.getState().match?.replay) connection.leave();
     opened.current = null;
-  }, [connection, recording, game, chosen]);
+  }, [connection, recording, game, played]);
   useEffect(() => {
     if (!recording || opened.current !== recording) return;
     if (isReplay) wasShown.current = true;
-    else if (wasShown.current) {
+    else if (wasShown.current && !isReopening) {
       wasShown.current = false;
       recording.onEnd(settings !== null);
     }
-  }, [recording, isReplay, settings]);
+  }, [recording, isReplay, isReopening, settings]);
 }

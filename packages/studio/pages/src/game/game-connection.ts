@@ -62,6 +62,8 @@ interface Waiting extends Pick<GameState, 'settings' | 'viewer' | 'playtest'> {
  */
 export interface Shelf {
   waiting: Waiting | null;
+  /** Whether a replay is about to open, so that the playtest must wait also on a page that is new. */
+  isHeld: boolean;
 }
 
 const NO_MATCH = {
@@ -121,7 +123,12 @@ export class GameConnection {
    * `port` is the port of the Studio, and `id` names the game. `played` is the id of what the page
    * runs: the game itself, or one of its builds. The connections of a game share a `shelf`.
    */
-  constructor(port: string, id: string, played: string, shelf: Shelf = { waiting: null }) {
+  constructor(
+    port: string,
+    id: string,
+    played: string,
+    shelf: Shelf = { waiting: null, isHeld: false },
+  ) {
     this.#port = port;
     this.#id = id;
     this.#played = played;
@@ -249,6 +256,9 @@ export class GameConnection {
   /** Opens a recorded match as a replay, at the start or at another revision. A playtest waits. */
   watch(settings: MatchSettings, saved: SavedMatch, revision = 0): void {
     this.setAside();
+    this.#shelf.isHeld = false;
+    // It was about the match before.
+    this.#change({ refusal: null });
     this.#openReplay(settings, saved, revision, null);
   }
 
@@ -260,10 +270,15 @@ export class GameConnection {
     this.#shelf.waiting = { played: this.#played, settings, viewer, playtest, saved, isPaused };
   }
 
+  /** After a replay that could not open. The refusal stays on the screen. */
+  returnToPlaytest(): void {
+    this.#takeBack();
+  }
+
   /** Goes on with the playtest that waits, if this page played it. */
   #takeBack(): void {
     const { waiting } = this.#shelf;
-    if (waiting?.played !== this.#played) return;
+    if (this.#shelf.isHeld || waiting?.played !== this.#played) return;
     this.#shelf.waiting = null;
     const { settings, viewer, playtest, saved, isPaused } = waiting;
     this.#next = { settings, viewer, playtest };
@@ -399,7 +414,15 @@ export class GameConnection {
         else this.#takeBack();
         return;
       case 'started':
-        if (this.#next) this.#change({ ...this.#next, ...NO_MATCH, isReturning: false });
+        if (this.#next) {
+          const { isReturning, refusal } = this.#state;
+          this.#change({
+            ...this.#next,
+            ...NO_MATCH,
+            refusal: isReturning ? refusal : null,
+            isReturning: false,
+          });
+        }
         this.#next = null;
         this.#asked = null;
         return;

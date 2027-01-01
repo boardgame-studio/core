@@ -9,6 +9,8 @@ export interface BuildChoice {
   readonly builds: readonly BuildInfo[];
   /** The version of the chosen build, or `null` for the files as they are now. */
   readonly chosen: string | null;
+  /** What plays now: the chosen one, unless a replay needs the build of its own version. */
+  readonly played: string | null;
   readonly choose: (build: string | null) => void;
   /** Reads the list again, such as after a build. */
   readonly refresh: () => Promise<void>;

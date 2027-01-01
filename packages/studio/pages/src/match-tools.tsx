@@ -7,6 +7,7 @@ import type {
 import { Tabs } from 'radix-ui';
 import { useMemo, useState, type ReactNode } from 'react';
 import type { Playback } from './game/playback.js';
+import type { PlayedBuild } from './game/own-build.js';
 import type { Screen } from './game/screens.js';
 import { MatchStatus } from './panels/about-match.js';
 import type { AnalysisState } from './panels/analysis.js';
@@ -56,6 +57,7 @@ export function MatchTools({
   controls,
   analysis = null,
   analytics = null,
+  playedBuild = null,
   colors: pieces,
   saves,
   shown,
@@ -79,6 +81,8 @@ export function MatchTools({
   analysis?: AnalysisState | null;
   /** The JSON of `analytics.json` of the game, for the order of its numbers. */
   analytics?: unknown;
+  /** The build that plays the replay, or that was tried for it. Without one, nothing is said. */
+  playedBuild?: PlayedBuild | null;
   /** The colors of the pieces, by player, in a game that has them. */
   colors?: PieceColors | undefined;
   /** The tab with the saved matches. */
@@ -131,6 +135,7 @@ export function MatchTools({
     replay && {
       ...{ settings, match, replay, entries, hits, search, colors, playback, analysis, analytics },
       controls,
+      playedBuild,
     };
   const triggers = (
     <>
