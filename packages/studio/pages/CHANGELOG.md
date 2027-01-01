@@ -1,5 +1,19 @@
 # @boardgame-studio/studio-pages
 
+## 0.1.0-next.56
+
+### Minor Changes
+
+- [#281](https://github.com/boardgame-studio/core/pull/281) [`0138a4c`](https://github.com/boardgame-studio/core/commit/0138a4ccecb048f8c43e7bb9494bc03e9064b734) Thanks [@maleksandar](https://github.com/maleksandar)! - The theme and the parts of `studio-pages/ui` are now the design system, in the repository of the Studio. It is not on npm: a program that uses `studio-pages` installs `@boardgame-studio/design-system` from its GitHub release, and imports the parts, `theme.css` and `tailwind.css` from there.
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @boardgame-studio/core-engine@0.1.0-next.56
+  - @boardgame-studio/runtime-batch@0.1.0-next.56
+  - @boardgame-studio/sdk@0.1.0-next.56
+  - @boardgame-studio/studio-protocol@0.1.0-next.56
+
 ## 0.1.0-next.55
 
 ### Patch Changes

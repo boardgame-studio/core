@@ -1,5 +1,12 @@
 # @boardgame-studio/core-engine
 
+## 0.1.0-next.56
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @boardgame-studio/sdk@0.1.0-next.56
+
 ## 0.1.0-next.55
 
 ### Patch Changes
