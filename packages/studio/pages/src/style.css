@@ -1,4 +1,4 @@
-@import './theme.css';
+@import '@boardgame-studio/design-system/theme.css';
 @import './page.css';
 
 /* The theme gives the colors. Nothing here writes one. */
@@ -533,7 +533,7 @@ textarea {
   margin: 0 12px 12px;
 }
 
-/* A question before something is deleted, with the look of `Confirm` in `studio-pages/ui`. */
+/* A question before something is deleted, with the look of `Confirm` in the design system. */
 .confirm-shade {
   position: fixed;
   inset: 0;

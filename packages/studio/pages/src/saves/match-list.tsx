@@ -2,7 +2,7 @@ import type { GameInfo, MatchNumbers } from '@boardgame-studio/studio-protocol';
 import { ChevronRight, Sparkles } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useHost } from '../host.js';
-import { useSelection, type Selection } from '../ui/selection.js';
+import { useSelection, type Selection } from '@boardgame-studio/design-system/selection';
 import { DeleteButton } from './delete-button.js';
 import { NumbersTable } from './numbers-table.js';
 import { SavedBar, SelectSaved } from './select-saved.js';

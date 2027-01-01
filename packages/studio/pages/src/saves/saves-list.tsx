@@ -1,5 +1,5 @@
 import { useGameApi, type SaveKey } from '../api/client.js';
-import { useSelection } from '../ui/selection.js';
+import { useSelection } from '@boardgame-studio/design-system/selection';
 import { DeleteButton } from './delete-button.js';
 import { OpenFile } from './open-file.js';
 import { SavedBar, SelectSaved } from './select-saved.js';

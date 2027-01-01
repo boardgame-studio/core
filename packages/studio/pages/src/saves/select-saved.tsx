@@ -1,5 +1,5 @@
 import { ConfirmButton } from '../confirm-button.js';
-import type { Selection } from '../ui/selection.js';
+import type { Selection } from '@boardgame-studio/design-system/selection';
 
 /** Selects a match of a list. With the Shift key, also all between the last one and this. */
 export function SelectSaved({

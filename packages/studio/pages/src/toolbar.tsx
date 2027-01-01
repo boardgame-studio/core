@@ -1,5 +1,5 @@
 import { LogOut, Pause, Play, RotateCcw, Undo2 } from 'lucide-react';
-import { AidaIcon } from './ui/aida.js';
+import { AidaIcon } from '@boardgame-studio/design-system/aida';
 import type { GameInfo, MatchReport, MatchSettings } from '@boardgame-studio/studio-protocol';
 import { ScreenChoice } from './game/screen-choice.js';
 import type { Screen } from './game/screens.js';

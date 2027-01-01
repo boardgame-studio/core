@@ -14,6 +14,7 @@
 - The open core is never weakened to sell the platform. The platform depends on the core like any other user, and the core never depends on the platform.
 - **The core knows no users.** It knows a game by its `id` and the version of its rules, and players only as seats (`p1`, `p2`, …). Accounts, namespaces and tiers are the platform's.
 - **The Studio is an app of its own.** It uses `bgs` as any other program could, and has no way into the engine that others do not have. The Studio in the browser (`bgs studio` and `bgs dev`) stays here for people who work in a terminal, and both show the same page around a game, `studio-pages`.
+- **npm is for people who make games.** What only our own programs share is not a package there (#280). The look is the design system in the repository of the Studio, and the core and the website install the file of its GitHub release. It knows nothing of the core, so the two do not depend on each other in a circle.
 - **The source of a game stays with its designer.** The platform gets finished bundles, and results of simulations for them.
 - **The packages are on npm and GitHub Packages,** published from CI with trusted publishing. This is a published core, and not an announced product.
 - **Your own keys.** Locally, a designer uses their own API keys. Settings and keys are in `~/.boardgame-studio`, and never in the folder of a game or on its page.

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 
 /**
  * A button of the tools that asks before it takes something away, with the look of `Confirm` in
- * `studio-pages/ui`. The safe answer has the focus.
+ * the design system. The safe answer has the focus.
  */
 export function ConfirmButton({
   children,

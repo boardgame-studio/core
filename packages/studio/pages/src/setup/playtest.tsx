@@ -1,7 +1,7 @@
 import type { GameInfo, MatchSettings } from '@boardgame-studio/studio-protocol';
 import type { SaveKey } from '../api/client.js';
 import { UnfinishedMatches } from '../saves/unfinished-matches.js';
-import { LoadingGame } from '../ui/loading-game.js';
+import { LoadingGame } from '@boardgame-studio/design-system/loading-game';
 import { MatchSetup } from './match-setup.js';
 import { createTutorialSettings } from './settings.js';
 

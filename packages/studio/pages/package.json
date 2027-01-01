@@ -23,14 +23,8 @@
       "types": "./dist/tools.d.ts",
       "default": "./dist/tools.js"
     },
-    "./ui/*": {
-      "types": "./dist/ui/*.d.ts",
-      "default": "./dist/ui/*.js"
-    },
     "./style.css": "./src/style.css",
-    "./tools.css": "./dist/tools.css",
-    "./theme.css": "./src/theme.css",
-    "./tailwind.css": "./src/tailwind.css"
+    "./tools.css": "./dist/tools.css"
   },
   "files": [
     "dist",
@@ -42,22 +36,17 @@
     "@boardgame-studio/runtime-batch": "workspace:*",
     "@boardgame-studio/sdk": "workspace:*",
     "@boardgame-studio/studio-protocol": "workspace:*",
-    "@fontsource-variable/inter": "5.3.2",
-    "@fontsource-variable/jetbrains-mono": "5.3.1",
-    "@fontsource-variable/schibsted-grotesk": "5.3.1",
-    "class-variance-authority": "0.7.1",
-    "clsx": "2.1.1",
     "lucide-react": "1.96.0",
-    "radix-ui": "1.9.0",
-    "sonner": "2.0.8",
-    "tailwind-merge": "3.7.3"
+    "radix-ui": "1.9.0"
   },
   "peerDependencies": {
+    "@boardgame-studio/design-system": ">=0.1.0-next.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@boardgame-studio/core-test-games": "workspace:*",
+    "@boardgame-studio/design-system": "https://github.com/boardgame-studio/studio/releases/download/design-system-v0.1.0-next.1/design-system.tgz",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "react": "19.3.1",

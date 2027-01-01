@@ -49,10 +49,8 @@ export const layers = {
       'react-dom',
       'radix-ui',
       'lucide-react',
-      'class-variance-authority',
-      'clsx',
-      'sonner',
-      'tailwind-merge',
+      // The look and the small parts, from the repository of the Studio. It knows nothing of the core.
+      '@boardgame-studio/design-system',
     ],
   },
 

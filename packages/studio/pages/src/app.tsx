@@ -23,7 +23,7 @@ import { readMatchFile } from './saves/match-file.js';
 import { Replays } from './saves/replays.js';
 import { SavePanel } from './saves/save-panel.js';
 import { Playtest } from './setup/playtest.js';
-import { LoadingGame } from './ui/loading-game.js';
+import { LoadingGame } from '@boardgame-studio/design-system/loading-game';
 import { SoundButton } from './sound/sound-button.js';
 
 /** The game is in the middle, and the tools are at the side. */
