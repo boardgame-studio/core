@@ -14,12 +14,17 @@ This is a game for [Boardgame Studio](https://github.com/boardgame-studio/core).
 
 They fit the installed version. Read the one that you need before you write code:
 
-| File in `node_modules/@boardgame-studio/studio-cli/guides` | About                                       |
-| ---------------------------------------------------------- | ------------------------------------------- |
-| `GAME_SDK.md`                                              | Rules, bots, metrics, options, the tutorial |
-| `CLIENTS.md`                                               | What the players see and use                |
-| `ACCESSIBILITY.md`                                         | Keyboard, screen readers, contrast, motion  |
-| `PLUGINS.md`                                               | Ready-made cards, boards, sounds and 3D     |
+| File in `node_modules/@boardgame-studio/studio-cli/guides` | About                                          |
+| ---------------------------------------------------------- | ---------------------------------------------- |
+| `GAME_SDK.md`                                              | The rules, and options for a match             |
+| `GAME_FOLDER.md`                                           | `game.json`, and the place of each part        |
+| `BOTS.md`                                                  | Computer players                               |
+| `METRICS.md`                                               | What is measured, simulations and their charts |
+| `TEACHING.md`                                              | The tutorial, and the rules for the players    |
+| `TESTING.md`                                               | Tests of the rules and of a client             |
+| `CLIENTS.md`                                               | What the players see and use                   |
+| `ACCESSIBILITY.md`                                         | Keyboard, screen readers, contrast, motion     |
+| `PLUGINS.md`                                               | Ready-made cards, boards, sounds and 3D        |
 
 `docs/DESIGN.md`, when it exists, is the design that the designer approved. It wins over the code.
 

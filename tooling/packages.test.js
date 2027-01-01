@@ -2,6 +2,7 @@
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { GUIDES } from './guides.js';
 
 const root = path.resolve(import.meta.dirname, '..');
 const REPOSITORY = 'git+https://github.com/boardgame-studio/core.git';
@@ -42,7 +43,7 @@ describe('the published packages', () => {
   it('bring the guides for designers, for AIDA in the Studio', () => {
     const cli = 'packages/studio/cli';
     expect(read(`${cli}/package.json`).files).toContain('guides');
-    for (const name of ['GAME_SDK.md', 'CLIENTS.md', 'PLUGINS.md', 'ACCESSIBILITY.md']) {
+    for (const name of GUIDES) {
       const guide = readFileSync(path.join(root, cli, 'guides', name), 'utf8');
       expect(guide, name).toBe(readFileSync(path.join(root, 'docs', name), 'utf8'));
     }

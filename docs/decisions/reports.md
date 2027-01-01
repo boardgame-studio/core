@@ -11,4 +11,4 @@ Designers learn about a game from matches of people and from simulations. Both m
 - **A report has seats, and never says who the people are.** It can have values from hidden information, so it is only for the owner of the game.
 - **Words come from a fixed list,** so nothing that a player typed gets into a report.
 
-[GAME_SDK.md](../GAME_SDK.md) explains how to write metrics.
+[METRICS.md](../METRICS.md) explains how to write metrics.

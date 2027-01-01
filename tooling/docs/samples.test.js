@@ -50,6 +50,12 @@ describe('documentation samples', { timeout: 30_000 }, () => {
     expect(typeCheck(samples)).toEqual([]);
   });
 
+  it('in BOTS.md pass the type check', () => {
+    const samples = readSamples('docs/BOTS.md');
+    expect(samples).toContain('chooseCommand');
+    expect(typeCheck(samples)).toEqual([]);
+  });
+
   it('are really checked', () => {
     const samples = readSamples('docs/GAME_SDK.md');
     const broken = samples.replace("id: 'tic-tac-toe'", 'id: 1');
