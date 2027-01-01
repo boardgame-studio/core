@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Logo } from './ui/logo.js';
+import { Logo } from '@boardgame-studio/design-system/logo';
 
 /** The bar of the whole program, above every page but a match. The website has the same one. */
 export function TopBar({

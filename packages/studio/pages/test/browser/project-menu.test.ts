@@ -37,7 +37,9 @@ async function show(options: Options = {}) {
   localStorage.clear();
   const style = document.createElement('style');
   const [theme, tools] = await Promise.all([
-    commands.readFile('packages/studio/pages/src/theme.css'),
+    commands.readFile(
+      'packages/studio/pages/node_modules/@boardgame-studio/design-system/src/theme.css',
+    ),
     commands.readFile('packages/studio/pages/dist/tools.css'),
   ]);
   // The fonts are not needed here.

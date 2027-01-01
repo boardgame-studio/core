@@ -18,8 +18,8 @@ import {
 } from 'react';
 import { Keys, type Shortcut } from './keys.js';
 import { SidePanel, type KeptPanel } from './side-panel.js';
-import { arrange, DEFAULT_CHOICE } from './ui/project-list.js';
-import { toneOf, type Tone } from './ui/tone.js';
+import { arrange, DEFAULT_CHOICE } from '@boardgame-studio/design-system/project-list';
+import { toneOf, type Tone } from '@boardgame-studio/design-system/tone';
 
 /** A page of a game, as the menu shows it. */
 export interface MenuPage {
