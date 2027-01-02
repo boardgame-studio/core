@@ -5,7 +5,8 @@
   "ignore": [
     "@boardgame-studio/core-test-games",
     "@boardgame-studio/studio",
-    "@boardgame-studio/game-page"
+    "@boardgame-studio/game-page",
+    "@boardgame-studio/docs"
   ],
   "fixed": [
     [

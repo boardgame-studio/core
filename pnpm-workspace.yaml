@@ -13,3 +13,18 @@ saveExact: true
 # Repaired versions of packages that others pin (`pnpm audit`). Remove a line when its parent has moved on.
 overrides:
   '@vitest/browser>ws': 8.23.4
+  'miniflare>ws': 8.23.4
+  'svgo>css-what': 8.1.0
+  'css-select>css-what': 8.1.0
+
+# Their install scripts are not needed: the programs come as packages of their own.
+allowBuilds:
+  esbuild: false
+  workerd: false
+
+# No repaired version exists yet. `domutils` only comes with the tool that shrinks pictures in the build
+# of the documentation website, and reads only our own files there.
+auditConfig:
+  ignoreGhsas:
+    - GHSA-42h4-gpjh-8xhf
+    - GHSA-67qx-9g9r-35qr

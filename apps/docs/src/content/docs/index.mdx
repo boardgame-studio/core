@@ -1,0 +1,34 @@
+---
+title: Boardgame Studio
+description: Make digital board games in TypeScript, try them on your computer, and play them with others.
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+import { PLATFORM } from '../../../names.js';
+
+With Boardgame Studio you write the rules of a board game once, in TypeScript. Then you play it, let bots play thousands of matches, and look at every match again. All of that runs on your own computer.
+
+To play with others, upload the game to <a href={PLATFORM.url}>{PLATFORM.name}</a>. That is optional.
+
+:::caution
+The project is in an early phase. The packages are prereleases, and they still change often.
+:::
+
+<CardGrid>
+  <LinkCard title="Your first game" description="From an empty folder to a match." href="/start/" />
+  <LinkCard title="The rules" description="Tic-tac-toe, step by step." href="/guides/rules/" />
+  <LinkCard
+    title="Clients"
+    description="What a player sees, and how they move."
+    href="/guides/clients/"
+  />
+  <LinkCard
+    title="Metrics and simulations"
+    description="Let bots play, and read the charts."
+    href="/guides/metrics/"
+  />
+</CardGrid>
+
+## With an AI assistant
+
+These pages are also there as plain text, in [llms.txt](https://docs.cardboardgames.dev/llms.txt). For Claude Code there are [skills](https://github.com/boardgame-studio/skills) that lead from an idea to a first game.

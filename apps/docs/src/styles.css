@@ -1,0 +1,47 @@
+/* The colors and fonts of the Studio and the website. */
+:root {
+  --sl-font: 'Inter Variable';
+  --sl-color-accent-low: #17382a;
+  --sl-color-accent: #2c8a61;
+  --sl-color-accent-high: #60dba1;
+  --sl-color-white: #f1f1ee;
+  --sl-color-gray-1: #e4e5e3;
+  --sl-color-gray-2: #c6c8c9;
+  --sl-color-gray-3: #b0b3b5;
+  --sl-color-gray-4: #7c8186;
+  --sl-color-gray-5: #3a3e44;
+  --sl-color-gray-6: #1c1e21;
+  --sl-color-black: #131416;
+}
+
+:root[data-theme='light'] {
+  --sl-color-accent-low: #cdf3e0;
+  --sl-color-accent: #17704b;
+  --sl-color-accent-high: #0f4b32;
+  --sl-color-white: #131416;
+  --sl-color-gray-1: #282b2f;
+  --sl-color-gray-2: #3a3e44;
+  --sl-color-gray-3: #565b60;
+  --sl-color-gray-4: #7c8186;
+  --sl-color-gray-5: #c6c8c9;
+  --sl-color-gray-6: #ececea;
+  --sl-color-gray-7: #f5f5f3;
+  --sl-color-black: #fff;
+}
+
+h1,
+h2,
+h3,
+.site-title {
+  font-family: 'Schibsted Grotesk Variable', var(--__sl-font);
+}
+
+.diagram {
+  overflow-x: auto;
+}
+
+@media (max-width: 30rem) {
+  .site-title {
+    font-size: 1rem;
+  }
+}

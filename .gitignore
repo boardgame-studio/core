@@ -4,6 +4,9 @@
 packages/studio/cli/pages/
 packages/studio/cli/template/
 packages/studio/cli/guides/
+apps/docs/src/content/docs/guides/
+apps/docs/.astro/
+.wrangler/
 
 # Files of the operating system and of editors
 .DS_Store

@@ -1,0 +1,10 @@
+{
+  // The long name leads to the short one. A Worker of its own keeps the website free of code.
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "bgs-docs-redirect",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "documentation.cardboardgames.dev", "custom_domain": true }],
+}

@@ -29,6 +29,8 @@ pnpm dev # opens the game in the Studio
 - [Architecture](docs/ARCHITECTURE.md) and [decisions](docs/decisions/README.md): how it works, and why
 - [boardgame-studio/games](https://github.com/boardgame-studio/games): the reference games
 
+The same guides are on [docs.cardboardgames.dev](https://docs.cardboardgames.dev), with search.
+
 ## Development
 
 You need Node.js 24 and [pnpm](https://pnpm.io). The exact versions are in `.nvmrc` and `package.json`.

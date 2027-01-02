@@ -18,7 +18,11 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'node',
-          include: [...inFolders('test/**/*.test.ts'), 'tooling/**/*.test.js'],
+          include: [
+            ...inFolders('test/**/*.test.ts'),
+            'tooling/**/*.test.js',
+            'apps/docs/*.test.js',
+          ],
           exclude: [...browserTests, ...e2eTests, '**/node_modules/**'],
         },
       },
