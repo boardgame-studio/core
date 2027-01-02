@@ -28,7 +28,14 @@ export default defineConfig({
       },
       {
         extends: true,
-        test: { name: 'e2e', include: e2eTests, testTimeout: 60_000, hookTimeout: 60_000 },
+        test: {
+          name: 'e2e',
+          include: e2eTests,
+          testTimeout: 60_000,
+          hookTimeout: 60_000,
+          // A page that loads again can take longer than the usual second, such as on GitHub.
+          expect: { poll: { timeout: 15_000 } },
+        },
       },
       {
         extends: true,

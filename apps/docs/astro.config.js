@@ -32,6 +32,8 @@ export default defineConfig({
       title: TITLE,
       logo: { src: './public/icon.svg', alt: '' },
       favicon: '/icon.svg',
+      // The name, with the label "Preview" until the project is ready for everyone.
+      components: { SiteTitle: './src/site-title.astro' },
       customCss: [
         '@fontsource-variable/inter',
         '@fontsource-variable/schibsted-grotesk',
