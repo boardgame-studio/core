@@ -42,6 +42,8 @@ const files = execFileSync(
 )
   .trim()
   .split('\n')
+  // The links of the website are addresses. Its build checks them.
+  .filter((file) => !file.startsWith('apps/docs/src/content/'))
   // The guides of the test games show images by the ID of an asset.
   .filter((file) => !/CHANGELOG|^\.changeset|^fixtures\/games/.test(file))
   .filter((file) => existsSync(path.join(root, file)));

@@ -26,7 +26,7 @@ You need [Node.js 24](https://nodejs.org) and [pnpm](https://pnpm.io), a program
    pnpm dev
    ```
 
-   You see Pig, a small dice game that every new game begins with. Play a match against a bot.
+   You see Pig, a small dice game that every new game begins with. Play a match against the random player.
 
 3. Change something. The rules are in `core/src/rules`, and what the player sees is in `client/dom`. The page follows when you save.
 
@@ -36,6 +36,8 @@ You need [Node.js 24](https://nodejs.org) and [pnpm](https://pnpm.io), a program
 
 ## Let bots play it
 
+A new game has no bots of its own, so this lets two random players play. They still find out whether a match always ends, and whether one seat wins too often.
+
 ```sh
 pnpm exec bgs simulate --matches 200
 ```
@@ -43,6 +45,10 @@ pnpm exec bgs simulate --matches 200
 The report says who wins, how long a match is, and what you chose to measure. [Metrics and simulations](/guides/metrics/) explains it.
 
 ## Play it with others
+
+:::note
+Uploading is not open to everyone yet. We switch it on for each account by hand. Everything above works without an account.
+:::
 
 <Steps>
 
@@ -62,4 +68,4 @@ The report says who wins, how long a match is, and what you chose to measure. [M
 
 </Steps>
 
-At first, only you see the build. The command prints the address of the page where you can release it. [The command line](/guides/command-line/#upload-builds-and-results) has the details.
+At first, only you see the build. The command prints the address of the page where you can release it. [Upload a game](/platform/upload/) has the details.
