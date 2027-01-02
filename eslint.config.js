@@ -12,6 +12,7 @@ export default defineConfig(
     '**/coverage/',
     // Bundles that `bgs build` writes.
     '**/.bgs/',
+    'apps/docs/.astro/',
     'packages/studio/cli/pages/',
     'packages/studio/cli/template/',
     'templates/',
@@ -22,6 +23,17 @@ export default defineConfig(
   {
     files: ['tooling/**/*.js', '*.config.js'],
     languageOptions: { globals: { console: 'readonly', process: 'readonly' } },
+  },
+  {
+    files: ['apps/docs/**/*.js'],
+    languageOptions: {
+      globals: {
+        Response: 'readonly',
+        URL: 'readonly',
+        document: 'readonly',
+        MutationObserver: 'readonly',
+      },
+    },
   },
   {
     files: ['**/*.ts', '**/*.tsx'],

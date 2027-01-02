@@ -5,3 +5,6 @@ pnpm-lock.yaml
 packages/studio/cli/pages/
 packages/studio/cli/template/
 packages/studio/cli/guides/
+apps/docs/src/content/docs/guides/
+apps/docs/.astro/
+.wrangler/

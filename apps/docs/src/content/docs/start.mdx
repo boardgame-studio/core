@@ -1,0 +1,65 @@
+---
+title: Your first game
+description: Install what you need, make a game, play it, and upload it.
+---
+
+import { Steps } from '@astrojs/starlight/components';
+import { PLATFORM } from '../../../names.js';
+
+You need [Node.js 24](https://nodejs.org) and [pnpm](https://pnpm.io), a program that installs packages.
+
+## Make it and play it
+
+<Steps>
+
+1. Make a folder with a new game. The `@next` matters: without it, a very old version comes.
+
+   ```sh
+   pnpm dlx @boardgame-studio/studio-cli@next create my-game
+   cd my-game
+   pnpm install
+   ```
+
+2. Open it in the browser.
+
+   ```sh
+   pnpm dev
+   ```
+
+   You see Pig, a small dice game that every new game begins with. Play a match against a bot.
+
+3. Change something. The rules are in `core/src/rules`, and what the player sees is in `client/dom`. The page follows when you save.
+
+</Steps>
+
+[The rules](/guides/rules/) show how to replace Pig with your own game, and [the folder of a game](/guides/game-folder/) says where everything belongs.
+
+## Let bots play it
+
+```sh
+pnpm exec bgs simulate --matches 200
+```
+
+The report says who wins, how long a match is, and what you chose to measure. [Metrics and simulations](/guides/metrics/) explains it.
+
+## Play it with others
+
+<Steps>
+
+1. Sign in to <a href={PLATFORM.url}>{PLATFORM.name}</a>, and make an upload key on the settings page.
+
+2. Give the key to the command line. It asks for it.
+
+   ```sh
+   pnpm exec bgs login --upload-key
+   ```
+
+3. Build the game and upload it.
+
+   ```sh
+   pnpm exec bgs build --upload
+   ```
+
+</Steps>
+
+At first, only you see the build. The command prints the address of the page where you can release it. [The command line](/guides/command-line/#upload-builds-and-results) has the details.

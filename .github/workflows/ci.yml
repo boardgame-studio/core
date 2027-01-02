@@ -46,6 +46,7 @@ jobs:
       # Lint reads every TypeScript project with types; its script sets the heap size it needs.
       - run: pnpm lint
       - run: pnpm boundaries
+      - run: pnpm build:docs
       - run: pnpm test
       - run: pnpm exec playwright install --only-shell chromium
       - run: pnpm test:browser
