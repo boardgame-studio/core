@@ -5,6 +5,16 @@ import llmsTxt from 'starlight-llms-txt';
 import { SECTIONS } from './guides.js';
 import { ADDRESS, PLATFORM, REPOSITORY, TITLE } from './names.js';
 
+const PLATFORM_PAGES = ['upload', 'releases', 'playtests', 'matches', 'results', 'limits'];
+
+const guides = SECTIONS.map(({ label, guides }) => ({
+  label,
+  items: guides.map((guide) => ({
+    slug: `guides/${guide.slug}`,
+    ...(guide.label && { label: guide.label }),
+  })),
+}));
+
 /** Draws the few diagrams in the browser. Only a page with one loads the library for it. */
 const diagrams = {
   name: 'diagrams',
@@ -31,15 +41,17 @@ export default defineConfig({
       // Search engines wait until the names are final. `public/_headers` says the same.
       head: [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex' } }],
       sidebar: [
-        { label: 'Start here', items: ['index', 'start'] },
-        ...SECTIONS.map(({ label, guides }) => ({
-          label,
-          items: guides.map((guide) => ({
-            slug: `guides/${guide.slug}`,
-            ...(guide.label && { label: guide.label }),
-          })),
-        })),
-        { label: PLATFORM.name, link: PLATFORM.url },
+        { label: 'Start here', items: ['index', 'start', 'example'] },
+        ...guides.slice(0, -1),
+        {
+          label: 'Play with others',
+          items: [
+            ...PLATFORM_PAGES.map((page) => `platform/${page}`),
+            { label: `Open ${PLATFORM.name}`, link: PLATFORM.url },
+          ],
+        },
+        // "How it works" comes last.
+        ...guides.slice(-1),
       ],
       plugins: [linksValidator(), llmsTxt()],
     }),

@@ -1,0 +1,123 @@
+---
+title: A whole game
+description: Tic-tac-toe from the rules to the table, with all its parts on one page.
+tableOfContents:
+  maxHeadingLevel: 2
+---
+
+import { Code } from '@astrojs/starlight/components';
+import { guideSample, piece } from '../../../pieces.js';
+import rules from '../../../../../fixtures/games/tic-tac-toe/core/src/rules/index.ts?raw';
+import client from '../../../../../fixtures/games/tic-tac-toe/client/dom/src/index.ts?raw';
+import board from '../../../../../fixtures/games/tic-tac-toe/client/dom/src/board.ts?raw';
+import manifest from '../../../example-game.json?raw';
+import bots from '../../../../../docs/BOTS.md?raw';
+import tests from '../../../../../docs/TESTING.md?raw';
+
+This page shows how the parts of a game fit together. [The rules](/guides/rules/) and [Clients](/guides/clients/) explain each one slowly. The finished game, with sounds and two more clients, is in the [repository of games](https://github.com/boardgame-studio/games/tree/main/tic-tac-toe).
+
+## The idea
+
+Each move goes around once:
+
+1. The **client** shows what a player may know, and sends a **command**, such as "my mark in cell 4".
+2. The **rules** refuse it, or return a new **state** and **events**.
+3. Each player gets a **view** of the new state, and their client draws it.
+
+The client never decides whether a move is legal, and the rules know nothing about the screen.
+
+## What the game is
+
+`game.json` has the name and the description. The other parts are found by their place.
+
+<Code code={manifest} lang="json" title="game.json" />
+
+## The state
+
+Everything that the rules remember, as plain data. A cell holds the player who took it.
+
+<Code
+  code={piece(rules, '/** The nine cells', 'const commandSchema')}
+  lang="ts"
+  title="core/src/rules/index.ts"
+/>
+
+<Code code={piece(rules, 'function setup', 'function getActivePlayers')} lang="ts" />
+
+## A move
+
+The schema describes what a client may send. Anything else never reaches the rules.
+
+<Code code={piece(rules, 'const commandSchema', 'export interface MarkPlaced')} lang="ts" />
+
+`transition` gets a move of a player whose turn it is. It refuses, or returns the new state and what happened. It never changes the old state.
+
+<Code code={piece(rules, 'function transition', 'function getPlayerView')} lang="ts" />
+
+Whose turn it is follows from the number of marks, so the state does not need to say it.
+
+<Code code={piece(rules, 'function getActivePlayers', 'function transition')} lang="ts" />
+
+## What a player sees
+
+Tic-tac-toe has no secrets, so everybody gets the same view. In a card game, this function leaves out the hands of the others.
+
+<Code code={piece(rules, 'function getPlayerView', 'function getPlayerEvent')} lang="ts" />
+
+The list of legal moves lets bots play, and lets the client show where a mark can go.
+
+<Code code={piece(rules, 'function getAvailableActions', 'function getGameResult')} lang="ts" />
+
+## The end
+
+A result without winners is a draw.
+
+<Code code={piece(rules, 'function getGameResult', 'function findWinningLine')} lang="ts" />
+
+## All together
+
+`defineGame` joins the parts. Raise its `version` when the same moves could end in another way.
+
+<Code code={piece(rules, 'export default defineGame')} lang="ts" />
+
+## The table
+
+The client gets a message after each change, draws it, and reports when it is shown.
+
+<Code
+  code={piece(client, 'export default defineRenderer')}
+  lang="ts"
+  title="client/dom/src/index.ts"
+/>
+
+The board is a grid of nine buttons. A click looks for the move among the legal ones, and sends it. `pending` keeps the chosen cell until the rules answer.
+
+<Code
+  code={piece(board, '  function choose', '  /** The arrow keys')}
+  lang="ts"
+  title="client/dom/src/board.ts"
+/>
+
+The [whole file](https://github.com/boardgame-studio/games/blob/main/tic-tac-toe/client/dom/src/board.ts) also has the arrow keys, the texts for screen readers, and the animation of a new mark.
+
+## A bot
+
+A bot gets what a player gets, and returns one of the legal moves. This one likes the middle.
+
+<Code code={guideSample(bots, 'middleFirst')} lang="ts" />
+
+[Bots](/guides/bots/#list-the-bots) shows how to offer it to players.
+
+## A test
+
+Tests play a few moves and say what must be true.
+
+<Code code={guideSample(tests, 'createTestMatch(game)')} lang="ts" />
+
+Then `checkGame` plays many matches by itself, and finds rules that never end or list a wrong move.
+
+<Code code={guideSample(tests, 'checkGame(game);')} lang="ts" />
+
+## Go on
+
+[Make a game of your own](/start/), and replace the rules of Pig with yours. Begin with the state and one kind of move, and play it after each step.
