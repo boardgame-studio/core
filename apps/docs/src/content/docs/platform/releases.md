@@ -9,6 +9,7 @@ A **build** is one version of your game on the platform. It never changes. A **r
 
 Open your project and its page **Builds**. Each build there has the button **Release**.
 
+- A game needs a **cover** first, because players choose a game by its picture. Put it into your project as `client/assets/cover.png`, or add it on the page **Overview**. A wide picture works best, at most 2 MB.
 - A game has one current release, or none. New matches use it right away.
 - A match keeps the build that it started with, so a release never changes a match that is being played.
 - You can release an earlier build again, for example when the new one has a mistake.
@@ -34,7 +35,9 @@ A new game is private. You change that on the page **Overview** of the project, 
 
 Others always get only the release. You can still invite anyone to a single match, also of a private game.
 
-On the same page you choose the cover and the view that matches open in. The name, the description and the tags come from `game.json`, and [the rules for the players](/guides/teaching/#rules-for-the-players) from your project, so a change of them needs a new build.
+On the same page you choose the cover, the view that matches open in, and the **time for each move** that a new match begins with. Without your choice that is 30 seconds. Players can still change it for their match.
+
+The name, the description and the tags come from `game.json`, and [the rules for the players](/guides/teaching/#rules-for-the-players) from your project, so a change of them needs a new build.
 
 ## Delete
 
